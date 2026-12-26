@@ -1,5 +1,6 @@
 package nro.network;
 
+import nro.domain.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +43,11 @@ public final class GameSession implements AutoCloseable {
     private final Object writeLock = new Object();
 
     private volatile boolean keySent;
+    private volatile int accountId = -1;
+    private volatile String username = "";
+    private volatile byte zoomLevel = 2;
+    private volatile String clientVersion = "";
+    private volatile Player player;
     private DataInputStream dis;
     private DataOutputStream dos;
     private Thread readerThread;
@@ -111,6 +117,54 @@ public final class GameSession implements AutoCloseable {
 
     public void markKeySent() {
         this.keySent = true;
+    }
+
+    public int accountId() {
+        return accountId;
+    }
+
+    public void setAccount(int accountId, String username) {
+        this.accountId = accountId;
+        this.username = username != null ? username : "";
+    }
+
+    public String username() {
+        return username;
+    }
+
+    public byte zoomLevel() {
+        return zoomLevel;
+    }
+
+    public void setZoomLevel(byte zoomLevel) {
+        this.zoomLevel = (zoomLevel >= 1 && zoomLevel <= 4) ? zoomLevel : 2;
+    }
+
+    public String clientVersion() {
+        return clientVersion;
+    }
+
+    public void setClientVersion(String clientVersion) {
+        this.clientVersion = clientVersion != null ? clientVersion : "";
+    }
+
+    public Player player() {
+        return player;
+    }
+
+    public void bindPlayer(Player player) {
+        this.player = player;
+        if (player != null) {
+            player.bindSession(this);
+        }
+    }
+
+    public void unbindPlayer() {
+        Player current = this.player;
+        this.player = null;
+        if (current != null) {
+            current.unbindSession();
+        }
     }
 
     public void start() throws IOException {

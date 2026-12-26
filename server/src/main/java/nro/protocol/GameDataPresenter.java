@@ -1,0 +1,368 @@
+package nro.protocol;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import nro.data.DataRegistry;
+import nro.data.DataSnapshot;
+import nro.data.model.ImgByName;
+import nro.data.model.MapTemplate;
+import nro.data.model.MobTemplate;
+import nro.data.model.NClassTemplate;
+import nro.data.model.NpcTemplate;
+import nro.data.model.SkillTemplate;
+import nro.network.GameSession;
+import nro.network.Message;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Xử lý chuỗi khởi tạo dữ liệu Client (`-28`) và trả tài nguyên tĩnh (`-67`, `-66`, `-74`, `-32`, `11`, `12`)
+ * đọc từ thư mục `server.data.dir`.
+ */
+public final class GameDataPresenter {
+
+    public static final byte VS_DATA = 1;
+    public static final byte VS_MAP = 3; // khớp layer_mode cuối gói NRmap trong Controller.cs
+    public static final byte VS_SKILL = 1;
+
+    private static final Logger LOG = LoggerFactory.getLogger(GameDataPresenter.class);
+
+    private static final long[] DEFAULT_EXPS = {
+            0L, 1_500L, 15_000L, 40_000L, 90_000L, 170_000L, 340_000L, 700_000L,
+            1_500_000L, 15_000_000L, 150_000_000L, 1_500_000_000L, 5_000_000_000L,
+            10_000_000_000L, 40_000_000_000L, 50_010_000_000L, 60_010_000_000L,
+            70_010_000_000L, 80_010_000_000L, 100_010_000_000L
+    };
+
+    private final DataRegistry registry;
+    private final ItemDataPresenter itemDataPresenter;
+    private final Path dataDir;
+
+    public GameDataPresenter(DataRegistry registry, ItemDataPresenter itemDataPresenter, Path dataDir) {
+        this.registry = Objects.requireNonNull(registry, "DataRegistry must not be null");
+        this.itemDataPresenter = Objects.requireNonNull(itemDataPresenter, "ItemDataPresenter must not be null");
+        this.dataDir = Objects.requireNonNull(dataDir, "dataDir must not be null");
+    }
+
+    public void sendDataVersion(GameSession session) {
+        Message msg = new Message(-28);
+        try {
+            msg.writer().writeByte(4);
+            msg.writer().writeByte(VS_DATA);
+            msg.writer().writeByte(VS_MAP);
+            msg.writer().writeByte(VS_SKILL);
+            msg.writer().writeByte(ItemDataPresenter.VS_ITEM);
+            msg.writer().writeByte(0);
+            msg.writer().writeByte(DEFAULT_EXPS.length);
+            for (long exp : DEFAULT_EXPS) {
+                msg.writer().writeLong(exp);
+            }
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send data version to session={}", session.id(), e);
+        }
+    }
+
+    public void sendUpdateData(GameSession session) {
+        Message msg = new Message(-87);
+        try {
+            msg.writer().writeByte(VS_DATA);
+            writeAssetChunk(msg, dataDir.resolve("update_data/dart"));
+            writeAssetChunk(msg, dataDir.resolve("update_data/arrow"));
+            writeAssetChunk(msg, dataDir.resolve("update_data/effect"));
+            writeAssetChunk(msg, dataDir.resolve("update_data/image"));
+            writeAssetChunk(msg, dataDir.resolve("update_data/part"));
+            writeAssetChunk(msg, dataDir.resolve("update_data/skill"));
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send updateData to session={}", session.id(), e);
+        }
+    }
+
+    public void sendUpdateMap(GameSession session) {
+        DataSnapshot snap = registry.snapshot();
+        List<MapTemplate> maps = new ArrayList<>(snap.maps().values());
+        maps.sort(Comparator.comparingInt(MapTemplate::id));
+        List<NpcTemplate> npcs = new ArrayList<>(snap.npcs().values());
+        npcs.sort(Comparator.comparingInt(NpcTemplate::id));
+        List<MobTemplate> mobs = new ArrayList<>(snap.mobs().values());
+        mobs.sort(Comparator.comparingInt(MobTemplate::id));
+
+        Message msg = new Message(-28);
+        try {
+            msg.writer().writeByte(6);
+            msg.writer().writeByte(VS_MAP);
+
+            msg.writer().writeByte(maps.size());
+            for (MapTemplate m : maps) {
+                msg.writer().writeUTF(m.name());
+            }
+
+            msg.writer().writeByte(npcs.size());
+            for (NpcTemplate npc : npcs) {
+                msg.writer().writeUTF(npc.name());
+                msg.writer().writeShort(npc.head());
+                msg.writer().writeShort(npc.body());
+                msg.writer().writeShort(npc.leg());
+                msg.writer().writeByte(0); // menu count
+            }
+
+            msg.writer().writeByte(mobs.size());
+            for (MobTemplate mob : mobs) {
+                msg.writer().writeByte(mob.type());
+                msg.writer().writeUTF(mob.name());
+                msg.writer().writeInt(100);
+                msg.writer().writeByte(mob.rangeMove());
+                msg.writer().writeByte(mob.speed());
+                msg.writer().writeByte(mob.dartType());
+            }
+
+            // layer_mode theo đúng Controller.cs::createMap() dòng 4491
+            for (NpcTemplate npc : npcs) {
+                msg.writer().writeByte(npc.layerMode());
+            }
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send updateMap to session={}", session.id(), e);
+        }
+    }
+
+    public void sendUpdateSkill(GameSession session) {
+        DataSnapshot snap = registry.snapshot();
+        List<NClassTemplate> classes = new ArrayList<>(snap.nClasses().values());
+        classes.sort(Comparator.comparingInt(NClassTemplate::id));
+
+        Message msg = new Message(-28);
+        try {
+            msg.writer().writeByte(7);
+            msg.writer().writeByte(VS_SKILL);
+            msg.writer().writeByte(0); // sOptionTemplates count
+            msg.writer().writeByte(classes.size());
+            for (NClassTemplate nc : classes) {
+                msg.writer().writeUTF(nc.name());
+                List<SkillTemplate> templates = snap.skillsByClass().getOrDefault(nc.id(), List.of());
+                msg.writer().writeByte(templates.size());
+                for (SkillTemplate st : templates) {
+                    msg.writer().writeByte(st.id());
+                    msg.writer().writeUTF(st.name());
+                    msg.writer().writeByte(st.maxPoint());
+                    msg.writer().writeByte(st.manaUseType());
+                    msg.writer().writeByte(st.type());
+                    msg.writer().writeShort(st.iconId());
+                    msg.writer().writeUTF(st.damInfo());
+                    msg.writer().writeUTF(st.damInfo()); // description
+                    writeSkillLevels(msg, st.skillsJson());
+                }
+            }
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send updateSkill to session={}", session.id(), e);
+        }
+    }
+
+    public void sendUpdateItem(GameSession session) {
+        itemDataPresenter.sendUpdateItem(session);
+    }
+
+    public void sendIcon(GameSession session, int iconId) {
+        byte[] bytes = readFileSafe(dataDir.resolve("icon/x" + session.zoomLevel() + "/" + iconId + ".png"));
+        Message msg = new Message(-67);
+        try {
+            msg.writer().writeInt(iconId);
+            msg.writer().writeInt(bytes.length);
+            msg.writer().write(bytes);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send icon={} to session={}", iconId, session.id(), e);
+        }
+    }
+
+    public void sendEffectData(GameSession session, int effectId) {
+        byte[] effData = readFileSafe(dataDir.resolve("effdata/DataEffect_" + effectId));
+        byte[] effImg = readFileSafe(dataDir.resolve("effect/x" + session.zoomLevel() + "/ImgEffect_" + effectId + ".png"));
+        if (effData.length == 0 || effImg.length == 0) {
+            return;
+        }
+        Message msg = new Message(-66);
+        try {
+            msg.writer().writeShort(effectId);
+            msg.writer().writeInt(effData.length);
+            msg.writer().write(effData);
+            msg.writer().writeByte(0);
+            msg.writer().writeInt(effImg.length);
+            msg.writer().write(effImg);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send effectData={} to session={}", effectId, session.id(), e);
+        }
+    }
+
+    public void sendBgItem(GameSession session, int bgId) {
+        byte[] bytes = readFileSafe(dataDir.resolve("item_bg_temp/x" + session.zoomLevel() + "/" + bgId + ".png"));
+        Message msg = new Message(-32);
+        try {
+            msg.writer().writeShort(bgId);
+            msg.writer().writeInt(bytes.length);
+            msg.writer().write(bytes);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send bgItem={} to session={}", bgId, session.id(), e);
+        }
+    }
+
+    public void sendImgByName(GameSession session, String name) {
+        if (name == null || name.isBlank() || name.contains("..") || name.contains("/") || name.contains("\\")) {
+            return;
+        }
+        ImgByName meta = registry.snapshot().imgByNames().get(name);
+        int nFrame = meta != null ? meta.nFrame() : 1;
+        byte[] bytes = readFileSafe(dataDir.resolve("img_by_name/x" + session.zoomLevel() + "/" + name + ".png"));
+        if (bytes.length == 0) {
+            return;
+        }
+        Message msg = new Message(66);
+        try {
+            msg.writer().writeUTF(name);
+            msg.writer().writeByte(nFrame);
+            msg.writer().writeInt(bytes.length);
+            msg.writer().write(bytes);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send imgByName={} to session={}", name, session.id(), e);
+        }
+    }
+
+    public void sendMobTemplateAsset(GameSession session, int mobId) {
+        byte[] data = readFileSafe(dataDir.resolve("mob/data/" + mobId));
+        byte[] img = readFileSafe(dataDir.resolve("mob/x" + session.zoomLevel() + "/" + mobId));
+        if (data.length == 0 || img.length == 0) {
+            return;
+        }
+        Message msg = new Message(11);
+        try {
+            msg.writer().writeByte(mobId);
+            msg.writer().writeByte(0);
+            msg.writer().writeInt(data.length);
+            msg.writer().write(data);
+            msg.writer().writeInt(img.length);
+            msg.writer().write(img);
+            msg.writer().writeByte(0);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send mob asset={} to session={}", mobId, session.id(), e);
+        }
+    }
+
+    public void sendMapTileTemplate(GameSession session, int mapId) {
+        byte[] tileBytes = readFileSafe(dataDir.resolve("map/tile_map_data/" + mapId));
+        if (tileBytes.length == 0) {
+            return;
+        }
+        Message msg = new Message(-28);
+        try {
+            msg.writer().writeByte(10);
+            msg.writer().write(tileBytes);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send map tile={} to session={}", mapId, session.id(), e);
+        }
+    }
+
+    public void sendImageSourceVersion(GameSession session) {
+        Message msg = new Message(-74);
+        try {
+            msg.writer().writeByte(0);
+            msg.writer().writeInt(1);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send image source version to session={}", session.id(), e);
+        }
+    }
+
+    private static void writeSkillLevels(Message msg, String skillsJson) throws IOException {
+        if (skillsJson == null || skillsJson.isBlank()) {
+            msg.writer().writeByte(0);
+            return;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(skillsJson);
+            if (!parsed.isJsonArray()) {
+                msg.writer().writeByte(0);
+                return;
+            }
+            JsonArray arr = parsed.getAsJsonArray();
+            msg.writer().writeByte(arr.size());
+            for (JsonElement el : arr) {
+                if (!el.isJsonObject()) {
+                    continue;
+                }
+                JsonObject obj = el.getAsJsonObject();
+                msg.writer().writeShort(jsonInt(obj, "id", 0));
+                msg.writer().writeByte(jsonInt(obj, "point", 1));
+                msg.writer().writeLong(jsonLong(obj, "power_require", 0L));
+                msg.writer().writeShort(jsonInt(obj, "mana_use", 0));
+                msg.writer().writeInt(jsonInt(obj, "cool_down", 1000));
+                msg.writer().writeShort(jsonInt(obj, "dx", 50));
+                msg.writer().writeShort(jsonInt(obj, "dy", 50));
+                msg.writer().writeByte(jsonInt(obj, "max_fight", 1));
+                msg.writer().writeShort(jsonInt(obj, "damage", 100));
+                msg.writer().writeShort(jsonInt(obj, "price", 0));
+                msg.writer().writeUTF(jsonStr(obj, "info", ""));
+            }
+        } catch (RuntimeException e) {
+            msg.writer().writeByte(0);
+        }
+    }
+
+    private static int jsonInt(JsonObject obj, String key, int fallback) {
+        return obj.has(key) && !obj.get(key).isJsonNull() ? obj.get(key).getAsInt() : fallback;
+    }
+
+    private static long jsonLong(JsonObject obj, String key, long fallback) {
+        return obj.has(key) && !obj.get(key).isJsonNull() ? obj.get(key).getAsLong() : fallback;
+    }
+
+    private static String jsonStr(JsonObject obj, String key, String fallback) {
+        return obj.has(key) && !obj.get(key).isJsonNull() ? obj.get(key).getAsString() : fallback;
+    }
+
+    private static void writeAssetChunk(Message msg, Path path) throws IOException {
+        byte[] bytes = readFileSafe(path);
+        msg.writer().writeInt(bytes.length);
+        if (bytes.length > 0) {
+            msg.writer().write(bytes);
+        }
+    }
+
+    private static byte[] readFileSafe(Path path) {
+        try {
+            if (Files.isRegularFile(path)) {
+                return Files.readAllBytes(path);
+            }
+        } catch (IOException e) {
+            LOG.debug("Could not read asset file {}", path, e);
+        }
+        return new byte[0];
+    }
+}

@@ -2,15 +2,29 @@ package nro.app;
 
 import nro.data.DataRegistry;
 import nro.data.DataSnapshot;
+import nro.db.AccountRepository;
 import nro.db.DatabaseManager;
+import nro.db.PlayerRepository;
+import nro.domain.player.Player;
+import nro.domain.world.WorldManager;
+import nro.domain.world.Zone;
+import nro.network.GameSession;
 import nro.network.KeyHandler;
 import nro.network.NetworkServer;
 import nro.network.PacketDispatcher;
 import nro.network.SessionManager;
+import nro.protocol.AuthPacketHandler;
+import nro.protocol.EffectPresenter;
+import nro.protocol.GameDataPresenter;
+import nro.protocol.ItemDataPresenter;
+import nro.protocol.MapPresenter;
+import nro.protocol.MovementPacketHandler;
+import nro.protocol.PlayerAppearancePresenter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.concurrent.CountDownLatch;
 
 /**
@@ -52,15 +66,37 @@ public final class ServerMain {
                 return;
             }
 
-            SessionManager sessionManager = new SessionManager(config.maxPerIp(), config.maxPlayer());
+            AccountRepository accountRepo = new AccountRepository(db);
+            PlayerRepository playerRepo = new PlayerRepository(db);
+            WorldManager worldManager = new WorldManager(snapshot);
+
+            ItemDataPresenter itemDataPresenter = new ItemDataPresenter(registry);
+            GameDataPresenter dataPresenter = new GameDataPresenter(registry, itemDataPresenter, Path.of(config.dataDir()));
+            MapPresenter mapPresenter = new MapPresenter(registry);
+            PlayerAppearancePresenter appearancePresenter = new PlayerAppearancePresenter();
+            EffectPresenter effectPresenter = new EffectPresenter();
+
             PacketDispatcher dispatcher = new PacketDispatcher();
+            new AuthPacketHandler(
+                    config, accountRepo, playerRepo, registry, worldManager,
+                    dataPresenter, mapPresenter, appearancePresenter
+            ).registerAll(dispatcher);
+            new MovementPacketHandler(worldManager, mapPresenter).registerAll(dispatcher);
+
+            LOG.info("Registered {} packet handlers (appearance={}, effects={})",
+                    dispatcher.handlerCount(),
+                    appearancePresenter.getClass().getSimpleName(),
+                    effectPresenter.getClass().getSimpleName());
+
+            SessionManager sessionManager = new SessionManager(config.maxPerIp(), config.maxPlayer());
             KeyHandler keyHandler = new KeyHandler();
             NetworkServer networkServer = new NetworkServer(
                     config.bindHost(),
                     config.serverPort(),
                     sessionManager,
                     keyHandler,
-                    dispatcher
+                    dispatcher,
+                    session -> handleDisconnect(session, worldManager, mapPresenter, playerRepo, accountRepo)
             );
 
             CountDownLatch shutdownLatch = new CountDownLatch(1);
@@ -76,6 +112,40 @@ public final class ServerMain {
         } catch (Exception e) {
             LOG.error("Fatal error during server startup", e);
             System.exit(1);
+        }
+    }
+
+    private static void handleDisconnect(
+            GameSession session,
+            WorldManager worldManager,
+            MapPresenter mapPresenter,
+            PlayerRepository playerRepo,
+            AccountRepository accountRepo) {
+        if (session == null) {
+            return;
+        }
+        Player player = session.player();
+        if (player != null) {
+            Zone oldZone = worldManager.removePlayerFromWorld(player);
+            if (oldZone != null) {
+                oldZone.broadcast(() -> mapPresenter.buildPlayerRemoveMessage(player.id()), player.id());
+            }
+            try {
+                playerRepo.savePlayer(player);
+            } catch (SQLException e) {
+                LOG.error("Failed to save player id={} on disconnect", player.id(), e);
+            }
+            session.unbindPlayer();
+        }
+
+        int accountId = session.accountId();
+        if (accountId > 0) {
+            worldManager.unregisterAccountSession(accountId, session);
+            try {
+                accountRepo.markLoggedOut(accountId);
+            } catch (SQLException e) {
+                LOG.error("Failed to mark account id={} logged out", accountId, e);
+            }
         }
     }
 }

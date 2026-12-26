@@ -11,6 +11,7 @@ server.waitlogin=3
 server.maxperip=5
 server.maxplayer=1000
 server.expserver=3
+server.data.dir=data
 
 #DATABASE (DB dung chung; cau hinh DB tung server nam trong bang `servers`)
 database.driver=com.mysql.cj.jdbc.Driver

@@ -12,6 +12,7 @@ import java.net.SocketException;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /**
  * Vòng lặp ServerSocket accept gọn nhẹ, hỗ trợ start()/stop() sạch sẽ.
@@ -25,6 +26,7 @@ public final class NetworkServer implements AutoCloseable {
     private final SessionManager sessionManager;
     private final KeyHandler keyHandler;
     private final PacketDispatcher dispatcher;
+    private final Consumer<GameSession> onSessionDisconnect;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicLong sessionIdSeq = new AtomicLong(1L);
 
@@ -37,11 +39,22 @@ public final class NetworkServer implements AutoCloseable {
             SessionManager sessionManager,
             KeyHandler keyHandler,
             PacketDispatcher dispatcher) {
+        this(bindHost, port, sessionManager, keyHandler, dispatcher, null);
+    }
+
+    public NetworkServer(
+            String bindHost,
+            int port,
+            SessionManager sessionManager,
+            KeyHandler keyHandler,
+            PacketDispatcher dispatcher,
+            Consumer<GameSession> onSessionDisconnect) {
         this.bindHost = bindHost != null ? bindHost.trim() : "";
         this.port = port;
         this.sessionManager = Objects.requireNonNull(sessionManager, "sessionManager must not be null");
         this.keyHandler = Objects.requireNonNull(keyHandler, "keyHandler must not be null");
         this.dispatcher = Objects.requireNonNull(dispatcher, "dispatcher must not be null");
+        this.onSessionDisconnect = onSessionDisconnect;
     }
 
     public void start() throws IOException {
@@ -94,7 +107,12 @@ public final class NetworkServer implements AutoCloseable {
                 SessionKey.generateRandom(),
                 keyHandler,
                 dispatcher,
-                sessionManager::unregister
+                s -> {
+                    sessionManager.unregister(s);
+                    if (onSessionDisconnect != null) {
+                        onSessionDisconnect.accept(s);
+                    }
+                }
         );
         if (!sessionManager.tryRegister(session)) {
             closeSocketQuietly(client);

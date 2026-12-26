@@ -25,6 +25,7 @@ public record ServerConfig(
         int maxPerIp,
         int maxPlayer,
         int expServer,
+        String dataDir,
         String dbDriver,
         String dbHost,
         int dbPort,
@@ -79,6 +80,9 @@ public record ServerConfig(
         int dbMaxPool = Math.max(dbMinPool, parsePositiveInt(props, "database.max", 20));
         long dbMaxLifetimeMs = parsePositiveLong(props, "database.lifetime", 1_800_000L);
 
+        String rawDataDir = props.getProperty("server.data.dir", "data").trim();
+        String dataDir = rawDataDir.isEmpty() ? "data" : rawDataDir;
+
         boolean adminApiEnabled = parseBoolean(props, "admin.api.enabled", false);
         String adminApiHost = props.getProperty("admin.api.host", "127.0.0.1").trim();
         int adminApiPort = parsePositiveInt(props, "admin.api.port", 14446);
@@ -97,6 +101,7 @@ public record ServerConfig(
                 maxPerIp,
                 maxPlayer,
                 parsePositiveInt(props, "server.expserver", 1),
+                dataDir,
                 props.getProperty("database.driver", "com.mysql.cj.jdbc.Driver").trim(),
                 dbHost,
                 dbPort,
