@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NetworkLayerTest {
@@ -172,5 +174,138 @@ class NetworkLayerTest {
             dispatcher.dispatch(session, unknown);
         }
         assertEquals(1, hits.get());
+    }
+
+    @Test
+    void rejectsSendBeforeHandshakeAndOversizedUnencryptedFrame() {
+        PacketDispatcher dispatcher = new PacketDispatcher();
+        GameSession detached = new GameSession(99, "127.0.0.1", SessionKey.generateRandom(), dispatcher);
+        assertFalse(detached.sendMessage(new Message(10)));
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (Message oversized = new Message(-27)) {
+            oversized.writer().write(new byte[256]);
+            assertThrows(IOException.class, () ->
+                    GameSession.writeFrame(new DataOutputStream(out), oversized, SessionKey.generateRandom(), false));
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    void realTcpLoopbackHandshakeAndEncryptedPacketsMatchUnityClient() throws Exception {
+        byte[] expectedLargePayload = new byte[400];
+        for (int i = 0; i < expectedLargePayload.length; i++) {
+            expectedLargePayload[i] = (byte) ((i * 31 + 7) & 0xFF);
+        }
+
+        PacketDispatcher dispatcher = new PacketDispatcher();
+        dispatcher.register(50, (session, msg) -> {
+            String text = msg.reader().readUTF();
+
+            Message standardReply = new Message(51);
+            standardReply.writer().writeUTF("echo:" + text);
+            assertTrue(session.sendMessage(standardReply));
+
+            Message largeReply = new Message(12);
+            largeReply.writer().write(expectedLargePayload);
+            assertTrue(session.sendMessage(largeReply));
+        });
+
+        SessionManager manager = new SessionManager(5, 10);
+        KeyHandler keyHandler = new KeyHandler("127.0.0.1", 14445, false);
+
+        try (NetworkServer server = new NetworkServer("127.0.0.1", 0, manager, keyHandler, dispatcher)) {
+            server.start();
+            int port = server.boundPort();
+            assertTrue(port > 0);
+
+            try (Socket client = new Socket("127.0.0.1", port)) {
+                client.setSoTimeout(5_000);
+                DataOutputStream out = new DataOutputStream(client.getOutputStream());
+                DataInputStream in = new DataInputStream(client.getInputStream());
+
+                // 1. Gửi -27 bắt tay (unencrypted, khớp Session_ME.cs::doConnect)
+                out.writeByte(-27);
+                out.writeShort(0);
+                out.flush();
+
+                // 2. Đọc gói -27 trả về (unencrypted) & giải vòng XOR key[j + 1] ^= key[j]
+                byte handshakeCmd = in.readByte();
+                assertEquals(SessionKey.HANDSHAKE_CMD, handshakeCmd);
+                byte s1 = in.readByte();
+                byte s2 = in.readByte();
+                int handshakeSize = (s1 & 0xFF00) | (s2 & 0xFF);
+                byte[] handshakeBody = new byte[handshakeSize];
+                in.readFully(handshakeBody);
+
+                DataInputStream hsReader = new DataInputStream(new ByteArrayInputStream(handshakeBody));
+                byte keyLen = hsReader.readByte();
+                byte[] key = new byte[keyLen];
+                hsReader.readFully(key);
+                for (int j = 0; j < key.length - 1; j++) {
+                    key[j + 1] ^= key[j];
+                }
+                assertEquals("127.0.0.1", hsReader.readUTF());
+                assertEquals(14445, hsReader.readInt());
+                assertEquals(0, hsReader.readByte());
+
+                SessionKey clientKey = new SessionKey(key);
+
+                // 3. Gửi 1 gói mã hóa cmd=50 lên PacketDispatcher
+                ByteArrayOutputStream reqBuf = new ByteArrayOutputStream();
+                try (DataOutputStream reqWriter = new DataOutputStream(reqBuf)) {
+                    reqWriter.writeUTF("Ngọc Rồng Bá Khí");
+                }
+                byte[] reqData = reqBuf.toByteArray();
+                out.writeByte(clientKey.writeKey((byte) 50));
+                out.writeByte(clientKey.writeKey((byte) (reqData.length >> 8)));
+                out.writeByte(clientKey.writeKey((byte) (reqData.length & 0xFF)));
+                for (byte b : reqData) {
+                    out.writeByte(clientKey.writeKey(b));
+                }
+                out.flush();
+
+                // 4. Đọc gói thường trả về cmd=51 (2-byte encrypted length)
+                byte replyCmd1 = clientKey.readKey(in.readByte());
+                assertEquals((byte) 51, replyCmd1);
+                int r1Len = ((clientKey.readKey(in.readByte()) & 0xFF) << 8)
+                        | (clientKey.readKey(in.readByte()) & 0xFF);
+                byte[] r1Data = new byte[r1Len];
+                in.readFully(r1Data);
+                for (int i = 0; i < r1Data.length; i++) {
+                    r1Data[i] = clientKey.readKey(r1Data[i]);
+                }
+                try (DataInputStream r1In = new DataInputStream(new ByteArrayInputStream(r1Data))) {
+                    assertEquals("echo:Ngọc Rồng Bá Khí", r1In.readUTF());
+                }
+
+                // 5. Đọc gói lớn trả về cmd=12 (3-byte offset-128 length, khớp Session_ME.cs::readMessage2)
+                byte replyCmd2 = clientKey.readKey(in.readByte());
+                assertEquals((byte) 12, replyCmd2);
+                int b1 = clientKey.readKey(in.readByte()) + 128;
+                int b2 = clientKey.readKey(in.readByte()) + 128;
+                int b3 = clientKey.readKey(in.readByte()) + 128;
+                int r2Len = (b3 * 256 + b2) * 256 + b1;
+                assertEquals(expectedLargePayload.length, r2Len);
+
+                byte[] r2Data = new byte[r2Len];
+                in.readFully(r2Data);
+                for (int i = 0; i < r2Data.length; i++) {
+                    r2Data[i] = clientKey.readKey(r2Data[i]);
+                }
+                assertArrayEquals(expectedLargePayload, r2Data);
+            }
+
+            // 6. Xác nhận gói lạ gửi trước khi bắt tay bị ngắt kết nối ngay
+            try (Socket badClient = new Socket("127.0.0.1", port)) {
+                badClient.setSoTimeout(3_000);
+                DataOutputStream out = new DataOutputStream(badClient.getOutputStream());
+                out.writeByte(99);
+                out.writeShort(0);
+                out.flush();
+                assertEquals(-1, badClient.getInputStream().read());
+            }
+        }
     }
 }

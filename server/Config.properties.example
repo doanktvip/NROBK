@@ -5,6 +5,7 @@ server.daoautoupdater=false
 server.sv=1
 server.name=Ba Khi S1
 server.ip=127.0.0.1
+server.bindhost=0.0.0.0
 server.port=14445
 server.waitlogin=3
 server.maxperip=5

@@ -37,8 +37,7 @@ public final class KeyHandler {
             msg.writer().writeUTF(secondaryIp);
             msg.writer().writeInt(secondaryPort);
             msg.writer().writeByte(connectSecondary ? 1 : 0);
-            session.sendHandshakeNow(msg);
-            session.markKeySent();
+            session.completeHandshake(msg);
         } catch (IOException e) {
             LOG.warn("Failed to send handshake key to session={}", session.id(), e);
             session.disconnect();

@@ -20,6 +20,7 @@ class ServerConfigTest {
         assertEquals(1, config.serverId());
         assertEquals("Ba Khi S1", config.serverName());
         assertEquals("127.0.0.1", config.serverIp());
+        assertEquals("0.0.0.0", config.bindHost());
         assertEquals(14445, config.serverPort());
         assertEquals(5, config.maxPerIp());
         assertEquals(1000, config.maxPlayer());

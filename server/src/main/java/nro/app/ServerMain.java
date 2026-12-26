@@ -37,9 +37,9 @@ public final class ServerMain {
 
         try {
             ServerConfig config = ServerConfig.load(configPath);
-            LOG.info("Starting {} (sv={}, port={}, maxPerIp={}, maxPlayer={})",
-                    config.serverName(), config.serverId(), config.serverPort(),
-                    config.maxPerIp(), config.maxPlayer());
+            LOG.info("Starting {} (sv={}, bind={}:{}, publicIp={}, maxPerIp={}, maxPlayer={})",
+                    config.serverName(), config.serverId(), config.bindHost(), config.serverPort(),
+                    config.serverIp(), config.maxPerIp(), config.maxPlayer());
 
             DatabaseManager db = new DatabaseManager(config);
             DataRegistry registry = new DataRegistry(db);
@@ -56,7 +56,7 @@ public final class ServerMain {
             PacketDispatcher dispatcher = new PacketDispatcher();
             KeyHandler keyHandler = new KeyHandler();
             NetworkServer networkServer = new NetworkServer(
-                    config.serverIp(),
+                    config.bindHost(),
                     config.serverPort(),
                     sessionManager,
                     keyHandler,

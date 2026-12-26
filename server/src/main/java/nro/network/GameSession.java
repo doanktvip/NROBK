@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.util.Objects;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -24,6 +25,7 @@ import java.util.function.Consumer;
 public final class GameSession implements AutoCloseable {
 
     public static final int DEFAULT_SEND_QUEUE_CAPACITY = 512;
+    public static final int SOCKET_READ_TIMEOUT_MS = 120_000;
 
     private static final Logger LOG = LoggerFactory.getLogger(GameSession.class);
     private static final int IO_BUFFER_SIZE = 8192;
@@ -116,6 +118,7 @@ public final class GameSession implements AutoCloseable {
             throw new IllegalStateException("Cannot start a detached test session");
         }
         socket.setTcpNoDelay(true);
+        socket.setSoTimeout(SOCKET_READ_TIMEOUT_MS);
         this.dis = new DataInputStream(new BufferedInputStream(socket.getInputStream(), IO_BUFFER_SIZE));
         this.dos = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream(), IO_BUFFER_SIZE));
 
@@ -128,7 +131,11 @@ public final class GameSession implements AutoCloseable {
     }
 
     public boolean sendMessage(Message message) {
-        if (message == null || !isConnected()) {
+        if (message == null) {
+            return false;
+        }
+        if (!isConnected() || !keySent) {
+            message.close();
             return false;
         }
         if (!sendQueue.offer(message)) {
@@ -140,12 +147,16 @@ public final class GameSession implements AutoCloseable {
         return true;
     }
 
-    void sendHandshakeNow(Message message) throws IOException {
+    void completeHandshake(Message message) throws IOException {
         synchronized (writeLock) {
+            if (keySent) {
+                return;
+            }
             if (dos == null) {
                 throw new IOException("Session output stream is not initialized");
             }
             writeFrame(dos, message, sessionKey, false);
+            this.keySent = true;
         }
     }
 
@@ -154,13 +165,21 @@ public final class GameSession implements AutoCloseable {
             while (isConnected()) {
                 Message msg = readFrame(dis, sessionKey, keySent);
                 try (msg) {
-                    if (msg.command() == SessionKey.HANDSHAKE_CMD && !keySent) {
+                    if (!keySent) {
+                        if (msg.command() != SessionKey.HANDSHAKE_CMD) {
+                            LOG.warn("Rejected pre-handshake packet cmd={} from session={} ({})",
+                                    msg.command(), id, remoteIp);
+                            disconnect();
+                            return;
+                        }
                         keyHandler.sendKey(this);
                     } else {
                         dispatcher.dispatch(this, msg);
                     }
                 }
             }
+        } catch (SocketTimeoutException e) {
+            LOG.info("Session {} ({}) timed out after {} ms, disconnecting", id, remoteIp, SOCKET_READ_TIMEOUT_MS);
         } catch (EOFException | SocketException e) {
             LOG.debug("Session {} ({}) closed connection: {}", id, remoteIp, e.getMessage());
         } catch (IOException e) {
@@ -228,6 +247,10 @@ public final class GameSession implements AutoCloseable {
         byte cmd = msg.command();
         byte[] data = msg.getData();
         int size = data.length;
+
+        if (!encrypted && size >= 256) {
+            throw new IOException("Unencrypted frame payload size must be < 256 (Session_ME.cs limit), got: " + size);
+        }
 
         if (encrypted) {
             out.writeByte(key.writeKey(cmd));

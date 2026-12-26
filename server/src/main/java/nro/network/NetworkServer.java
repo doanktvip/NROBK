@@ -58,7 +58,11 @@ public final class NetworkServer implements AutoCloseable {
         acceptThread = Thread.ofVirtual()
                 .name("network-acceptor-" + port)
                 .start(this::acceptLoop);
-        LOG.info("NetworkServer listening on {}:{}", bindHost.isEmpty() ? "0.0.0.0" : bindHost, port);
+        LOG.info("NetworkServer listening on {}:{}", bindHost.isEmpty() ? "0.0.0.0" : bindHost, boundPort());
+    }
+
+    public int boundPort() {
+        return serverSocket != null ? serverSocket.getLocalPort() : -1;
     }
 
     public boolean isRunning() {

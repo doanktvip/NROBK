@@ -19,6 +19,7 @@ public record ServerConfig(
         int serverId,
         String serverName,
         String serverIp,
+        String bindHost,
         int serverPort,
         int waitLoginSeconds,
         int maxPerIp,
@@ -62,6 +63,8 @@ public record ServerConfig(
         int serverId = requirePositiveInt(props, "server.sv");
         String serverName = requireNonBlank(props, "server.name");
         String serverIp = requireNonBlank(props, "server.ip");
+        String rawBindHost = props.getProperty("server.bindhost", "0.0.0.0").trim();
+        String bindHost = rawBindHost.isEmpty() ? "0.0.0.0" : rawBindHost;
         int serverPort = requirePort(props, "server.port");
         int maxPerIp = requirePositiveInt(props, "server.maxperip");
         int maxPlayer = requirePositiveInt(props, "server.maxplayer");
@@ -88,6 +91,7 @@ public record ServerConfig(
                 serverId,
                 serverName,
                 serverIp,
+                bindHost,
                 serverPort,
                 parsePositiveInt(props, "server.waitlogin", 3),
                 maxPerIp,
