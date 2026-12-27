@@ -9,6 +9,7 @@ import nro.network.Message;
 import nro.domain.item.ItemService;
 import nro.domain.player.PlayerService;
 import nro.domain.item.InventoryService;
+import nro.domain.task.MainTaskService;
 import nro.utils.Logger;
 
 public class MagicTree {
@@ -162,6 +163,7 @@ public class MagicTree {
             }
             this.lastTimeHarvest = System.currentTimeMillis();
             InventoryService.gI().sendItemBags(player);
+            MainTaskService.gI().checkDoneTaskHarvestBean(this.player);
             Message msg;
             try {
                 msg = new Message(-34);

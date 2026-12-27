@@ -7,6 +7,7 @@ import nro.app.Client;
 import nro.domain.world.map.MapService;
 import nro.domain.world.npc.NpcService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.task.TaskService;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Logger;
@@ -260,6 +261,7 @@ public class FriendAndEnemyService {
             friend.leg = pl.getLeg();
             friend.bag = (byte) pl.getFlagBag();
             player.friends.add(friend);
+            MainTaskService.gI().checkDoneTaskAddFriend(player);
             Service.gI().sendThongBao(player, "Kết bạn thành công");
             Service.gI().chatPrivate(player, pl, player.name + " vừa mới kết bạn với " + pl.name);
         } else {

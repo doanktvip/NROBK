@@ -19,6 +19,7 @@ import nro.domain.skill.EffectSkillService;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import lombok.Getter;
 import lombok.Setter;
 import nro.domain.world.map.Zone;
@@ -113,6 +114,7 @@ public class The23rdMartialArtCongress {
                     boss.leaveMap();
                     toTheNextRound();
                     reward();
+                    MainTaskService.gI().checkDoneTaskWinTournament(player);
                 }
                 if (player.location.y > 264 && !(player.location.x > 150 && player.location.x < 630)) {
                     leave();

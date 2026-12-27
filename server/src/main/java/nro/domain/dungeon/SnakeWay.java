@@ -15,6 +15,7 @@ import nro.domain.player.Player;
 import nro.domain.item.ItemTimeService;
 import nro.domain.world.map.MapService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
 import java.util.ArrayList;
@@ -91,6 +92,17 @@ public class SnakeWay implements Runnable {
             if (!kickoutcdrd && (endCDRD || Util.canDoWithTime(lastTimeOpen, TIME_CON_DUONG_RAN_DOC - 60000))) {
                 kickoutcdrd = true;
                 timeKickOutCDRD = System.currentTimeMillis();
+                if (endCDRD) {
+                    for (Zone zone : zones) {
+                        List<Player> players = zone.getPlayers();
+                        for (int i = players.size() - 1; i >= 0; i--) {
+                            Player pl = players.get(i);
+                            if (pl != null) {
+                                MainTaskService.gI().checkDoneTaskClearDungeon(pl, "CON_DUONG_RAN_DOC", this.level);
+                            }
+                        }
+                    }
+                }
             }
             if (kickoutcdrd && Util.canDoWithTime(lastTimeUpdateMessage, 10000)) {
                 lastTimeUpdateMessage = System.currentTimeMillis();

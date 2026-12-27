@@ -23,6 +23,7 @@ import nro.domain.world.map.ItemMapService;
 import nro.domain.item.ItemTimeService;
 import nro.domain.world.map.MapService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.utils.Util;
 
 @Data
@@ -240,8 +241,12 @@ public class RedRibbonHQ implements Runnable {
                 winDT = true;
                 for (Zone zone : zones) {
                     List<Player> players = zone.getPlayers();
-                    for (Player pl : players) {
-                        Service.gI().sendThongBao(pl, "Mau đi tìm Độc Nhãn");
+                    for (int i = players.size() - 1; i >= 0; i--) {
+                        Player pl = players.get(i);
+                        if (pl != null) {
+                            Service.gI().sendThongBao(pl, "Mau đi tìm Độc Nhãn");
+                            MainTaskService.gI().checkDoneTaskClearDungeon(pl, "DOANH_TRAI", 0);
+                        }
                     }
                 }
             }

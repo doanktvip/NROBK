@@ -33,6 +33,7 @@ import nro.network.Message;
 import nro.app.Client;
 import nro.domain.skill.EffectSkillService;
 import nro.domain.world.map.MapService;
+import nro.domain.task.MainTaskService;
 import nro.domain.task.TaskService;
 import nro.domain.world.map.ChangeMapService;
 import nro.domain.combine.Combine;
@@ -1235,6 +1236,9 @@ public class Player implements Runnable {
     }
 
     protected void setDie(Player plAtt) {
+        if (this.isPl() && plAtt != null && plAtt.isPl() && plAtt.id != this.id) {
+            MainTaskService.gI().checkDoneTaskKillPlayer(plAtt);
+        }
         if (this.isPl()) {
             long vangtru = this.nPoint.power / 1000000;
             if (vangtru > 32000) {

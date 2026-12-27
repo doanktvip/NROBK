@@ -15,6 +15,7 @@ import nro.domain.skill.EffectSkillService;
 import nro.domain.item.ItemService;
 import nro.domain.world.map.MapService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.task.TaskService;
 import nro.utils.Logger;
 import nro.utils.SkillUtil;
@@ -871,6 +872,7 @@ public class NPoint {
             if ((this.dameg + point) <= getDameLimit()) {
                 if (doUseTiemNang(tiemNangUse)) {
                     dameg += point;
+                    MainTaskService.gI().checkDoneTaskReachDamage(this.player, this.dameg);
                 }
                 TaskService.gI().checkDoneTaskNangCS(player);
             } else {

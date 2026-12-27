@@ -13,6 +13,7 @@ import nro.domain.player.Player;
 import nro.app.Maintenance;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.task.TaskService;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
@@ -201,6 +202,7 @@ public final class WorldMartialArtsTournament implements Runnable {
                     WorldMartialArtsTournamentManager.gI().listWait.add(plWin.id);
                 }
                 plWin.martialArtsTournamentWins++;
+                MainTaskService.gI().checkDoneTaskWinTournament(plWin);
             }
             if (plWin != null && plWin.zone != null) {
                 plWin.thongBaoChangeMap = true;

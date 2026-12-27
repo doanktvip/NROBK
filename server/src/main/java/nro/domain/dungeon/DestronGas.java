@@ -12,6 +12,7 @@ import nro.domain.player.Player;
 import nro.domain.item.ItemTimeService;
 import nro.domain.world.map.MapService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
 
@@ -103,8 +104,14 @@ public class DestronGas implements Runnable {
                 timeKickOutKGHD = System.currentTimeMillis();
                 for (Zone zone : zones) {
                     List<Player> players = zone.getPlayers();
-                    for (Player pl : players) {
-                        Service.gI().sendThongBao(pl, "Nơi này sắp nổ tung mau chạy đi");
+                    for (int i = players.size() - 1; i >= 0; i--) {
+                        Player pl = players.get(i);
+                        if (pl != null) {
+                            Service.gI().sendThongBao(pl, "Nơi này sắp nổ tung mau chạy đi");
+                            if (hatchiyatchDead) {
+                                MainTaskService.gI().checkDoneTaskClearDungeon(pl, "KHI_GAS_HUY_DIET", this.level);
+                            }
+                        }
                     }
 
                 }

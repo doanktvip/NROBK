@@ -19,6 +19,7 @@ import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.skill.SkillService;
 import nro.domain.skill.Skill;
 import nro.domain.world.map.ChangeMapService;
@@ -286,6 +287,7 @@ public class Pocolo extends Boss {
     public void die(Player plKill) {
         if (plKill != null) {
             handleBossRewards(plKill);
+            MainTaskService.gI().checkDoneTaskClearDungeon(plKill, "SIEU_THAN_THUY", 0);
         }
         this.changeStatus(BossStatus.DIE);
     }

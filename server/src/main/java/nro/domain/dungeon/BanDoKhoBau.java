@@ -13,6 +13,7 @@ import nro.domain.player.Player;
 import nro.domain.item.ItemTimeService;
 import nro.domain.world.map.MapService;
 import nro.domain.common.Service;
+import nro.domain.task.MainTaskService;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
 import java.util.ArrayList;
@@ -104,6 +105,17 @@ public class BanDoKhoBau implements Runnable {
             if (!kickoutbdkb && (allCharactersDead || Util.canDoWithTime(lastTimeOpen, TIME_BAN_DO_KHO_BAU - 60000))) {
                 kickoutbdkb = true;
                 timeKickOutBDKB = System.currentTimeMillis();
+                if (allCharactersDead) {
+                    for (Zone zone : zones) {
+                        List<Player> players = zone.getPlayers();
+                        for (int i = players.size() - 1; i >= 0; i--) {
+                            Player pl = players.get(i);
+                            if (pl != null) {
+                                MainTaskService.gI().checkDoneTaskClearDungeon(pl, "BAN_DO_KHO_BAU", this.level);
+                            }
+                        }
+                    }
+                }
             }
 
             if (kickoutbdkb && Util.canDoWithTime(lastTimeSendNotify, 10000)) {
