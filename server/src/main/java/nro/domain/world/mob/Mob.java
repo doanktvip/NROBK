@@ -1120,7 +1120,7 @@ public class Mob {
             msg.writer().writeLong(this.point.gethp());
             msg.writer().writeLong(dameHit);
             msg.writer().writeBoolean(crit); // chí mạng
-            msg.writer().writeInt(-1);
+            msg.writer().writeByte(-1);
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (Exception e) {

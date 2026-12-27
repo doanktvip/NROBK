@@ -1,5 +1,7 @@
 package nro.app;
 
+import org.slf4j.LoggerFactory;
+
 import nro.domain.player.PlayerService;
 import nro.domain.player.IntrinsicService;
 import nro.db.repository.server.SuperRankRepository;
@@ -602,7 +604,12 @@ public class Controller implements IMessageHandler {
                         if (isMobMe) {
                             masterId = _msg.reader().readInt();
                         }
-//                        _msg.reader().readByte();
+                        int selSkillId = (player.playerSkill != null && player.playerSkill.skillSelect != null
+                                && player.playerSkill.skillSelect.template != null)
+                                ? player.playerSkill.skillSelect.template.id : -1;
+                        LoggerFactory.getLogger(Controller.class).info(
+                                "[COMBAT-DIAG] cmd=54 player={} mobId={} isMobMe={} skillSelect={}",
+                                player.name, mobId, isMobMe, selSkillId);
                         Service.gI().attackMob(player, mobId, isMobMe, masterId);
                     }
                     break;
@@ -610,8 +617,14 @@ public class Controller implements IMessageHandler {
                 case -4:
                     if (player != null) {
                         byte mobCount = _msg.reader().readByte();
+                        int selSkillId = (player.playerSkill != null && player.playerSkill.skillSelect != null
+                                && player.playerSkill.skillSelect.template != null)
+                                ? player.playerSkill.skillSelect.template.id : -1;
                         for (int i = 0; i < mobCount; i++) {
                             int mobId = _msg.reader().readByte();
+                            LoggerFactory.getLogger(Controller.class).info(
+                                    "[COMBAT-DIAG] cmd={} player={} mobId={} skillSelect={}",
+                                    _msg.command, player.name, mobId, selSkillId);
                             Service.gI().attackMob(player, mobId, false, -1);
                         }
                         while (_msg.reader().available() >= 4) {
@@ -798,13 +811,7 @@ public class Controller implements IMessageHandler {
                             sendThongBaoServer(player);
 
                             if (TaskService.gI().getIdTask(player) == ConstTask.TASK_0_0) {
-                                NpcService.gI().createTutorial(player, -1,
-                                        "Chào Mừng " + player.name + " Đến Với: " + ServerManager.NAME + "\n"
-                                        + "Nhiệm vụ đầu tiên của bạn là di chuyển\n"
-                                        + "Bạn hãy di chuyển nhân vật theo mũi tên chỉ hướng");
-                            } else {
-                                // -70 thông báo bigmessage
-                                //sendThongBaoServer(player);
+                                TaskService.gI().sendCurrentSubTaskTutorial(player);
                             }
 
                             if (player.inventory.itemsBody.get(10).isNotNullItem()) {
@@ -865,11 +872,10 @@ public class Controller implements IMessageHandler {
     }
 
     private void sendThongBaoServer(Player player) {
-        Service.gI().sendThongBaoFromAdmin(player, "X3 Kinh nghiệm đến hết ngày 11/5."
-                + "\nSự kiện Goku Day."
-                + "\nĐua TOP nhận quà cực khủng."
-                + "\nTích điềm đổi quà."
-                + "\nChi tiết xem tại diễn đàn, fanpage.");
+        if (Manager.WELCOME_NOTICE == null || Manager.WELCOME_NOTICE.isBlank()) {
+            return;
+        }
+        Service.gI().sendThongBaoFromAdmin(player, Manager.WELCOME_NOTICE);
     }
 
     public void createChar(MySession session, Message msg) {

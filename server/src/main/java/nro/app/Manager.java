@@ -95,6 +95,7 @@ public final class Manager {
     public static String ADMIN_API_HOST = "127.0.0.1";
     public static int ADMIN_API_PORT = 14446;
     public static String ADMIN_API_SECRET = "";
+    public static String WELCOME_NOTICE = "";
     public static MapTemplate[] MAP_TEMPLATES;
     public static final List<nro.domain.world.map.Map> MAPS = new ArrayList<>();
     private final ScheduledExecutorService mapUpdater = Executors.newSingleThreadScheduledExecutor();
@@ -478,6 +479,11 @@ public final class Manager {
         }
         if ((value = properties.get("server.waitlogin")) != null) {
             SECOND_WAIT_LOGIN = Byte.parseByte(String.valueOf(value));
+        }
+        if ((value = properties.get("server.welcome_notice")) != null) {
+            WELCOME_NOTICE = String.valueOf(value).replace("\\n", "\n").trim();
+        } else {
+            WELCOME_NOTICE = "";
         }
         if ((value = properties.get("admin.api.enabled")) != null) {
             ADMIN_API_ENABLED = Boolean.parseBoolean(String.valueOf(value).trim());

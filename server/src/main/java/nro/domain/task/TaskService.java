@@ -619,18 +619,37 @@ public class TaskService {
         }
     }
 
+    public void sendCurrentSubTaskTutorial(Player player) {
+        if (player == null || player.playerTask == null || player.playerTask.taskMain == null
+                || player.playerTask.taskMain.subTasks == null) {
+            return;
+        }
+        int idx = player.playerTask.taskMain.index;
+        if (idx < 0 || idx >= player.playerTask.taskMain.subTasks.size()) {
+            return;
+        }
+        SubTaskMain current = player.playerTask.taskMain.subTasks.get(idx);
+        if (current == null || current.notify == null || current.notify.isBlank()) {
+            return;
+        }
+        String text = current.notify.trim();
+        if (text.startsWith("#")) {
+            text = text.substring(1).trim();
+        }
+        if (text.isEmpty()) {
+            return;
+        }
+        NpcService.gI().createTutorial(player, -1, transformName(player, text));
+    }
+
     //xong nhiệm vụ nào đó
     private boolean doneTask(Player player, int idTaskCustom) {
         if (TaskService.gI().isCurrentTask(player, idTaskCustom)) {
             this.addDoneSubTask(player, 1);
             switch (idTaskCustom) {
                 case ConstTask.TASK_0_0:
-                    NpcService.gI().createTutorial(player, -1, transformName(player, "Làm tốt lắm..\n"
-                            + "Bây giờ bạn hãy vào nhà ông %2 bên phải để nhận nhiệm vụ mới nhé"));
-                    break;
                 case ConstTask.TASK_0_1:
-                    NpcService.gI().createTutorial(player, -1, transformName(player, "Ông %2 đang đứng đợi kìa\n"
-                            + "Hãy nhấn 2 lần vào để nói chuyện"));
+                    sendCurrentSubTaskTutorial(player);
                     break;
                 case ConstTask.TASK_0_2:
                     npcSay(player, ConstTask.NPC_NHA,
@@ -776,7 +795,7 @@ public class TaskService {
                     break;
                 case ConstTask.TASK_9_1:
                     npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Chào cậu bé, cháu có phải cháu nội ông %2 phải không?\n"
+                            "Chào cậu bé, cháu có phải cháu nội %2 phải không?\n"
                             + "Ta cũng đã gặp cháu 1 lần hồi cháu còn bé xíu à\n"
                             + "Bây giờ cháu muốn ta nhận cháu làm đệ tử à? Ta cũng không biết thực lực của cháu hiện tại như nào nữa\n"
                             + "Cháu bé hãy đi đánh mấy con %12 ở quanh đây thể hiện tài năng và ta sẽ coi như đó là học phí nhé");
@@ -805,7 +824,7 @@ public class TaskService {
                 case ConstTask.TASK_11_3:
                     npcSay(player, ConstTask.NPC_QUY_LAO,
                             "Giờ đây xã giao của con đã tiến bộ hơn rất nhiều rồi\n"
-                            + "Bây giờ con hãy về nhà xin ông %2 rằng con sẽ vào bang hội nhé\n"
+                            + "Bây giờ con hãy về nhà xin %2 rằng con sẽ vào bang hội nhé\n"
                             + "Ta sợ lão ấy không đồng ý lại quay sang trách móc cái thân già này..\n"
                             + "Đi đi con, nói khéo lão ấy nhé.");
                     break;

@@ -11,6 +11,7 @@ server.waitlogin=3
 server.maxperip=5
 server.maxplayer=1000
 server.expserver=3
+# server.welcome_notice=Chao mung den voi Ngoc Rong Ba Khi!\nChuc ban choi game vui ve.
 
 #DATABASE COMMON (template, account, giftcode...)
 db.common.driver=com.mysql.cj.jdbc.Driver

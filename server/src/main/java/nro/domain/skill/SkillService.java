@@ -83,24 +83,38 @@ public class SkillService {
             }
         }
         if (player.effectSkill != null && player.effectSkill.isHaveEffectSkill()) {
+            if (player.isPl()) {
+                LoggerFactory.getLogger(SkillService.class).info("[COMBAT-DIAG] useSkill blocked: player={} reason=isHaveEffectSkill", player.name);
+            }
             return false;
         }
         if (player.playerSkill == null
                 || player.playerSkill.skillSelect == null
                 || player.playerSkill.skillSelect.template == null) {
+            if (player.isPl()) {
+                LoggerFactory.getLogger(SkillService.class).info("[COMBAT-DIAG] useSkill blocked: player={} reason=skillSelect_null", player.name);
+            }
             return false;
         }
         if (player.playerSkill.skillSelect.template.type == 2 && canUseSkillWithMana(player) && canUseSkillWithCooldown(player)) {
             useSkillBuffToPlayer(player, plTarget);
             return true;
         }
-        if ((player.effectSkill != null && player.effectSkill.isHaveEffectSkill()
+        boolean blockedEffect = player.effectSkill != null && player.effectSkill.isHaveEffectSkill()
                 && (player.playerSkill.skillSelect.template.id != Skill.TU_SAT
                 && player.playerSkill.skillSelect.template.id != Skill.QUA_CAU_KENH_KHI
-                && player.playerSkill.skillSelect.template.id != Skill.MAKANKOSAPPO))
-                || (plTarget != null && !canAttackPlayer(player, plTarget))
-                || (mobTarget != null && mobTarget.isDie())
-                || !canUseSkillWithMana(player) || !canUseSkillWithCooldown(player)) {
+                && player.playerSkill.skillSelect.template.id != Skill.MAKANKOSAPPO);
+        boolean blockedTargetPlayer = plTarget != null && !canAttackPlayer(player, plTarget);
+        boolean blockedMobDie = mobTarget != null && mobTarget.isDie();
+        boolean blockedMana = !canUseSkillWithMana(player);
+        boolean blockedCooldown = !canUseSkillWithCooldown(player);
+        if (blockedEffect || blockedTargetPlayer || blockedMobDie || blockedMana || blockedCooldown) {
+            if (player.isPl()) {
+                LoggerFactory.getLogger(SkillService.class).info(
+                        "[COMBAT-DIAG] useSkill blocked: player={} skill={} effect={} targetPl={} mobDie={} noMana={} cooldown={}",
+                        player.name, player.playerSkill.skillSelect.template.id,
+                        blockedEffect, blockedTargetPlayer, blockedMobDie, blockedMana, blockedCooldown);
+            }
             return false;
         }
         if (player.effectSkill != null && player.effectSkill.isHaveEffectSkill() && player.effectSkill.useTroi) {
@@ -394,6 +408,11 @@ public class SkillService {
                         }
                     }
                 } else {
+                    if (player.isPl()) {
+                        LoggerFactory.getLogger(SkillService.class).info(
+                                "[COMBAT-DIAG] useSkillAttack blocked: player={} reason=stamina<=0 (stamina={})",
+                                player.name, player.nPoint.stamina);
+                    }
                     Service.gI().sendThongBao(player, "Thể lực đã cạn kiệt, hãy nghỉ ngơi để lấy lại sức");
                     return;
                 }
