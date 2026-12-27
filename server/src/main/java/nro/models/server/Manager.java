@@ -85,9 +85,11 @@ public final class Manager {
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
     private static final ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
     public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = new ArrayList<>();
+    public static final Map<Integer, ItemOptionTemplate> ITEM_OPTION_TEMPLATE_MAP = new HashMap<>();
     public static final List<ArrHead2Frames> ARR_HEAD_2_FRAMES = new ArrayList<>();
     public static final Map<String, Byte> IMAGES_BY_NAME = new HashMap<>();
     public static final List<ItemTemplate> ITEM_TEMPLATES = new ArrayList<>();
+    public static final Map<Integer, ItemTemplate> ITEM_TEMPLATE_MAP = new HashMap<>();
     public static final List<MobTemplate> MOB_TEMPLATES = new ArrayList<>();
     public static final List<NpcTemplate> NPC_TEMPLATES = new ArrayList<>();
     public static final List<TaskMain> TASKS = new ArrayList<>();
@@ -679,14 +681,27 @@ public final class Manager {
             }
             Logger.success(Logger.PURPLE + "Successfully loaded achievement (" + ACHIEVEMENT_TEMPLATE.size() + ")\n");
 
-            // 14. Load item_template + item_template_option (nrobakhi_common)
-            Map<Short, ItemTemplate> itemTemplateMap = new HashMap<>();
+            // 14. Load item_option_template FIRST (nrobakhi_common, ORDER BY id ASC) before any ItemOption is constructed
+            try (PreparedStatement ps = commonCon.prepareStatement("SELECT id, name, type FROM item_option_template ORDER BY id ASC");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ItemOptionTemplate optionTemp = new ItemOptionTemplate();
+                    optionTemp.id = rs.getInt("id");
+                    optionTemp.name = rs.getString("name");
+                    optionTemp.type = rs.getInt("type");
+                    ITEM_OPTION_TEMPLATES.add(optionTemp);
+                    ITEM_OPTION_TEMPLATE_MAP.put(optionTemp.id, optionTemp);
+                }
+            }
+            Logger.success(Logger.PURPLE + "Successfully loaded item option template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
+
+            // 15. Load item_template + item_template_option (nrobakhi_common, ORDER BY id ASC)
             int batchSize = 750;
             int offset = 0;
             while (true) {
                 try (PreparedStatement ps = commonCon.prepareStatement(
                         "SELECT id, type, gender, name, description, level, icon_id, part, is_up_to_up, head, body, leg "
-                                + "FROM item_template ORDER BY id LIMIT ? OFFSET ?")) {
+                                + "FROM item_template ORDER BY id ASC LIMIT ? OFFSET ?")) {
                     ps.setInt(1, batchSize);
                     ps.setInt(2, offset);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -711,7 +726,7 @@ public final class Manager {
                             itemTemp.body = rs.getInt("body");
                             itemTemp.leg = rs.getInt("leg");
                             ITEM_TEMPLATES.add(itemTemp);
-                            itemTemplateMap.put(itemTemp.id, itemTemp);
+                            ITEM_TEMPLATE_MAP.put((int) itemTemp.id, itemTemp);
                         } while (rs.next());
                     }
                 }
@@ -720,26 +735,15 @@ public final class Manager {
             try (PreparedStatement ps = commonCon.prepareStatement("SELECT item_id, option_id, param FROM item_template_option");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    ItemTemplate itemTemp = itemTemplateMap.get(rs.getShort("item_id"));
-                    if (itemTemp != null) {
-                        itemTemp.itemOptions.add(new ItemOption(rs.getInt("option_id"), rs.getInt("param")));
+                    int itemId = rs.getShort("item_id");
+                    int optionId = rs.getInt("option_id");
+                    ItemTemplate itemTemp = ITEM_TEMPLATE_MAP.get(itemId);
+                    if (itemTemp != null && ITEM_OPTION_TEMPLATE_MAP.containsKey(optionId)) {
+                        itemTemp.itemOptions.add(new ItemOption(optionId, rs.getInt("param")));
                     }
                 }
             }
             Logger.success(Logger.RED + "Successfully loaded item template (" + ITEM_TEMPLATES.size() + " items)\n");
-
-            // 15. Load item_option_template (nrobakhi_common)
-            try (PreparedStatement ps = commonCon.prepareStatement("SELECT id, name, type FROM item_option_template ORDER BY id");
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    ItemOptionTemplate optionTemp = new ItemOptionTemplate();
-                    optionTemp.id = rs.getInt("id");
-                    optionTemp.name = rs.getString("name");
-                    optionTemp.type = rs.getInt("type");
-                    ITEM_OPTION_TEMPLATES.add(optionTemp);
-                }
-            }
-            Logger.success(Logger.PURPLE + "Successfully loaded item option template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
 
             // 16. Load shop / tab_shop / item_shop (nrobakhi_common)
             SHOPS = ShopDAO.getShops(commonCon);

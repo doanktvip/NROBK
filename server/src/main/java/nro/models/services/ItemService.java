@@ -14,6 +14,8 @@ import nro.models.item.Item.ItemOption;
 import java.util.*;
 import java.util.stream.Collectors;
 import nro.models.map.Zone;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -22,6 +24,7 @@ import nro.models.map.Zone;
  */
 public class ItemService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ItemService.class);
     private static ItemService i;
 
     public static ItemService gI() {
@@ -354,11 +357,19 @@ public class ItemService {
     }
 
     public ItemOptionTemplate getItemOptionTemplate(int id) {
-        return Manager.ITEM_OPTION_TEMPLATES.get(id);
+        ItemOptionTemplate opt = Manager.ITEM_OPTION_TEMPLATE_MAP.get(id);
+        if (opt == null) {
+            LOG.warn("Missing ItemOptionTemplate for id={}", id);
+        }
+        return opt;
     }
 
     public Template.ItemTemplate getTemplate(int id) {
-        return Manager.ITEM_TEMPLATES.get(id);
+        Template.ItemTemplate tpl = Manager.ITEM_TEMPLATE_MAP.get(id);
+        if (tpl == null) {
+            LOG.warn("Missing ItemTemplate for id={}", id);
+        }
+        return tpl;
     }
 
     public int getPercentTrainArmor(Item item) {
