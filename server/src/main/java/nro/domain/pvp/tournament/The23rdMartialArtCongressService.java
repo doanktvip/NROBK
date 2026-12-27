@@ -1,4 +1,6 @@
 package nro.domain.pvp.tournament;
+
+import nro.app.GameScheduler;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
 import nro.network.Message;
@@ -43,13 +45,7 @@ public class The23rdMartialArtCongressService {
     }
 
     public static void setTimeout(Runnable runnable, int delay) {
-        new Thread(() -> {
-            try {
-                Thread.sleep(delay);
-                runnable.run();
-            } catch (Exception e) {
-            }
-        }).start();
+        GameScheduler.schedule("dhvt23-timeout", runnable, delay);
     }
 
     public void sendTypePK(Player player, Player boss) {

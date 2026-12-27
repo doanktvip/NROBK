@@ -2,6 +2,8 @@ package nro.domain.skill;
 
 
 
+
+import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.AchievementService;
@@ -740,8 +742,8 @@ public class SkillService {
                     }
                     if (player.isBoss || player.isPet) {
                         try {
-                            Thread.sleep(1500);
-                        } catch (InterruptedException e) {
+                            Functions.sleep(1500);
+                        } catch (Exception e) {
                         }
                     }
                     //nổ

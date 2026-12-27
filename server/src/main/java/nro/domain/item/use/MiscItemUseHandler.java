@@ -1,6 +1,8 @@
 package nro.domain.item.use;
 
 
+
+import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -158,7 +160,7 @@ public class MiscItemUseHandler {
                         }
 
                         try {
-                            Thread.sleep(5000);
+                            Functions.sleep(5000);
                         } catch (Exception e) {
                             LoggerFactory.getLogger(MiscItemUseHandler.class).error("Unhandled exception", e);
                         }

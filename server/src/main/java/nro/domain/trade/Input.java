@@ -1,6 +1,8 @@
 package nro.domain.trade;
 
 
+
+import nro.app.GameScheduler;
 import nro.domain.event.minigame.MiniGame;
 import nro.domain.clan.Clan;
 import nro.domain.clan.ClanMember;
@@ -108,21 +110,21 @@ public class Input {
                     int idTraoDoi = Integer.parseInt(text[2]);
                     int slot_TraoDoi = Integer.parseInt(text[3]);
                     BotGiaoDich bs = new BotGiaoDich(idBan, idTraoDoi, slot_TraoDoi);
-                    new Thread(() -> {
+                    GameScheduler.runVirtual("input-bot", () -> {
                         NewBot.gI().runBot(1, bs, slot);
-                    }).start();
+                    });
                 }
                 case BOTBOSS -> {
                     int slot = Integer.parseInt(text[0]);
-                    new Thread(() -> {
+                    GameScheduler.runVirtual("input-bot", () -> {
                         NewBot.gI().runBot(2, null, slot);
-                    }).start();
+                    });
                 }
                 case BOTQUAI -> {
                     int slot = Integer.parseInt(text[0]);
-                    new Thread(() -> {
+                    GameScheduler.runVirtual("input-bot", () -> {
                         NewBot.gI().runBot(0, null, slot);
-                    }).start();
+                    });
                 }
                 case BOTATTACKPLAYER -> {
                     try {
@@ -131,12 +133,12 @@ public class Input {
                             Bot bot = BotManager.gI().bot.get(slot);
                             if (bot instanceof BotAttackplayer) {
                                 // Nếu muốn chạy trong thread riêng (không bắt buộc)
-                                new Thread(() -> {
+                                GameScheduler.runVirtual("input-bot", () -> {
                                     try {
                                         //    ((BotAttackplayer) bot).targetPlayer
                                     } catch (Exception e) {
                                     }
-                                }).start();
+                                });
                             }
                         }
                     } catch (NumberFormatException e) {

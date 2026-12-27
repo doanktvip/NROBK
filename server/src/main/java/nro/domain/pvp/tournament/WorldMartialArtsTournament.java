@@ -1,6 +1,8 @@
 package nro.domain.pvp.tournament;
 
 
+
+import nro.app.GameScheduler;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.consts.ConstPlayer;
@@ -45,7 +47,7 @@ public final class WorldMartialArtsTournament implements Runnable {
         ChangeMapService.gI().changeMap(player_2, zone, 443, 262);
         npc = zone.getNpc();
         Service.gI().setPos(npc, npc.location.x, 312);
-        new Thread(this).start();
+        GameScheduler.runVirtual("wmat-match", this);
     }
 
     @Override

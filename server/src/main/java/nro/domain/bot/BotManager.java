@@ -1,6 +1,8 @@
 package nro.domain.bot;
 
 
+
+import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +35,7 @@ public class BotManager implements Runnable {
 
                 long timeLeft = 150 - (System.currentTimeMillis() - st);
                 if (timeLeft > 0) {
-                    Thread.sleep(timeLeft);
+                    Functions.sleep(timeLeft);
                 }
             } catch (Exception e) {
                 LoggerFactory.getLogger(BotManager.class).error("Unhandled exception", e);

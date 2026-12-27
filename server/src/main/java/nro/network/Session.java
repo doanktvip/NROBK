@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import nro.network.contract.IKeySessionHandler;
 import nro.network.contract.IMessageHandler;
 import nro.network.contract.IMessageSendCollect;
@@ -20,7 +21,8 @@ public class Session implements ISession {
     private final String ip;
     private byte[] KEYS = "NRO".getBytes();
     private boolean sentKey;
-    private boolean connected;
+    private volatile boolean connected;
+    private final AtomicBoolean disconnected = new AtomicBoolean(false);
 
     private Sender sender;
     private Collector collector;
@@ -34,6 +36,14 @@ public class Session implements ISession {
             throw new Exception("Instance has not been initialized!");
         }
         return instance;
+    }
+
+    protected Session() {
+        this.socket = null;
+        this.ip = "127.0.0.1";
+        this.connected = true;
+        this.tSender = null;
+        this.tCollector = null;
     }
 
     public Session(Socket socket) {
@@ -151,10 +161,29 @@ public class Session implements ISession {
         return this.isConnected() ? this.sender.getNumMessages() : -1;
     }
 
+    public boolean isDisconnected() {
+        return this.disconnected.get();
+    }
+
+    /**
+     * Hook invoked at most once when {@link #disconnect()} transitions from connected to disconnected.
+     */
+    protected void onDisconnect() {
+    }
+
     @Override
     public void disconnect() {
+        if (!this.disconnected.compareAndSet(false, true)) {
+            return;
+        }
         this.connected = false;
         this.sentKey = false;
+
+        try {
+            onDisconnect();
+        } catch (Exception ignored) {
+            // Subclass cleanup errors must not prevent socket close/dispose
+        }
 
         if (this.sender != null) {
             this.sender.close();
@@ -163,9 +192,11 @@ public class Session implements ISession {
             this.collector.close();
         }
 
-        try {
-            this.socket.close();
-        } catch (IOException ignored) {
+        if (this.socket != null) {
+            try {
+                this.socket.close();
+            } catch (IOException ignored) {
+            }
         }
 
         this.dispose();
@@ -180,10 +211,10 @@ public class Session implements ISession {
             this.collector.dispose();
         }
 
-        if (this.tSender.isAlive()) {
+        if (this.tSender != null && this.tSender.isAlive()) {
             this.tSender.interrupt();
         }
-        if (this.tCollector.isAlive()) {
+        if (this.tCollector != null && this.tCollector.isAlive()) {
             this.tCollector.interrupt();
         }
 

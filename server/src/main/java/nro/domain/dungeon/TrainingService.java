@@ -1,5 +1,7 @@
 package nro.domain.dungeon;
 
+
+import nro.utils.Functions;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.boss.training.Karin;
@@ -158,7 +160,7 @@ public class TrainingService {
                     Executors.newSingleThreadExecutor().submit(() -> {
                         try {
                             player.inventory.subGem(1);
-                            Thread.sleep(1000);
+                            Functions.sleep(1000);
                             if (player.zone == null) {
                                 return;
                             }
@@ -170,7 +172,7 @@ public class TrainingService {
                             player.thongBaoTapTuDong = "Bạn tăng được " + Util.numberToMoney(tnsm) + " sức mạnh trong thời gian " + (time / 60) + " phút tập luyện Offline, -1 ngọc (phí đăng ký tập tự động)";
                             ChangeMapService.gI().changeMapBySpaceShip(player, player.mapIdDangTapTuDong, 0, Util.nextInt(200, 400));
                             Service.gI().sendMoney(player);
-                        } catch (InterruptedException e) {
+                        } catch (Exception e) {
                         }
                     }, "Luyện Tập");
                 } else {

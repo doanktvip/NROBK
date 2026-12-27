@@ -1,6 +1,8 @@
 package nro.domain.event.minigame;
 
 
+
+import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,9 +68,7 @@ public class ConSoMayManGold implements Runnable {
                         inBettingPhase = true;
                     }
                 }
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                break;
+                Functions.sleep(1000);
             } catch (Exception e) {
                 LoggerFactory.getLogger(ConSoMayManGold.class).error("Unhandled exception", e);
             }

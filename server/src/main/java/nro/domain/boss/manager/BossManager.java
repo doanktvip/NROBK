@@ -444,7 +444,7 @@ public class BossManager implements Runnable {
                 for (Boss boss : this.bosses) {
                     boss.update();
                 }
-                Thread.sleep(1500 - (System.currentTimeMillis() - st));
+                Functions.sleep(1500 - (System.currentTimeMillis() - st));
             } catch (Exception ignored) {
             }
         }

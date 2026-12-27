@@ -1,6 +1,8 @@
 package nro.domain.event;
 
 
+
+import nro.utils.Functions;
 import nro.domain.common.Service;
 import java.awt.SystemColor;
 import nro.domain.player.Player;
@@ -117,7 +119,7 @@ public class ChatGlobalService implements Runnable {
                         chatGlobal(chat);
                     }
                 }
-                Thread.sleep(1000);
+                Functions.sleep(1000);
             } catch (Exception e) {
                 Logger.logException(ChatGlobalService.class, e);
             }

@@ -82,13 +82,13 @@ public class ServerManager {
         try {
             timeStart = TimeUtil.getTimeNow("dd/MM/yyyy HH:mm:ss");
             //ShopTab.loadItem();
-            new Thread(() -> {
+            GameScheduler.runVirtual("ServerMain", () -> {
                 try {
                     ServerManager.gI().run();
                 } catch (Exception e) {
                     Logger.logException(ServerManager.class, e);
                 }
-            }, "ServerMain").start();
+            });
 
             activeCommandLine();
         } catch (Exception e) {

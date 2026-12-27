@@ -1,6 +1,10 @@
 package nro.domain.event.shenron;
 
 
+
+
+import nro.utils.Functions;
+import nro.app.GameScheduler;
 import org.slf4j.LoggerFactory;
 import nro.network.Message;
 import nro.consts.ConstNpc;
@@ -34,7 +38,7 @@ public class SummonDragonNamek {
     private Zone mapShenronAppear;
     private int menuShenron;
     private byte select;
-    private final Thread update;
+    private final Runnable update;
     private boolean active;
     public boolean isPlayerDisconnect;
     private long lastTimeShenronWait;
@@ -48,7 +52,7 @@ public class SummonDragonNamek {
     }
 
     private SummonDragonNamek() {
-        this.update = new Thread(() -> {
+        this.update = () -> {
             while (active) {
                 try {
                     if (isShenronAppear) {
@@ -68,19 +72,19 @@ public class SummonDragonNamek {
                             shenronLeave(playerSummonShenron, TIME_UP);
                         }
                     }
-                    Thread.sleep(1000);
+                    Functions.sleep(1000);
                 } catch (Exception e) {
                     LoggerFactory.getLogger(SummonDragonNamek.class).error("Unhandled exception", e);
                 }
             }
-        });
+        };
         this.active();
     }
 
     private void active() {
         if (!active) {
             active = true;
-            this.update.start();
+            GameScheduler.runVirtual("summon-dragon-namek", this.update);
         }
     }
 

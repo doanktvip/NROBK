@@ -8,6 +8,7 @@ import java.sql.Timestamp;
 import nro.db.LocalManager;
 import nro.db.pool.CommonDataSource;
 import nro.utils.Logger;
+import nro.utils.PasswordUtil;
 
 /**
  * Repository for {@code nrobakhi_common.account}.
@@ -17,6 +18,9 @@ public final class AccountRepository {
     private static final String SELECT_ACCOUNT_BY_USERNAME =
             "SELECT id, username, password, is_admin, ban, active, cash, vnd, danap, last_time_login, last_time_logout "
             + "FROM account WHERE username = ? LIMIT 1";
+
+    private static final String SELECT_PASSWORD_BY_ID =
+            "SELECT password FROM account WHERE id = ? LIMIT 1";
 
     private static final String UPDATE_LOGOUT =
             "UPDATE account SET last_time_logout = ?, server_login = 0 WHERE id = ?";
@@ -64,6 +68,25 @@ public final class AccountRepository {
                         rs.getInt("danap")
                 );
             }
+        }
+    }
+
+    public static boolean verifyPassword(int accountId, String rawPassword) {
+        if (accountId <= 0 || rawPassword == null) {
+            return false;
+        }
+        try (Connection con = CommonDataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(SELECT_PASSWORD_BY_ID)) {
+            ps.setInt(1, accountId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+                return PasswordUtil.verifyPassword(rawPassword, rs.getString("password"));
+            }
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Error verifying account password");
+            return false;
         }
     }
 

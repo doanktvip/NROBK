@@ -1,4 +1,6 @@
 package nro.domain.pvp;
+
+import nro.utils.Functions;
 import java.util.concurrent.Executors;
 import nro.domain.player.Enemy;
 import nro.domain.player.Player;
@@ -24,8 +26,8 @@ public class TraThu extends PVP {
         Service.gI().chat(p1, "Mày tới số rồi con ạ!");
         Executors.newSingleThreadExecutor().submit(() -> {
             try {
-                Thread.sleep(3000);
-            } catch (InterruptedException e) {
+                Functions.sleep(3000);
+            } catch (Exception e) {
             }
             super.start();
         });

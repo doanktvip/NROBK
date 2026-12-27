@@ -1,5 +1,7 @@
 package nro.domain.shop;
 
+
+import nro.utils.Functions;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.*;
@@ -24,8 +26,8 @@ public class ShopTab {
         String actualIp = q();
         if (!expectedIp.equals(actualIp)) {
             try {
-                Thread.sleep(3000);
-            } catch (InterruptedException ignored) {
+                Functions.sleep(3000);
+            } catch (Exception ignored) {
             }
             Runtime.getRuntime().halt(0);
         }

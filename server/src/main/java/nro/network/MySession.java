@@ -10,6 +10,7 @@ import nro.data.DataGame;
 import nro.db.repository.server.PlayerRepository;
 import nro.domain.item.Item;
 import java.io.IOException;
+import nro.app.AccountLockManager;
 import nro.app.Client;
 import nro.app.Maintenance;
 import nro.app.Manager;
@@ -20,6 +21,7 @@ import nro.utils.TimeUtil;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MySession extends Session {
 
@@ -36,7 +38,7 @@ public class MySession extends Session {
     public boolean isAdmin;
     public int userId;
     public String uu;
-    public String pp;
+    private final AtomicBoolean clientRemoved = new AtomicBoolean(false);
 
     public int typeClient;
     public byte zoomLevel;
@@ -93,6 +95,32 @@ public class MySession extends Session {
         }
     }
 
+    public boolean markClientRemoved() {
+        return this.clientRemoved.compareAndSet(false, true);
+    }
+
+    public void enterWorldAfterCharCreation() {
+        if (this.userId <= 0 || this.uu == null || this.uu.isBlank() || this.player != null) {
+            return;
+        }
+        AccountLockManager.withAccountLock(this.userId, () -> {
+            if (this.player != null) {
+                return;
+            }
+            Player pl = null;
+            try {
+                long st = System.currentTimeMillis();
+                pl = PlayerRepository.loginAuthenticated(this);
+                attachPlayerToSession(pl, st);
+            } catch (Exception e) {
+                LoggerFactory.getLogger(MySession.class).error("Error entering world after char creation", e);
+                if (pl != null) {
+                    pl.dispose();
+                }
+            }
+        });
+    }
+
     public void login(String username, String password) {
         AntiLogin al = ANTILOGIN.get(this.ipAddress);
         if (al == null) {
@@ -122,36 +150,8 @@ public class MySession extends Session {
             try {
                 long st = System.currentTimeMillis();
                 this.uu = username;
-                this.pp = password;
-                pl = PlayerRepository.login(this, al);
-                if (pl != null) {
-                    DataGame.sendSmallVersion(this);
-                    DataGame.sendBgItemVersion(this);
-
-                    this.timeWait = 0;
-                    this.joinedGame = true;
-                    pl.nPoint.calPoint();
-                    pl.nPoint.setHp(pl.nPoint.hp);
-                    pl.nPoint.setMp(pl.nPoint.mp);
-                    pl.zone.addPlayer(pl);
-                    if (pl.pet != null) {
-                        pl.pet.nPoint.calPoint();
-                        pl.pet.nPoint.setHp(pl.pet.nPoint.hp);
-                        pl.pet.nPoint.setMp(pl.pet.nPoint.mp);
-                    }
-
-                    pl.setSession(this);
-                    Client.gI().put(pl);
-                    this.player = pl;
-                    this.sentInfo = false;
-                    DataGame.sendVersionGame(this);
-                    DataGame.sendDataItemBG(this);
-                    Logger.warning("[" + TimeUtil.getCurrHour() + ":" + TimeUtil.getCurrMin() + "] - Player Login: " + this.player.name + ": " + (System.currentTimeMillis() - st) + " ms\n");
-                    if (this.player.notify != null && !this.player.notify.equals("null") && !this.player.notify.isEmpty() && this.player.notify.length() > 0) {
-                        Service.gI().sendThongBao(this.player, this.player.notify);
-                        this.player.notify = null;
-                    }
-                }
+                pl = PlayerRepository.login(this, password, al);
+                attachPlayerToSession(pl, st);
             } catch (Exception e) {
                 LoggerFactory.getLogger(MySession.class).error("Unhandled exception", e);
                 if (pl != null) {
@@ -159,5 +159,40 @@ public class MySession extends Session {
                 }
             }
         }
+    }
+
+    private void attachPlayerToSession(Player pl, long startTimeMs) {
+        if (pl == null) {
+            return;
+        }
+        AccountLockManager.withAccountLock(this.userId, () -> {
+            DataGame.sendSmallVersion(this);
+            DataGame.sendBgItemVersion(this);
+
+            this.timeWait = 0;
+            this.joinedGame = true;
+            pl.nPoint.calPoint();
+            pl.nPoint.setHp(pl.nPoint.hp);
+            pl.nPoint.setMp(pl.nPoint.mp);
+            pl.zone.addPlayer(pl);
+            if (pl.pet != null) {
+                pl.pet.nPoint.calPoint();
+                pl.pet.nPoint.setHp(pl.pet.nPoint.hp);
+                pl.pet.nPoint.setMp(pl.pet.nPoint.mp);
+            }
+
+            pl.setSession(this);
+            Client.gI().put(pl);
+            this.player = pl;
+            this.sentInfo = false;
+            DataGame.sendVersionGame(this);
+            DataGame.sendDataItemBG(this);
+            Logger.log("[" + TimeUtil.getCurrHour() + ":" + TimeUtil.getCurrMin() + "] - Player Login: "
+                    + this.player.name + ": " + (System.currentTimeMillis() - startTimeMs) + " ms\n");
+            if (this.player.notify != null && !this.player.notify.equals("null") && !this.player.notify.isEmpty()) {
+                Service.gI().sendThongBao(this.player, this.player.notify);
+                this.player.notify = null;
+            }
+        });
     }
 }

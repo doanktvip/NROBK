@@ -1,6 +1,8 @@
 package nro.domain.player;
 
 
+
+import nro.app.GameScheduler;
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
@@ -99,12 +101,8 @@ public class Pet extends Player {
             return;
         }
         goingHome = true;
-        new Thread(() -> {
-            try {
-                Pet.this.status = Pet.ATTACK;
-                Thread.sleep(2000);
-            } catch (Exception e) {
-            }
+        Pet.this.status = Pet.ATTACK;
+        GameScheduler.schedule("pet-go-home", () -> {
             if (master != null) {
                 try {
                     ChangeMapService.gI().goToMap(this, MapService.gI().getMapCanJoin(this, master.gender + 21, -1));
@@ -114,7 +112,7 @@ public class Pet extends Player {
                 Pet.this.status = Pet.GOHOME;
                 goingHome = false;
             }
-        }).start();
+        }, 2000);
     }
 
     private String getTextStatus(byte status) {

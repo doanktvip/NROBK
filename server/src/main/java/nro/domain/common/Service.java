@@ -622,10 +622,9 @@ public class Service {
     }
 
     public void changePassword(Player player, String oldPass, String newPass, String rePass) {
-        if (player.getSession().pp.equals(oldPass)) {
+        if (AccountRepository.verifyPassword(player.getSession().userId, oldPass)) {
             if (newPass.length() >= 6) {
                 if (newPass.equals(rePass)) {
-                    player.getSession().pp = newPass;
                     try {
                         String hashedPassword = PasswordUtil.hashPassword(rePass);
                         AccountRepository.updatePassword(player.getSession().userId, player.getSession().uu, hashedPassword);

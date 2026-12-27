@@ -391,7 +391,7 @@ public class Controller implements IMessageHandler {
                     break;
                 case -74:
                     String ip = _session.ipAddress;
-                    Logger.warning("Địa chỉ " + ip + " đang tải dữ liệu\n");
+                    Logger.log("Địa chỉ " + ip + " đang tải dữ liệu\n");
                     byte type = _msg.reader().readByte();
                     if (type == 1) {
                         DataGame.sendSizeRes(_session);
@@ -858,40 +858,42 @@ public class Controller implements IMessageHandler {
 
     public void createChar(MySession session, Message msg) {
         if (!Maintenance.isRunning) {
-            boolean created = false;
-            try {
-                String name = msg.reader().readUTF();
-                int gender = msg.reader().readByte();
-                int hair = msg.reader().readByte();
-                if (name.length() >= 5 && name.length() <= 10) {
-                    if (PlayerRepository.existsByName(name)) {
-                        Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
-                    } else {
-                        if (Util.haveSpecialCharacter(name)) {
-                            Service.gI().sendThongBaoOK(session, "Tên nhân vật không được chứa ký tự đặc biệt");
+            AccountLockManager.withAccountLock(session.userId, () -> {
+                boolean created = false;
+                try {
+                    String name = msg.reader().readUTF();
+                    int gender = msg.reader().readByte();
+                    int hair = msg.reader().readByte();
+                    if (name.length() >= 5 && name.length() <= 10) {
+                        if (PlayerRepository.existsByName(name)) {
+                            Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
                         } else {
-                            boolean isNotIgnoreName = true;
-                            for (String n : ConstIgnoreName.IGNORE_NAME) {
-                                if (name.equals(n)) {
-                                    Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
-                                    isNotIgnoreName = false;
-                                    break;
+                            if (Util.haveSpecialCharacter(name)) {
+                                Service.gI().sendThongBaoOK(session, "Tên nhân vật không được chứa ký tự đặc biệt");
+                            } else {
+                                boolean isNotIgnoreName = true;
+                                for (String n : ConstIgnoreName.IGNORE_NAME) {
+                                    if (name.equals(n)) {
+                                        Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
+                                        isNotIgnoreName = false;
+                                        break;
+                                    }
+                                }
+                                if (isNotIgnoreName) {
+                                    created = PlayerRepository.createNewPlayer(session.userId, name.toLowerCase(), (byte) gender, hair);
                                 }
                             }
-                            if (isNotIgnoreName) {
-                                created = PlayerRepository.createNewPlayer(session.userId, name.toLowerCase(), (byte) gender, hair);
-                            }
                         }
+                    } else {
+                        Service.gI().sendThongBaoOK(session, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 10 ký tự");
                     }
-                } else {
-                    Service.gI().sendThongBaoOK(session, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 10 ký tự");
+                } catch (Exception e) {
+                    Logger.logException(Controller.class, e);
                 }
-            } catch (Exception e) {
-                Logger.logException(Controller.class, e);
-            }
-            if (created) {
-                session.login(session.uu, session.pp);
-            }
+                if (created) {
+                    session.enterWorldAfterCharCreation();
+                }
+            });
         }
     }
 

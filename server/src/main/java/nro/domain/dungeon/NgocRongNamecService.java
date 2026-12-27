@@ -1,6 +1,8 @@
 package nro.domain.dungeon;
 
 
+
+import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
@@ -423,7 +425,7 @@ public class NgocRongNamecService implements Runnable {
                     this.lastTimeReInitNRNM = System.currentTimeMillis();
                 }
 
-                Thread.sleep(1000);
+                Functions.sleep(1000);
             } catch (Exception e) {
             LoggerFactory.getLogger(NgocRongNamecService.class).error("Unhandled exception", e);
             }

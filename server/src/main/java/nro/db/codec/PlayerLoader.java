@@ -61,7 +61,15 @@ import nro.utils.PasswordUtil;
 
 public class PlayerLoader {
 
-    public static Player login(MySession session, AntiLogin al) {
+    public static Player login(MySession session, String password, AntiLogin al) {
+        return login(session, password, al, false);
+    }
+
+    public static Player loginAuthenticated(MySession session) {
+        return login(session, null, null, true);
+    }
+
+    private static Player login(MySession session, String password, AntiLogin al, boolean skipPasswordCheck) {
         Player player = null;
         LocalResultSet rs = null;
         Player plInGame;
@@ -71,11 +79,17 @@ public class PlayerLoader {
                             + "FROM account WHERE username = ? LIMIT 1",
                     session.uu);
             if (rs.first()) {
-                String storedPassword = rs.getString("password");
-                if (!PasswordUtil.verifyPassword(session.pp, storedPassword)) {
-                    Service.gI().sendThongBaoOK(session, "Thông tin tài khoản hoặc mật khẩu không chính xác");
-                    Service.gI().sendLoginFail(session, false);
-                    al.wrong();
+                if (!skipPasswordCheck) {
+                    String storedPassword = rs.getString("password");
+                    if (!PasswordUtil.verifyPassword(password, storedPassword)) {
+                        Service.gI().sendThongBaoOK(session, "Thông tin tài khoản hoặc mật khẩu không chính xác");
+                        Service.gI().sendLoginFail(session, false);
+                        if (al != null) {
+                            al.wrong();
+                        }
+                        return null;
+                    }
+                } else if (session.userId <= 0 || session.userId != rs.getInt("id")) {
                     return null;
                 }
                 session.userId = rs.getInt("id");

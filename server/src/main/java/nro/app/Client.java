@@ -53,35 +53,46 @@ public class Client implements Runnable {
     }
 
     public void put(Player player) {
-        if (!players_id.containsKey(player.id)) {
-            this.players_id.put(player.id, player);
-        }
-        if (!players_name.containsValue(player)) {
-            this.players_name.put(player.name, player);
-        }
-        if (!players_userId.containsValue(player)) {
-            this.players_userId.put(player.getSession().userId, player);
-        }
-        if (!players.contains(player)) {
-            this.players.add(player);
-        }
-
+        int accountId = (player != null && player.getSession() != null) ? player.getSession().userId : 0;
+        AccountLockManager.withAccountLock(accountId, () -> {
+            if (!players_id.containsKey(player.id)) {
+                this.players_id.put(player.id, player);
+            }
+            if (!players_name.containsValue(player)) {
+                this.players_name.put(player.name, player);
+            }
+            if (!players_userId.containsValue(player)) {
+                this.players_userId.put(player.getSession().userId, player);
+            }
+            if (!players.contains(player)) {
+                this.players.add(player);
+            }
+        });
     }
 
     private void remove(MySession session) {
-        if (session.player != null) {
-            this.remove(session.player);
-            session.player.dispose();
+        if (session == null) {
+            return;
         }
-        if (session.joinedGame) {
-            session.joinedGame = false;
-            try {
-                AccountRepository.markLogout(session.userId, new Timestamp(System.currentTimeMillis()));
-            } catch (Exception e) {
-                Logger.logException(Client.class, e);
+        AccountLockManager.withAccountLock(session.userId, () -> {
+            if (!session.markClientRemoved()) {
+                return;
             }
-        }
-        ServerManager.gI().disconnect(session);
+            if (session.player != null) {
+                this.remove(session.player);
+                session.player.dispose();
+                session.player = null;
+            }
+            if (session.joinedGame) {
+                session.joinedGame = false;
+                try {
+                    AccountRepository.markLogout(session.userId, new Timestamp(System.currentTimeMillis()));
+                } catch (Exception e) {
+                    Logger.logException(Client.class, e);
+                }
+            }
+            ServerManager.gI().disconnect(session);
+        });
     }
 
     private void remove(Player player) {
@@ -130,8 +141,10 @@ public class Client implements Runnable {
 
     public void kickSession(MySession session) {
         if (session != null) {
-            this.remove(session);
-            session.disconnect();
+            AccountLockManager.withAccountLock(session.userId, () -> {
+                this.remove(session);
+                session.disconnect();
+            });
         }
     }
 

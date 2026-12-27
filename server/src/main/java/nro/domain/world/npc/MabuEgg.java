@@ -1,5 +1,7 @@
 package nro.domain.world.npc;
 
+
+import nro.utils.Functions;
 import nro.domain.world.map.ChangeMapService;
 import nro.domain.player.PetService;
 import nro.domain.player.Player;
@@ -54,7 +56,7 @@ public class MabuEgg {
         if (this.player.pet != null) {
             try {
                 destroyEgg();
-                Thread.sleep(4000);
+                Functions.sleep(4000);
                 if (this.player.pet == null) {
                     PetService.gI().createMabuPet(this.player, gender);
                 } else {

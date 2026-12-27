@@ -1,6 +1,8 @@
 package nro.domain.bot;
 
 
+
+import nro.app.GameScheduler;
 import org.slf4j.LoggerFactory;
 import java.util.Random;
 import nro.consts.ConstPlayer;
@@ -232,7 +234,7 @@ public class Bot extends Player {
     }
 
     public void useSkill(int skillId) {
-        new Thread(() -> {
+        GameScheduler.runVirtual("bot-skill", () -> {
             switch (skillId) {
                 case Skill.BIEN_KHI:
                     EffectSkillService.gI().sendEffectMonkey(this);
@@ -258,7 +260,7 @@ public class Bot extends Player {
                     SkillService.gI().sendPlayerPrepareSkill(this, 3000);
                     break;
             }
-        }).start();
+        });
     }
 
     public String getChat() {

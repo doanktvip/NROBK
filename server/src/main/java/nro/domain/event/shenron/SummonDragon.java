@@ -1,5 +1,9 @@
 package nro.domain.event.shenron;
 
+
+
+import nro.utils.Functions;
+import nro.app.GameScheduler;
 import java.util.HashMap;
 import java.util.Map;
 import nro.domain.item.Item;
@@ -80,7 +84,7 @@ public class SummonDragon {
     private boolean isShenronAppear;
     private final int timeShenronWait = 300000;
 
-    private final Thread update;
+    private final Runnable update;
     private boolean active;
 
     public boolean isPlayerDisconnect;
@@ -93,7 +97,7 @@ public class SummonDragon {
 
     private SummonDragon() {
         this.pl_dragonStar = new HashMap<>();
-        this.update = new Thread(() -> {
+        this.update = () -> {
             while (active && !Maintenance.isRunning) {
                 try {
                     if (isShenronAppear) {
@@ -113,19 +117,19 @@ public class SummonDragon {
                             shenronLeave(playerSummonShenron, TIME_UP);
                         }
                     }
-                    Thread.sleep(1000);
+                    Functions.sleep(1000);
                 } catch (Exception e) {
                     Logger.logException(SummonDragon.class, e);
                 }
             }
-        });
+        };
         this.active();
     }
 
     private void active() {
         if (!active) {
             active = true;
-            this.update.start();
+            GameScheduler.runVirtual("summon-dragon", this.update);
         }
     }
 

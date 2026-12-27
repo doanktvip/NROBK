@@ -1,5 +1,7 @@
 package nro.domain.boss.world;
 
+
+import nro.utils.Functions;
 import nro.domain.skill.EffectSkillService;
 import nro.domain.common.Service;
 import nro.domain.task.TaskService;
@@ -55,11 +57,11 @@ public class SieuBoHung extends Boss {
                 this.recoverHP();
                 this.callCellCon = true;
                 this.chat("Hãy đấu với 7 đứa con của ta, chúng đều là siêu cao thủ");
-                Thread.sleep(2000);
+                Functions.sleep(2000);
                 this.chat("Cứ chưởng tiếp đi haha");
-                Thread.sleep(2000);
+                Functions.sleep(2000);
                 this.chat("Liệu mà giữ mạng đấy");
-                Thread.sleep(2000);
+                Functions.sleep(2000);
                 for (Boss boss : this.bossAppearTogether[this.currentLevel]) {
                     switch ((int) boss.id) {
                         case BossID.XEN_CON_1, BossID.XEN_CON_2, BossID.XEN_CON_3, BossID.XEN_CON_4, BossID.XEN_CON_5, BossID.XEN_CON_6, BossID.XEN_CON_7 ->

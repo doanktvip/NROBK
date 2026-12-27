@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import nro.app.AccountLockManager;
 import nro.app.Client;
 import nro.app.Maintenance;
 import nro.app.Manager;
@@ -297,21 +298,23 @@ public class LocalAdminApi {
             sendJson(exchange, 400, false, "Invalid account_id", null);
             return;
         }
-        Player target = findOnlinePlayerByAccountId(accountId);
-        if (target == null) {
-            JsonObject data = new JsonObject();
-            data.addProperty("online", false);
-            sendJson(exchange, 200, true, "Player is not online", data);
-            return;
-        }
-        PlayerRepository.updatePlayer(target);
-        if (target.getSession() != null) {
-            Client.gI().kickSession(target.getSession());
-        }
-        JsonObject data = new JsonObject();
-        data.addProperty("online", true);
-        data.addProperty("player_id", target.id);
-        sendJson(exchange, 200, true, "Player saved and kicked", data);
+        JsonObject data = AccountLockManager.withAccountLock(accountId, () -> {
+            JsonObject res = new JsonObject();
+            Player target = findOnlinePlayerByAccountId(accountId);
+            if (target == null) {
+                res.addProperty("online", false);
+                return res;
+            }
+            PlayerRepository.updatePlayer(target);
+            if (target.getSession() != null) {
+                Client.gI().kickSession(target.getSession());
+            }
+            res.addProperty("online", true);
+            res.addProperty("player_id", target.id);
+            return res;
+        });
+        boolean wasOnline = data.get("online").getAsBoolean();
+        sendJson(exchange, 200, true, wasOnline ? "Player saved and kicked" : "Player is not online", data);
     }
 
     private void handleSyncAccount(HttpExchange exchange, JsonObject payload) throws IOException {
@@ -334,34 +337,36 @@ public class LocalAdminApi {
             }
         }
 
-        Player target = findOnlinePlayerByAccountId(accountId);
-        JsonObject data = new JsonObject();
-        data.addProperty("duplicate", false);
-        if (target == null) {
-            data.addProperty("online", false);
-            sendJson(exchange, 200, true, "Player offline; DB value will apply on login", data);
-            return;
-        }
+        JsonObject data = AccountLockManager.withAccountLock(accountId, () -> {
+            JsonObject res = new JsonObject();
+            res.addProperty("duplicate", false);
+            Player target = findOnlinePlayerByAccountId(accountId);
+            if (target == null) {
+                res.addProperty("online", false);
+                return res;
+            }
+            synchronized (target) {
+                if (payload.has("active") && target.getSession() != null) {
+                    target.getSession().actived = JsonCodec.getInt(payload.get("active"), 0) == 1;
+                }
+                int vndDelta = JsonCodec.getInt(payload.get("vnd_delta"), 0);
+                if (vndDelta != 0 && target.getSession() != null) {
+                    target.getSession().vnd = Math.max(0, target.getSession().vnd + vndDelta);
+                }
+                int rubyDelta = JsonCodec.getInt(payload.get("hong_ngoc_delta"),
+                        JsonCodec.getInt(payload.get("ruby_delta"), 0));
+                if (rubyDelta != 0 && target.inventory != null) {
+                    target.inventory.ruby = Math.max(0, target.inventory.ruby + rubyDelta);
+                }
+                Service.gI().sendMoney(target);
+            }
+            res.addProperty("online", true);
+            res.addProperty("player_id", target.id);
+            return res;
+        });
 
-        synchronized (target) {
-            if (payload.has("active") && target.getSession() != null) {
-                target.getSession().actived = JsonCodec.getInt(payload.get("active"), 0) == 1;
-            }
-            int vndDelta = JsonCodec.getInt(payload.get("vnd_delta"), 0);
-            if (vndDelta != 0 && target.getSession() != null) {
-                target.getSession().vnd = Math.max(0, target.getSession().vnd + vndDelta);
-            }
-            int rubyDelta = JsonCodec.getInt(payload.get("hong_ngoc_delta"),
-                    JsonCodec.getInt(payload.get("ruby_delta"), 0));
-            if (rubyDelta != 0 && target.inventory != null) {
-                target.inventory.ruby = Math.max(0, target.inventory.ruby + rubyDelta);
-            }
-            Service.gI().sendMoney(target);
-        }
-
-        data.addProperty("online", true);
-        data.addProperty("player_id", target.id);
-        sendJson(exchange, 200, true, "Account synced live", data);
+        boolean online = data.get("online").getAsBoolean();
+        sendJson(exchange, 200, true, online ? "Account synced live" : "Player offline; DB value will apply on login", data);
     }
 
     private void handleSendGift(HttpExchange exchange, JsonObject payload) throws IOException {
@@ -370,12 +375,6 @@ public class LocalAdminApi {
             sendJson(exchange, 400, false, "Invalid account_id", null);
             return;
         }
-        Player target = findOnlinePlayerByAccountId(accountId);
-        if (target == null) {
-            sendJson(exchange, 200, false, "Player is offline", null);
-            return;
-        }
-
         long gold = JsonCodec.getLong(payload.get("gold"), 0L);
         int gem = JsonCodec.getInt(payload.get("gem"), 0);
         int ruby = JsonCodec.getInt(payload.get("ruby"), 0);
@@ -383,33 +382,44 @@ public class LocalAdminApi {
         int itemQty = Math.max(1, JsonCodec.getInt(payload.get("item_qty"), 1));
         String message = JsonCodec.getString(payload.get("message"), "Bạn nhận được quà từ Quản trị viên!");
 
-        synchronized (target) {
-            if (gold > 0) {
-                target.inventory.gold = StatCalculator.addGoldCapped(target.inventory.gold, gold, Inventory.LIMIT_GOLD);
+        JsonObject data = AccountLockManager.withAccountLock(accountId, () -> {
+            Player target = findOnlinePlayerByAccountId(accountId);
+            if (target == null) {
+                return null;
             }
-            if (gem > 0) {
-                target.inventory.gem += gem;
-            }
-            if (ruby > 0) {
-                target.inventory.ruby += ruby;
-            }
-            if (itemId >= 0) {
-                Item reward = ItemService.gI().createNewItem((short) itemId, itemQty);
-                if (InventoryService.gI().getCountEmptyBag(target) > 0) {
-                    InventoryService.gI().addItemBag(target, reward);
-                    InventoryService.gI().sendItemBags(target);
-                } else {
-                    target.inventory.itemsBox.add(reward);
+            synchronized (target) {
+                if (gold > 0) {
+                    target.inventory.gold = StatCalculator.addGoldCapped(target.inventory.gold, gold, Inventory.LIMIT_GOLD);
+                }
+                if (gem > 0) {
+                    target.inventory.gem += gem;
+                }
+                if (ruby > 0) {
+                    target.inventory.ruby += ruby;
+                }
+                if (itemId >= 0) {
+                    Item reward = ItemService.gI().createNewItem((short) itemId, itemQty);
+                    if (InventoryService.gI().getCountEmptyBag(target) > 0) {
+                        InventoryService.gI().addItemBag(target, reward);
+                        InventoryService.gI().sendItemBags(target);
+                    } else {
+                        target.inventory.itemsBox.add(reward);
+                    }
+                }
+                Service.gI().sendMoney(target);
+                if (!message.isBlank()) {
+                    Service.gI().sendThongBao(target, message);
                 }
             }
-            Service.gI().sendMoney(target);
-            if (!message.isBlank()) {
-                Service.gI().sendThongBao(target, message);
-            }
-        }
+            JsonObject res = new JsonObject();
+            res.addProperty("player_id", target.id);
+            return res;
+        });
 
-        JsonObject data = new JsonObject();
-        data.addProperty("player_id", target.id);
+        if (data == null) {
+            sendJson(exchange, 200, false, "Player is offline", null);
+            return;
+        }
         sendJson(exchange, 200, true, "Gift delivered live", data);
     }
 

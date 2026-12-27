@@ -1,6 +1,8 @@
 package nro.domain.event.minigame;
 
 
+
+import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -98,7 +100,7 @@ public class ChonAiDay_Gold implements Runnable {
                     resetPlayers(PlayersVIP);
                     resetChonAiDay();
                 }
-                Thread.sleep(1000);
+                Functions.sleep(1000);
             } catch (Exception e) {
                 LoggerFactory.getLogger(ChonAiDay_Gold.class).error("Unhandled exception", e);
             }

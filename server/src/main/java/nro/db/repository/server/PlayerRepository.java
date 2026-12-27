@@ -37,8 +37,12 @@ public final class PlayerRepository {
     private PlayerRepository() {
     }
 
-    public static Player login(MySession session, AntiLogin antiLogin) {
-        return PlayerLoader.login(session, antiLogin);
+    public static Player login(MySession session, String password, AntiLogin antiLogin) {
+        return PlayerLoader.login(session, password, antiLogin);
+    }
+
+    public static Player loginAuthenticated(MySession session) {
+        return PlayerLoader.loginAuthenticated(session);
     }
 
     public static Player loadById(long id) {
