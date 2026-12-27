@@ -1,0 +1,584 @@
+package nro.app;
+
+import nro.domain.player.radar.OptionCard;
+import nro.domain.player.RadarService;
+import nro.domain.player.radar.RadarCard;
+import nro.db.repository.common.BossRepository;
+import nro.db.repository.common.ClanFlagRepository;
+import nro.db.repository.common.CombineRepository;
+import nro.db.repository.common.EventRepository;
+import nro.db.repository.common.GiftCodeRepository;
+import nro.db.repository.common.ItemRepository;
+import nro.db.repository.common.MapRepository;
+import nro.db.repository.common.MobRepository;
+import nro.db.repository.common.NpcRepository;
+import nro.db.repository.common.ShopRepository;
+import nro.db.repository.common.SkillRepository;
+import nro.db.repository.common.TaskRepository;
+import nro.db.repository.server.ClanRepository;
+import nro.db.repository.server.ConsignShopRepository;
+import nro.db.LocalManager;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstMap;
+import nro.data.DataGame;
+import nro.db.ShopDAO;
+import nro.domain.player.system.Template.*;
+import nro.domain.boss.BossData;
+import nro.domain.clan.Clan;
+import nro.domain.clan.ClanMember;
+import static nro.data.DataGame.MAP_MOUNT_NUM;
+import nro.domain.player.system.GiftCode;
+import nro.domain.event.giftcode.GiftCodeManager;
+import nro.domain.player.intrinsic.Intrinsic;
+import nro.domain.item.Item;
+import nro.domain.item.Item.ItemOption;
+import nro.domain.world.map.WayPoint;
+import nro.domain.world.npc.Npc;
+import nro.domain.world.npc.NpcFactory;
+import nro.domain.shop.Shop;
+import nro.domain.skill.NClass;
+import nro.domain.skill.Skill;
+import nro.domain.task.SideTaskTemplate;
+import nro.domain.task.SubTaskMain;
+import nro.domain.task.TaskMain;
+import nro.domain.world.map.MapService;
+import nro.utils.Logger;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletionService;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import nro.domain.world.map.Zone;
+import nro.domain.pvp.TOP;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.JSONValue;
+import org.slf4j.LoggerFactory;
+import nro.domain.world.npc.NonInteractiveNPC;
+import nro.domain.player.Player;
+import nro.domain.player.badges.BagesTemplate;
+import nro.domain.shop.consign.ConsignItem;
+import nro.domain.shop.consign.ConsignShopManager;
+import nro.domain.task.BadgesTaskTemplate;
+import nro.domain.task.ClanTaskTemplate;
+import nro.utils.FileIO;
+import nro.utils.Util;
+
+/**
+ *
+ * @author By Mr Blue
+ *
+ */
+public final class Manager {
+
+    private static Manager instance;
+    public static long timeRealTop = 0;
+    public static byte SERVER = 1;
+    public static byte SECOND_WAIT_LOGIN = 5;
+    public static int MAX_PER_IP = 1000;
+    public static int MAX_PLAYER = 2000;
+    public static byte RATE_EXP_SERVER = 1;
+    public static boolean LOCAL = false;
+    public static boolean TEST = false;
+    public static boolean DAO_AUTO_UPDATER = false;
+    public static MapTemplate[] MAP_TEMPLATES;
+    public static final List<nro.domain.world.map.Map> MAPS = new ArrayList<>();
+    private final ScheduledExecutorService mapUpdater = Executors.newSingleThreadScheduledExecutor();
+    private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
+    private static final ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+    public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = new ArrayList<>();
+    public static final Map<Integer, ItemOptionTemplate> ITEM_OPTION_TEMPLATE_MAP = new HashMap<>();
+    public static final List<ArrHead2Frames> ARR_HEAD_2_FRAMES = new ArrayList<>();
+    public static final Map<String, Byte> IMAGES_BY_NAME = new HashMap<>();
+    public static final List<ItemTemplate> ITEM_TEMPLATES = new ArrayList<>();
+    public static final Map<Integer, ItemTemplate> ITEM_TEMPLATE_MAP = new HashMap<>();
+    public static final List<MobTemplate> MOB_TEMPLATES = new ArrayList<>();
+    public static final List<NpcTemplate> NPC_TEMPLATES = new ArrayList<>();
+    public static final List<TaskMain> TASKS = new ArrayList<>();
+    public static final List<SideTaskTemplate> SIDE_TASKS_TEMPLATE = new ArrayList<>();
+    public static final List<ClanTaskTemplate> CLAN_TASKS_TEMPLATE = new ArrayList<>();
+    public static final List<AchievementTemplate> ACHIEVEMENT_TEMPLATE = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSICS = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSIC_TD = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSIC_NM = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSIC_XD = new ArrayList<>();
+    public static final List<HeadAvatar> HEAD_AVATARS = new ArrayList<>();
+    public static final List<BgItem> BG_ITEMS = new ArrayList<>();
+    public static final List<FlagBag> FLAGS_BAGS = new ArrayList<>();
+    public static final List<ClanFlagRepository.ClanFlagTemplate> CLAN_FLAGS = new ArrayList<>();
+    public static final List<ItemRepository.PowerLimitTemplate> POWER_LIMITS = new ArrayList<>();
+    public static final List<ItemRepository.BlackBallRewardTemplate> REWARD_BLACK_BALLS = new ArrayList<>();
+    public static final Map<Byte, Map<String, String>> PLANET_TERMS = new HashMap<>();
+    public static final List<TaskRepository.DailyTaskRewardTemplate> DAILY_TASK_REWARDS = new ArrayList<>();
+    public static final List<TaskRepository.KolTaskTemplate> KOL_TASKS_TEMPLATE = new ArrayList<>();
+    public static final Map<Integer, TaskRepository.KolMonthlyBox> KOL_MONTHLY_BOXES = new HashMap<>();
+    public static final List<MobRepository.MobDropTemplate> MOB_DROP_TEMPLATES = new ArrayList<>();
+    public static final Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> ITEM_BOX_DROP_TEMPLATES = new HashMap<>();
+    public static final List<CombineRepository.CombineRecipeTemplate> COMBINE_RECIPES = new ArrayList<>();
+    public static final Map<Integer, BossData> BOSS_TEMPLATES = new HashMap<>();
+    public static final Map<Integer, List<BossRepository.BossDropTemplate>> BOSS_DROP_TEMPLATES = new HashMap<>();
+    public static final List<NClass> NCLASS = new ArrayList<>();
+    public static final List<Npc> NPCS = new ArrayList<>();
+    public static List<Shop> SHOPS = new ArrayList<>();
+    public static final List<Clan> CLANS = new ArrayList<>();
+    public static final List<String> NOTIFY = new ArrayList<>();
+    public static final List<BadgesTaskTemplate> TASKS_BADGES_TEMPLATE = new ArrayList<>();
+    public static final List<BagesTemplate> BAGES_TEMPLATES = new ArrayList<>();
+    public static final short[][] trangBiKichHoat = {{0, 6, 21, 27}, {1, 7, 22, 28}, {2, 8, 23, 29}};
+    public static List<TOP> Topsukien = new ArrayList<>();
+    public static List<TOP> Topsukien1 = new ArrayList<>();
+    public static List<TOP> Topsukien2 = new ArrayList<>();
+    public static List<TOP> Topwhis = new ArrayList<>();
+    public static List<TOP> Topmaydam = new ArrayList<>();
+    public static final String queryTopmaydam = "";
+    public static final String queryTopsukien1 = "";
+    public static final String queryTopsukien2 = "";
+    public static final String queryTopwhis = "";
+    public static final String queryTopsukien = "";
+    public static boolean isTopMaydamChanged = false;
+    public static boolean isTopSukienChanged = false;
+    public static boolean isTopSukien1Changed = false;
+    public static boolean isTopSukien2Changed = false;
+    public static boolean isTopWhisChanged = false;
+
+    public static Manager gI() {
+        if (instance == null) {
+            instance = new Manager();
+        }
+        return instance;
+    }
+
+    public static boolean hasNewTopScores() {
+        return isTopMaydamChanged || isTopSukien2Changed || isTopSukienChanged || isTopSukien1Changed || isTopWhisChanged;
+    }
+
+    public static void resetTopFlags() {
+        isTopMaydamChanged = false;
+        isTopSukienChanged = false;
+        isTopSukien1Changed = false;
+        isTopSukien2Changed = false;
+        isTopWhisChanged = false;
+    }
+
+    public class MapBgDataManager {
+
+        private static final Map<Integer, byte[]> cacheBgItem = new ConcurrentHashMap<>();
+
+        public static byte[] getBgItem(int mapId) {
+            return cacheBgItem.computeIfAbsent(mapId, id -> {
+                try {
+                    return FileIO.readFile("data/map/item_bg_map_data1/" + id);
+                } catch (Exception e) {
+                    return null;
+                }
+            });
+        }
+    }
+
+    public static boolean isExactly11AM() {
+        Calendar calendar = Calendar.getInstance();
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int minute = calendar.get(Calendar.MINUTE);
+        return hour == 8 && minute == 13;
+    }
+
+    private Manager() {
+        try {
+            loadProperties();
+
+        } catch (IOException ex) {
+            Logger.logException(Manager.class, ex, "Lỗi load properites");
+            System.exit(0);
+        }
+
+        this.loadDatabase();
+        NpcFactory.createNpcConMeo();
+        NpcFactory.createNpcRongThieng();
+        this.initMap();
+    }
+
+    private void initMap() {
+        int[][] tileTyleTop = readTileIndexTileType(ConstMap.TILE_TOP);
+        for (MapTemplate mapTemp : MAP_TEMPLATES) {
+            int[][] tileMap = readTileMap(mapTemp.id);
+            int[] tileTop = tileTyleTop[mapTemp.tileId - 1];
+            nro.domain.world.map.Map map = new nro.domain.world.map.Map(
+                    mapTemp.id, mapTemp.name, mapTemp.planetId, mapTemp.tileId,
+                    mapTemp.bgId, mapTemp.bgType, mapTemp.type, tileMap, tileTop,
+                    mapTemp.zones, mapTemp.maxPlayerPerZone, mapTemp.wayPoints
+            );
+            MAPS.add(map);
+            map.initMob(mapTemp.mobTemp, mapTemp.mobLevel, mapTemp.mobHp, mapTemp.mobX, mapTemp.mobY);
+            map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY);
+        }
+        new NonInteractiveNPC().initNonInteractiveNPC();
+
+        scheduler.scheduleAtFixedRate(() -> {
+            try {
+                List<Callable<Void>> tasks = new ArrayList<>();
+                for (nro.domain.world.map.Map map : MAPS) {
+                    List<Zone> batch = new ArrayList<>();
+                    for (Zone zone : map.zones) {
+                        batch.add(zone);
+                        if (batch.size() >= 10) {
+                            List<Zone> finalBatch = new ArrayList<>(batch);
+                            tasks.add(() -> {
+                                for (Zone z : finalBatch) {
+                                    z.update();
+                                }
+                                return null;
+                            });
+                            batch.clear();
+                        }
+                    }
+                    if (!batch.isEmpty()) {
+                        List<Zone> finalBatch = new ArrayList<>(batch);
+                        tasks.add(() -> {
+                            for (Zone z : finalBatch) {
+                                z.update();
+                            }
+                            return null;
+                        });
+                    }
+                }
+
+                CompletionService<Void> completionService = new ExecutorCompletionService<>(executor);
+                for (Callable<Void> task : tasks) {
+                    completionService.submit(task);
+                }
+                for (int i = 0; i < tasks.size(); i++) {
+                    completionService.take();
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }, 0, 1, TimeUnit.SECONDS);
+
+        Logger.success(Logger.RED + "Update maps thread started success!\n");
+    }
+
+    public static void loadPart() {
+        try (Connection con = LocalManager.getCommonConnection()) {
+            ItemRepository.loadAndWriteParts(con);
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error loading part");
+        }
+    }
+
+    private void loadDatabase() {
+        long st = System.currentTimeMillis();
+        try (Connection commonCon = LocalManager.getCommonConnection();
+             Connection serverCon = LocalManager.getServerConnection()) {
+            // 1. Load part (nrobakhi_common)
+            List<Part> parts = ItemRepository.loadAndWriteParts(commonCon);
+            Logger.success(Logger.PURPLE + "Successfully loaded part (" + parts.size() + ")\n");
+
+            // 2. Load bg_item_template (nrobakhi_common)
+            BG_ITEMS.addAll(ItemRepository.loadBgItems(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded bg item template (" + BG_ITEMS.size() + ")\n");
+
+            // 3. Load array_head_2_frames (nrobakhi_common)
+            ARR_HEAD_2_FRAMES.addAll(ItemRepository.loadArrHead2Frames(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded arr head 2 frames (" + ARR_HEAD_2_FRAMES.size() + ")\n");
+
+            // 4. Load clan (nrobakhi_sv1)
+            CLANS.addAll(ClanRepository.loadAll(serverCon));
+            Logger.success(Logger.RED + "Successfully loaded clan (" + CLANS.size() + "), clan next id: " + Clan.NEXT_ID + "\n");
+
+            // 5. Load nclass + skill_template (nrobakhi_common, Group A: nclass)
+            NCLASS.addAll(SkillRepository.loadSkills(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded skill (" + NCLASS.size() + ")\n");
+
+            // 6. Load head_avatar (nrobakhi_common)
+            HEAD_AVATARS.addAll(ItemRepository.loadHeadAvatars(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded head avatar (" + HEAD_AVATARS.size() + ")\n");
+
+            // 7. Load flag_bag + clan_flag (nrobakhi_common, Group A: clan_flag)
+            FLAGS_BAGS.addAll(ClanFlagRepository.loadFlagBags(commonCon));
+            CLAN_FLAGS.addAll(ClanFlagRepository.loadClanFlags(commonCon, FLAGS_BAGS));
+            Logger.success(Logger.PURPLE + "Successfully loaded flag bag (" + FLAGS_BAGS.size() + "), clan flags (" + CLAN_FLAGS.size() + ")\n");
+
+            // 8. Load intrinsic (nrobakhi_common)
+            INTRINSICS.addAll(ItemRepository.loadIntrinsics(commonCon, INTRINSIC_TD, INTRINSIC_NM, INTRINSIC_XD));
+            Logger.success(Logger.RED + "Successfully loaded intrinsic (" + INTRINSICS.size() + ")\n");
+
+            // 9. Load main tasks (task_main_template + task_sub_template + task_reward)
+            TASKS.addAll(TaskRepository.loadMainTasks(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded task (" + TASKS.size() + ")\n");
+
+            // 10. Load side_task_template
+            SIDE_TASKS_TEMPLATE.addAll(TaskRepository.loadSideTasks(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded side task (" + SIDE_TASKS_TEMPLATE.size() + ")\n");
+
+            // 11. Load task_badges_template
+            TASKS_BADGES_TEMPLATE.addAll(TaskRepository.loadBadgesTasks(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded task badges (" + TASKS_BADGES_TEMPLATE.size() + ")\n");
+
+            // 12. Load clan_task_template
+            CLAN_TASKS_TEMPLATE.addAll(TaskRepository.loadClanTasks(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded clan task (" + CLAN_TASKS_TEMPLATE.size() + ")\n");
+
+            // 13. Load achievement_template
+            ACHIEVEMENT_TEMPLATE.addAll(TaskRepository.loadAchievements(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded achievement (" + ACHIEVEMENT_TEMPLATE.size() + ")\n");
+
+            // 14. Load item_option_template FIRST
+            ITEM_OPTION_TEMPLATES.addAll(ItemRepository.loadItemOptionTemplates(commonCon, ITEM_OPTION_TEMPLATE_MAP));
+            Logger.success(Logger.PURPLE + "Successfully loaded item option template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
+
+            // 15. Load item_template + item_template_option
+            ITEM_TEMPLATES.addAll(ItemRepository.loadItemTemplates(commonCon, ITEM_TEMPLATE_MAP, ITEM_OPTION_TEMPLATE_MAP));
+            Logger.success(Logger.RED + "Successfully loaded item template (" + ITEM_TEMPLATES.size() + " items)\n");
+
+            // 16. Load shop / tab_shop / item_shop
+            SHOPS = ShopRepository.loadShops(commonCon);
+            Logger.success(Logger.RED + "Successfully loaded shop (" + SHOPS.size() + ")\n");
+
+            // 17. Load notify
+            NOTIFY.addAll(EventRepository.loadNotifications(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded notify (" + NOTIFY.size() + ")\n");
+
+            // 18. Load img_by_name
+            IMAGES_BY_NAME.putAll(ItemRepository.loadImagesByName(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded images by name (" + IMAGES_BY_NAME.size() + ")\n");
+
+            // 19. Load mount mapping
+            for (ItemTemplate item : ITEM_TEMPLATES) {
+                if (item.type == 23 && getNFrameImageByName("mount_" + item.part + "_0") != 0) {
+                    MAP_MOUNT_NUM.put(item.id, (short) (item.part + 30000));
+                }
+            }
+            Logger.success(Logger.PURPLE + "Successfully loaded mount (" + MAP_MOUNT_NUM.size() + ")\n");
+
+            // 20. Load shop_ky_gui (nrobakhi_sv1)
+            ConsignShopManager.gI().listItem.addAll(ConsignShopRepository.loadAll(serverCon));
+            Logger.success(Logger.RED + "Successfully loaded Consign Item (" + ConsignShopManager.gI().listItem.size() + ")\n");
+
+            // 21. Load mob_template
+            MOB_TEMPLATES.addAll(MobRepository.loadMobTemplates(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded mob template (" + MOB_TEMPLATES.size() + ")\n");
+
+            // 22. Load npc_template
+            NPC_TEMPLATES.addAll(NpcRepository.loadNpcTemplates(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded npc template (" + NPC_TEMPLATES.size() + ")\n");
+
+            // 23. Legacy data_badges table is not present in nrobakhi_common
+            Logger.success(Logger.PURPLE + "Successfully loaded badges template (" + BAGES_TEMPLATES.size() + ")\n");
+
+            // 24. Load maps (map_template + map_waypoints + map_mobs + map_npcs)
+            MAP_TEMPLATES = MapRepository.loadMapTemplates(commonCon);
+            Logger.success(Logger.RED + "Successfully loaded map template (" + MAP_TEMPLATES.length + ")\n");
+
+            // 25. Load radar
+            RadarService.gI().RADAR_TEMPLATE.addAll(ItemRepository.loadRadarTemplates(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded radar template (" + RadarService.gI().RADAR_TEMPLATE.size() + ")\n");
+
+            // 26. Load giftcode
+            GiftCodeManager.gI().listGiftCode.addAll(GiftCodeRepository.loadAll(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
+
+            // 27. Load Group A common templates: power_limit & reward_black_ball
+            POWER_LIMITS.addAll(ItemRepository.loadPowerLimits(commonCon));
+            REWARD_BLACK_BALLS.addAll(ItemRepository.loadBlackBallRewards(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded power_limit (" + POWER_LIMITS.size()
+                    + "), reward_black_ball (" + REWARD_BLACK_BALLS.size() + ")\n");
+
+            // 28. Load Group B common templates: planet_terms, daily_task_reward, task_kol_template, kol_monthly_boxes
+            PLANET_TERMS.putAll(TaskRepository.loadPlanetTerms(commonCon));
+            DAILY_TASK_REWARDS.addAll(TaskRepository.loadDailyTaskRewards(commonCon));
+            KOL_TASKS_TEMPLATE.addAll(TaskRepository.loadKolTasks(commonCon));
+            KOL_MONTHLY_BOXES.putAll(TaskRepository.loadKolMonthlyBoxes(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded planet_terms (" + PLANET_TERMS.size()
+                    + "), daily_task_reward (" + DAILY_TASK_REWARDS.size()
+                    + "), task_kol (" + KOL_TASKS_TEMPLATE.size()
+                    + "), kol_monthly_boxes (" + KOL_MONTHLY_BOXES.size() + ")\n");
+
+            // 29. Load Group C common templates: mob_drop_template, item_box_drop_template, combine_recipes + tiers
+            MOB_DROP_TEMPLATES.addAll(MobRepository.loadMobDropTemplates(commonCon));
+            ITEM_BOX_DROP_TEMPLATES.putAll(ItemRepository.loadItemBoxDropTemplates(commonCon));
+            COMBINE_RECIPES.addAll(CombineRepository.loadCombineRecipes(commonCon));
+            Logger.success(Logger.PURPLE + "Successfully loaded mob_drop_template (" + MOB_DROP_TEMPLATES.size()
+                    + "), item_box_drop_template (" + ITEM_BOX_DROP_TEMPLATES.size()
+                    + " boxes), combine_recipes (" + COMBINE_RECIPES.size() + ")\n");
+
+            // 30. Load Group D common templates: boss_template & boss_drop_template
+            BOSS_TEMPLATES.putAll(BossRepository.loadBossTemplates(commonCon));
+            BOSS_DROP_TEMPLATES.putAll(BossRepository.loadBossDropTemplates(commonCon));
+            Logger.success(Logger.RED + "Successfully loaded boss_template (" + BOSS_TEMPLATES.size()
+                    + "), boss_drop_template (" + BOSS_DROP_TEMPLATES.size() + " bosses)\n");
+
+            // 28. Leaderboard snapshots disabled (legacy columns removed from nrobakhi_sv1.player)
+            Topsukien = new ArrayList<>();
+            Topsukien1 = new ArrayList<>();
+            Topsukien2 = new ArrayList<>();
+            Topwhis = new ArrayList<>();
+            Topmaydam = new ArrayList<>();
+            Manager.timeRealTop = System.currentTimeMillis();
+
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Database loading error");
+            System.exit(0);
+        }
+
+        Logger.log(Logger.PURPLE, "Total database loading time: " + (System.currentTimeMillis() - st) + " (ms)\n");
+    }
+
+    public static List<TOP> realTop(String query, Connection con) {
+        return new ArrayList<>();
+    }
+
+    public void loadProperties() throws IOException {
+        Properties properties = new Properties();
+        properties.load(new FileInputStream("Config.properties"));
+        Object value;
+        if ((value = properties.get("server.sv")) != null) {
+            SERVER = Byte.parseByte(String.valueOf(value));
+        }
+        if ((value = properties.get("server.name")) != null) {
+            String name = String.valueOf(value);
+            ServerManager.NAME = name.equals("Local") ? " Local" : name;
+        }
+        if ((value = properties.get("server.port")) != null) {
+            ServerManager.PORT = Integer.parseInt(String.valueOf(value));
+        }
+        String linkServer = "";
+        if ((value = properties.get("server.ip")) != null) {
+            ServerManager.IP = String.valueOf(value);
+            linkServer += ServerManager.NAME + ":" + ServerManager.IP + ":" + ServerManager.PORT + ":0,";
+        }
+        for (int i = 1; i <= 10; i++) {
+            value = properties.get("server.sv" + i);
+            if (value != null) {
+                linkServer += String.valueOf(value) + ":0,";
+            }
+        }
+        DataGame.LINK_IP_PORT = linkServer.substring(0, linkServer.length() - 1);
+        if ((value = properties.get("server.waitlogin")) != null) {
+            SECOND_WAIT_LOGIN = Byte.parseByte(String.valueOf(value));
+        }
+        if ((value = properties.get("server.maxperip")) != null) {
+            MAX_PER_IP = Integer.parseInt(String.valueOf(value));
+        }
+        if ((value = properties.get("server.maxplayer")) != null) {
+            MAX_PLAYER = Integer.parseInt(String.valueOf(value));
+        }
+        if ((value = properties.get("server.expserver")) != null) {
+            RATE_EXP_SERVER = Byte.parseByte(String.valueOf(value));
+        }
+        if ((value = properties.get("server.local")) != null) {
+            LOCAL = String.valueOf(value).toLowerCase().equals("true");
+        }
+        if ((value = properties.get("server.test")) != null) {
+            TEST = String.valueOf(value).toLowerCase().equals("true");
+        }
+        if ((value = properties.get("server.daoautoupdater")) != null) {
+            DAO_AUTO_UPDATER = String.valueOf(value).equalsIgnoreCase("true");
+        }
+    }
+
+    /**
+     * @param tileTypeFocus tile type: top, bot, left, right...
+     * @return [tileMapId][tileType]
+     */
+    private int[][] readTileIndexTileType(int tileTypeFocus) {
+        int[][] tileIndexTileType = null;
+        try {
+            DataInputStream dis = new DataInputStream(new FileInputStream("data/map/tile_set_info"));
+            int numTileMap = dis.readByte();
+            tileIndexTileType = new int[numTileMap][];
+            for (int i = 0; i < numTileMap; i++) {
+                int numTileOfMap = dis.readByte();
+                for (int j = 0; j < numTileOfMap; j++) {
+                    int tileType = dis.readInt();
+                    int numIndex = dis.readByte();
+                    if (tileType == tileTypeFocus) {
+                        tileIndexTileType[i] = new int[numIndex];
+                    }
+                    for (int k = 0; k < numIndex; k++) {
+                        int typeIndex = dis.readByte();
+                        if (tileType == tileTypeFocus) {
+                            tileIndexTileType[i][k] = typeIndex;
+
+                        }
+                    }
+                }
+            }
+        } catch (IOException e) {
+            Logger.logException(MapService.class, e);
+        }
+        return tileIndexTileType;
+    }
+
+    /**
+     * @param mapId mapId
+     * @return tile map for paint
+     */
+    private int[][] readTileMap(int mapId) {
+        int[][] tileMap = null;
+        try {
+            try (DataInputStream dis = new DataInputStream(new FileInputStream("data/map/tile_map_data/" + mapId))) {
+                int w = dis.readByte();
+                int h = dis.readByte();
+                tileMap = new int[h][w];
+                for (int[] tm : tileMap) {
+                    for (int j = 0; j < tm.length; j++) {
+                        tm[j] = dis.readByte();
+                    }
+                }
+            }
+        } catch (IOException e) {
+        }
+        return tileMap;
+    }
+
+    public static Clan getClanById(int id) throws Exception {
+        for (Clan clan : CLANS) {
+            if (clan.id == id) {
+                return clan;
+            }
+        }
+        throw new Exception("Không tìm thấy clan id: " + id);
+    }
+
+    public static void addClan(Clan clan) {
+        CLANS.add(clan);
+    }
+
+    public static int getNumClan() {
+        return CLANS.size();
+
+    }
+
+    public static MobTemplate getMobTemplateByTemp(int mobTempId) {
+        for (MobTemplate mobTemp : MOB_TEMPLATES) {
+            if (mobTemp.id == mobTempId) {
+                return mobTemp;
+            }
+        }
+        return null;
+    }
+
+    public static byte getNFrameImageByName(String name) {
+        Object n = IMAGES_BY_NAME.get(name);
+        if (n != null) {
+            return Byte.parseByte(String.valueOf(n));
+        } else {
+            return 0;
+        }
+    }
+
+}

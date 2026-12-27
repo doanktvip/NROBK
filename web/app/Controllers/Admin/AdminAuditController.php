@@ -42,7 +42,7 @@ class AdminAuditController extends Controller
         }
         $baseUrl = '/admin/audit-logs' . ($query !== [] ? '?' . http_build_query($query) : '');
 
-        $this->view('admin/audit-logs/index', [
+        $this->view('admin/audit_logs/index', [
             'title'      => 'Nhật ký quản trị (Audit Log)',
             'logs'       => $data['items'],
             'total'      => $data['total'],

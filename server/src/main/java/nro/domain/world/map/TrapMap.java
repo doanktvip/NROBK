@@ -1,0 +1,26 @@
+package nro.domain.world.map;
+import nro.domain.player.Player;
+import nro.domain.player.PlayerService;
+import nro.utils.Util;
+
+public class TrapMap {
+
+    public int x;
+    public int y;
+    public int w;
+    public int h;
+    public int effectId;
+    public long dame;
+
+    public void doPlayer(Player player) {
+        if (this.effectId == 49) {
+            if (!player.isDie() && Util.canDoWithTime(player.idMark.getLastTimeAnXienTrapBDKB(), 1000)) {
+                player.injured(null, dame + (Util.nextLong(-10L, 10L) * dame / 100L), false, false);
+                PlayerService.gI().sendInfoHp(player);
+                EffectMapService.gI().sendEffectMapToAllInMap(player.zone, effectId, 2, 1, player.location.x - 32, 1040, 1);
+                player.idMark.setLastTimeAnXienTrapBDKB(System.currentTimeMillis());
+            }
+        }
+    }
+
+}

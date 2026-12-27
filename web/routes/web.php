@@ -8,10 +8,10 @@ use App\Controllers\Admin\AdminContentController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\AdminGiftcodeController;
 use App\Controllers\Admin\AdminGuideController;
-use App\Controllers\Admin\FlagBagController;
-use App\Controllers\Admin\ItemCrudController;
-use App\Controllers\Admin\ItemMediaController;
-use App\Controllers\Admin\ItemOptionController;
+use App\Controllers\Admin\AdminFlagBagController;
+use App\Controllers\Admin\AdminItemCrudController;
+use App\Controllers\Admin\AdminItemMediaController;
+use App\Controllers\Admin\AdminItemOptionController;
 use App\Controllers\Admin\AdminRecipeController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
@@ -231,26 +231,26 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/guides/{id}/clone', [AdminGuideController::class, 'clone'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/guides/{id}/delete', [AdminGuideController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
-    Router::get('/items', [ItemCrudController::class, 'index']);
-    Router::get('/items/create', [ItemCrudController::class, 'create']);
-    Router::post('/items', [ItemCrudController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
-    Router::get('/items/search', [ItemCrudController::class, 'search']);
-    Router::get('/items/effect/{id}', [ItemMediaController::class, 'effectImage']);
-    Router::get('/items/effect-data/{id}', [ItemMediaController::class, 'effectData']);
-    Router::get('/items/flag-bag/{id}', [FlagBagController::class, 'flagBag']);
-    Router::get('/items/img-by-name/{name}', [ItemMediaController::class, 'imgByName']);
-    Router::get('/items/img-by-name-meta/{name}', [ItemMediaController::class, 'imgByNameMeta']);
-    Router::get('/items/part-preview', [ItemMediaController::class, 'partPreview']);
-    Router::get('/items/icon/{zoom}/{id}', [ItemMediaController::class, 'icon']);
-    Router::get('/items/icon-meta/{id}', [ItemMediaController::class, 'iconMeta']);
-    Router::get('/items/{id}/json', [ItemCrudController::class, 'detailJson']);
-    Router::get('/items/{id}/edit', [ItemCrudController::class, 'edit']);
-    Router::post('/items/{id}/update', [ItemCrudController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/items/{id}/quick-update', [ItemCrudController::class, 'quickUpdate'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/items/{id}/options', [ItemOptionController::class, 'addOption'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/items/{id}/options/{optId}/update', [ItemOptionController::class, 'updateOption'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/items/{id}/options/{optId}/delete', [ItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::adminWrite()]);
-    Router::get('/item-options', [ItemOptionController::class, 'optionTemplates']);
+    Router::get('/items', [AdminItemCrudController::class, 'index']);
+    Router::get('/items/create', [AdminItemCrudController::class, 'create']);
+    Router::post('/items', [AdminItemCrudController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
+    Router::get('/items/search', [AdminItemCrudController::class, 'search']);
+    Router::get('/items/effect/{id}', [AdminItemMediaController::class, 'effectImage']);
+    Router::get('/items/effect-data/{id}', [AdminItemMediaController::class, 'effectData']);
+    Router::get('/items/flag-bag/{id}', [AdminFlagBagController::class, 'flagBag']);
+    Router::get('/items/img-by-name/{name}', [AdminItemMediaController::class, 'imgByName']);
+    Router::get('/items/img-by-name-meta/{name}', [AdminItemMediaController::class, 'imgByNameMeta']);
+    Router::get('/items/part-preview', [AdminItemMediaController::class, 'partPreview']);
+    Router::get('/items/icon/{zoom}/{id}', [AdminItemMediaController::class, 'icon']);
+    Router::get('/items/icon-meta/{id}', [AdminItemMediaController::class, 'iconMeta']);
+    Router::get('/items/{id}/json', [AdminItemCrudController::class, 'detailJson']);
+    Router::get('/items/{id}/edit', [AdminItemCrudController::class, 'edit']);
+    Router::post('/items/{id}/update', [AdminItemCrudController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/quick-update', [AdminItemCrudController::class, 'quickUpdate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/options', [AdminItemOptionController::class, 'addOption'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/options/{optId}/update', [AdminItemOptionController::class, 'updateOption'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/options/{optId}/delete', [AdminItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::adminWrite()]);
+    Router::get('/item-options', [AdminItemOptionController::class, 'optionTemplates']);
 
     // Quản lý NPC
     Router::get('/npcs', [AdminNpcController::class, 'index']);
@@ -310,10 +310,10 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/tasks/subs/{id}/update', [AdminTaskController::class, 'updateSub'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/tasks/subs/{id}/delete', [AdminTaskController::class, 'deleteSub'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/tasks/subs/{id}/move', [AdminTaskController::class, 'moveSub'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/item-options', [ItemOptionController::class, 'storeTemplate'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/item-options/{id}/update', [ItemOptionController::class, 'updateTemplate'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/item-options/{id}/delete', [ItemOptionController::class, 'deleteTemplate'], [RateLimitMiddleware::adminWrite()]);
-    Router::get('/item-options/{id}/items', [ItemOptionController::class, 'itemsUsingTemplate']);
+    Router::post('/item-options', [AdminItemOptionController::class, 'storeTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/item-options/{id}/update', [AdminItemOptionController::class, 'updateTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/item-options/{id}/delete', [AdminItemOptionController::class, 'deleteTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::get('/item-options/{id}/items', [AdminItemOptionController::class, 'itemsUsingTemplate']);
 });
 
 // Diễn đàn
