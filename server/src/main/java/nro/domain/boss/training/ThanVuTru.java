@@ -31,7 +31,7 @@ public class ThanVuTru extends TrainingBoss {
             if (this.doneChatS) {
                 return true;
             }
-            String textChat = this.data[this.currentLevel].getTextS()[playerAtt.isThachDau ? 1 : 0];
+            String textChat = this.data[this.currentLevel].getTextS()[playerAtt.traning.isThachDau ? 1 : 0];
             int prefix = Integer.parseInt(textChat.substring(1, textChat.lastIndexOf("|")));
             textChat = textChat.substring(textChat.lastIndexOf("|") + 1);
             if (!this.chat(prefix, textChat)) {

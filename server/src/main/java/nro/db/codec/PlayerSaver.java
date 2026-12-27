@@ -325,13 +325,13 @@ public class PlayerSaver {
             //data KOL
             Player player = new Player();
             KOLProgressData kolData = new KOLProgressData();
-            kolData.kolQuestStage = player.kolQuestStage;
-            kolData.kolVIPQuestStage = player.kolVIPQuestStage;
-            kolData.destronGas70CompletionCount = (int) player.destronGas70CompletionCount;
-            kolData.martialArtsTournamentWins = (int) player.martialArtsTournamentWins;
-            kolData.dailySuperHardQuestCompletionCount = (int) player.dailySuperHardQuestCompletionCount;
-            kolData.bossBabyDefeatParticipationCount = (int) player.bossBabyDefeatParticipationCount;
-            kolData.monsterKillCountAutoTrain = player.monsterKillCountAutoTrain;
+            kolData.kolQuestStage = player.kolTask.kolQuestStage;
+            kolData.kolVIPQuestStage = player.kolTask.kolVIPQuestStage;
+            kolData.destronGas70CompletionCount = (int) player.kolTask.destronGas70CompletionCount;
+            kolData.martialArtsTournamentWins = (int) player.kolTask.martialArtsTournamentWins;
+            kolData.dailySuperHardQuestCompletionCount = (int) player.kolTask.dailySuperHardQuestCompletionCount;
+            kolData.bossBabyDefeatParticipationCount = (int) player.kolTask.bossBabyDefeatParticipationCount;
+            kolData.monsterKillCountAutoTrain = player.kolTask.monsterKillCountAutoTrain;
 
             Gson gson = new Gson();
             String dataKol = gson.toJson(kolData);
@@ -820,9 +820,9 @@ public class PlayerSaver {
                 dataArray.clear();
 
                 //Ma Bao Ve
-                dataArray.add(player.mbv);
-                dataArray.add(player.baovetaikhoan);
-                dataArray.add(player.mbvtime);
+                dataArray.add(player.security.mbv);
+                dataArray.add(player.security.enabled);
+                dataArray.add(player.security.mbvtime);
                 String dataBVTK = dataArray.toJSONString();
                 dataArray.clear();
 
@@ -850,10 +850,10 @@ public class PlayerSaver {
                 dataArray.clear();
 
                 //Rương Gỗ
-                dataArray.add(player.levelWoodChest);
-                dataArray.add(player.goldChallenge);
-                dataArray.add(player.rubyChallenge);
-                dataArray.add(player.lastTimeRewardWoodChest);
+                dataArray.add(player.woodChest.levelWoodChest);
+                dataArray.add(player.woodChest.goldChallenge);
+                dataArray.add(player.woodChest.rubyChallenge);
+                dataArray.add(player.woodChest.lastTimeRewardWoodChest);
                 dataArray.add(player.lastTimePKDHVT23);
                 String dataRuongGo = dataArray.toJSONString();
                 dataArray.clear();
@@ -866,10 +866,10 @@ public class PlayerSaver {
                 dataArray.clear();
 
                 //Võ đài sinh tử
-                dataArray.add(player.haveRewardVDST);
-                dataArray.add(player.thoiVangVoDaiSinhTu);
-                dataArray.add(player.lastTimePKVoDaiSinhTu);
-                dataArray.add(player.timePKVDST);
+                dataArray.add(player.deathArena.haveRewardVDST);
+                dataArray.add(player.deathArena.thoiVangVoDaiSinhTu);
+                dataArray.add(player.deathArena.lastTimePKVoDaiSinhTu);
+                dataArray.add(player.deathArena.timePKVDST);
                 String dataVoDaiSinhTu = dataArray.toJSONString();
                 dataArray.clear();
 
@@ -884,12 +884,12 @@ public class PlayerSaver {
                 dataArray.clear();
 
                 //Data Luyện Tập
-                dataArray.add(player.levelLuyenTap);
-                dataArray.add(player.dangKyTapTuDong);
-                dataArray.add(player.mapIdDangTapTuDong);
-                dataArray.add(player.tnsmLuyenTap);
+                dataArray.add(player.traning.levelLuyenTap);
+                dataArray.add(player.traning.dangKyTapTuDong);
+                dataArray.add(player.traning.mapIdDangTapTuDong);
+                dataArray.add(player.traning.tnsmLuyenTap);
                 if (player.isOffline) {
-                    dataArray.add(player.lastTimeOffline);
+                    dataArray.add(player.traning.lastTimeOffline);
                 } else {
                     dataArray.add(System.currentTimeMillis());
                 }
@@ -914,13 +914,13 @@ public class PlayerSaver {
 
                 // Tạo dữ liệu KOL
                 KOLProgressData kolData = new KOLProgressData();
-                kolData.kolQuestStage = player.kolQuestStage;
-                kolData.kolVIPQuestStage = player.kolVIPQuestStage;
-                kolData.destronGas70CompletionCount = (int) player.destronGas70CompletionCount;
-                kolData.martialArtsTournamentWins = (int) player.martialArtsTournamentWins;
-                kolData.dailySuperHardQuestCompletionCount = (int) player.dailySuperHardQuestCompletionCount;
-                kolData.bossBabyDefeatParticipationCount = (int) player.bossBabyDefeatParticipationCount;
-                kolData.monsterKillCountAutoTrain = player.monsterKillCountAutoTrain;
+                kolData.kolQuestStage = player.kolTask.kolQuestStage;
+                kolData.kolVIPQuestStage = player.kolTask.kolVIPQuestStage;
+                kolData.destronGas70CompletionCount = (int) player.kolTask.destronGas70CompletionCount;
+                kolData.martialArtsTournamentWins = (int) player.kolTask.martialArtsTournamentWins;
+                kolData.dailySuperHardQuestCompletionCount = (int) player.kolTask.dailySuperHardQuestCompletionCount;
+                kolData.bossBabyDefeatParticipationCount = (int) player.kolTask.bossBabyDefeatParticipationCount;
+                kolData.monsterKillCountAutoTrain = player.kolTask.monsterKillCountAutoTrain;
 
                 Gson gson = new Gson();
                 String dataKol = gson.toJson(kolData);
@@ -934,7 +934,7 @@ public class PlayerSaver {
                 dataArray.add(player.nhanSKHVIP);
                 dataArray.add(player.vip);
                 dataArray.add(player.timevip);
-                dataArray.add(player.vipPurchaseCount);
+                dataArray.add(player.kolTask.vipPurchaseCount);
                 String dataVip = dataArray.toJSONString();
                 dataArray.clear();
 

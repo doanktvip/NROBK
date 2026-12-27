@@ -539,9 +539,9 @@ public class ChangeMapService {
         if (player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && MapService.gI().isMapMaBu(player.zone.map.mapId)) {
             MajinBuuService.gI().xuongTangDuoi(player);
         }
-        if (player.teleTapTuDong) {
-            player.teleTapTuDong = false;
-            NpcService.gI().createMenuConMeo(player, ConstNpc.TAP_TU_DONG_CONFIRM, -1, player.thongBaoTapTuDong,
+        if (player.traning.teleTapTuDong) {
+            player.traning.teleTapTuDong = false;
+            NpcService.gI().createMenuConMeo(player, ConstNpc.TAP_TU_DONG_CONFIRM, -1, player.traning.thongBaoTapTuDong,
                     "Về chỗ cũ", "Ở lại đây");
         }
         if (player.thongBaoChangeMap) {

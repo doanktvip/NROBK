@@ -22,7 +22,7 @@ public class Baby extends Boss {
 
     @Override
     protected void onBossKilled(Player plKill) {
-        plKill.bossBabyDefeatParticipationCount++;
+        plKill.kolTask.bossBabyDefeatParticipationCount++;
     }
 
     @Override
@@ -38,7 +38,7 @@ public class Baby extends Boss {
                 Service.gI().dropItemMap(zone, it);
             }
         }
-        plKill.bossBabyDefeatParticipationCount++;
+        plKill.kolTask.bossBabyDefeatParticipationCount++;
         if (Util.isTrue(1, 100)) {
             int[] costumes = {1785, 1786, 1788};
             int costumeId = costumes[Util.nextInt(costumes.length)];

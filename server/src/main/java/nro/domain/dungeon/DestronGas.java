@@ -164,7 +164,7 @@ public class DestronGas implements Runnable {
         }
 
         if (levelDoneKhiGas >= 70) {
-            pl.destronGas70CompletionCount++;
+            pl.kolTask.destronGas70CompletionCount++;
         }
 
         pl.clan.updatethanhTichKhiGasForLeader();

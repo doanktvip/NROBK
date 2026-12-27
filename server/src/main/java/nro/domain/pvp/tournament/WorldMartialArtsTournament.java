@@ -201,7 +201,7 @@ public final class WorldMartialArtsTournament implements Runnable {
                 } else {
                     WorldMartialArtsTournamentManager.gI().listWait.add(plWin.id);
                 }
-                plWin.martialArtsTournamentWins++;
+                plWin.kolTask.martialArtsTournamentWins++;
                 MainTaskService.gI().checkDoneTaskWinTournament(plWin);
             }
             if (plWin != null && plWin.zone != null) {

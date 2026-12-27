@@ -27,11 +27,11 @@ public class DeathOrAliveArenaService {
     public void startChallenge(Player player) {
         Zone zone = getMapChallenge(112);
         if (zone != null) {
-            if (player.inventory.gold >= player.thoiVangVoDaiSinhTu) {
-                player.inventory.gold -= player.thoiVangVoDaiSinhTu;
+            if (player.inventory.gold >= player.deathArena.thoiVangVoDaiSinhTu) {
+                player.inventory.gold -= player.deathArena.thoiVangVoDaiSinhTu;
                 InventoryService.gI().sendItemBags(player);
-                player.thoiVangVoDaiSinhTu += 10;
-                player.lastTimePKVoDaiSinhTu = System.currentTimeMillis();
+                player.deathArena.thoiVangVoDaiSinhTu += 10;
+                player.deathArena.lastTimePKVoDaiSinhTu = System.currentTimeMillis();
             } else {
                 Service.gI().sendThongBao(player, "Bạn không có đủ ngọc !");
                 return;

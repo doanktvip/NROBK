@@ -484,14 +484,14 @@ public class Input {
                     int rembv = Integer.parseInt(text[2]);
                     if ((mbv + "").length() != 6 || (nmbv + "").length() != 6 || (rembv + "").length() != 6) {
                         Service.gI().sendThongBao(player, "Trêu bố mày à?");
-                    } else if (player.mbv == 0) {
+                    } else if (player.security.mbv == 0) {
                         Service.gI().sendThongBao(player, "Bạn chưa cài mã bảo vệ!");
-                    } else if (player.mbv != mbv) {
+                    } else if (player.security.mbv != mbv) {
                         Service.gI().sendThongBao(player, "Mã bảo vệ không đúng");
                     } else if (nmbv != rembv) {
                         Service.gI().sendThongBao(player, "Mã bảo vệ không trùng khớp");
                     } else {
-                        player.mbv = nmbv;
+                        player.security.mbv = nmbv;
                         Service.gI().sendThongBao(player, "Đổi mã bảo vệ thành công!");
                     }
                 }

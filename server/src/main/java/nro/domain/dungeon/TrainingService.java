@@ -79,7 +79,7 @@ public class TrainingService {
 
     public Boss callBoss(Player pl, int bossID, boolean isThachDau) {
         try {
-            pl.isThachDau = isThachDau;
+            pl.traning.isThachDau = isThachDau;
             if (getNpc(bossID) != -1) {
                 Service.gI().sendHideNpc(pl, getNpc(bossID), true);
             }
@@ -120,7 +120,7 @@ public class TrainingService {
     }
 
     public int getTnsmMoiPhut(Player player) {
-        return switch (player.levelLuyenTap) {
+        return switch (player.traning.levelLuyenTap) {
             case 0 ->
                 20;
             case 1 ->
@@ -134,28 +134,28 @@ public class TrainingService {
             case 5 ->
                 640;
             default ->
-                player.tnsmLuyenTap > 1280 ? player.tnsmLuyenTap : 1280;
+                player.traning.tnsmLuyenTap > 1280 ? player.traning.tnsmLuyenTap : 1280;
         };
     }
 
     public void tangTnsmLuyenTap(Player player, long tnsm) {
         if (player.isPl()) {
-            player.tnsmLuyenTap += Math.max(100, tnsm / (100 * (Service.gI().getCurrLevel(player) + 1)));
-            if (player.tnsmLuyenTap > 10_000_000) {
-                player.tnsmLuyenTap = 10_000_000;
+            player.traning.tnsmLuyenTap += Math.max(100, tnsm / (100 * (Service.gI().getCurrLevel(player) + 1)));
+            if (player.traning.tnsmLuyenTap > 10_000_000) {
+                player.traning.tnsmLuyenTap = 10_000_000;
             }
         }
     }
 
     public void tnsmLuyenTapUp(Player player) {
         long tnsm;
-        int time = (int) ((System.currentTimeMillis() - player.lastTimeOffline) / 1000);
+        int time = (int) ((System.currentTimeMillis() - player.traning.lastTimeOffline) / 1000);
         if (time > 60) {
             tnsm = ((long) getTnsmMoiPhut(player) * (long) ((time > 86400 ? 86400 : time)) / 60);
             if (MapService.gI().isMapLuyenTap(player.zone.map.mapId)) {
                 NpcService.gI().createTutorial(player, -1, "Bạn tăng được " + Util.numberToMoney(tnsm) + " sức mạnh trong thời gian " + (time / 60) + " phút tập luyện Offline");
                 Service.gI().addSMTN(player, (byte) 2, tnsm, false);
-            } else if (player.dangKyTapTuDong && time > 1800) {
+            } else if (player.traning.dangKyTapTuDong && time > 1800) {
                 if (player.inventory.getGem() > 1) {
                     Executors.newSingleThreadExecutor().submit(() -> {
                         try {
@@ -164,28 +164,28 @@ public class TrainingService {
                             if (player.zone == null) {
                                 return;
                             }
-                            player.lastMapOffline = player.zone.map.mapId;
-                            player.lastZoneOffline = player.zone.zoneId;
-                            player.lastXOffline = player.location.x;
+                            player.traning.lastMapOffline = player.zone.map.mapId;
+                            player.traning.lastZoneOffline = player.zone.zoneId;
+                            player.traning.lastXOffline = player.location.x;
                             Service.gI().addSMTN(player, (byte) 2, tnsm, false);
-                            player.teleTapTuDong = true;
-                            player.thongBaoTapTuDong = "Bạn tăng được " + Util.numberToMoney(tnsm) + " sức mạnh trong thời gian " + (time / 60) + " phút tập luyện Offline, -1 ngọc (phí đăng ký tập tự động)";
-                            ChangeMapService.gI().changeMapBySpaceShip(player, player.mapIdDangTapTuDong, 0, Util.nextInt(200, 400));
+                            player.traning.teleTapTuDong = true;
+                            player.traning.thongBaoTapTuDong = "Bạn tăng được " + Util.numberToMoney(tnsm) + " sức mạnh trong thời gian " + (time / 60) + " phút tập luyện Offline, -1 ngọc (phí đăng ký tập tự động)";
+                            ChangeMapService.gI().changeMapBySpaceShip(player, player.traning.mapIdDangTapTuDong, 0, Util.nextInt(200, 400));
                             Service.gI().sendMoney(player);
                         } catch (Exception e) {
                         }
                     }, "Luyện Tập");
                 } else {
-                    player.dangKyTapTuDong = false;
+                    player.traning.dangKyTapTuDong = false;
                     Service.gI().sendThongBao(player, "Bạn không đủ ngọc, đăng ký luyện tập tự động đã bị hủy");
                 }
             }
         }
-        if (Util.isAfterMidnight(player.lastTimeOffline)) {
-            if (player.tnsmLuyenTap > 1) {
-                player.tnsmLuyenTap -= player.tnsmLuyenTap / 3;
+        if (Util.isAfterMidnight(player.traning.lastTimeOffline)) {
+            if (player.traning.tnsmLuyenTap > 1) {
+                player.traning.tnsmLuyenTap -= player.traning.tnsmLuyenTap / 3;
             }
-            player.lastTimeOffline = System.currentTimeMillis();
+            player.traning.lastTimeOffline = System.currentTimeMillis();
         }
     }
 }

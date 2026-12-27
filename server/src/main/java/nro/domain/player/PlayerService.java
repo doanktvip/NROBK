@@ -338,12 +338,12 @@ public class PlayerService {
             LocalDate VIP_SEASON_END_DATE_FOR_CURRENT_YEAR = LocalDate.of(LocalDate.now().getYear(), Month.JULY, 5);
             LocalDate currentDate = LocalDate.now();
             if (currentDate.isAfter(VIP_SEASON_END_DATE_FOR_CURRENT_YEAR)) {
-                if (player.vipPurchaseCount != 0) {
-                    player.vipPurchaseCount = 0;
+                if (player.kolTask.vipPurchaseCount != 0) {
+                    player.kolTask.vipPurchaseCount = 0;
                  //   LoggerFactory.getLogger(PlayerService.class).info("{}", (Object) ("DEBUG: VIP của người chơi " + player.name + " đã được reset do mùa VIP kết thúc."));
                     player.vip = 0;
                     player.timevip = 0L;
-                    player.vipPurchaseCount = 0;
+                    player.kolTask.vipPurchaseCount = 0;
                 }
             }
         }

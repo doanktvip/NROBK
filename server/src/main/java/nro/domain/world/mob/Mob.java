@@ -679,7 +679,7 @@ public class Mob {
         }
         if (MapService.gI().AllMap(mapid)) {
             if (player != null) {
-                player.monsterKillCountAutoTrain++;
+                player.kolTask.monsterKillCountAutoTrain++;
             }
 
             if (player.event.luotNhanNgocMienPhi == 1) {

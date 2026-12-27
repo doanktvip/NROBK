@@ -368,11 +368,11 @@ public class QuyLaoKame extends Npc {
         int menuType;
 
         if (isVIP) {
-            currentStage = player.kolVIPQuestStage;
+            currentStage = player.kolTask.kolVIPQuestStage;
             questsMap = KOL_VIP_QUESTS;
             menuType = ConstNpc.KOL_VIP_REWARD_MENU;
         } else {
-            currentStage = player.kolQuestStage;
+            currentStage = player.kolTask.kolQuestStage;
             questsMap = KOL_QUESTS;
             menuType = ConstNpc.KOL_QUEST_MENU;
         }
@@ -380,9 +380,9 @@ public class QuyLaoKame extends Npc {
         if (currentStage < 1) {
             currentStage = 1;
             if (isVIP) {
-                player.kolVIPQuestStage = 1;
+                player.kolTask.kolVIPQuestStage = 1;
             } else {
-                player.kolQuestStage = 1;
+                player.kolTask.kolQuestStage = 1;
             }
         }
 
@@ -400,19 +400,19 @@ public class QuyLaoKame extends Npc {
                 currentProgress = requiredItem != null ? requiredItem.quantity : 0;
                 break;
             case ConstNpc.KOL_QUEST_TYPE_DUNGEON_COMPLETION:
-                currentProgress = player.destronGas70CompletionCount;
+                currentProgress = player.kolTask.destronGas70CompletionCount;
                 break;
             case ConstNpc.KOL_QUEST_TYPE_PVP_WINS:
-                currentProgress = player.martialArtsTournamentWins;
+                currentProgress = player.kolTask.martialArtsTournamentWins;
                 break;
             case ConstNpc.KOL_QUEST_TYPE_DAILY_QUEST_COMPLETION:
-                currentProgress = player.dailySuperHardQuestCompletionCount;
+                currentProgress = player.kolTask.dailySuperHardQuestCompletionCount;
                 break;
             case ConstNpc.KOL_QUEST_TYPE_BOSS_DEFEAT_PARTICIPATION:
-                currentProgress = player.bossBabyDefeatParticipationCount;
+                currentProgress = player.kolTask.bossBabyDefeatParticipationCount;
                 break;
             case ConstNpc.KOL_QUEST_TYPE_MONSTER_KILL_COUNT:
-                currentProgress = player.monsterKillCountAutoTrain;
+                currentProgress = player.kolTask.monsterKillCountAutoTrain;
                 break;
             default:
                 Service.gI().sendThongBao(player, "Lỗi: Loại nhiệm vụ không xác định.");
@@ -448,19 +448,19 @@ public class QuyLaoKame extends Npc {
                     openBaseMenu(player);
                     return;
                 }
-                currentStage = player.kolVIPQuestStage;
+                currentStage = player.kolTask.kolVIPQuestStage;
                 questsMap = KOL_VIP_QUESTS;
             } else {
-                currentStage = player.kolQuestStage;
+                currentStage = player.kolTask.kolQuestStage;
                 questsMap = KOL_QUESTS;
             }
 
             if (currentStage < 1) {
                 currentStage = 1;
                 if (isVIP) {
-                    player.kolVIPQuestStage = 1;
+                    player.kolTask.kolVIPQuestStage = 1;
                 } else {
-                    player.kolQuestStage = 1;
+                    player.kolTask.kolQuestStage = 1;
                 }
             }
 
@@ -478,19 +478,19 @@ public class QuyLaoKame extends Npc {
                     currentProgress = requiredItem != null ? requiredItem.quantity : 0;
                     break;
                 case ConstNpc.KOL_QUEST_TYPE_DUNGEON_COMPLETION:
-                    currentProgress = player.destronGas70CompletionCount;
+                    currentProgress = player.kolTask.destronGas70CompletionCount;
                     break;
                 case ConstNpc.KOL_QUEST_TYPE_PVP_WINS:
-                    currentProgress = player.martialArtsTournamentWins;
+                    currentProgress = player.kolTask.martialArtsTournamentWins;
                     break;
                 case ConstNpc.KOL_QUEST_TYPE_DAILY_QUEST_COMPLETION:
-                    currentProgress = player.dailySuperHardQuestCompletionCount;
+                    currentProgress = player.kolTask.dailySuperHardQuestCompletionCount;
                     break;
                 case ConstNpc.KOL_QUEST_TYPE_BOSS_DEFEAT_PARTICIPATION:
-                    currentProgress = player.bossBabyDefeatParticipationCount;
+                    currentProgress = player.kolTask.bossBabyDefeatParticipationCount;
                     break;
                 case ConstNpc.KOL_QUEST_TYPE_MONSTER_KILL_COUNT:
-                    currentProgress = player.monsterKillCountAutoTrain;
+                    currentProgress = player.kolTask.monsterKillCountAutoTrain;
                     break;
                 default:
                     Service.gI().sendThongBao(player, "Lỗi: Loại nhiệm vụ không xác định.");
@@ -521,9 +521,9 @@ public class QuyLaoKame extends Npc {
                 Service.gI().sendThongBao(player, "Bạn đã nhận phần thưởng nhiệm vụ " + (isVIP ? "KOL VIP" : "KOL") + " cấp " + currentStage + "!");
 
                 if (isVIP) {
-                    player.kolVIPQuestStage++;
+                    player.kolTask.kolVIPQuestStage++;
                 } else {
-                    player.kolQuestStage++;
+                    player.kolTask.kolQuestStage++;
                 }
 
                 openBaseMenu(player);

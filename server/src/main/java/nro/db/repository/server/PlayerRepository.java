@@ -3,7 +3,6 @@ package nro.db.repository.server;
 import com.google.gson.JsonArray;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import nro.db.LocalManager;
 import nro.db.LocalResultSet;
 import nro.db.codec.PlayerLoader;
@@ -30,9 +29,6 @@ public final class PlayerRepository {
 
     private static final String UPDATE_PLAYER_TRAINING =
             "UPDATE player SET data_luyentap = ? WHERE id = ?";
-
-    private static final String RESET_DAILY_GIFT =
-            "UPDATE player SET checkNhanQua = ? WHERE checkNhanQua != ?";
 
     private PlayerRepository() {
     }
@@ -95,11 +91,11 @@ public final class PlayerRepository {
         }
         try {
             JsonArray arr = new JsonArray();
-            arr.add(player.levelLuyenTap);
-            arr.add(player.dangKyTapTuDong);
-            arr.add(player.mapIdDangTapTuDong);
-            arr.add(player.tnsmLuyenTap);
-            arr.add(player.isOffline ? player.lastTimeOffline : System.currentTimeMillis());
+            arr.add(player.traning.levelLuyenTap);
+            arr.add(player.traning.dangKyTapTuDong);
+            arr.add(player.traning.mapIdDangTapTuDong);
+            arr.add(player.traning.tnsmLuyenTap);
+            arr.add(player.isOffline ? player.traning.lastTimeOffline : System.currentTimeMillis());
             arr.add(player.traning.getTop());
             arr.add(player.traning.getTime());
             arr.add(player.traning.getLastTime());
@@ -108,18 +104,6 @@ public final class PlayerRepository {
             LocalManager.executeServerUpdate(UPDATE_PLAYER_TRAINING, arr.toString(), player.id);
         } catch (Exception e) {
             Logger.logException(PlayerRepository.class, e, "Error updating data_luyentap");
-        }
-    }
-
-    public static int resetDailyGift(String resetJson) {
-        try (Connection conn = ServerDataSource.getConnection();
-             PreparedStatement statement = conn.prepareStatement(RESET_DAILY_GIFT)) {
-            statement.setString(1, resetJson);
-            statement.setString(2, resetJson);
-            return statement.executeUpdate();
-        } catch (SQLException e) {
-            Logger.logException(PlayerRepository.class, e, "Error resetting daily gift");
-            return 0;
         }
     }
 }

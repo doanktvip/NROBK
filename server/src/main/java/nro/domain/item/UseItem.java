@@ -125,7 +125,7 @@ public class UseItem {
                                     msg.writer().writeUTF("Bạn chắc chắn học " + player.inventory.itemsBag.get(index).template.name + "?");
                                     player.sendMessage(msg);
                                 } else if (item.template.id == 570) {
-                                    if (!Util.isAfterMidnight(player.lastTimeRewardWoodChest)) {
+                                    if (!Util.isAfterMidnight(player.woodChest.lastTimeRewardWoodChest)) {
                                         Service.gI().sendThongBao(player, "Hãy chờ đến ngày mai");
                                         return;
                                     }
@@ -208,7 +208,7 @@ public class UseItem {
         if (item != null && item.isNotNullItem()) {
 
             if (item.template.id == 570) {
-                if (!Util.isAfterMidnight(pl.lastTimeRewardWoodChest)) {
+                if (!Util.isAfterMidnight(pl.woodChest.lastTimeRewardWoodChest)) {
                     Service.gI().sendThongBao(pl, "Hãy chờ đến ngày mai");
                 } else {
                     BoxAndGiftUseHandler.gI().openRuongGo(pl);

@@ -30,7 +30,7 @@ public class ToriBot extends Npc {
         if (currentDateTime.isAfter(VIP_SEASON_END_DATE)) {
             this.createOtherMenu(player, 0, "Ngươi tìm ta có việc gì?", "Đóng");
         } else {
-            int currentPurchases = player.vipPurchaseCount;
+            int currentPurchases = player.kolTask.vipPurchaseCount;
             String vipInfoMessage = "Lưu ý: nâng cấp VIP chỉ được tối đa 4 lần mỗi mùa (Bạn đã mua: " + currentPurchases + "/4 lần)";
             String startDateStr = VIP_SEASON_START_DATE.format(DATE_TIME_FORMATTER);
             String endDateStr = VIP_SEASON_END_DATE.format(DATE_TIME_FORMATTER);
@@ -114,7 +114,7 @@ public class ToriBot extends Npc {
             return;
         }
 
-        if (pl.vipPurchaseCount >= 4) {
+        if (pl.kolTask.vipPurchaseCount >= 4) {
             Service.gI().sendThongBao(pl, "Bạn đã mua tối đa 4 lượt VIP mùa này rồi!");
             return;
         }
@@ -131,7 +131,7 @@ public class ToriBot extends Npc {
         if (vipLevel > pl.vip) {
             pl.vip = (byte) vipLevel;
         }
-        pl.vipPurchaseCount++;
+        pl.kolTask.vipPurchaseCount++;
         switch (vipLevel) {
             case 1 ->
                 VIP1(pl);
@@ -143,7 +143,7 @@ public class ToriBot extends Npc {
                 VIP4(pl);
         }
 
-        Service.gI().sendThongBao(pl, "Mua VIP " + vipLevel + " thành công! Bạn đã mua " + pl.vipPurchaseCount + "/4 lượt VIP mùa này.");
+        Service.gI().sendThongBao(pl, "Mua VIP " + vipLevel + " thành công! Bạn đã mua " + pl.kolTask.vipPurchaseCount + "/4 lượt VIP mùa này.");
         openBaseMenu(pl);
     }
 

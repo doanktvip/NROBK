@@ -28,19 +28,19 @@ public class ThuongDe extends Npc {
                         this.createOtherMenu(player, ConstNpc.BASE_MENU, "Hãy xuống gặp thần mèo Karin", "OK");
                         return;
                     }
-                    switch (player.levelLuyenTap) {
+                    switch (player.traning.levelLuyenTap) {
                         case 2 ->
                             this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                     "Pôpô là đệ tử của ta, luyện tập với Pôpô con sẽ có thêm nhiều kinh nghiệm\nđánh bại được Pôpô ta sẽ dạy võ công cho con",
-                                    player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nMr.PôPô", "Thách đấu\nMr.PôPô", "Đến\nKaio", "Quay ngọc\nMay mắn");
+                                    player.traning.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nMr.PôPô", "Thách đấu\nMr.PôPô", "Đến\nKaio", "Quay ngọc\nMay mắn");
                         case 3 ->
                             this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                     "Từ nay con sẽ là đệ tử của ta. Ta sẽ truyền cho con tất cả tuyệt kĩ",
-                                    player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nThượng Đế", "Thách đấu\nThượng Đế", "Đến\nKaio", "Quay ngọc\nMay mắn");
+                                    player.traning.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nThượng Đế", "Thách đấu\nThượng Đế", "Đến\nKaio", "Quay ngọc\nMay mắn");
                         default ->
                             this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                     "Con đã mạnh hơn ta, ta sẽ chỉ đường cho con đến Kaio\nđể gặp thần Vũ Trụ Phương Bắc\nNgài là thần cai quản vũ trụ này, hãy theo ngài ấy học võ công.",
-                                    player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nMr.PôPô", "Tập luyện\nvới\nThượng Đế", "Đến\nKaio", "Quay ngọc\nMay mắn");
+                                    player.traning.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nMr.PôPô", "Tập luyện\nvới\nThượng Đế", "Đến\nKaio", "Quay ngọc\nMay mắn");
                     }
                 }
                 case 141 ->
@@ -62,8 +62,8 @@ public class ThuongDe extends Npc {
                                     player.talkToThuongDe = true;
                                     return;
                                 }
-                                if (player.dangKyTapTuDong) {
-                                    player.dangKyTapTuDong = false;
+                                if (player.traning.dangKyTapTuDong) {
+                                    player.traning.dangKyTapTuDong = false;
                                     NpcService.gI().createTutorial(player, tempId, avartar, "Con đã hủy thành công đăng ký tập tự động\ntừ giờ con muốn tập Offline hãy tự đến đây trước");
                                     return;
                                 }
@@ -71,7 +71,7 @@ public class ThuongDe extends Npc {
                                         "Hướng\ndẫn\nthêm", "Đồng ý\n1 ngọc\nmỗi lần", "Không\nđồng ý");
                             }
                             case 1 -> {
-                                switch (player.levelLuyenTap) {
+                                switch (player.traning.levelLuyenTap) {
                                     case 3 ->
                                         this.createOtherMenu(player, 2002, "Con có chắc muốn tập luyện ?\nTập luyện với ta sẽ tăng 160 sức mạnh mỗi phút",
                                                 "Đồng ý\nluyện tập", "Không\nđồng ý");
@@ -81,7 +81,7 @@ public class ThuongDe extends Npc {
                                 }
                             }
                             case 2 -> {
-                                switch (player.levelLuyenTap) {
+                                switch (player.traning.levelLuyenTap) {
                                     case 2 ->
                                         this.createOtherMenu(player, 2003, "Con có chắc muốn thách đấu ?\nNếu thắng Mr.PôPô sẽ được tập với ta, tăng 160 sức mạnh mỗi phút",
                                                 "Đồng ý\ngiao đấu", "Không\nđồng ý");
@@ -110,21 +110,21 @@ public class ThuongDe extends Npc {
                             case 0 ->
                                 NpcService.gI().createTutorial(player, tempId, avartar, ConstNpc.TAP_TU_DONG);
                             case 1 -> {
-                                player.mapIdDangTapTuDong = mapId;
-                                player.dangKyTapTuDong = true;
+                                player.traning.mapIdDangTapTuDong = mapId;
+                                player.traning.dangKyTapTuDong = true;
                                 NpcService.gI().createTutorial(player, tempId, avartar, "Từ giờ, quá 30 phút Offline con sẽ được tự động luyện tập");
                             }
                         }
 
                     } else if (player.idMark.getIndexMenu() == 2002) {
-                        switch (player.levelLuyenTap) {
+                        switch (player.traning.levelLuyenTap) {
                             case 3 ->
                                 TrainingService.gI().callBoss(player, BossID.THUONG_DE, false);
                             default ->
                                 TrainingService.gI().callBoss(player, BossID.MRPOPO, false);
                         }
                     } else if (player.idMark.getIndexMenu() == 2003) {
-                        switch (player.levelLuyenTap) {
+                        switch (player.traning.levelLuyenTap) {
                             case 2 ->
                                 TrainingService.gI().callBoss(player, BossID.MRPOPO, true);
                             case 3 ->

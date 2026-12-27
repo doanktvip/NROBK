@@ -47,7 +47,6 @@ import nro.domain.dungeon.BlackBallWarService;
 import nro.domain.pvp.tournament.The23rdMartialArtCongressManager;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.MaBuHold;
-import nro.domain.dungeon.MajinBuu14H;
 import nro.domain.dungeon.SuperDivineWaterService;
 import nro.domain.pvp.tournament.The23rdMartialArtCongress;
 import nro.domain.event.giftcode.DailyGiftData;
@@ -78,286 +77,225 @@ import nro.domain.task.BadgesTaskService;
  */
 public class Player implements Runnable {
 
-    public long lastTimeEatPea;
-    public Map<Integer, Long> activeEffects = new HashMap<>();
+    // =========================================================================
+    // KHỐI 1: PERSISTED STATE (Ánh xạ 1-1 với 48 cột nrobakhi_sv1.player)
+    // =========================================================================
+
+    // --- 1. Định danh & thời gian (account_id qua session.userId, create_time mặc định DB) ---
+    public long id;                                         // [DB: id]
+    public String name;                                     // [DB: name]
+    public short head;                                      // [DB: head]
+    public byte gender;                                     // [DB: gender]
+    public Clan clan;                                       // [DB: clan_id]
+    public ClanMember clanMember;                           // [DB: clan_id]
+    public Date firstTimeLogin;                             // [DB: firstTimeLogin]
+    public boolean haveTennisSpaceShip;                     // [DB: have_tennis_space_ship]
+    public String notify = null;                            // [DB: notify]
+
+    // --- 2. Nhiệm vụ & tiến trình ---
+    public TaskPlayer playerTask;                           // [DB: task_id, sub_task, task_time, data_side_task, data_clan_task]
+    public Achievement achievement;                         // [DB: data_achievement]
+    public List<BadgesTask> dataTaskBadges = new ArrayList<>(); // [DB: dataTaskBadges]
+    public PlayerKolTask kolTask;                           // [DB: kol_task_data]
+
+    // --- 3. Vị trí, chỉ số & hành trang ---
+    public Location location;                               // [DB: data_location]
+    public NPoint nPoint;                                   // [DB: data_point, total_power, power_updated_at]
+    public Inventory inventory;                             // [DB: data_inventory, items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban]
+
+    // --- 4. Kỹ năng, nội tại & buff ---
+    public PlayerSkill playerSkill;                         // [DB: skills, skills_shortcut]
+    public IntrinsicPlayer playerIntrinsic;                 // [DB: data_intrinsic]
+    public Charms charms;                                   // [DB: data_charm]
+    public ItemTime itemTime;                               // [DB: data_item_time]
+
+    // --- 5. Đệ tử, trứng & cây đậu ---
+    public Pet pet;                                         // [DB: pet]
+    public MagicTree magicTree;                             // [DB: data_magic_tree]
+    public MabuEgg mabuEgg;                                 // [DB: data_mabu_egg]
+    public DuaHauEgg DuaHauEgg;                             // [DB: data_duahau_egg]
+    public String dataLinhThuEgg = "[]";                    // [DB: data_linh_thu_egg]
+
+    // --- 6. Hoạt động & xã hội ---
+    public RewardBlackBall rewardBlackBall;                 // [DB: data_black_ball]
+    public List<Card> Cards = new ArrayList<>();            // [DB: data_card]
+    public Traning traning;                                 // [DB: data_luyentap]
+    public DeathArenaState deathArena;                      // [DB: vodaisinhtu]
+    public WoodChestState woodChest;                        // [DB: ruonggo]
+    public long lastTimePKDHVT23;                           // [DB: ruonggo[4]]
+    public List<Friend> friends;                            // [DB: friends]
+    public List<Enemy> enemies;                             // [DB: enemies]
+    public AccountSecurity security;                        // [DB: baovetaikhoan]
+    public PlayerGiftCode giftCode;                         // [DB: giftcode]
+
+    // =========================================================================
+    // KHỐI 2: TRANSIENT / RUNTIME STATE (Chỉ sống trong RAM, KHÔNG lưu bảng player)
+    // =========================================================================
+
+    // [RUNTIME: Session, Flags & Map]
     @Setter
     @Getter
-    public MySession session;
-    public long id;
-    public String name;
-    public byte gender;
-    public boolean isNewMember;
-    public short head;
-    public short body;
-    public short leg;
-    public int deltaTime;
-    public byte typePk;
-    public byte cFlag;
-    public boolean haveTennisSpaceShip;
-    public Badges badges;
-    public boolean isBot;
-    public PlayerEvent event;
-    public boolean isCopy;
-    public int point_sukien;
-    public int point_sukien1;
-    public int point_sukien2;
-    public int thachdauwhis = 0;
-    public int DuaHau;
-    public int point_vuahung;
-    public int point_maydam;
-    public long total_damage_maydam;
-    public boolean powerReduced = false;
-    public String originalName;
-    public boolean beforeDispose;
+    public transient MySession session;
+    public transient Zone zone;
+    public transient Zone mapBeforeCapsule;
+    public transient List<Zone> mapCapsule;
+    public transient int mapIdBeforeLogout;
+    public transient boolean isBot;
+    public transient boolean isPet;
+    public transient boolean isNewPet;
+    public transient boolean isNewPet1;
+    public transient boolean isBoss;
+    public transient boolean isPlayer;
+    public transient boolean isCopy;
+    public transient boolean isOffline = false;
+    public transient boolean isNewMember;
+    public transient boolean beforeDispose;
+    public transient IDMark idMark;
+    public transient short body;
+    public transient short leg;
+    public transient int deltaTime;
+    public transient String originalName;
+    public transient byte maxTime = 30;
+    public transient byte type = 0;
+    public transient int xSend;
+    public transient int ySend;
+    public transient boolean isFly;
+    public transient long timeChangeZone;
+    public transient int timeGohome;
+    public transient long lastUpdateGohomeTime;
+    public transient boolean goHome;
+    public transient long timeChangeMap144;
+    public transient boolean changeMapVIP;
+    public transient boolean thongBaoChangeMap;
+    public transient String textThongBaoChangeMap;
+    public transient boolean thongBaoThua;
+    public transient String textThongBaoThua;
+    public transient String captcha = "";
+    public transient Player menuPlayer;
+    public transient String nameClan;
+    public transient NewPet newPet;
+    public transient MobMe mobMe;
+    private transient String lastChatMessage;
+    public transient int typeChibi;
+    public transient long lastTimeChibi;
+    public transient long lastTimeUpdateChibi;
+    public transient long lastTimeEatPea;
+    public transient long lastTimeSendTextTime;
 
-    public int mbv = 0;
-    public boolean baovetaikhoan;
-    public long mbvtime;
+    // [RUNTIME: Combat, PK, Effect & Trade]
+    public transient byte typePk;
+    public transient byte cFlag;
+    public transient IPVP pvp;
+    public transient SetClothes setClothes;
+    public transient EffectSkill effectSkill;
+    public transient EffectSkin effectSkin;
+    public transient Fusion fusion;
+    public transient NewSkill newSkill;
+    public transient Satellite satellite;
+    public transient Combine combineNew;
+    public transient boolean justRevived;
+    public transient long lastTimeRevived;
+    public transient boolean lostByDeath;
+    public transient long lastPkCommesonTime;
+    public transient boolean doesNotAttack;
+    public transient long lastTimePlayerNotAttack;
+    public transient int timeNotAttack = 1800000;
+    public transient List<Player> temporaryEnemies = new ArrayList<>();
+    public transient Map<Integer, Long> activeEffects = new HashMap<>();
+    public transient long totalDamageTaken;
+    public transient boolean powerReduced = false;
+    public transient boolean hasReducedPower = false;
+    public transient long originalPower = -1;
+    public transient int timesPerDayCuuSat;
+    public transient long lastTimeCuuSat;
+    public transient boolean tradeWVP;
+    public transient List<Integer> BoughtSkill = new ArrayList<>();
+    public transient LearnSkill LearnSkill;
+    private transient DropItem dropItem;
 
-    public int timeGohome;
+    // [RUNTIME: Dungeon, Boss & Tournament]
+    public transient int timesPerDayBDKB = 0;
+    public transient long lastTimeJoinBDKB;
+    public transient boolean joinCDRD;
+    public transient long lastTimeJoinCDRD;
+    public transient boolean talkToThuongDe;
+    public transient boolean talkToThanMeo;
+    public transient long lastTimeJoinDT;
+    public transient int levelBDKBDone;
+    public transient long timeBDKBDone;
+    public transient long lastTimeUpdateTopBDKB;
+    public transient int levelKhiGasDone;
+    public transient long timeKhiGasDone;
+    public transient long lastTimeUpdateTopKhiGas;
+    public transient int levelCDRDDone;
+    public transient long timeCDRDDone;
+    public transient long lastTimeUpdateTopCDRD;
+    public transient boolean callBossPocolo;
+    public transient Zone zoneSieuThanhThuy;
+    public transient boolean winSTT;
+    public transient long lastTimeWinSTT;
+    public transient long lastTimeUpdateSTT;
+    public transient FightMabu fightMabu;
+    public transient boolean isMabuHold;
+    public transient MaBuHold maBuHold;
+    public transient int precentMabuHold;
+    public transient boolean isPhuHoMapMabu;
+    public transient List<Zone> mapBlackBall;
+    public transient List<Zone> mapMaBu;
+    public transient SuperRank superRank; // Lưu riêng ở bảng nrobakhi_sv1.super_rank
+    public transient boolean isPKDHVT;
+    public transient short idNRNM = -1;
+    public transient short idGo = -1;
+    public transient long lastTimePickNRNM;
+    public transient int thachdauwhis = 0;
 
-    public long lastUpdateGohomeTime;
-
-    public boolean goHome;
-
-    public long lastPkCommesonTime;
-
-    public boolean callBossPocolo;
-    public Zone zoneSieuThanhThuy;
-    public boolean winSTT;
-    public long lastTimeWinSTT;
-    public long lastTimeUpdateSTT;
-
-    public MajinBuu14H maBu2H;
-    public boolean isMabuHold;
-    public MaBuHold maBuHold;
-    public int precentMabuHold;
-    public boolean isPhuHoMapMabu;
-
-    public boolean danhanthoivang;
-    public long lastRewardGoldBarTime;
-    public boolean isMayDoSucManh = false;
-
-    public int timesPerDayBDKB = 0;
-    public long lastTimeJoinBDKB;
-
-    public boolean joinCDRD;
-    public long lastTimeJoinCDRD;
-    public boolean talkToThuongDe;
-    public boolean talkToThanMeo;
-    public long timeChangeMap144;
-    public Date firstTimeLogin;
-    public long lastTimeJoinDT;
-
-    public int typeChibi;
-    public long lastTimeChibi;
-    public long lastTimeUpdateChibi;
-
-    public String captcha = "";
-    public boolean doesNotAttack;
-    public long lastTimePlayerNotAttack;
-    public int timeNotAttack = 1800000;
-
-    public boolean isPet;
-    public boolean isNewPet;
-    public boolean isNewPet1;
-    public boolean isBoss;
-    public boolean isPlayer;
-    public IPVP pvp;
-    public byte maxTime = 30;
-    public byte type = 0;
-    public boolean isOffline = false;
-
-    public String notify = null;
-
-    public int mapIdBeforeLogout;
-    public List<Zone> mapBlackBall;
-    public List<Zone> mapMaBu;
-
-    public List<Player> temporaryEnemies = new ArrayList<>();
-    public List<String> textRuongGo = new ArrayList<>();
-    public Zone zone;
-    public Zone mapBeforeCapsule;
-    public List<Zone> mapCapsule;
-    public Pet pet;
-    public NewPet newPet;
-    public MobMe mobMe;
-    public Location location;
-    public SetClothes setClothes;
-    public EffectSkill effectSkill;
-    public MabuEgg mabuEgg;
-    public DuaHauEgg DuaHauEgg;
-    public String dataLinhThuEgg = "[]";
-    public TaskPlayer playerTask;
-    public ItemTime itemTime;
-    public Fusion fusion;
-    public MagicTree magicTree;
-    public IntrinsicPlayer playerIntrinsic;
-    public Inventory inventory;
-    public PlayerSkill playerSkill;
-    public Combine combineNew;
-    public IDMark idMark;
-    public Charms charms;
-    public EffectSkin effectSkin;
-    public NPoint nPoint;
-    public RewardBlackBall rewardBlackBall;
-    public FightMabu fightMabu;
-    public NewSkill newSkill;
-    public Satellite satellite;
-    public Achievement achievement;
-    public PlayerGiftCode giftCode;
-    public Traning traning;
-
-    public Clan clan;
-    public ClanMember clanMember;
-
-    public List<Friend> friends;
-    public List<Enemy> enemies;
-
-    public boolean justRevived;
-    public long lastTimeRevived;
-
-    public long timeChangeZone;
-    public long lastUseOptionTime;
-
-    public short idNRNM = -1;
-    public short idGo = -1;
-    public long lastTimePickNRNM;
-
-    public List<Card> Cards = new ArrayList<>();
-
-    public int levelWoodChest;
-    public long goldChallenge;
-    public long rubyChallenge;
-    public long lastTimeRewardWoodChest;
-    public List<Item> itemsWoodChest = new ArrayList<>();
-    public int indexWoodChest;
-    public long lastTimePKDHVT23;
-
-    public boolean lostByDeath;
-
-    public boolean isPKDHVT;
-
-    public int xSend;
-    public int ySend;
-    public boolean isFly;
-
-    // shenron event
-    public long lastTimeShenronAppeared;
-    public boolean isShenronAppear;
-    public Shenron_Event shenronEvent;
-
-    // vo dai sinh tu
-    public long lastTimePKVoDaiSinhTu;
-    public boolean haveRewardVDST;
-    public int thoiVangVoDaiSinhTu;
-    public long timePKVDST;
-
-    public int binhChonHatMit;
-    public int binhChonPlayer;
-    public Zone zoneBinhChon;
-
-    public ItemEvent itemEvent;
-
-    public int levelLuyenTap;
-    public boolean isThachDau;
-    public int tnsmLuyenTap;
-    public boolean dangKyTapTuDong;
-    public long lastTimeOffline;
-    public int mapIdDangTapTuDong;
-    public int lastMapOffline;
-    public int lastZoneOffline;
-    public int lastXOffline;
-    public String thongBaoTapTuDong;
-    public boolean teleTapTuDong;
-    public byte vip;
-    public long timevip;
-    public int timesPerDayCuuSat;
-    public long lastTimeCuuSat;
-    public boolean nhanVangNangVIP;
-    public boolean nhanDeTuNangVIP;
-    public boolean nhanSKHVIP;
-    public Item itemLoa = null;
-
-    public long totalDamageTaken;
-    public boolean thongBaoChangeMap;
-    public String textThongBaoChangeMap;
-    public boolean thongBaoThua;
-    public String textThongBaoThua;
-    public SuperRank superRank;
-
-    public int mamcay;
-    public long timemamcay;
-
-    public boolean canReward;
-    public boolean changeMapVIP;
-    public boolean haveReward;
-
-    public int tayThong;
-
-    public List<Item> itemsTradeWVP = new ArrayList<>();
-    public long goldTradeWVP;
-    public boolean tradeWVP;
-    public long plIdWVP;
-
-    private DropItem dropItem;
-    public int eventPointType1;
-    public int eventPointType2;
-    public int eventPointType3;
-    public int eventPointType4;
-    public int eventPointType5;
-    public int eventPointType6;
-    public boolean checkDailyReward;
-    public boolean checkTopReward1;
-    public boolean checkTopReward2;
-    public boolean checkTopReward3;
-    private String lastChatMessage;
-    public List<BadgesData> dataBadges = new ArrayList<>();
-    public List<BadgesTask> dataTaskBadges = new ArrayList<>();
-    public long lastTimeChangeBadges;
-    public int autoTrainState = 0;
-    public List<Integer> BoughtSkill = new ArrayList<>();
-    public LearnSkill LearnSkill;
-    public List<DailyGiftData> dailyGiftData = new ArrayList<>();
-    public int gemNormar;
-    public int gemVIP;
-    public int goldNormar;
-    public int goldVIP;
-    public int id_CSMM_Gold;
-    public String nameClan;
-    public int levelBDKBDone;
-    public long timeBDKBDone;
-    public long lastTimeUpdateTopBDKB;
-    public int levelKhiGasDone;
-    public long timeKhiGasDone;
-    public long lastTimeUpdateTopKhiGas;
-    public int levelCDRDDone;
-    public long timeCDRDDone;
-    public long lastTimeUpdateTopCDRD;
-    public long thoiGianBatDauTrong;
-    public int soLuongDuaTrongHomNay;
-    public int rewardEggs;
-    private long duaHauStartTime;
-    public Player menuPlayer;
-    public boolean hasReducedPower = false;
-    public long originalPower = -1;
-    public boolean receivedKilis = false;
-    public int kolQuestStage;
-    public int kolVIPQuestStage;
-    public long martialArtsTournamentWins;
-    public long destronGas70CompletionCount;
-    public long dailySuperHardQuestCompletionCount;
-    public long bossBabyDefeatParticipationCount;
-    public long monsterKillCountAutoTrain;
-    public int vipPurchaseCount;
-    public long lastClanCheckIn = 0;
-    public long lastChallengeGauTuongCuopTime;
-    public long lastChallengeGauTuopCuopTime;
-    public LocalDateTime lastCheckIn;
+    // [RUNTIME: Event & Temporary Counters] (runtime/session-only, không có cột trong nrobakhi_sv1.player)
+    public transient PlayerEvent event;
+    public transient ItemEvent itemEvent;
+    public transient Badges badges;
+    public transient List<BadgesData> dataBadges = new ArrayList<>();
+    public transient long lastTimeChangeBadges;
+    public transient List<DailyGiftData> dailyGiftData = new ArrayList<>();
+    public transient int point_sukien;
+    public transient int point_sukien1;
+    public transient int point_sukien2;
+    public transient int DuaHau;
+    public transient int point_maydam;
+    public transient long total_damage_maydam;
+    public transient int eventPointType1;
+    public transient int eventPointType2;
+    public transient int eventPointType3;
+    public transient int eventPointType4;
+    public transient int eventPointType5;
+    public transient int eventPointType6;
+    public transient boolean checkDailyReward;
+    public transient boolean checkTopReward1;
+    public transient boolean checkTopReward2;
+    public transient boolean checkTopReward3;
+    public transient byte vip;
+    public transient long timevip;
+    public transient boolean nhanVangNangVIP;
+    public transient boolean nhanDeTuNangVIP;
+    public transient boolean nhanSKHVIP;
+    public transient boolean danhanthoivang;
+    public transient long lastRewardGoldBarTime;
+    public transient long lastTimeShenronAppeared;
+    public transient boolean isShenronAppear;
+    public transient Shenron_Event shenronEvent;
+    public transient int binhChonHatMit;
+    public transient int binhChonPlayer;
+    public transient Zone zoneBinhChon;
+    public transient boolean canReward;
+    public transient boolean haveReward;
+    public transient int gemNormar;
+    public transient int gemVIP;
+    public transient int goldNormar;
+    public transient int goldVIP;
+    public transient long lastClanCheckIn = 0;
+    public transient LocalDateTime lastCheckIn;
 
     public Player() {
         LearnSkill = new LearnSkill();
-        lastUseOptionTime = System.currentTimeMillis();
         location = new Location();
         nPoint = new NPoint(this);
         inventory = new Inventory();
@@ -369,7 +307,6 @@ public class Player implements Runnable {
         rewardBlackBall = new RewardBlackBall(this);
         fightMabu = new FightMabu(this);
         idMark = new IDMark();
-        this.idMark = new IDMark();
         combineNew = new Combine();
         playerTask = new TaskPlayer();
         friends = new ArrayList<>();
@@ -382,6 +319,10 @@ public class Player implements Runnable {
         achievement = new Achievement(this);
         giftCode = new PlayerGiftCode();
         traning = new Traning();
+        kolTask = new PlayerKolTask();
+        security = new AccountSecurity();
+        woodChest = new WoodChestState();
+        deathArena = new DeathArenaState();
         itemEvent = new ItemEvent(this);
         superRank = new SuperRank(this);
         dropItem = new DropItem(this);
@@ -1650,24 +1591,7 @@ public class Player implements Runnable {
         MapService.gI().sendPlayerMove(this);
     }
 
-    public long getDuaHauStartTime() {
-        return duaHauStartTime;
-    }
-
-    public void setDuaHauStartTime(long duaHauStartTime) {
-        this.duaHauStartTime = duaHauStartTime;
-    }
-
     public void dispose() {
-        if (itemsTradeWVP != null) {
-            if (!itemsTradeWVP.isEmpty()) {
-                for (Item item : itemsTradeWVP) {
-                    InventoryService.gI().addItemBag(this, item);
-                }
-            }
-            itemsTradeWVP.clear();
-            itemsTradeWVP = null;
-        }
         if (pet != null) {
             pet.dispose();
             pet = null;
@@ -1788,8 +1712,16 @@ public class Player implements Runnable {
             giftCode = null;
         }
         if (traning != null) {
+            traning.dispose();
             traning = null;
         }
+        if (woodChest != null) {
+            woodChest.dispose();
+            woodChest = null;
+        }
+        kolTask = null;
+        security = null;
+        deathArena = null;
         if (mapCapsule != null) {
             mapCapsule.clear();
             mapCapsule = null;
@@ -1797,10 +1729,6 @@ public class Player implements Runnable {
         if (Cards != null) {
             Cards.clear();
             Cards = null;
-        }
-        if (itemsWoodChest != null) {
-            itemsWoodChest.clear();
-            itemsWoodChest = null;
         }
         if (friends != null) {
             friends.clear();
@@ -1814,13 +1742,10 @@ public class Player implements Runnable {
             temporaryEnemies.clear();
             temporaryEnemies = null;
         }
-        itemsWoodChest = null;
         Cards = null;
         itemEvent = null;
-        maBu2H = null;
         maBuHold = null;
         zoneSieuThanhThuy = null;
-        thongBaoTapTuDong = null;
         notify = null;
         clan = null;
         clanMember = null;
@@ -1870,8 +1795,6 @@ public class Player implements Runnable {
             LoggerFactory.getLogger(Player.class).info("{}", (Object) ("[DEBUG] Không có hiệu ứng 7143, không lan ra cho người chơi khác."));
         }
     }
-
-    public long lastTimeSendTextTime;
 
     public void sendTextTimeDaiLyGift() {
         if (Util.canDoWithTime(lastTimeSendTextTime, 300000)) {

@@ -189,8 +189,8 @@ public abstract class TrainingBoss extends Boss {
         this.chatE();
         this.lastTimeAFK = System.currentTimeMillis();
         Service.gI().sendPlayerVS(playerAtt, null, (byte) 0);
-        if (playerAtt.isThachDau) {
-            playerAtt.levelLuyenTap++;
+        if (playerAtt.traning.isThachDau) {
+            playerAtt.traning.levelLuyenTap++;
         }
     }
 

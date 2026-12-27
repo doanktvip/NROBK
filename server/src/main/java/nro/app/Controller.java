@@ -89,7 +89,7 @@ public class Controller implements IMessageHandler {
                         Service.gI().sendThongBao(player, "Không thể thực hiện");
                         return;
                     }
-                    if (player.baovetaikhoan) {
+                    if (player.security.enabled) {
                         Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                         return;
                     }
@@ -248,7 +248,7 @@ public class Controller implements IMessageHandler {
                     break;
                 case -59:
                     if (player != null) {
-                        if (player.baovetaikhoan) {
+                        if (player.security.enabled) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -276,7 +276,7 @@ public class Controller implements IMessageHandler {
                             Service.gI().sendThongBao(player, "Không thể thực hiện");
                             return;
                         }
-                        if (player.baovetaikhoan) {
+                        if (player.security.enabled) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -296,7 +296,7 @@ public class Controller implements IMessageHandler {
                             Service.gI().sendThongBao(player, "Không thể thực hiện");
                             return;
                         }
-                        if (player.baovetaikhoan) {
+                        if (player.security.enabled) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -540,7 +540,7 @@ public class Controller implements IMessageHandler {
                             Service.gI().sendThongBao(player, "Không thể thực hiện");
                             return;
                         }
-                        if (player.baovetaikhoan) {
+                        if (player.security.enabled) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }

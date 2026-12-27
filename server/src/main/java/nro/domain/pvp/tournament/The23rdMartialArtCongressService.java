@@ -31,7 +31,7 @@ public class The23rdMartialArtCongressService {
                 mc.setZone(zone);
                 mc.setPlayer(player);
                 mc.setNpc(zone.getNpc());
-                mc.setRound(player.levelWoodChest);
+                mc.setRound(player.woodChest.levelWoodChest);
                 mc.toTheNextRound();
                 The23rdMartialArtCongressManager.gI().add(mc);
                 Service.gI().sendThongBao(player, "Số thứ tự của ngươi là 1 chuẩn bị thi đấu nhé.");

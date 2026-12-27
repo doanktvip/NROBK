@@ -46,13 +46,13 @@ public class Karin extends Npc {
                     this.createOtherMenu(player, ConstNpc.BASE_MENU, "Cầm lấy hai hạt đậu cuối cùng của ta đây\nCố giữ mình nhé " + player.name + "!", "Cám ơn\nsư phụ");
                     return;
                 }
-                switch (player.levelLuyenTap) {
+                switch (player.traning.levelLuyenTap) {
                     case 0 ->
-                        this.createOtherMenu(player, ConstNpc.BASE_MENU, "Muốn chiến thắng Tàu Pảy Pảy phải đánh bại được ta đã", player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Nhiệm vụ", "Tập luyện\nvới\nThần Mèo", "Thách đấu\nThần Mèo");
+                        this.createOtherMenu(player, ConstNpc.BASE_MENU, "Muốn chiến thắng Tàu Pảy Pảy phải đánh bại được ta đã", player.traning.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Nhiệm vụ", "Tập luyện\nvới\nThần Mèo", "Thách đấu\nThần Mèo");
                     case 1 ->
-                        this.createOtherMenu(player, ConstNpc.BASE_MENU, "Từ giờ Yajirô sẽ luyện tập cùng ngươi. Yajirô đã từng lên đây tập luyện và bây giờ hắn mạnh hơn ta đấy", player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nYajirô", "Thách đấu\nYajirô");
+                        this.createOtherMenu(player, ConstNpc.BASE_MENU, "Từ giờ Yajirô sẽ luyện tập cùng ngươi. Yajirô đã từng lên đây tập luyện và bây giờ hắn mạnh hơn ta đấy", player.traning.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nYajirô", "Thách đấu\nYajirô");
                     default ->
-                        this.createOtherMenu(player, ConstNpc.BASE_MENU, "Con hãy bay theo cây Gậy Như Ý trên đỉnh tháp để đến Thần Điện gặp Thượng đế\nCon rất xứng đáng để làm đệ tử ông ấy.", player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nThần Mèo", "Tập luyện\nvới\nYajirô");
+                        this.createOtherMenu(player, ConstNpc.BASE_MENU, "Con hãy bay theo cây Gậy Như Ý trên đỉnh tháp để đến Thần Điện gặp Thượng đế\nCon rất xứng đáng để làm đệ tử ông ấy.", player.traning.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nThần Mèo", "Tập luyện\nvới\nYajirô");
                 }
             }
         }
@@ -92,12 +92,12 @@ public class Karin extends Npc {
 
                 //========================LUYEN TAP========================
                 if (player.idMark.isBaseMenu()) {
-                    switch (player.levelLuyenTap) {
+                    switch (player.traning.levelLuyenTap) {
                         case 0 -> {
                             switch (select) {
                                 case 0 -> {
-                                    if (player.dangKyTapTuDong) {
-                                        player.dangKyTapTuDong = false;
+                                    if (player.traning.dangKyTapTuDong) {
+                                        player.traning.dangKyTapTuDong = false;
                                         NpcService.gI().createTutorial(player, tempId, avartar, "Con đã hủy thành công đăng ký tập tự động\ntừ giờ con muốn tập Offline hãy tự đến đây trước");
                                         return;
                                     }
@@ -118,8 +118,8 @@ public class Karin extends Npc {
                         case 1 -> {
                             switch (select) {
                                 case 0 -> {
-                                    if (player.dangKyTapTuDong) {
-                                        player.dangKyTapTuDong = false;
+                                    if (player.traning.dangKyTapTuDong) {
+                                        player.traning.dangKyTapTuDong = false;
                                         NpcService.gI().createTutorial(player, tempId, avartar, "Con đã hủy thành công đăng ký tập tự động\ntừ giờ con muốn tập Offline hãy tự đến đây trước");
                                         return;
                                     }
@@ -138,8 +138,8 @@ public class Karin extends Npc {
                         default -> {
                             switch (select) {
                                 case 0 -> {
-                                    if (player.dangKyTapTuDong) {
-                                        player.dangKyTapTuDong = false;
+                                    if (player.traning.dangKyTapTuDong) {
+                                        player.traning.dangKyTapTuDong = false;
                                         NpcService.gI().createTutorial(player, tempId, avartar, "Con đã hủy thành công đăng ký tập tự động\ntừ giờ con muốn tập Offline hãy tự đến đây trước");
                                         return;
                                     }
@@ -161,14 +161,14 @@ public class Karin extends Npc {
                         case 0 ->
                             NpcService.gI().createTutorial(player, tempId, avartar, ConstNpc.TAP_TU_DONG);
                         case 1 -> {
-                            player.mapIdDangTapTuDong = mapId;
-                            player.dangKyTapTuDong = true;
+                            player.traning.mapIdDangTapTuDong = mapId;
+                            player.traning.dangKyTapTuDong = true;
                             NpcService.gI().createTutorial(player, tempId, avartar, "Từ giờ, quá 30 phút Offline con sẽ được tự động luyện tập");
                         }
                     }
                 } else if (player.idMark.getIndexMenu() == 2002) {
                     if (select == 0) {
-                        switch (player.levelLuyenTap) {
+                        switch (player.traning.levelLuyenTap) {
                             case 0 ->
                                 TrainingService.gI().callBoss(player, BossID.KARIN, false);
                             case 1 ->
@@ -179,7 +179,7 @@ public class Karin extends Npc {
                     }
                 } else if (player.idMark.getIndexMenu() == 2003) {
                     if (select == 0) {
-                        switch (player.levelLuyenTap) {
+                        switch (player.traning.levelLuyenTap) {
                             case 0 ->
                                 TrainingService.gI().callBoss(player, BossID.KARIN, true);
                             case 1 ->

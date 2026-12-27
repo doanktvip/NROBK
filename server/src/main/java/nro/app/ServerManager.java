@@ -5,7 +5,7 @@ import nro.app.admin.LocalAdminApi;
 import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import nro.db.repository.server.HistoryTransactionRepository;
-import nro.db.repository.server.PlayerRepository;
+import nro.domain.player.Player;
 import nro.domain.boss.manager.BossManager;
 import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.manager.TreasureUnderSeaManager;
@@ -236,9 +236,18 @@ public class ServerManager {
     }
 
     public void resetNhanQuaHangNgay() {
-        String resetJson = "[1,1,\"1970-01-01T00:00:00\"]";
-        int rowsUpdated = PlayerRepository.resetDailyGift(resetJson);
-        Logger.success("Đã reset nhận quà hằng ngày cho " + rowsUpdated + " người chơi với dữ liệu: " + resetJson);
+        List<Player> players = Client.gI().getPlayers();
+        int count = 0;
+        for (int i = players.size() - 1; i >= 0; i--) {
+            Player player = players.get(i);
+            if (player != null && player.event != null) {
+                player.event.luotNhanNgocMienPhi = 1;
+                player.event.luotNhanCapsuleBang = 1;
+                player.lastCheckIn = null;
+                count++;
+            }
+        }
+        Logger.success("Đã reset nhận quà hằng ngày cho " + count + " người chơi online.\n");
     }
 
     public void close() {

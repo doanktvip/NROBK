@@ -415,7 +415,7 @@ public class NpcFactory {
                     }
                     case ConstNpc.TAP_TU_DONG_CONFIRM -> {
                         if (select == 0) {
-                            ChangeMapService.gI().changeMapBySpaceShip(player, player.lastMapOffline, player.lastZoneOffline, player.lastXOffline);
+                            ChangeMapService.gI().changeMapBySpaceShip(player, player.traning.lastMapOffline, player.traning.lastZoneOffline, player.traning.lastXOffline);
                         }
                     }
                     case ConstNpc.INTRINSIC -> {
@@ -661,22 +661,22 @@ public class NpcFactory {
                     }
                     case ConstNpc.MA_BAO_VE -> {
                         if (select == 0) {
-                            if (player.mbv == 0) {
+                            if (player.security.mbv == 0) {
                                 if (player.inventory.gold >= 500_000) {
                                     player.inventory.gold -= 500_000;
                                     Service.gI().sendMoney(player);
-                                    player.mbv = player.idMark.getMbv();
-                                    player.baovetaikhoan = true;
+                                    player.security.mbv = player.idMark.getMbv();
+                                    player.security.enabled = true;
                                     Service.gI().sendThongBao(player, "Kích hoạt thành công, tài khoản đang được bảo vệ");
                                 } else {
                                     Service.gI().sendThongBao(player, "Bạn không đủ tiền để kích hoạt bảo vệ tài khoản");
                                 }
                             } else {
-                                if (player.baovetaikhoan) {
-                                    player.baovetaikhoan = false;
+                                if (player.security.enabled) {
+                                    player.security.enabled = false;
                                     Service.gI().sendThongBao(player, "Chức năng bảo vệ tài khoản đang tắt");
                                 } else {
-                                    player.baovetaikhoan = true;
+                                    player.security.enabled = true;
                                     Service.gI().sendThongBao(player, "Tài khoản đang được bảo vệ");
                                 }
                             }
@@ -707,12 +707,12 @@ public class NpcFactory {
                         }
                     }
                     case ConstNpc.RUONG_GO -> {
-                        int i = player.indexWoodChest;
+                        int i = player.woodChest.indexWoodChest;
                         if (i < 0) {
                             return;
                         }
-                        Item itemWoodChest = player.itemsWoodChest.get(i);
-                        player.indexWoodChest--;
+                        Item itemWoodChest = player.woodChest.itemsWoodChest.get(i);
+                        player.woodChest.indexWoodChest--;
                         String info = "|1|" + itemWoodChest.template.name;
                         String info2 = "\n|2|";
                         if (!itemWoodChest.itemOptions.isEmpty()) {

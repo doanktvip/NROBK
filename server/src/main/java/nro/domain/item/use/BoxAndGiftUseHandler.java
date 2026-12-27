@@ -121,7 +121,7 @@ public class BoxAndGiftUseHandler {
             if (InventoryService.gI().getCountEmptyBag(player) < requiredSlots) {
                 Service.gI().sendThongBao(player, "Cần ít nhất " + (requiredSlots - InventoryService.gI().getCountEmptyBag(player)) + " ô trống trong hành trang");
             } else {
-                player.itemsWoodChest.clear();
+                player.woodChest.itemsWoodChest.clear();
                 if (level == 0) {
                     InventoryService.gI().subQuantityItemsBag(player, ruongGo, 1);
                     InventoryService.gI().sendItemBags(player);
@@ -139,12 +139,12 @@ public class BoxAndGiftUseHandler {
 
                 Item itemGold = ItemService.gI().createNewItem((short) 190);
                 itemGold.quantity = goldAmount * 1000;
-                player.itemsWoodChest.add(itemGold);
+                player.woodChest.itemsWoodChest.add(itemGold);
                 if (level >= 9) {
                     int quantity = 100 + (level - 9) * 20;
                     Item item77 = ItemService.gI().createNewItem((short) 77);
                     item77.quantity = quantity;
-                    player.itemsWoodChest.add(item77);
+                    player.woodChest.itemsWoodChest.add(item77);
                 }
 
                 // Phần thưởng đồ tại rương
@@ -164,7 +164,7 @@ public class BoxAndGiftUseHandler {
                         rewardItem.itemOptions.addAll(ops);  // Thêm thuộc tính item
                     }
                     rewardItem.quantity = 1;  // Số lượng món đồ là 1
-                    player.itemsWoodChest.add(rewardItem);  // Thêm món đồ vào phần thưởng
+                    player.woodChest.itemsWoodChest.add(rewardItem);  // Thêm món đồ vào phần thưởng
                 }
 
                 // Phần thưởng item ngẫu nhiên (từ rewardItems)
@@ -186,7 +186,7 @@ public class BoxAndGiftUseHandler {
                         selectedItems.add(randItemId);
                         Item rewardItem = ItemService.gI().createNewItem((short) randItemId);
                         rewardItem.quantity = Util.nextInt(1, level);  // Số lượng item phụ thuộc vào cấp độ
-                        player.itemsWoodChest.add(rewardItem);  // Thêm item vào phần thưởng
+                        player.woodChest.itemsWoodChest.add(rewardItem);  // Thêm item vào phần thưởng
                     }
                 }
 
@@ -197,7 +197,7 @@ public class BoxAndGiftUseHandler {
                     Item level1 = ItemService.gI().createNewItem((short) (441 + rand));
                     level1.itemOptions.add(new Item.ItemOption(95 + rand, (rand == 3 || rand == 4) ? 3 : 5));
                     level1.quantity = Util.nextInt(1, 3);  // Số lượng sao phá lệ
-                    player.itemsWoodChest.add(level1);  // Thêm sao phá lệ vào phần thưởng
+                    player.woodChest.itemsWoodChest.add(level1);  // Thêm sao phá lệ vào phần thưởng
                 }
                 int dncCount = (level > 9) ? 2 : 1;
                 for (int i = 0; i < dncCount; i++) {
@@ -205,7 +205,7 @@ public class BoxAndGiftUseHandler {
                     Item dnc = ItemService.gI().createNewItem((short) (220 + rand));
                     dnc.itemOptions.add(new Item.ItemOption(71 - rand, 0));
                     dnc.quantity = Util.nextInt(1, level * 2);  // Số lượng đá nâng cấp phụ thuộc vào cấp độ
-                    player.itemsWoodChest.add(dnc);  // Thêm đá nâng cấp vào phần thưởng            
+                    player.woodChest.itemsWoodChest.add(dnc);  // Thêm đá nâng cấp vào phần thưởng            
                 }
 
                 // Trừ 1 rương gỗ
@@ -213,19 +213,19 @@ public class BoxAndGiftUseHandler {
                 InventoryService.gI().sendItemBags(player);
 
                 // Thêm các phần thưởng vào hành trang
-                for (Item it : player.itemsWoodChest) {
+                for (Item it : player.woodChest.itemsWoodChest) {
                     InventoryService.gI().addItemBag(player, it);
                 }
                 InventoryService.gI().sendItemBags(player);
 
                 // Cập nhật chỉ số rương gỗ
-                player.indexWoodChest = player.itemsWoodChest.size() - 1;
-                int i = player.indexWoodChest;
+                player.woodChest.indexWoodChest = player.woodChest.itemsWoodChest.size() - 1;
+                int i = player.woodChest.indexWoodChest;
                 if (i < 0) {
                     return;
                 }
-                Item itemWoodChest = player.itemsWoodChest.get(i);
-                player.indexWoodChest--;
+                Item itemWoodChest = player.woodChest.itemsWoodChest.get(i);
+                player.woodChest.indexWoodChest--;
                 String info = "|1|" + itemWoodChest.template.name;
                 if (itemWoodChest.quantity > 1) {
                     info += " (x" + itemWoodChest.quantity + ")";

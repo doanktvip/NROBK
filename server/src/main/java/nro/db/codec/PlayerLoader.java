@@ -920,9 +920,9 @@ public class PlayerLoader {
 
             //Data bảo vệ tài khoản
             dataArray = parseArray(rs.getString("baovetaikhoan"));
-            player.mbv = getInt(dataArray, 0, 0);
-            player.baovetaikhoan = getBool(dataArray, 1, false);
-            player.mbvtime = getLong(dataArray, 2, System.currentTimeMillis());
+            player.security.mbv = getInt(dataArray, 0, 0);
+            player.security.enabled = getBool(dataArray, 1, false);
+            player.security.mbvtime = getLong(dataArray, 2, System.currentTimeMillis());
             dataArray.clear();
 
             // data rada card
@@ -960,10 +960,10 @@ public class PlayerLoader {
 
             //data Rương gỗ
             dataArray = parseArray(rs.getString("ruonggo"));
-            player.levelWoodChest = getInt(dataArray, 0, 0);
-            player.goldChallenge = getLong(dataArray, 1, 50000000L);
-            player.rubyChallenge = getLong(dataArray, 2, 100L);
-            player.lastTimeRewardWoodChest = getLong(dataArray, 3, System.currentTimeMillis());
+            player.woodChest.levelWoodChest = getInt(dataArray, 0, 0);
+            player.woodChest.goldChallenge = getLong(dataArray, 1, 50000000L);
+            player.woodChest.rubyChallenge = getLong(dataArray, 2, 100L);
+            player.woodChest.lastTimeRewardWoodChest = getLong(dataArray, 3, System.currentTimeMillis());
             player.lastTimePKDHVT23 = getLong(dataArray, 4, 0L);
             dataArray.clear();
 
@@ -975,10 +975,10 @@ public class PlayerLoader {
             //data Võ đài sinh tử
             dataArray = parseArray(rs.getString("vodaisinhtu"));
             if (dataArray.size() >= 4) {
-                player.haveRewardVDST = getBool(dataArray, 0, false);
-                player.thoiVangVoDaiSinhTu = getInt(dataArray, 1, 0);
-                player.lastTimePKVoDaiSinhTu = getLong(dataArray, 2, 0L);
-                player.timePKVDST = getLong(dataArray, 3, 0L);
+                player.deathArena.haveRewardVDST = getBool(dataArray, 0, false);
+                player.deathArena.thoiVangVoDaiSinhTu = getInt(dataArray, 1, 0);
+                player.deathArena.lastTimePKVoDaiSinhTu = getLong(dataArray, 2, 0L);
+                player.deathArena.timePKVDST = getLong(dataArray, 3, 0L);
             }
             dataArray.clear();
 
@@ -1003,11 +1003,11 @@ public class PlayerLoader {
             player.itemEvent.lastItemKeoDuong = 0;
             //data luyện tập
             dataArray = parseArray(rs.getString("data_luyentap"));
-            player.levelLuyenTap = getInt(dataArray, 0, 0);
-            player.dangKyTapTuDong = getBool(dataArray, 1, false);
-            player.mapIdDangTapTuDong = getInt(dataArray, 2, -1);
-            player.tnsmLuyenTap = getInt(dataArray, 3, 0);
-            player.lastTimeOffline = getLong(dataArray, 4, System.currentTimeMillis());
+            player.traning.levelLuyenTap = getInt(dataArray, 0, 0);
+            player.traning.dangKyTapTuDong = getBool(dataArray, 1, false);
+            player.traning.mapIdDangTapTuDong = getInt(dataArray, 2, -1);
+            player.traning.tnsmLuyenTap = getInt(dataArray, 3, 0);
+            player.traning.lastTimeOffline = getLong(dataArray, 4, System.currentTimeMillis());
             if (dataArray.size() > 9) {
                 player.traning.setTop(getInt(dataArray, 5, 0));
                 player.traning.setTime(getInt(dataArray, 6, 0));
@@ -1042,7 +1042,7 @@ public class PlayerLoader {
             player.nhanSKHVIP = false;
             player.vip = 0;
             player.timevip = 0L;
-            player.vipPurchaseCount = 0;
+            player.kolTask.vipPurchaseCount = 0;
 
             //data super rank
             SuperRankRepository.loadData(player);
@@ -1115,24 +1115,18 @@ public class PlayerLoader {
                 if (kolJson != null && !kolJson.isBlank() && kolJson.trim().startsWith("{")) {
                     KOLProgressData kolData = new Gson().fromJson(kolJson, KOLProgressData.class);
                     if (kolData != null) {
-                        player.kolQuestStage = kolData.kolQuestStage;
-                        player.kolVIPQuestStage = kolData.kolVIPQuestStage;
-                        player.destronGas70CompletionCount = kolData.destronGas70CompletionCount;
-                        player.martialArtsTournamentWins = kolData.martialArtsTournamentWins;
-                        player.dailySuperHardQuestCompletionCount = kolData.dailySuperHardQuestCompletionCount;
-                        player.bossBabyDefeatParticipationCount = kolData.bossBabyDefeatParticipationCount;
-                        player.monsterKillCountAutoTrain = (int) kolData.monsterKillCountAutoTrain;
+                        player.kolTask.kolQuestStage = kolData.kolQuestStage;
+                        player.kolTask.kolVIPQuestStage = kolData.kolVIPQuestStage;
+                        player.kolTask.destronGas70CompletionCount = kolData.destronGas70CompletionCount;
+                        player.kolTask.martialArtsTournamentWins = kolData.martialArtsTournamentWins;
+                        player.kolTask.dailySuperHardQuestCompletionCount = kolData.dailySuperHardQuestCompletionCount;
+                        player.kolTask.bossBabyDefeatParticipationCount = kolData.bossBabyDefeatParticipationCount;
+                        player.kolTask.monsterKillCountAutoTrain = (int) kolData.monsterKillCountAutoTrain;
                     }
                 }
             } catch (Exception e) {
                 Logger.logException(PlayerLoader.class, e);
-                player.kolQuestStage = 1;
-                player.kolVIPQuestStage = 1;
-                player.destronGas70CompletionCount = 0;
-                player.martialArtsTournamentWins = 0;
-                player.dailySuperHardQuestCompletionCount = 0;
-                player.bossBabyDefeatParticipationCount = 0;
-                player.monsterKillCountAutoTrain = 0;
+                player.kolTask.resetDefaults();
             }
 
             PlayerService.gI().dailyLogin(player);// RESET DATA KHI QUA 12H ĐÊM

@@ -49,11 +49,11 @@ public class BaHatMit extends Npc {
                     );
 
                 case 112 -> {
-                    if (Util.isAfterMidnight(player.lastTimePKVoDaiSinhTu)) {
-                        player.haveRewardVDST = false;
-                        player.thoiVangVoDaiSinhTu = 0;
+                    if (Util.isAfterMidnight(player.deathArena.lastTimePKVoDaiSinhTu)) {
+                        player.deathArena.haveRewardVDST = false;
+                        player.deathArena.thoiVangVoDaiSinhTu = 0;
                     }
-                    if (player.haveRewardVDST) {
+                    if (player.deathArena.haveRewardVDST) {
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Đây là phần thưởng cho con.",
                                 "1 vệ tinh\nngẫu nhiên");
@@ -63,17 +63,17 @@ public class BaHatMit extends Npc {
                         if (DeathOrAliveArenaManager.gI().getVDST(player.zone).getPlayer().equals(player)) {
                             this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                     "Ngươi muốn hủy đăng ký thi đấu võ đài?",
-                                    "Top 100", "Đồng ý\n" + player.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
+                                    "Top 100", "Đồng ý\n" + player.deathArena.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
                             return;
                         }
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Ngươi muốn đăng ký thi đấu võ đài?\nnhiều phần thưởng giá trị đang đợi ngươi đó",
-                                "Top 100", "Bình chọn", "Đồng ý\n" + player.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
+                                "Top 100", "Bình chọn", "Đồng ý\n" + player.deathArena.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
                         return;
                     }
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
                             "Ngươi muốn đăng ký thi đấu võ đài?\nnhiều phần thưởng giá trị đang đợi ngươi đó",
-                            "Top 100", "Đồng ý\n" + player.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
+                            "Top 100", "Đồng ý\n" + player.deathArena.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
                 }
                 case 174 ->
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
@@ -204,7 +204,7 @@ public class BaHatMit extends Npc {
                 }
                 case 112 -> {
                     if (player.idMark.isBaseMenu()) {
-                        if (player.haveRewardVDST) {
+                        if (player.deathArena.haveRewardVDST) {
                             switch (select) {
                                 case 0 -> {
                                     if (InventoryService.gI().getCountEmptyBag(player) > 0) {
@@ -213,7 +213,7 @@ public class BaHatMit extends Npc {
                                         InventoryService.gI().addItemBag(player, item);
                                         InventoryService.gI().sendItemBags(player);
                                         Service.gI().sendThongBao(player, "Bạn nhận được " + item.template.name);
-                                        player.haveRewardVDST = false;
+                                        player.deathArena.haveRewardVDST = false;
                                     } else {
                                         Service.gI().sendThongBao(player, "Hành trang không còn chỗ trống, không thể nhặt thêm");
                                     }

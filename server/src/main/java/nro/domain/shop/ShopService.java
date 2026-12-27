@@ -891,7 +891,7 @@ public class ShopService {
     }
 
     private boolean checkAutoTrainPurchase(Player player, int itemTempId) {
-        int autoTrainState = player.autoTrainState;
+        int autoTrainState = player.traning.autoTrainState;
         if (itemTempId == 1524 && autoTrainState != 2) {
             Service.gI().sendThongBao(player, "Bạn cần mua Tự động luyện tập 2 trước!");
             return false;
@@ -906,16 +906,16 @@ public class ShopService {
     private void updateAutoTrainPurchase(Player player, int itemTempId) {
 
         if (itemTempId == 1524) {
-            player.autoTrainState = 0;
+            player.traning.autoTrainState = 0;
 
         } // Nếu mua Tự động luyện tập 1 (với ID 521)
         else if (itemTempId == 521) {
             // Nếu player đã có autoTrainState = 2, không thay đổi trạng thái nữa
-            if (player.autoTrainState != 2) {
-                player.autoTrainState = 1;
+            if (player.traning.autoTrainState != 2) {
+                player.traning.autoTrainState = 1;
             }
         } else if (itemTempId == 1523) {
-            player.autoTrainState = 2;
+            player.traning.autoTrainState = 2;
         }
     }
 
