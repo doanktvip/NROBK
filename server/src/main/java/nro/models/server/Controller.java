@@ -762,6 +762,10 @@ public class Controller implements IMessageHandler {
                     case 13:
                         //client ok
                         if (player != null && player.isPl()) {
+                            if (!_session.sentInfo) {
+                                _session.sentInfo = true;
+                                Controller.gI().sendInfo(_session);
+                            }
                             Service.gI().player(player);
                             Service.gI().Send_Caitrang(player);
 
@@ -931,6 +935,7 @@ public class Controller implements IMessageHandler {
             ItemTimeService.gI().sendCanAutoPlay(player);
             player.start();
         } catch (Exception e) {
+            Logger.logException(Controller.class, e);
         }
     }
 

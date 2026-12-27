@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Game1
@@ -26,6 +26,8 @@ namespace Game1
 		private Command[] cmd;
 
 		private int nCmdPlay;
+
+		private int idxCmdServer;
 
 		public static string keyDecryptString;
 
@@ -163,99 +165,47 @@ namespace Game1
 
 		private void initCommand()
 		{
-			nCmdPlay = 0;
 			string text = Rms.loadRMSString("acc");
 			Rms.loadRMSString("pass");
-			if (text == null)
+			bool hasAcc = !string.IsNullOrEmpty(text);
+			string serverLabel = (nameServer != null && ipSelect >= 0 && ipSelect < nameServer.Length)
+				? (mResources.server + ": " + nameServer[ipSelect])
+				: mResources.server;
+			if (hasAcc)
 			{
-				if (Rms.loadRMS("userAo" + ipSelect) != null)
+				nCmdPlay = 1;
+				cmd = new Command[4];
+				cmd[0] = new Command(string.Empty, this, 3, null);
+				cmd[0].caption = mResources.playAcc + ": " + ((!text.Contains(',')) ? text : "");
+				if (cmd[0].caption.Length > 23)
 				{
-					nCmdPlay = 1;
+					cmd[0].caption = cmd[0].caption.Substring(0, 23) + "...";
 				}
-			}
-			else if (text.Equals(string.Empty))
-			{
-				if (Rms.loadRMS("userAo" + ipSelect) != null)
-				{
-					nCmdPlay = 1;
-				}
+				cmd[1] = new Command(mResources.change_account, this, 7, null);
+				cmd[2] = new Command(serverLabel, this, 17, null);
+				cmd[3] = new Command("Xóa dữ liệu", this, 8, null);
+				idxCmdServer = 2;
 			}
 			else
 			{
-				nCmdPlay = 1;
+				nCmdPlay = 0;
+				cmd = new Command[3];
+				cmd[0] = new Command("Đăng nhập", this, 7, null);
+				cmd[1] = new Command(serverLabel, this, 17, null);
+				cmd[2] = new Command("Xóa dữ liệu", this, 8, null);
+				idxCmdServer = 1;
 			}
-			cmd = new Command[(Main.isIPhone || mGraphics.zoomLevel <= 4) ? (4 + nCmdPlay) : (3 + nCmdPlay)];
 			int num = GameCanvas.hh - 15 * cmd.Length + 28;
 			for (int i = 0; i < cmd.Length; i++)
 			{
-				switch (i)
-				{
-				case 0:
-					cmd[0] = new Command(string.Empty, this, 3, null);
-					if (text == null)
-					{
-						cmd[0].caption = mResources.playNew;
-						if (Rms.loadRMS("userAo" + ipSelect) != null)
-						{
-							cmd[0].caption = mResources.choitiep;
-						}
-						break;
-					}
-					if (text.Equals(string.Empty))
-					{
-						cmd[0].caption = mResources.playNew;
-						if (Rms.loadRMS("userAo" + ipSelect) != null)
-						{
-							cmd[0].caption = mResources.choitiep;
-						}
-						break;
-					}
-					cmd[0].caption = mResources.playAcc + ": " + ((!text.Contains(',')) ? text : "");
-					if (cmd[0].caption.Length > 23)
-					{
-						cmd[0].caption = cmd[0].caption.Substring(0, 23);
-						cmd[0].caption += "...";
-					}
-					break;
-				case 1:
-					if (nCmdPlay == 1)
-					{
-						cmd[1] = new Command(string.Empty, this, 10100, null);
-						cmd[1].caption = mResources.playNew;
-					}
-					else
-					{
-						cmd[1] = new Command(mResources.change_account, this, 7, null);
-					}
-					break;
-				case 2:
-					if (nCmdPlay == 1)
-					{
-						cmd[2] = new Command(mResources.change_account, this, 7, null);
-					}
-					else
-					{
-						cmd[2] = new Command(string.Empty, this, 17, null);
-					}
-					break;
-				case 3:
-					if (nCmdPlay == 1)
-					{
-						cmd[3] = new Command(string.Empty, this, 17, null);
-					}
-					else
-					{
-						cmd[3] = new Command("Xóa dữ liệu", this, 8, null);
-					}
-					break;
-				case 4:
-					cmd[4] = new Command("Xóa dữ liệu", this, 8, null);
-					break;
-				}
 				cmd[i].y = num;
 				cmd[i].setType();
 				cmd[i].x = (GameCanvas.w - cmd[i].w) / 2;
 				num += 30;
+			}
+			if (selected < 0 || selected >= cmd.Length)
+			{
+				selected = 0;
 			}
 		}
 
@@ -367,16 +317,19 @@ namespace Game1
 						cmd[i].paint(g);
 					}
 					g.setClip(0, 0, GameCanvas.w, GameCanvas.h);
-					if (testConnect == -1)
+					if (idxCmdServer >= 0 && idxCmdServer < cmd.Length)
 					{
-						if (GameCanvas.gameTick % 20 > 10)
+						if (testConnect == -1)
 						{
-							g.drawRegion(GameScr.imgRoomStat, 0, 14, 7, 7, 0, (GameCanvas.w - mFont.tahoma_7b_dark.getWidth(cmd[2 + nCmdPlay].caption) >> 1) - 10, cmd[2 + nCmdPlay].y + 10, 0);
+							if (GameCanvas.gameTick % 20 > 10)
+							{
+								g.drawRegion(GameScr.imgRoomStat, 0, 14, 7, 7, 0, (GameCanvas.w - mFont.tahoma_7b_dark.getWidth(cmd[idxCmdServer].caption) >> 1) - 10, cmd[idxCmdServer].y + 10, 0);
+							}
 						}
-					}
-					else
-					{
-						g.drawRegion(GameScr.imgRoomStat, 0, testConnect * 7, 7, 7, 0, (GameCanvas.w - mFont.tahoma_7b_dark.getWidth(cmd[2 + nCmdPlay].caption) >> 1) - 10, cmd[2 + nCmdPlay].y + 9, 0);
+						else
+						{
+							g.drawRegion(GameScr.imgRoomStat, 0, testConnect * 7, 7, 7, 0, (GameCanvas.w - mFont.tahoma_7b_dark.getWidth(cmd[idxCmdServer].caption) >> 1) - 10, cmd[idxCmdServer].y + 9, 0);
+						}
 					}
 				}
 			}
@@ -497,8 +450,12 @@ namespace Game1
 
 		private void processInput()
 		{
-			if (loadScreen)
+			if (loadScreen && cmd != null && cmd.Length > 0)
 			{
+				if (selected < 0 || selected >= cmd.Length)
+				{
+					selected = 0;
+				}
 				center = new Command(string.Empty, this, cmd[selected].idAction, null);
 			}
 			else
@@ -548,11 +505,11 @@ namespace Game1
 					}
 				}
 			}
-			else if (loadScreen)
+			else if (loadScreen && cmd != null && cmd.Length > 0)
 			{
 				if (GameCanvas.keyPressed[8])
 				{
-					int num = ((mGraphics.zoomLevel <= 1) ? 4 : 2);
+					int num = cmd.Length - 1;
 					GameCanvas.keyPressed[8] = false;
 					selected++;
 					if (selected > num)
@@ -563,7 +520,7 @@ namespace Game1
 				}
 				if (GameCanvas.keyPressed[2])
 				{
-					int num2 = ((mGraphics.zoomLevel <= 1) ? 4 : 2);
+					int num2 = cmd.Length - 1;
 					GameCanvas.keyPressed[2] = false;
 					selected--;
 					if (selected < 0)
@@ -751,13 +708,15 @@ namespace Game1
 				GameCanvas.loadBG(1);
 			}
 			bigOk = true;
-			cmd[2 + nCmdPlay].caption = mResources.server + ": " + nameServer[ipSelect];
-			center = new Command(string.Empty, this, cmd[selected].idAction, null);
-			cmd[1 + nCmdPlay].caption = mResources.change_account;
-			if (cmd.Length == 5 + nCmdPlay)
+			if (idxCmdServer >= 0 && idxCmdServer < cmd.Length && nameServer != null && ipSelect >= 0 && ipSelect < nameServer.Length)
 			{
-				cmd[4 + nCmdPlay].caption = "Xóa dữ liệu";
+				cmd[idxCmdServer].caption = mResources.server + ": " + nameServer[ipSelect];
 			}
+			if (selected < 0 || selected >= cmd.Length)
+			{
+				selected = 0;
+			}
+			center = new Command(string.Empty, this, cmd[selected].idAction, null);
 			Char.isLoadingMap = false;
 			ModFunc.startAutoItem = false;
 			mSystem.resetCurInapp();
@@ -778,13 +737,15 @@ namespace Game1
 				GameCanvas.loadBG(1);
 			}
 			bigOk = true;
-			cmd[2 + nCmdPlay].caption = mResources.server + ": " + nameServer[ipSelect];
-			center = new Command(string.Empty, this, cmd[selected].idAction, null);
-			cmd[1 + nCmdPlay].caption = mResources.change_account;
-			if (cmd.Length == 5 + nCmdPlay)
+			if (idxCmdServer >= 0 && idxCmdServer < cmd.Length && nameServer != null && ipSelect >= 0 && ipSelect < nameServer.Length)
 			{
-				cmd[4 + nCmdPlay].caption = "Xóa dữ liệu";
+				cmd[idxCmdServer].caption = mResources.server + ": " + nameServer[ipSelect];
 			}
+			if (selected < 0 || selected >= cmd.Length)
+			{
+				selected = 0;
+			}
+			center = new Command(string.Empty, this, cmd[selected].idAction, null);
 			mSystem.resetCurInapp();
 			base.switchToMe();
 		}

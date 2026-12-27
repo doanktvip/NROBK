@@ -58,7 +58,17 @@ namespace Game1
 						ServerListScreen.port[i] = short.Parse(array2[2]);
 						ServerListScreen.language[i] = sbyte.Parse(array2[3].Trim());
 					}
-					GameCanvas.serverScr.switchToMe();
+					if (ServerListScreen.nameServer.Length == 1)
+					{
+						ServerListScreen.ipSelect = 0;
+						Rms.saveRMSInt("svselect", 0);
+						ServerListScreen.SaveIP();
+						ServerListScreen.LoadIP();
+					}
+					else
+					{
+						GameCanvas.serverScr.switchToMe();
+					}
 				}
 				else
 				{

@@ -1,19 +1,61 @@
 package nro.models.data;
 
-import nro.models.player_system.Template.ArrHead2Frames;
-import nro.models.player_system.Template.ItemOptionTemplate;
-import nro.models.server.Manager;
+import java.nio.charset.StandardCharsets;
 import nro.models.network.Message;
 import nro.models.network.MySession;
 import nro.models.player_system.Template;
+import nro.models.player_system.Template.ArrHead2Frames;
+import nro.models.player_system.Template.ItemOptionTemplate;
+import nro.models.server.Manager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ItemData {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ItemData.class);
+    private static final int ITEM_FIXED_BYTES = 16; // type(1) + gender(1) + nameLen(2) + descLen(2) + level(1) + strRequire(4) + iconID(2) + part(2) + isUpToUp(1)
 
     public static void updateItem(MySession session) {
         updateItemOptionItemplate(session);
         updateItemArrHead2FTemplate(session);
-        updateItemTemplate(session, 750);
-        updateItemTemplate(session, 750, Manager.ITEM_TEMPLATES.size());
+        int total = Manager.ITEM_TEMPLATES.size();
+        int splitIndex = computeBalancedSplitIndex();
+        int bytesPart1 = updateItemTemplate(session, splitIndex);
+        int bytesPart2 = updateItemTemplate(session, splitIndex, total);
+        LOG.info("Sent updateItem: total={}, splitIndex={}, NRitem1={} bytes, NRitem2={} bytes",
+                total, splitIndex, bytesPart1, bytesPart2);
+    }
+
+    private static int computeBalancedSplitIndex() {
+        int total = Manager.ITEM_TEMPLATES.size();
+        if (total <= 1) {
+            return total;
+        }
+        int[] itemSizes = new int[total];
+        long totalBytes = 0;
+        for (int i = 0; i < total; i++) {
+            Template.ItemTemplate item = Manager.ITEM_TEMPLATES.get(i);
+            int size = ITEM_FIXED_BYTES + utfByteLength(item.name) + utfByteLength(item.description);
+            itemSizes[i] = size;
+            totalBytes += size;
+        }
+        long halfTarget = (totalBytes + 5L + 7L) / 2L;
+        long prefixBytes = 5L; // NRitem1 header: cmd(8), vsItem, sub(1), count(short)
+        int splitIndex = 1;
+        for (int i = 0; i < total - 1; i++) {
+            long nextPrefix = prefixBytes + itemSizes[i];
+            if (Math.abs(nextPrefix - halfTarget) <= Math.abs(prefixBytes - halfTarget)) {
+                prefixBytes = nextPrefix;
+                splitIndex = i + 1;
+            } else {
+                break;
+            }
+        }
+        return Math.max(1, Math.min(splitIndex, total - 1));
+    }
+
+    private static int utfByteLength(String s) {
+        return s == null ? 0 : s.getBytes(StandardCharsets.UTF_8).length;
     }
 
     private static void updateItemOptionItemplate(MySession session) {
@@ -31,11 +73,11 @@ public class ItemData {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.error("Error sending updateItemOptionItemplate", e);
         }
     }
 
-    private static void updateItemTemplate(MySession session, int count) {
+    private static int updateItemTemplate(MySession session, int count) {
         Message msg;
         try {
             msg = new Message(-28);
@@ -56,14 +98,17 @@ public class ItemData {
                 msg.writer().writeShort(itemTemplate.part);
                 msg.writer().writeBoolean(itemTemplate.isUpToUp);
             }
+            int size = msg.writer().size();
             session.doSendMessage(msg);
             msg.cleanup();
+            return size;
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.error("Error sending updateItemTemplate", e);
+            return -1;
         }
     }
 
-    private static void updateItemTemplate(MySession session, int start, int end) {
+    private static int updateItemTemplate(MySession session, int start, int end) {
         Message msg;
         try {
             msg = new Message(-28);
@@ -74,21 +119,24 @@ public class ItemData {
             msg.writer().writeShort(start);
             msg.writer().writeShort(end);
             for (int i = start; i < end; i++) {
-//                System.out.println("start: " + start + " -> " + end + " id " + Manager.ITEM_TEMPLATES.get(i).id);
-                msg.writer().writeByte(Manager.ITEM_TEMPLATES.get(i).type);
-                msg.writer().writeByte(Manager.ITEM_TEMPLATES.get(i).gender);
-                msg.writer().writeUTF(Manager.ITEM_TEMPLATES.get(i).name);
-                msg.writer().writeUTF(Manager.ITEM_TEMPLATES.get(i).description);
-                msg.writer().writeByte(Manager.ITEM_TEMPLATES.get(i).level);
-                msg.writer().writeInt(Manager.ITEM_TEMPLATES.get(i).strRequire);
-                msg.writer().writeShort(Manager.ITEM_TEMPLATES.get(i).iconID);
-                msg.writer().writeShort(Manager.ITEM_TEMPLATES.get(i).part);
-                msg.writer().writeBoolean(Manager.ITEM_TEMPLATES.get(i).isUpToUp);
+                Template.ItemTemplate itemTemplate = Manager.ITEM_TEMPLATES.get(i);
+                msg.writer().writeByte(itemTemplate.type);
+                msg.writer().writeByte(itemTemplate.gender);
+                msg.writer().writeUTF(itemTemplate.name);
+                msg.writer().writeUTF(itemTemplate.description);
+                msg.writer().writeByte(itemTemplate.level);
+                msg.writer().writeInt(itemTemplate.strRequire);
+                msg.writer().writeShort(itemTemplate.iconID);
+                msg.writer().writeShort(itemTemplate.part);
+                msg.writer().writeBoolean(itemTemplate.isUpToUp);
             }
+            int size = msg.writer().size();
             session.doSendMessage(msg);
             msg.cleanup();
+            return size;
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.error("Error sending updateItemTemplate", e);
+            return -1;
         }
     }
 
@@ -109,7 +157,7 @@ public class ItemData {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.error("Error sending updateItemOptionItemplate", e);
         }
     }
 }

@@ -495,14 +495,18 @@ public class DataGame {
     public static void sendLinkIP(MySession session) {
         Message msg;
         try {
+            String linkIp = LINK_IP_PORT != null ? LINK_IP_PORT.trim() : "";
+            if (!linkIp.endsWith(",0,0")) {
+                linkIp = linkIp + ",0,0";
+            }
             msg = new Message(-29);
             msg.writer().writeByte(2);
-            msg.writer().writeUTF(LINK_IP_PORT + ",0,0");
+            msg.writer().writeUTF(linkIp);
             msg.writer().writeByte(1);
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 }
