@@ -91,9 +91,12 @@ public class ConstMob {
     public static final byte JINAI = 87;
     public static final byte QUY_DO = 88;
     public static final byte QUY_XANH = 89;
-
+    public static final byte CU_BAC = 90;
+    public static final byte MAY_DO_SUC_MANH = 91;
+    public static final byte GODZILLA = 92;
+    public static final byte KONG = 93;
     public static final byte TOPPO = 94;
-    public static final byte THO_CON = 95;
+    public static final byte CADIC_M = 95;
     public static final byte JANEMBA = 96;
     public static final byte MEZ = 97;
     public static final byte GOZ = 98;
@@ -107,8 +110,23 @@ public class ConstMob {
     public static final byte SNOWY_TANGERINE = 106;
     public static final byte DEINONYCHUS = 107;
     public static final byte SNAKE = 108;
-    public static final byte BLIZZARD_BIRD = 109;
-    public static final byte MAY_DO_SUC_MANH = 117;
-    public static final byte CADIC_M = 118;
+    public static final byte THO_CON = 109;
+    public static final byte ABYSS_KAPPA = 110;
+    public static final byte ZARNOK = 111;
+    public static final byte MONOCULARON = 112;
+    public static final byte GNARLBEAST = 113;
+    public static final byte DOOMDOT = 114;
+    public static final byte VEXOR_PRIME = 115;
+    public static final byte BLADEWIND = 116;
+    public static final byte DRAKLURE = 117;
+    public static final byte ZARBLAX = 118;
+    public static final byte RADDIGON = 119;
+    public static final byte GIGAN_REX = 120;
+    public static final byte GERO_BOT = 121;
+    public static final byte RED_RIBBON_AIR_BOT = 122;
+    public static final byte KI_FANG = 123;
+    public static final byte BIO_MITE = 124;
+    public static final byte GALACTIC_GRUNT = 125;
+    public static final byte FROSTGUARD = 126;
 
 }

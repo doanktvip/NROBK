@@ -85,9 +85,7 @@ import nro.models.services_dungeon.SuperDivineWaterService;
 import nro.models.services.SubMenuService;
 import nro.models.services.shenron.Shenron_Service;
 import java.util.List;
-import nro.models.event.XeNuocMia;
 import nro.models.npc_list.ChiChi;
-import nro.models.npc_list.DrMyuu;
 import nro.models.npc_list.DuaHau;
 import nro.models.npc_list.ToriBot;
 import nro.models.services.shenron.SummonDragon;
@@ -147,8 +145,7 @@ public class NpcFactory {
                     new BaHatMit(mapId, status, cx, cy, tempId, avatar);
                 case ConstNpc.RUONG_DO ->
                     new RuongDo(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DR_MYUU ->
-                    new DrMyuu(mapId, status, cx, cy, tempId, avatar);
+                // DR_MYUU không tồn tại trong npc_template (ID 83 = Sự Kiện Vu Lan)
                 case ConstNpc.DAU_THAN ->
                     new DauThan(mapId, status, cx, cy, tempId, avatar);
                 case ConstNpc.CALICK ->
@@ -225,8 +222,7 @@ public class NpcFactory {
                     new DuaHau(mapId, status, cx, cy, tempId, avatar);
                 case ConstNpc.NOI_BANH ->
                     new NoiBanh(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.XE_NUOC_MIA ->
-                    new XeNuocMia(mapId, status, cx, cy, tempId, avatar);
+                // XE_NUOC_MIA không tồn tại trong npc_template (ID 84 = Bí Ngô Halloween)
                 case ConstNpc.BARDOCK ->
                     new Bardock(mapId, status, cx, cy, tempId, avatar);
                 default ->

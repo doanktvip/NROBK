@@ -22,8 +22,13 @@ public class ItemData {
         int splitIndex = computeBalancedSplitIndex();
         int bytesPart1 = updateItemTemplate(session, splitIndex);
         int bytesPart2 = updateItemTemplate(session, splitIndex, total);
-        LOG.info("Sent updateItem: total={}, splitIndex={}, NRitem1={} bytes, NRitem2={} bytes",
-                total, splitIndex, bytesPart1, bytesPart2);
+        if (bytesPart1 > 65000 || bytesPart2 > 65000) {
+            LOG.warn("updateItem packet approaching 65535-byte limit: total={}, splitIndex={}, NRitem1={} bytes, NRitem2={} bytes",
+                    total, splitIndex, bytesPart1, bytesPart2);
+        } else {
+            LOG.debug("Sent updateItem: total={}, splitIndex={}, NRitem1={} bytes, NRitem2={} bytes",
+                    total, splitIndex, bytesPart1, bytesPart2);
+        }
     }
 
     private static int computeBalancedSplitIndex() {

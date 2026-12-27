@@ -42,8 +42,11 @@ public class BadgesTaskService {
     }
 
     public static void updateCountBagesTask(Player player, int id, int amount) {
+        if (player == null || player.dataTaskBadges == null) {
+            return;
+        }
         for (BadgesTask data : player.dataTaskBadges) {
-            if (data.id == id) {
+            if (data != null && data.id == id) {
                 data.count += amount;
                 if (data.count > data.countMax) {
                     data.count = data.countMax;
