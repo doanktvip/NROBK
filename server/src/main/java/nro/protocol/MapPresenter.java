@@ -148,32 +148,67 @@ public final class MapPresenter {
         if (session == null || !session.isConnected() || player == null) {
             return;
         }
+        session.sendMessage(buildMyStatsMessage(player));
+    }
+
+    Message buildMyStatsMessage(Player player) {
         PlayerStats st = player.stats();
         Message msg = new Message(-42);
         try {
-            msg.writer().writeLong(st.hpg());
-            msg.writer().writeLong(st.mpg());
-            msg.writer().writeLong(st.dameg());
-            msg.writer().writeLong(st.hpg());
-            msg.writer().writeLong(st.mpg());
-            msg.writer().writeLong(st.hp());
-            msg.writer().writeLong(st.mp());
+            msg.writer().writeInt(clampInt(st.hpg()));
+            msg.writer().writeInt(clampInt(st.mpg()));
+            msg.writer().writeInt(clampInt(st.dameg()));
+            msg.writer().writeInt(clampInt(st.hpg()));
+            msg.writer().writeInt(clampInt(st.mpg()));
+            msg.writer().writeInt(clampInt(st.hp()));
+            msg.writer().writeInt(clampInt(st.mp()));
             msg.writer().writeByte(st.speed());
             msg.writer().writeByte(20); // hpFrom1000TiemNang
             msg.writer().writeByte(20); // mpFrom1000TiemNang
             msg.writer().writeByte(1);  // damFrom1000TiemNang
-            msg.writer().writeLong(st.dameg());
-            msg.writer().writeInt((int) st.defg());
+            msg.writer().writeInt(clampInt(st.dameg()));
+            msg.writer().writeInt(clampInt(st.defg()));
             msg.writer().writeByte(st.critg());
             msg.writer().writeLong(st.tiemNang());
             msg.writer().writeShort(1000); // expForOneAdd
-            msg.writer().writeInt((int) st.defg());
+            msg.writer().writeInt(clampInt(st.defg()));
             msg.writer().writeByte(st.critg());
-            session.sendMessage(msg);
         } catch (IOException e) {
             msg.close();
-            LOG.warn("Failed to send myStats (-42) for player={}", player.id(), e);
+            LOG.warn("Failed to build myStats (-42) for player={}", player.id(), e);
         }
+        return msg;
+    }
+
+    /**
+     * Gửi nhiệm vụ chính (`cmd = 40`) khớp 100% `Controller.cs` dòng 3243–3286 để `taskMaint` không null khi vào map.
+     */
+    public void sendTaskMain(GameSession session, Player player) {
+        if (session == null || !session.isConnected() || player == null) {
+            return;
+        }
+        session.sendMessage(buildTaskMainMessage(player));
+    }
+
+    Message buildTaskMainMessage(Player player) {
+        Message msg = new Message(40);
+        try {
+            msg.writer().writeShort(player.taskId());
+            msg.writer().writeByte(0); // subIndex
+            msg.writer().writeUTF("Nhiệm vụ tân thủ");
+            msg.writer().writeUTF("Khám phá thế giới Ngọc Rồng");
+            msg.writer().writeByte(1); // số sub-task
+            msg.writer().writeUTF("Di chuyển và làm quen bản đồ");
+            msg.writer().writeByte(-1); // npcId
+            msg.writer().writeShort(player.location().mapId());
+            msg.writer().writeUTF(""); // subDetail
+            msg.writer().writeShort(0); // count
+            msg.writer().writeShort(1); // maxCount cho sub-task 0
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build taskMain (40) for player={}", player.id(), e);
+        }
+        return msg;
     }
 
     public void sendClearMap(GameSession session) {
@@ -187,6 +222,22 @@ public final class MapPresenter {
         if (session == null || !session.isConnected() || player == null || zone == null) {
             return;
         }
+        Message msg = buildMapInfoMessage(player, zone);
+        if (msg == null) {
+            return;
+        }
+        session.sendMessage(msg);
+
+        // Đồng bộ danh sách người chơi hiện có trong khu cho player vừa vào và thông báo ngược lại
+        for (Player other : zone.playersSnapshot()) {
+            if (other != null && other.id() != player.id()) {
+                session.sendMessage(buildPlayerAddMessage(other));
+            }
+        }
+        zone.broadcast(() -> buildPlayerAddMessage(player), player.id());
+    }
+
+    Message buildMapInfoMessage(Player player, Zone zone) {
         MapTemplate map = zone.map().template();
         Message msg = new Message(-24);
         try {
@@ -214,7 +265,7 @@ public final class MapPresenter {
                 msg.writer().writeUTF(wp.name());
             }
 
-            // Mobs (hp/maxHp sử dụng writeLong khớp msg.readLong() trong Controller.cs::loadInfoMap)
+            // Mobs (hp/maxHp sử dụng writeInt khớp msg.readLong() khi ModFunc.isReadInt = true)
             List<MapMobSpawn> activeMobs = map.mobs().stream().filter(MapMobSpawn::active).toList();
             msg.writer().writeByte(activeMobs.size());
             for (MapMobSpawn mob : activeMobs) {
@@ -225,9 +276,9 @@ public final class MapPresenter {
                 msg.writer().writeBoolean(false); // isWind
                 msg.writer().writeByte(mob.mobId());
                 msg.writer().writeByte(0); // sys
-                msg.writer().writeLong(mob.hp());
+                msg.writer().writeInt(clampInt(mob.hp()));
                 msg.writer().writeByte(mob.level());
-                msg.writer().writeLong(mob.hp());
+                msg.writer().writeInt(clampInt(mob.hp()));
                 msg.writer().writeShort(mob.x());
                 msg.writer().writeShort(mob.y());
                 msg.writer().writeByte(5); // status alive
@@ -255,21 +306,12 @@ public final class MapPresenter {
             msg.writer().writeByte(map.bgType());
             msg.writer().writeByte(0);  // teleport type
             msg.writer().writeByte(0);  // isMapDouble
-
-            session.sendMessage(msg);
+            return msg;
         } catch (IOException e) {
             msg.close();
-            LOG.warn("Failed to send mapInfo (-24) map={} for player={}", map.id(), player.id(), e);
-            return;
+            LOG.warn("Failed to build mapInfo (-24) map={} for player={}", map.id(), player.id(), e);
+            return null;
         }
-
-        // Đồng bộ danh sách người chơi hiện có trong khu cho player vừa vào và thông báo ngược lại
-        for (Player other : zone.playersSnapshot()) {
-            if (other != null && other.id() != player.id()) {
-                session.sendMessage(buildPlayerAddMessage(other));
-            }
-        }
-        zone.broadcast(() -> buildPlayerAddMessage(player), player.id());
     }
 
     public Message buildPlayerAddMessage(Player p) {
@@ -284,8 +326,8 @@ public final class MapPresenter {
             msg.writer().writeByte(p.gender());
             msg.writer().writeShort(p.head());
             msg.writer().writeUTF(p.name());
-            msg.writer().writeLong(p.stats().hp());
-            msg.writer().writeLong(p.stats().hpg());
+            msg.writer().writeInt(clampInt(p.stats().hp()));
+            msg.writer().writeInt(clampInt(p.stats().hpg()));
             msg.writer().writeShort(p.bodyPart());
             msg.writer().writeShort(p.legPart());
             msg.writer().writeByte(p.flagBagId());
@@ -341,5 +383,15 @@ public final class MapPresenter {
             LOG.debug("Failed to build zoneChat (44) for player={}", playerId, e);
         }
         return msg;
+    }
+
+    private static int clampInt(long v) {
+        if (v > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        if (v < Integer.MIN_VALUE) {
+            return Integer.MIN_VALUE;
+        }
+        return (int) v;
     }
 }

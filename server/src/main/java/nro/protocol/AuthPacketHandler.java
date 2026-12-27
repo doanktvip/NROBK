@@ -217,6 +217,7 @@ public final class AuthPacketHandler {
         session.bindPlayer(player);
         mapPresenter.sendMeLoadAll(session, player);
         mapPresenter.sendMyStats(session, player);
+        mapPresenter.sendTaskMain(session, player);
         mapPresenter.sendClearMap(session);
 
         Optional<Zone> entered = worldManager.enterMap(
