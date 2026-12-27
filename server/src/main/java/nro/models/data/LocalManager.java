@@ -209,7 +209,9 @@ public class LocalManager {
     }
 
     private static LocalResultSet executeQueryOn(final Connection con, final String query) throws Exception {
-        try (Connection c = con; PreparedStatement ps = c.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
+        try (Connection c = con;
+             PreparedStatement ps = c.prepareStatement(query, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
+             ResultSet rs = ps.executeQuery()) {
             if (LOG_QUERY) {
                 Logger.log(Logger.GREEN, "Thực thi thành công câu lệnh: " + ps + "\n");
             }
@@ -221,7 +223,8 @@ public class LocalManager {
     }
 
     private static LocalResultSet executeQueryOn(final Connection con, final String query, final Object... objs) throws Exception {
-        try (Connection c = con; PreparedStatement ps = c.prepareStatement(query)) {
+        try (Connection c = con;
+             PreparedStatement ps = c.prepareStatement(query, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {
             for (int i = 0; i < objs.length; ++i) {
                 ps.setObject(i + 1, objs[i]);
             }

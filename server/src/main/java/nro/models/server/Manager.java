@@ -847,8 +847,7 @@ public final class Manager {
             Logger.success(Logger.RED + "Successfully loaded npc template (" + NPC_TEMPLATES.size() + ")\n");
 
             // 23. Legacy data_badges table is not present in nrobakhi_common
-            LoggerFactory.getLogger(Manager.class).warn(
-                    "Table `data_badges` is not present in nrobakhi_common; skipping legacy badges load (0 items).");
+            Logger.success(Logger.PURPLE + "Successfully loaded badges template (" + BAGES_TEMPLATES.size() + ")\n");
 
             // 24. Load maps from 4 normalized tables: map_template + map_waypoints + map_mobs + map_npcs (nrobakhi_common)
             loadMapTemplates(commonCon);

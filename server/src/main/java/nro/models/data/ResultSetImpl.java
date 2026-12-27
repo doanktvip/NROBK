@@ -1,11 +1,12 @@
 package nro.models.data;
 
-import java.sql.Timestamp;
-import java.sql.ResultSetMetaData;
-import java.util.HashMap;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import nro.models.data.LocalResultSet;
 
 public class ResultSetImpl implements LocalResultSet {
 
@@ -13,38 +14,43 @@ public class ResultSetImpl implements LocalResultSet {
     private Object[][] values;
     private int indexData;
 
+    @SuppressWarnings("unchecked")
     public ResultSetImpl(final ResultSet rs) throws Exception {
         this.indexData = -1;
         try {
-            rs.last();
-            final int nRow = rs.getRow();
-            rs.beforeFirst();
             final ResultSetMetaData rsmd = rs.getMetaData();
             final int nColumn = rsmd.getColumnCount();
-            this.data = new HashMap[nRow];
-            for (int i = 0; i < this.data.length; ++i) {
-                this.data[i] = new HashMap<>();
-            }
-            this.values = new Object[nRow][nColumn];
-            int index = 0;
+            final List<Map<String, Object>> rowMaps = new ArrayList<>();
+            final List<Object[]> rowValues = new ArrayList<>();
             while (rs.next()) {
+                final Map<String, Object> rowMap = new HashMap<>();
+                final Object[] rowVal = new Object[nColumn];
                 for (int j = 1; j <= nColumn; ++j) {
                     final String tableName = rsmd.getTableName(j);
                     final String columnName = rsmd.getColumnName(j);
                     final Object columnValue = rs.getObject(j);
-                    this.data[index].put(columnName.toLowerCase(), columnValue);
-                    this.data[index].put(tableName.toLowerCase() + "." + columnName.toLowerCase(), columnValue);
-                    this.values[index][j - 1] = columnValue;
+                    rowMap.put(columnName.toLowerCase(), columnValue);
+                    if (tableName != null && !tableName.isEmpty()) {
+                        rowMap.put(tableName.toLowerCase() + "." + columnName.toLowerCase(), columnValue);
+                    }
+                    rowVal[j - 1] = columnValue;
                 }
-                ++index;
+                rowMaps.add(rowMap);
+                rowValues.add(rowVal);
             }
+            this.data = rowMaps.toArray(new HashMap[0]);
+            this.values = rowValues.toArray(new Object[0][]);
         } catch (final Exception e) {
             throw e;
         } finally {
             if (rs != null) {
                 try {
-                    rs.getStatement().close();
-                    rs.close();
+                    if (rs.getStatement() != null && !rs.getStatement().isClosed()) {
+                        rs.getStatement().close();
+                    }
+                    if (!rs.isClosed()) {
+                        rs.close();
+                    }
                 } catch (final Exception ex) {
                 }
             }
