@@ -1,0 +1,37 @@
+#SERVER
+server.local=false
+server.test=false
+server.daoautoupdater=false
+server.sv=1
+server.name=Ba Khi S1
+server.ip=127.0.0.1
+server.port=14445
+server.sv1=Ba Khi S1:127.0.0.1:14445:0,0,0
+server.waitlogin=3
+server.maxperip=5
+server.maxplayer=1000
+server.expserver=3
+
+#DATABASE COMMON (template, account, giftcode...)
+db.common.driver=com.mysql.cj.jdbc.Driver
+db.common.host=localhost
+db.common.port=3306
+db.common.name=nrobakhi_common
+db.common.user=root
+db.common.pass=
+db.common.min=2
+db.common.max=10
+db.common.lifetime=1800000
+
+#DATABASE SERVER (player, clan, shop_ky_gui, super_rank, history_transaction...)
+db.server.driver=com.mysql.cj.jdbc.Driver
+db.server.host=localhost
+db.server.port=3306
+db.server.name=nrobakhi_sv1
+db.server.user=root
+db.server.pass=
+db.server.min=4
+db.server.max=20
+db.server.lifetime=1800000
+
+db.log=false
