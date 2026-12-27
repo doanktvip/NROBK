@@ -456,18 +456,26 @@ public final class Manager {
         if ((value = properties.get("server.port")) != null) {
             ServerManager.PORT = Integer.parseInt(String.valueOf(value));
         }
-        String linkServer = "";
+        Set<String> linkEntries = new LinkedHashSet<>();
         if ((value = properties.get("server.ip")) != null) {
-            ServerManager.IP = String.valueOf(value);
-            linkServer += ServerManager.NAME + ":" + ServerManager.IP + ":" + ServerManager.PORT + ":0,";
+            ServerManager.IP = String.valueOf(value).trim();
+            linkEntries.add(ServerManager.NAME + ":" + ServerManager.IP + ":" + ServerManager.PORT + ":0");
         }
         for (int i = 1; i <= 10; i++) {
             value = properties.get("server.sv" + i);
             if (value != null) {
-                linkServer += String.valueOf(value) + ":0,";
+                String entry = String.valueOf(value).trim();
+                if (!entry.isEmpty()) {
+                    if (entry.split(":", -1).length == 3) {
+                        entry = entry + ":0";
+                    }
+                    linkEntries.add(entry);
+                }
             }
         }
-        DataGame.LINK_IP_PORT = linkServer.substring(0, linkServer.length() - 1);
+        if (!linkEntries.isEmpty()) {
+            DataGame.LINK_IP_PORT = String.join(",", linkEntries);
+        }
         if ((value = properties.get("server.waitlogin")) != null) {
             SECOND_WAIT_LOGIN = Byte.parseByte(String.valueOf(value));
         }
