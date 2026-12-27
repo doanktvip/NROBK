@@ -54,6 +54,7 @@ import nro.models.task.BadgesTaskService;
 import nro.models.data.LocalResultSet;
 import nro.models.npc.DuaHauEgg;
 import nro.models.player.KOLProgressData;
+import nro.models.utils.PasswordUtil;
 
 public class MrBlue {
 
@@ -64,9 +65,16 @@ public class MrBlue {
         try {
             rs = LocalManager.executeCommonQuery(
                     "SELECT id, username, password, is_admin, last_time_login, last_time_logout, create_time, ban, active, vnd, tongnap, hong_ngoc "
-                            + "FROM account WHERE username = ? AND password = ?",
-                    session.uu, session.pp);
+                            + "FROM account WHERE username = ? LIMIT 1",
+                    session.uu);
             if (rs.first()) {
+                String storedPassword = rs.getString("password");
+                if (!PasswordUtil.verifyPassword(session.pp, storedPassword)) {
+                    Service.gI().sendThongBaoOK(session, "Thông tin tài khoản hoặc mật khẩu không chính xác");
+                    Service.gI().sendLoginFail(session, false);
+                    al.wrong();
+                    return null;
+                }
                 session.userId = rs.getInt("id");
                 session.isAdmin = rs.getBoolean("is_admin");
                 Timestamp tsLogout = rs.getTimestamp("last_time_logout");
@@ -305,21 +313,34 @@ public class MrBlue {
             player.magicTree = new MagicTree(player, level, currPea, lastTimeHarvest, isUpgrade, lastTimeUpgrade);
             dataArray.clear();
 
-            //data phần thưởng sao đen
+            //data phần thưởng sao đen (hỗ trợ cả [s1..s7] lẫn [[timeOut, lastTime, qty], ...])
             dataArray = (JSONArray) JSONValue.parse(rs.getString("data_black_ball"));
-            JSONArray dataBlackBall;
-            for (int i = 0; i < dataArray.size(); i++) {
-                dataBlackBall = (JSONArray) JSONValue.parse(String.valueOf(dataArray.get(i)));
-                player.rewardBlackBall.timeOutOfDateReward[i] = Long.parseLong(String.valueOf(dataBlackBall.get(0)));
-                player.rewardBlackBall.lastTimeGetReward[i] = Long.parseLong(String.valueOf(dataBlackBall.get(1)));
-                try {
-                    player.rewardBlackBall.quantilyBlackBall[i] = dataBlackBall.get(2) != null ? Integer.parseInt(String.valueOf(dataBlackBall.get(2))) : 0;
-                } catch (NumberFormatException e) {
-                    player.rewardBlackBall.quantilyBlackBall[i] = player.rewardBlackBall.timeOutOfDateReward[i] != 0 ? 1 : 0;
+            if (dataArray != null) {
+                int maxBalls = Math.min(dataArray.size(), player.rewardBlackBall.timeOutOfDateReward.length);
+                for (int i = 0; i < maxBalls; i++) {
+                    Object entry = dataArray.get(i);
+                    Object parsedEntry = entry instanceof String ? JSONValue.parse((String) entry) : entry;
+                    if (parsedEntry instanceof JSONArray dataBlackBall && dataBlackBall.size() >= 2) {
+                        player.rewardBlackBall.timeOutOfDateReward[i] = Long.parseLong(String.valueOf(dataBlackBall.get(0)));
+                        player.rewardBlackBall.lastTimeGetReward[i] = Long.parseLong(String.valueOf(dataBlackBall.get(1)));
+                        if (dataBlackBall.size() > 2 && dataBlackBall.get(2) != null) {
+                            try {
+                                player.rewardBlackBall.quantilyBlackBall[i] = Integer.parseInt(String.valueOf(dataBlackBall.get(2)));
+                            } catch (NumberFormatException e) {
+                                player.rewardBlackBall.quantilyBlackBall[i] = player.rewardBlackBall.timeOutOfDateReward[i] != 0 ? 1 : 0;
+                            }
+                        } else {
+                            player.rewardBlackBall.quantilyBlackBall[i] = player.rewardBlackBall.timeOutOfDateReward[i] != 0 ? 1 : 0;
+                        }
+                    } else if (parsedEntry != null) {
+                        long timeOut = Long.parseLong(String.valueOf(parsedEntry));
+                        player.rewardBlackBall.timeOutOfDateReward[i] = timeOut;
+                        player.rewardBlackBall.lastTimeGetReward[i] = 0L;
+                        player.rewardBlackBall.quantilyBlackBall[i] = timeOut > 0 ? 1 : 0;
+                    }
                 }
-                dataBlackBall.clear();
+                dataArray.clear();
             }
-            dataArray.clear();
 
             //data body
             dataArray = (JSONArray) JSONValue.parse(rs.getString("items_body"));
@@ -509,21 +530,23 @@ public class MrBlue {
 
             //data nội tại
             dataArray = (JSONArray) JSONValue.parse(rs.getString("data_intrinsic"));
-            byte intrinsicId = Byte.parseByte(String.valueOf(dataArray.get(0)));
-            player.playerIntrinsic.intrinsic = IntrinsicService.gI().getIntrinsicById(intrinsicId);
-            player.playerIntrinsic.intrinsic.param1 = Short.parseShort(String.valueOf(dataArray.get(1)));
-            player.playerIntrinsic.intrinsic.param2 = Short.parseShort(String.valueOf(dataArray.get(2)));
-            player.playerIntrinsic.countOpen = Byte.parseByte(String.valueOf(dataArray.get(3)));
-            if (dataArray.size() > 4) {
-                try {
-                    player.effectSkill.isIntrinsic = Boolean.parseBoolean(String.valueOf(dataArray.get(4)));
-                    player.effectSkill.skillID = Integer.parseInt(String.valueOf(dataArray.get(5)));
-                    player.effectSkill.cooldown = Integer.parseInt(String.valueOf(dataArray.get(6)));
-                    player.effectSkill.lastTimeUseSkill = Long.parseLong(String.valueOf(dataArray.get(7)));
-                } catch (NumberFormatException e) {
+            if (dataArray != null && !dataArray.isEmpty()) {
+                byte intrinsicId = Byte.parseByte(String.valueOf(dataArray.get(0)));
+                player.playerIntrinsic.intrinsic = IntrinsicService.gI().getIntrinsicById(intrinsicId);
+                player.playerIntrinsic.intrinsic.param1 = dataArray.size() > 1 ? Short.parseShort(String.valueOf(dataArray.get(1))) : 0;
+                player.playerIntrinsic.intrinsic.param2 = dataArray.size() > 2 ? Short.parseShort(String.valueOf(dataArray.get(2))) : 0;
+                player.playerIntrinsic.countOpen = dataArray.size() > 3 ? Byte.parseByte(String.valueOf(dataArray.get(3))) : 0;
+                if (dataArray.size() > 7) {
+                    try {
+                        player.effectSkill.isIntrinsic = Boolean.parseBoolean(String.valueOf(dataArray.get(4)));
+                        player.effectSkill.skillID = Integer.parseInt(String.valueOf(dataArray.get(5)));
+                        player.effectSkill.cooldown = Integer.parseInt(String.valueOf(dataArray.get(6)));
+                        player.effectSkill.lastTimeUseSkill = Long.parseLong(String.valueOf(dataArray.get(7)));
+                    } catch (NumberFormatException e) {
+                    }
                 }
+                dataArray.clear();
             }
-            dataArray.clear();
 
             //data item time
             dataArray = (JSONArray) JSONValue.parse(rs.getString("data_item_time"));

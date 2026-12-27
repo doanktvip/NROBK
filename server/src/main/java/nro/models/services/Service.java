@@ -39,6 +39,7 @@ import nro.models.network.Message;
 import nro.models.server.Client;
 import nro.models.map.service.ChangeMapService;
 import nro.models.utils.Logger;
+import nro.models.utils.PasswordUtil;
 import nro.models.utils.TimeUtil;
 import nro.models.utils.Util;
 import nro.models.map.MaBuHold;
@@ -1798,8 +1799,9 @@ public class Service {
                 if (newPass.equals(rePass)) {
                     player.getSession().pp = newPass;
                     try {
+                        String hashedPassword = PasswordUtil.hashPassword(rePass);
                         LocalManager.executeCommonUpdate("update account set password = ? where id = ? and username = ?",
-                                rePass, player.getSession().userId, player.getSession().uu);
+                                hashedPassword, player.getSession().userId, player.getSession().uu);
                         Service.gI().sendThongBao(player, "Đổi mật khẩu thành công!");
                     } catch (Exception ex) {
                         Service.gI().sendThongBao(player, "Đổi mật khẩu thất bại!");
