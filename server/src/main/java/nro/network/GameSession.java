@@ -317,6 +317,11 @@ public final class GameSession implements AutoCloseable {
             out.writeByte(key.writeKey((byte) (((size >> 8) & 0xFF) - 128)));
             out.writeByte(key.writeKey((byte) (((size >> 16) & 0xFF) - 128)));
         } else if (encrypted) {
+            if (size > 65_535) {
+                String err = "Packet cmd=" + cmd + " exceeds 16-bit frame limit: " + size + " bytes";
+                LOG.error(err);
+                throw new IOException(err);
+            }
             out.writeByte(key.writeKey((byte) (size >> 8)));
             out.writeByte(key.writeKey((byte) (size & 0xFF)));
         } else {

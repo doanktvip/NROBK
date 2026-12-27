@@ -190,6 +190,17 @@ class NetworkLayerTest {
         } catch (IOException e) {
             throw new AssertionError(e);
         }
+
+        // Gói mã hóa chuẩn 2-byte (cmd = -28) vượt 65.535 byte phải bị chặn ngay, không cắt cụt âm thầm
+        ByteArrayOutputStream out16 = new ByteArrayOutputStream();
+        try (Message over16Bit = new Message(-28)) {
+            over16Bit.writer().write(new byte[65_536]);
+            IOException ex = assertThrows(IOException.class, () ->
+                    GameSession.writeFrame(new DataOutputStream(out16), over16Bit, SessionKey.generateRandom(), true));
+            assertTrue(ex.getMessage().contains("exceeds 16-bit frame limit"));
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
     }
 
     @Test

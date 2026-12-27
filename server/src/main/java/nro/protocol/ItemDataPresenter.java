@@ -14,20 +14,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Gửi gói `updateItem` (cmd = -28, sub = 8, type 0/1/2) khớp `Controller.cs::loadItemNew()`.
+ * Gửi gói `updateItem` (cmd = -28, sub = 8, type 0/100/1/2) khớp `Controller.cs::loadItemNew()`.
  */
 public final class ItemDataPresenter {
 
     public static final byte VS_ITEM = 1;
 
     private static final Logger LOG = LoggerFactory.getLogger(ItemDataPresenter.class);
-    private static final int BATCH_SPLIT_INDEX = 500;
 
     private final DataRegistry registry;
 
@@ -40,10 +40,16 @@ public final class ItemDataPresenter {
             return;
         }
         DataSnapshot snap = registry.snapshot();
+        List<ItemTemplate> items = new ArrayList<>(snap.items().values());
+        items.sort(Comparator.comparingInt(ItemTemplate::id));
+        int splitIndex = computeBalancedSplitIndex(items);
+
         sendItemOptionTemplates(session, snap);
-        sendItemTemplatesBatch1(session, snap);
         sendHead2Frames(session, snap);
-        sendItemTemplatesBatch2(session, snap);
+        int batch1Bytes = sendItemTemplatesBatch1(session, items, splitIndex);
+        int batch2Bytes = sendItemTemplatesBatch2(session, items, splitIndex);
+        LOG.info("Sent updateItem to session={}: total={}, splitIndex={}, NRitem1={} bytes, NRitem2={} bytes",
+                session.id(), items.size(), splitIndex, batch1Bytes, batch2Bytes);
     }
 
     private void sendItemOptionTemplates(GameSession session, DataSnapshot snap) {
@@ -67,26 +73,23 @@ public final class ItemDataPresenter {
         }
     }
 
-    private void sendItemTemplatesBatch1(GameSession session, DataSnapshot snap) {
-        List<ItemTemplate> items = new ArrayList<>(snap.items().values());
-        items.sort(Comparator.comparingInt(ItemTemplate::id));
-
-        int total = items.size();
-        int firstEnd = Math.min(total, BATCH_SPLIT_INDEX);
-
+    private int sendItemTemplatesBatch1(GameSession session, List<ItemTemplate> items, int splitIndex) {
         Message batch1 = new Message(-28);
         try {
             batch1.writer().writeByte(8);
             batch1.writer().writeByte(VS_ITEM);
-            batch1.writer().writeByte(1); // type 1: 0 .. firstEnd
-            batch1.writer().writeShort(firstEnd);
-            for (int i = 0; i < firstEnd; i++) {
+            batch1.writer().writeByte(1); // type 1: 0 .. splitIndex
+            batch1.writer().writeShort(splitIndex);
+            for (int i = 0; i < splitIndex; i++) {
                 writeItemTemplate(batch1, items.get(i));
             }
+            int size = batch1.getData().length;
             session.sendMessage(batch1);
+            return size;
         } catch (IOException e) {
             batch1.close();
             LOG.warn("Failed to build ItemTemplate batch1 for session={}", session.id(), e);
+            return 0;
         }
     }
 
@@ -125,28 +128,57 @@ public final class ItemDataPresenter {
         }
     }
 
-    private void sendItemTemplatesBatch2(GameSession session, DataSnapshot snap) {
-        List<ItemTemplate> items = new ArrayList<>(snap.items().values());
-        items.sort(Comparator.comparingInt(ItemTemplate::id));
-
+    private int sendItemTemplatesBatch2(GameSession session, List<ItemTemplate> items, int splitIndex) {
         int total = items.size();
-        int firstEnd = Math.min(total, BATCH_SPLIT_INDEX);
-
         Message batch2 = new Message(-28);
         try {
             batch2.writer().writeByte(8);
             batch2.writer().writeByte(VS_ITEM);
-            batch2.writer().writeByte(2); // type 2: firstEnd .. total (sets isUpdateItem=false & triggers clientOk)
-            batch2.writer().writeShort(firstEnd);
+            batch2.writer().writeByte(2); // type 2: splitIndex .. total (sets isUpdateItem=false & triggers clientOk)
+            batch2.writer().writeShort(splitIndex);
             batch2.writer().writeShort(total);
-            for (int i = firstEnd; i < total; i++) {
+            for (int i = splitIndex; i < total; i++) {
                 writeItemTemplate(batch2, items.get(i));
             }
+            int size = batch2.getData().length;
             session.sendMessage(batch2);
+            return size;
         } catch (IOException e) {
             batch2.close();
             LOG.warn("Failed to build ItemTemplate batch2 for session={}", session.id(), e);
+            return 0;
         }
+    }
+
+    static int computeBalancedSplitIndex(List<ItemTemplate> items) {
+        int total = items.size();
+        if (total <= 1) {
+            return total;
+        }
+        int totalBytes = 0;
+        int[] sizes = new int[total];
+        for (int i = 0; i < total; i++) {
+            int sz = estimateItemBytes(items.get(i));
+            sizes[i] = sz;
+            totalBytes += sz;
+        }
+        int halfTarget = totalBytes / 2;
+        int acc = 0;
+        for (int i = 0; i < total; i++) {
+            acc += sizes[i];
+            if (acc >= halfTarget) {
+                return Math.max(1, Math.min(i + 1, total - 1));
+            }
+        }
+        return total / 2;
+    }
+
+    private static int estimateItemBytes(ItemTemplate item) {
+        String name = item.name() != null ? item.name() : "";
+        String desc = item.description() != null ? item.description() : "";
+        return 16
+                + name.getBytes(StandardCharsets.UTF_8).length
+                + desc.getBytes(StandardCharsets.UTF_8).length;
     }
 
     private static int[] parseIntArray(String json) {
