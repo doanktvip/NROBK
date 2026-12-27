@@ -23,6 +23,8 @@ public class SubTaskMain {
 
     public String notify;
 
+    public String npcSay;
+
     public byte npcId;
 
     public short mapId;
@@ -81,6 +83,7 @@ public class SubTaskMain {
         this.npcId = stm.npcId;
         this.mapId = stm.mapId;
         this.notify = stm.notify;
+        this.npcSay = stm.npcSay;
         this.objectiveType = stm.objectiveType;
         this.byPlanetJson = stm.byPlanetJson;
         this.npcIdsByPlanet = copyMatrix(stm.npcIdsByPlanet);

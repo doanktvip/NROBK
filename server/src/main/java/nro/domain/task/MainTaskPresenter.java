@@ -54,9 +54,10 @@ public final class MainTaskPresenter {
             return;
         }
         String text = current.notify.trim();
-        if (text.startsWith("#")) {
-            text = text.substring(1).trim();
+        if (!text.startsWith("#")) {
+            return;
         }
+        text = text.substring(1).trim();
         if (text.isEmpty()) {
             return;
         }

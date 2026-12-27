@@ -604,12 +604,6 @@ public class Controller implements IMessageHandler {
                         if (isMobMe) {
                             masterId = _msg.reader().readInt();
                         }
-                        int selSkillId = (player.playerSkill != null && player.playerSkill.skillSelect != null
-                                && player.playerSkill.skillSelect.template != null)
-                                ? player.playerSkill.skillSelect.template.id : -1;
-                        LoggerFactory.getLogger(Controller.class).info(
-                                "[COMBAT-DIAG] cmd=54 player={} mobId={} isMobMe={} skillSelect={}",
-                                player.name, mobId, isMobMe, selSkillId);
                         Service.gI().attackMob(player, mobId, isMobMe, masterId);
                     }
                     break;
@@ -617,14 +611,8 @@ public class Controller implements IMessageHandler {
                 case -4:
                     if (player != null) {
                         byte mobCount = _msg.reader().readByte();
-                        int selSkillId = (player.playerSkill != null && player.playerSkill.skillSelect != null
-                                && player.playerSkill.skillSelect.template != null)
-                                ? player.playerSkill.skillSelect.template.id : -1;
                         for (int i = 0; i < mobCount; i++) {
                             int mobId = _msg.reader().readByte();
-                            LoggerFactory.getLogger(Controller.class).info(
-                                    "[COMBAT-DIAG] cmd={} player={} mobId={} skillSelect={}",
-                                    _msg.command, player.name, mobId, selSkillId);
                             Service.gI().attackMob(player, mobId, false, -1);
                         }
                         while (_msg.reader().available() >= 4) {

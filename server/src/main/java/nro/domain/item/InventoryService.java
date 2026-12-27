@@ -472,12 +472,12 @@ public class InventoryService {
     }
 
     public void itemBoxToBodyOrBag(Player player, int index) {
-        if (index < 0) {
+        if (index < 0 || index >= player.inventory.itemsBox.size()) {
             Service.gI().sendThongBao(player, "Không thể thực hiện");
             return;
         }
         Item item = player.inventory.itemsBox.get(index);
-        if (item.isNotNullItem()) {
+        if (item != null && item.isNotNullItem()) {
             boolean done = false;
             if (item.template.type >= 0 && item.template.type <= 5 || item.template.type == 32) {
                 Item itemBody = player.inventory.itemsBody.get(item.template.type == 32 ? 6 : item.template.type);
@@ -495,7 +495,9 @@ public class InventoryService {
                             player.inventory.itemsBox.set(index, itemBody);
                             done = true;
 
+                            sortItems(player.inventory.itemsBox);
                             sendItemBody(player);
+                            sendItemBox(player);
                             Service.gI().point(player);
                             Service.gI().Send_Caitrang(player);
                         }
@@ -504,12 +506,13 @@ public class InventoryService {
             }
             if (!done) {
                 if (addItemBag(player, item)) {
-
                     if (item.quantity == 0) {
                         Item sItem = ItemService.gI().createItemNull();
                         player.inventory.itemsBox.set(index, sItem);
                     }
+                    sortItems(player.inventory.itemsBox);
                     sendItemBags(player);
+                    sendItemBox(player);
                 }
             }
         }
@@ -542,11 +545,11 @@ public class InventoryService {
     }
 
     public void itemBodyToBox(Player player, int index) {
-        if (index < 0 || index >= player.inventory.itemsBody.size()) {
+        if (index >= 0 && index < player.inventory.itemsBody.size()) {
             Item item = player.inventory.itemsBody.get(index);
-            if (item.isNotNullItem()) {
+            if (item != null && item.isNotNullItem()) {
                 player.inventory.itemsBody.set(index, putItemBox(player, item));
-                sortItems(player.inventory.itemsBag);
+                sortItems(player.inventory.itemsBox);
                 sendItemBody(player);
                 sendItemBox(player);
                 Service.gI().point(player);

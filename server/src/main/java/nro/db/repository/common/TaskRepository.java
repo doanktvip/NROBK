@@ -33,7 +33,7 @@ public final class TaskRepository {
             "SELECT id, code, name, detail FROM task_main_template WHERE is_active = 1 ORDER BY id";
 
     private static final String SELECT_TASK_SUB =
-            "SELECT id, task_main_id, step, name, notify, objective_type, max_count, by_planet "
+            "SELECT id, task_main_id, step, name, notify, npc_say, objective_type, max_count, by_planet "
             + "FROM task_sub_template ORDER BY task_main_id, step";
 
     private static final String SELECT_TASK_REWARD =
@@ -129,6 +129,7 @@ public final class TaskRepository {
                 subTask.step = rs.getInt("step");
                 subTask.name = rs.getString("name");
                 subTask.notify = rs.getString("notify");
+                subTask.npcSay = rs.getString("npc_say");
                 subTask.objectiveType = rs.getString("objective_type");
                 long rawMaxCount = rs.getLong("max_count");
                 subTask.rawMaxCount = rawMaxCount;

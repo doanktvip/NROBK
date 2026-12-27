@@ -16,6 +16,7 @@ import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.world.mob.Mob;
 import nro.domain.world.npc.Npc;
+import nro.domain.world.npc.NpcService;
 import nro.utils.Logger;
 
 /**
@@ -62,6 +63,7 @@ public final class MainTaskService {
                         stm.npcId = (byte) planetNpc;
                     }
                     stm.notify = MainTaskPresenter.gI().transformName(player, stm.notify);
+                    stm.npcSay = stm.npcSay != null ? MainTaskPresenter.gI().transformName(player, stm.npcSay) : null;
                     stm.name = MainTaskPresenter.gI().transformName(player, stm.name);
                 }
                 return newTaskMain;
@@ -129,7 +131,16 @@ public final class MainTaskService {
         if (player.zone != null && !current.matchesMap(player.gender, player.zone.map.mapId)) {
             return false;
         }
-        return completeCurrentSubTask(player, 1);
+        String npcSay = current.npcSay;
+        if (completeCurrentSubTask(player, 1)) {
+            if (npcSay != null && !npcSay.isBlank()) {
+                NpcService.gI().createTutorial(player, npc.tempId, npc.avartar, npcSay);
+            } else {
+                Service.gI().hideWaitDialog(player);
+            }
+            return true;
+        }
+        return false;
     }
 
     public void checkDoneTaskJoinClan(Player player) {
@@ -362,7 +373,6 @@ public final class MainTaskService {
         boolean stepAdvanced = addDoneSubTask(player, numDone);
         if (stepAdvanced) {
             applySpecialStepHook(player, taskCode, finishedStep);
-            MainTaskPresenter.gI().sendCurrentSubTaskTutorial(player);
         } else {
             Service.gI().sendThongBao(player, current.name + " (" + current.count + "/" + current.maxCount + ")");
         }
