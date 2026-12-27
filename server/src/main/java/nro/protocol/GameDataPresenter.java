@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import nro.data.DataRegistry;
 import nro.data.DataSnapshot;
+import nro.data.model.BgItemTemplate;
 import nro.data.model.Caption;
 import nro.data.model.ImgByName;
 import nro.data.model.MapTemplate;
@@ -181,6 +182,131 @@ public final class GameDataPresenter {
     }
 
     /**
+     * Gửi toàn bộ nội dung file `map/tile_set_info` (`cmd = -82`).
+     */
+    public void sendTileSetInfo(GameSession session) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = buildTileSetInfoMessage();
+        if (msg != null) {
+            session.sendMessage(msg);
+        }
+    }
+
+    Message buildTileSetInfoMessage() {
+        Path path = dataDir.resolve("map/tile_set_info");
+        byte[] bytes = readFileOrWarn(path);
+        if (bytes.length == 0) {
+            return null;
+        }
+        Message msg = new Message(-82);
+        try {
+            msg.writer().write(bytes);
+            return msg;
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build tileSetInfo (-82)", e);
+            return null;
+        }
+    }
+
+    /**
+     * Gửi bảng version icon nhỏ (`cmd = -77`, maxSmallVersion = 32767).
+     */
+    public void sendSmallVersion(GameSession session) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = buildSmallVersionMessage();
+        if (msg != null) {
+            session.sendMessage(msg);
+        }
+    }
+
+    Message buildSmallVersionMessage() {
+        final int maxSmallVersion = 32_767;
+        Message msg = new Message(-77);
+        try {
+            msg.writer().writeShort(maxSmallVersion);
+            msg.writer().write(new byte[maxSmallVersion]);
+            return msg;
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build smallVersion (-77)", e);
+            return null;
+        }
+    }
+
+    /**
+     * Gửi version đạo cụ cảnh nền (`cmd = -93`).
+     */
+    public void sendBgItemVersion(GameSession session) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = buildBgItemVersionMessage();
+        if (msg != null) {
+            session.sendMessage(msg);
+        }
+    }
+
+    Message buildBgItemVersionMessage() {
+        List<BgItemTemplate> bgItems = sortedBgItems();
+        Message msg = new Message(-93);
+        try {
+            msg.writer().writeShort(bgItems.size());
+            for (BgItemTemplate bg : bgItems) {
+                msg.writer().writeByte(bg.id());
+            }
+            return msg;
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build bgItemVersion (-93)", e);
+            return null;
+        }
+    }
+
+    /**
+     * Gửi danh sách mẫu đạo cụ cảnh nền (`cmd = -31`).
+     */
+    public void sendDataItemBG(GameSession session) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = buildDataItemBGMessage();
+        if (msg != null) {
+            session.sendMessage(msg);
+        }
+    }
+
+    Message buildDataItemBGMessage() {
+        List<BgItemTemplate> bgItems = sortedBgItems();
+        Message msg = new Message(-31);
+        try {
+            msg.writer().writeShort(bgItems.size());
+            for (BgItemTemplate bg : bgItems) {
+                msg.writer().writeShort(bg.imageId());
+                msg.writer().writeByte(bg.layer());
+                msg.writer().writeShort(bg.dx());
+                msg.writer().writeShort(bg.dy());
+                msg.writer().writeByte(0);
+            }
+            return msg;
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build dataItemBG (-31)", e);
+            return null;
+        }
+    }
+
+    private List<BgItemTemplate> sortedBgItems() {
+        List<BgItemTemplate> bgItems = new ArrayList<>(registry.snapshot().bgItems().values());
+        bgItems.sort(Comparator.comparingInt(BgItemTemplate::id));
+        return bgItems;
+    }
+
+    /**
      * Trả bảng danh hiệu sức mạnh (`cmd = -41`) khớp `Controller.cs:2303`.
      */
     public void sendUpdateCaption(GameSession session, byte gender) {
@@ -205,17 +331,31 @@ public final class GameDataPresenter {
     }
 
     public void sendIcon(GameSession session, int iconId) {
-        Path path = dataDir.resolve("icon/x" + session.zoomLevel() + "/" + iconId + ".png");
-        byte[] bytes = readFileOrWarn(path);
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = buildIconMessage(session.zoomLevel(), iconId);
+        if (msg != null) {
+            session.sendMessage(msg);
+        }
+    }
+
+    Message buildIconMessage(byte preferredZoom, int iconId) {
+        byte[] bytes = readZoomFallback("icon", iconId + ".png", preferredZoom);
+        if (bytes.length == 0) {
+            LOG.warn("Missing icon={} in all zoom folders under {}", iconId, dataDir.resolve("icon").toAbsolutePath());
+            return null;
+        }
         Message msg = new Message(-67);
         try {
             msg.writer().writeInt(iconId);
             msg.writer().writeInt(bytes.length);
             msg.writer().write(bytes);
-            session.sendMessage(msg);
+            return msg;
         } catch (IOException e) {
             msg.close();
-            LOG.debug("Failed to send icon={} to session={}", iconId, session.id(), e);
+            LOG.debug("Failed to build icon={}", iconId, e);
+            return null;
         }
     }
 
@@ -281,25 +421,56 @@ public final class GameDataPresenter {
     }
 
     public void sendMobTemplateAsset(GameSession session, int mobId) {
-        byte[] data = readFileSafe(dataDir.resolve("mob/data/" + mobId));
-        byte[] img = readFileSafe(dataDir.resolve("mob/x" + session.zoomLevel() + "/" + mobId));
-        if (data.length == 0 || img.length == 0) {
+        if (session == null || !session.isConnected()) {
             return;
+        }
+        Message msg = buildMobTemplateMessage(session.zoomLevel(), mobId);
+        if (msg != null) {
+            session.sendMessage(msg);
+        }
+    }
+
+    Message buildMobTemplateMessage(byte preferredZoom, int mobId) {
+        byte[] mobBytes = readZoomFallback("mob", String.valueOf(mobId), preferredZoom);
+        if (mobBytes.length == 0) {
+            LOG.warn("Missing mob asset={} in all zoom folders under {}", mobId, dataDir.resolve("mob").toAbsolutePath());
+            return null;
         }
         Message msg = new Message(11);
         try {
             msg.writer().writeByte(mobId);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt(data.length);
-            msg.writer().write(data);
-            msg.writer().writeInt(img.length);
-            msg.writer().write(img);
-            msg.writer().writeByte(0);
-            session.sendMessage(msg);
+            msg.writer().write(mobBytes);
+            return msg;
         } catch (IOException e) {
             msg.close();
-            LOG.debug("Failed to send mob asset={} to session={}", mobId, session.id(), e);
+            LOG.debug("Failed to build mob asset={}", mobId, e);
+            return null;
         }
+    }
+
+    private byte[] readZoomFallback(String folder, String fileName, byte preferredZoom) {
+        byte[] zoomOrder = {preferredZoom, 2, 4, 3, 1};
+        for (int i = 0; i < zoomOrder.length; i++) {
+            byte z = zoomOrder[i];
+            boolean seen = false;
+            for (int j = 0; j < i; j++) {
+                if (zoomOrder[j] == z) {
+                    seen = true;
+                    break;
+                }
+            }
+            if (seen || z < 1 || z > 4) {
+                continue;
+            }
+            Path candidate = dataDir.resolve(folder + "/x" + z + "/" + fileName);
+            if (Files.isRegularFile(candidate)) {
+                byte[] data = readFileSafe(candidate);
+                if (data.length > 0) {
+                    return data;
+                }
+            }
+        }
+        return new byte[0];
     }
 
     public void sendMapTileTemplate(GameSession session, int mapId) {
@@ -354,6 +525,7 @@ public final class GameDataPresenter {
     public void sendAllResources(GameSession session) {
         List<Path> files = listResourceFiles(session.zoomLevel());
         int resVersion = files.isEmpty() ? 1 : files.size();
+        int sentCount = 0;
         for (Path file : files) {
             if (!session.isConnected()) {
                 return;
@@ -371,11 +543,13 @@ public final class GameDataPresenter {
                 if (!session.sendMessage(msg)) {
                     return;
                 }
+                sentCount++;
             } catch (IOException e) {
                 msg.close();
                 LOG.warn("Failed to send resource file {} to session={}", file.getFileName(), session.id(), e);
             }
         }
+        LOG.info("Sent {} resource files (x{}) to session={}", sentCount, session.zoomLevel(), session.id());
         sendResourceDone(session, resVersion);
     }
 

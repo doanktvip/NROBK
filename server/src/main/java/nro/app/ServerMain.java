@@ -87,7 +87,7 @@ public final class ServerMain {
                     effectPresenter.getClass().getSimpleName());
 
             SessionManager sessionManager = new SessionManager(config.maxPerIp(), config.maxPlayer());
-            KeyHandler keyHandler = new KeyHandler();
+            KeyHandler keyHandler = new KeyHandler("", 0, false, dataPresenter::sendImageSourceVersion);
             NetworkServer networkServer = new NetworkServer(
                     config.bindHost(),
                     config.serverPort(),

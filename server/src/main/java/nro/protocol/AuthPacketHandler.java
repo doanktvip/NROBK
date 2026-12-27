@@ -136,6 +136,9 @@ public final class AuthPacketHandler {
             LOG.info("Login OK: user={} (accountId={}, session={})", account.username(), account.id(), session.id());
 
             dataPresenter.sendDataVersion(session);
+            dataPresenter.sendSmallVersion(session);
+            dataPresenter.sendBgItemVersion(session);
+            dataPresenter.sendDataItemBG(session);
         } catch (SQLException e) {
             LOG.error("Database error during login for user={}", username, e);
             mapPresenter.sendServerDialog(session, "Lỗi hệ thống khi đăng nhập, vui lòng thử lại.");
@@ -218,6 +221,7 @@ public final class AuthPacketHandler {
         mapPresenter.sendMeLoadAll(session, player);
         mapPresenter.sendMyStats(session, player);
         mapPresenter.sendTaskMain(session, player);
+        dataPresenter.sendTileSetInfo(session);
         mapPresenter.sendClearMap(session);
 
         Optional<Zone> entered = worldManager.enterMap(
