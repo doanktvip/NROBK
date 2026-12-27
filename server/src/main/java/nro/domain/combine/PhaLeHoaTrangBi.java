@@ -13,6 +13,8 @@ import nro.utils.Util;
  */
 public class PhaLeHoaTrangBi {
 
+    private static final String RECIPE_CODE = "pha_le_hoa_trang_bi";
+
     public static void showInfoCombine(Player player) {
         if (player.combineNew.itemsCombine.size() != 1) {
             CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, "Hãy chọn 1 vật phẩm để pha lê hóa", "Đóng");
@@ -40,9 +42,10 @@ public class PhaLeHoaTrangBi {
     }
 
     private static void QuyTrinh(Player player, Item item, int star) {
-        player.combineNew.goldCombine = CombineSystem.getGoldPhaLeHoa(star);
-        player.combineNew.gemCombine = CombineSystem.getGemPhaLeHoa(star);
-        player.combineNew.ratioCombine = getFakeRatio(star);
+        int tier = star + 1;
+        player.combineNew.goldCombine = (int) CombineRecipeResolver.goldCost(RECIPE_CODE, tier, CombineSystem.getGoldPhaLeHoa(star));
+        player.combineNew.gemCombine = CombineRecipeResolver.gemCost(RECIPE_CODE, tier, CombineSystem.getGemPhaLeHoa(star));
+        player.combineNew.ratioCombine = CombineRecipeResolver.successRate(RECIPE_CODE, tier, getFakeRatio(star));
 
         String npcSay = item.template.name + "\n|2|";
         for (Item.ItemOption io : item.itemOptions) {
@@ -157,10 +160,11 @@ public class PhaLeHoaTrangBi {
                         }
                     }
                     if (star < CombineService.MAX_STAR_ITEM) {
-                        player.combineNew.goldCombine = CombineSystem.getGoldPhaLeHoa(star);
-                        player.combineNew.gemCombine = CombineSystem.getGemPhaLeHoa(star);
+                        int tier = star + 1;
+                        player.combineNew.goldCombine = (int) CombineRecipeResolver.goldCost(RECIPE_CODE, tier, CombineSystem.getGoldPhaLeHoa(star));
+                        player.combineNew.gemCombine = CombineRecipeResolver.gemCost(RECIPE_CODE, tier, CombineSystem.getGemPhaLeHoa(star));
 
-                        float baseRatio = getRatio(star);
+                        float baseRatio = CombineRecipeResolver.successRate(RECIPE_CODE, tier, getRatio(star));
                         player.inventory.gold -= gold;
                         player.inventory.gem -= gem;
 

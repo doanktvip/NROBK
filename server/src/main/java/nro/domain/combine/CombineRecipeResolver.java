@@ -1,8 +1,12 @@
 package nro.domain.combine;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import nro.app.Manager;
+import nro.db.codec.JsonCodec;
 import nro.db.repository.common.CombineRepository;
 
 /**
@@ -104,6 +108,69 @@ public final class CombineRecipeResolver {
             return ValidationResult.fail("Không đủ hồng ngọc");
         }
         return ValidationResult.ok();
+    }
+
+    public static CombineRepository.CombineRecipeTier resolveTier(String code, int tierNumber) {
+        return resolveTier(Manager.COMBINE_RECIPES, code, tierNumber);
+    }
+
+    public static CombineRepository.CombineRecipeTier resolveTier(
+            List<CombineRepository.CombineRecipeTemplate> recipes,
+            String code,
+            int tierNumber
+    ) {
+        CombineRepository.CombineRecipeTemplate recipe = findByCode(recipes, code);
+        return recipe != null ? findTier(recipe, tierNumber) : null;
+    }
+
+    public static long goldCost(String code, int tierNumber, long fallback) {
+        CombineRepository.CombineRecipeTier tier = resolveTier(code, tierNumber);
+        return tier != null ? tier.goldCost() : fallback;
+    }
+
+    public static int gemCost(String code, int tierNumber, int fallback) {
+        CombineRepository.CombineRecipeTier tier = resolveTier(code, tierNumber);
+        return tier != null ? tier.gemCost() : fallback;
+    }
+
+    public static int rubyCost(String code, int tierNumber, int fallback) {
+        CombineRepository.CombineRecipeTier tier = resolveTier(code, tierNumber);
+        return tier != null ? tier.rubyCost() : fallback;
+    }
+
+    public static float successRate(String code, int tierNumber, float fallback) {
+        CombineRepository.CombineRecipeTier tier = resolveTier(code, tierNumber);
+        return tier != null ? (float) tier.successRate() : fallback;
+    }
+
+    public static int materialQty(String code, int tierNumber, int itemId, int fallback) {
+        return materialField(resolveTier(code, tierNumber), itemId, "qty", fallback);
+    }
+
+    public static int materialFailQty(String code, int tierNumber, int itemId, int fallback) {
+        return materialField(resolveTier(code, tierNumber), itemId, "fail_qty", fallback);
+    }
+
+    public static int materialField(
+            CombineRepository.CombineRecipeTier tier,
+            int itemId,
+            String field,
+            int fallback
+    ) {
+        if (tier == null || tier.materialsJson() == null || tier.materialsJson().isBlank()) {
+            return fallback;
+        }
+        JsonArray arr = JsonCodec.parseArray(tier.materialsJson());
+        for (JsonElement el : arr) {
+            if (!el.isJsonObject()) {
+                continue;
+            }
+            JsonObject obj = el.getAsJsonObject();
+            if (JsonCodec.getInt(obj.get("item_id"), -1) == itemId) {
+                return JsonCodec.getInt(obj.get(field), fallback);
+            }
+        }
+        return fallback;
     }
 
     public static boolean rollSuccess(CombineRepository.CombineRecipeTier tier, double unitRoll) {

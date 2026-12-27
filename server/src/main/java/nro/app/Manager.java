@@ -129,8 +129,8 @@ public final class Manager {
     public static final List<MobRepository.MobDropTemplate> MOB_DROP_TEMPLATES = new ArrayList<>();
     public static final Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> ITEM_BOX_DROP_TEMPLATES = new HashMap<>();
     public static final List<CombineRepository.CombineRecipeTemplate> COMBINE_RECIPES = new ArrayList<>();
-    public static final Map<Integer, BossData> BOSS_TEMPLATES = new HashMap<>();
-    public static final Map<Integer, List<BossRepository.BossDropTemplate>> BOSS_DROP_TEMPLATES = new HashMap<>();
+    public static final Map<Integer, List<BossData>> BOSS_TEMPLATES = new ConcurrentHashMap<>();
+    public static final Map<Integer, List<BossRepository.BossDropTemplate>> BOSS_DROP_TEMPLATES = new ConcurrentHashMap<>();
     public static final List<NClass> NCLASS = new ArrayList<>();
     public static final List<Npc> NPCS = new ArrayList<>();
     public static List<Shop> SHOPS = new ArrayList<>();
@@ -734,7 +734,7 @@ public final class Manager {
 
     public static synchronized void reloadBosses() {
         try (Connection con = CommonDataSource.getConnection()) {
-            Map<Integer, BossData> freshTemplates = BossRepository.loadBossTemplates(con);
+            Map<Integer, List<BossData>> freshTemplates = BossRepository.loadBossTemplates(con);
             Map<Integer, List<BossRepository.BossDropTemplate>> freshDrops = BossRepository.loadBossDropTemplates(con);
             BOSS_TEMPLATES.clear();
             BOSS_TEMPLATES.putAll(freshTemplates);

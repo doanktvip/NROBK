@@ -36,11 +36,18 @@ public class NguyetThan extends Boss {
     }
 
     @Override
-    public void reward(Player plKill) {
+    protected void onBossKilled(Player plKill) {
         for (Boss boss : this.bossAppearTogether[this.currentLevel]) {
-            boss.playerReward = plKill;
-            boss.changeStatus(BossStatus.AFK);
+            if (boss != null) {
+                boss.playerReward = plKill;
+                boss.changeStatus(BossStatus.AFK);
+            }
         }
+    }
+
+    @Override
+    public void reward(Player plKill) {
+        onBossKilled(plKill);
     }
 
     @Override

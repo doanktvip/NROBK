@@ -49,7 +49,7 @@ public class MatTroi extends Boss {
 
     @Override
     public void die(Player plKill) {
-        this.reward(plKill);
+        handleBossRewards(plKill);
         this.changeStatus(BossStatus.DIE);
     }
 

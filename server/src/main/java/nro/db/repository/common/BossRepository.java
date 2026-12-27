@@ -31,7 +31,7 @@ public final class BossRepository {
             + "rate_pct, options_json, owner_only, note, is_active "
             + "FROM boss_drop_template WHERE is_active = 1 ORDER BY boss_id, id";
 
-    private static final Map<Integer, BossData> BOSS_DATA_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Integer, List<BossData>> BOSS_DATA_CACHE = new ConcurrentHashMap<>();
     private static final Map<Integer, BossTemplateMeta> BOSS_META_CACHE = new ConcurrentHashMap<>();
     private static final Map<Integer, List<BossDropTemplate>> BOSS_DROP_CACHE = new ConcurrentHashMap<>();
 
@@ -70,10 +70,13 @@ public final class BossRepository {
     }
 
     /**
-     * Group D: Load {@code boss_template} into {@link BossData} map and update cache.
+     * Group D: Load {@code boss_template} into multi-phase {@link BossData} lists keyed by {@code boss_id}.
+     * Rows referenced via {@code appear_together_json} with {@code type_appear = 2 (ANOTHER_LEVEL)}
+     * are assembled in order as phase 2, phase 3, ... of the primary boss, while companion bosses
+     * ({@code type_appear = 1 / 3}) remain in {@code bossesAppearTogether}.
      */
-    public static Map<Integer, BossData> loadBossTemplates(Connection commonCon) throws SQLException {
-        Map<Integer, BossData> result = new LinkedHashMap<>();
+    public static Map<Integer, List<BossData>> loadBossTemplates(Connection commonCon) throws SQLException {
+        Map<Integer, BossData> rawById = new LinkedHashMap<>();
         BOSS_DATA_CACHE.clear();
         BOSS_META_CACHE.clear();
 
@@ -127,10 +130,39 @@ public final class BossRepository {
                         rs.getBoolean("is_active")
                 );
 
-                result.put(id, data);
-                BOSS_DATA_CACHE.put(id, data);
+                rawById.put(id, data);
                 BOSS_META_CACHE.put(id, meta);
             }
+        }
+
+        Map<Integer, List<BossData>> result = new LinkedHashMap<>();
+        for (Map.Entry<Integer, BossData> entry : rawById.entrySet()) {
+            int bossId = entry.getKey();
+            BossData primary = entry.getValue();
+            List<BossData> phases = new ArrayList<>();
+            phases.add(primary);
+
+            int[] refs = primary.getBossesAppearTogether();
+            if (refs != null && refs.length > 0) {
+                List<Integer> companions = new ArrayList<>();
+                for (int refId : refs) {
+                    BossData refData = rawById.get(refId);
+                    if (refData != null && refData.getTypeAppear() == AppearType.ANOTHER_LEVEL) {
+                        phases.add(refData);
+                    } else {
+                        companions.add(refId);
+                    }
+                }
+                if (companions.isEmpty()) {
+                    primary.setBossesAppearTogether(null);
+                } else if (companions.size() != refs.length) {
+                    primary.setBossesAppearTogether(companions.stream().mapToInt(Integer::intValue).toArray());
+                }
+            }
+
+            List<BossData> immutablePhases = List.copyOf(phases);
+            result.put(bossId, immutablePhases);
+            BOSS_DATA_CACHE.put(bossId, immutablePhases);
         }
         return result;
     }
@@ -167,11 +199,18 @@ public final class BossRepository {
     }
 
     /**
-     * Resolve a boss's {@link BossData} from DB cache with safe fallback to hardcoded {@code BossesData}.
+     * Resolve a boss's primary {@link BossData} from DB cache with safe fallback to hardcoded {@code BossesData}.
      */
     public static BossData resolveBossData(int bossId, BossData fallback) {
-        BossData fromDb = BOSS_DATA_CACHE.get(bossId);
-        return fromDb != null ? fromDb : fallback;
+        List<BossData> fromDb = BOSS_DATA_CACHE.get(bossId);
+        return (fromDb != null && !fromDb.isEmpty()) ? fromDb.get(0) : fallback;
+    }
+
+    /**
+     * Resolve all phases of a boss from DB cache.
+     */
+    public static List<BossData> resolveBossPhases(int bossId) {
+        return BOSS_DATA_CACHE.getOrDefault(bossId, List.of());
     }
 
     public static BossTemplateMeta getBossMeta(int bossId) {

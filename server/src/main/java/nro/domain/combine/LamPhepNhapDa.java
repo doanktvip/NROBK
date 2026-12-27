@@ -16,8 +16,9 @@ import nro.utils.Util;
 
 public class LamPhepNhapDa {
 
-    private static final int GOLD_TAO_DA = 10_000_000;  // Lượng vàng cần thiết
-    private static final int RATIO_TAO_DA = 80;  // Tỉ lệ thành công
+    private static final String RECIPE_CODE = "giai_phong_hoa_da";
+    private static final int GOLD_TAO_DA = 10_000_000;  // Lượng vàng cần thiết (fallback)
+    private static final int RATIO_TAO_DA = 80;  // Tỉ lệ thành công (fallback)
 
     public static void showInfoCombine(Player player) {
         if (player.combineNew.itemsCombine.size() != 2) {
@@ -33,18 +34,20 @@ public class LamPhepNhapDa {
             return;
         }
 
-        player.combineNew.goldCombine = GOLD_TAO_DA;
-        player.combineNew.ratioCombine = RATIO_TAO_DA;
+        int goldCost = (int) CombineRecipeResolver.goldCost(RECIPE_CODE, 1, GOLD_TAO_DA);
+        float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, 1, RATIO_TAO_DA);
+        player.combineNew.goldCombine = goldCost;
+        player.combineNew.ratioCombine = ratio;
 
-        String npcSay = "|2|Tỉ lệ thành công: " + RATIO_TAO_DA + "%\n"
-                      + "|2|Cần: " + Util.numberToMoney(GOLD_TAO_DA) + " vàng\n";
+        String npcSay = "|2|Tỉ lệ thành công: " + (int) ratio + "%\n"
+                      + "|2|Cần: " + Util.numberToMoney(goldCost) + " vàng\n";
 
-        if (player.inventory.gold < GOLD_TAO_DA) {
-            npcSay += "|7|Còn thiếu " + Util.powerToString(GOLD_TAO_DA - player.inventory.gold) + " vàng\n";
+        if (player.inventory.gold < goldCost) {
+            npcSay += "|7|Còn thiếu " + Util.powerToString(goldCost - player.inventory.gold) + " vàng\n";
             CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
         } else {
             CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, npcSay,
-                    "Nâng cấp\n" + Util.numberToMoney(GOLD_TAO_DA) + " vàng\n", "Từ chối");
+                    "Nâng cấp\n" + Util.numberToMoney(goldCost) + " vàng\n", "Từ chối");
         }
     }
 
@@ -62,7 +65,10 @@ public class LamPhepNhapDa {
             return;
         }
 
-        if (player.inventory.gold < GOLD_TAO_DA) {
+        long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, GOLD_TAO_DA);
+        float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, 1, RATIO_TAO_DA);
+
+        if (player.inventory.gold < goldCost) {
             Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện!");
             return;
         }
@@ -73,12 +79,12 @@ public class LamPhepNhapDa {
         }
 
         // Trừ nguyên liệu và vàng
-        player.inventory.gold -= GOLD_TAO_DA;
+        player.inventory.gold -= goldCost;
         InventoryService.gI().subQuantityItemsBag(player, item1, 10);
         InventoryService.gI().subQuantityItemsBag(player, item2, 1);
 
         // Xác suất tạo đá mới
-        if (Util.isTrue(RATIO_TAO_DA, 100)) {
+        if (Util.isTrue(ratio, 100)) {
             int randomId = Util.nextInt(220, 224);
             Item newItem = new Item();
             newItem.template = ItemService.gI().getTemplate(randomId);

@@ -14,7 +14,8 @@ import nro.utils.Util;
  * @author MinhDu
  */
 public class NangChiSoBongTai3 {
-    // Chi phí & tỉ lệ
+    // Chi phí & tỉ lệ (fallback khi DB không có bản ghi)
+    private static final String RECIPE_CODE = "mo_chi_so_bong_tai_c3";
     private static final int GEM_NANG_BT = 1_000;
     private static final int RATIO_NANG_CAP = 30;
     private static final int ITEM_PARAM_INDEX = 31;
@@ -40,38 +41,40 @@ public class NangChiSoBongTai3 {
             }
 
             if (bongTai != null && honBongTai != null && daXanhLam != null) {
-                player.combineNew.gemCombine = GEM_NANG_BT;
-                player.combineNew.ratioCombine = RATIO_NANG_CAP;
+                int reqHon = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, HON_BONG_TAI_ID, REQUIRED_HON_BONG_TAI);
+                int reqDa = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, DA_XANH_LAM_ID, 1);
+                player.combineNew.gemCombine = CombineRecipeResolver.gemCost(RECIPE_CODE, 1, GEM_NANG_BT);
+                player.combineNew.ratioCombine = CombineRecipeResolver.successRate(RECIPE_CODE, 1, RATIO_NANG_CAP);
 
                 int currentHon = InventoryService.gI().getParam(player, ITEM_PARAM_INDEX, HON_BONG_TAI_ID);
 
                 String npcSay = "|2|Mở chỉ số Bông tai Porata [+3]\n\n";
                 npcSay += "|2|Tỉ lệ thành công: " + player.combineNew.ratioCombine + "%\n";
 
-                if (daXanhLam.quantity < 1) {
-                    npcSay += "|2|Cần " + REQUIRED_HON_BONG_TAI + " " + honBongTai.template.name + "\n";
-                    npcSay += "|7|Cần 1 " + daXanhLam.template.name + "\n";
+                if (daXanhLam.quantity < reqDa) {
+                    npcSay += "|2|Cần " + reqHon + " " + honBongTai.template.name + "\n";
+                    npcSay += "|7|Cần " + reqDa + " " + daXanhLam.template.name + "\n";
                     npcSay += "|2|Cần: " + player.combineNew.gemCombine + " ngọc\n";
                     npcSay += "|1|Kết quả: +2 dòng chỉ số ngẫu nhiên (có thể trùng nhau)\n";
-                    npcSay += "|2|Còn thiếu " + (1 - daXanhLam.quantity) + " " + daXanhLam.template.name;
+                    npcSay += "|2|Còn thiếu " + (reqDa - daXanhLam.quantity) + " " + daXanhLam.template.name;
                     CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
-                } else if (currentHon < REQUIRED_HON_BONG_TAI) {
-                    npcSay += "|7|Cần " + REQUIRED_HON_BONG_TAI + " " + honBongTai.template.name + "\n";
-                    npcSay += "|2|Cần 1 " + daXanhLam.template.name + "\n";
+                } else if (currentHon < reqHon) {
+                    npcSay += "|7|Cần " + reqHon + " " + honBongTai.template.name + "\n";
+                    npcSay += "|2|Cần " + reqDa + " " + daXanhLam.template.name + "\n";
                     npcSay += "|2|Cần: " + player.combineNew.gemCombine + " ngọc\n";
                     npcSay += "|1|Kết quả: +2 dòng chỉ số ngẫu nhiên (có thể trùng nhau)\n";
-                    npcSay += "|2|Còn thiếu " + (REQUIRED_HON_BONG_TAI - currentHon) + " " + honBongTai.template.name;
+                    npcSay += "|2|Còn thiếu " + (reqHon - currentHon) + " " + honBongTai.template.name;
                     CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
                 } else if (player.inventory.gem < player.combineNew.gemCombine) {
-                    npcSay += "|2|Cần " + REQUIRED_HON_BONG_TAI + " " + honBongTai.template.name + "\n";
-                    npcSay += "|2|Cần 1 " + daXanhLam.template.name + "\n";
+                    npcSay += "|2|Cần " + reqHon + " " + honBongTai.template.name + "\n";
+                    npcSay += "|2|Cần " + reqDa + " " + daXanhLam.template.name + "\n";
                     npcSay += "|7|Cần: " + player.combineNew.gemCombine + " ngọc\n";
                     npcSay += "|1|Kết quả: +2 dòng chỉ số ngẫu nhiên (có thể trùng nhau)\n";
                     npcSay += "|2|Còn thiếu " + (player.combineNew.gemCombine - player.inventory.gem) + " ngọc";
                     CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
                 } else {
-                    npcSay += "|2|Cần " + REQUIRED_HON_BONG_TAI + " " + honBongTai.template.name + "\n";
-                    npcSay += "|2|Cần 1 " + daXanhLam.template.name + "\n";
+                    npcSay += "|2|Cần " + reqHon + " " + honBongTai.template.name + "\n";
+                    npcSay += "|2|Cần " + reqDa + " " + daXanhLam.template.name + "\n";
                     npcSay += "|2|Cần: " + player.combineNew.gemCombine + " ngọc\n";
                     npcSay += "|1|Kết quả: +2 dòng chỉ số ngẫu nhiên (có thể trùng nhau)";
                     CombineService.gI().baHatMit.createOtherMenu(
@@ -101,10 +104,12 @@ public class NangChiSoBongTai3 {
     }
     public static void nangChiSoBongTai(Player player) {
         try {
+            int reqHon = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, HON_BONG_TAI_ID, REQUIRED_HON_BONG_TAI);
+            int reqDa = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, DA_XANH_LAM_ID, 1);
             int currentHon = InventoryService.gI().getParam(player, ITEM_PARAM_INDEX, HON_BONG_TAI_ID);
             Item daXanhLam = InventoryService.gI().findItemBag(player, DA_XANH_LAM_ID);
 
-            if (currentHon < REQUIRED_HON_BONG_TAI || daXanhLam == null || daXanhLam.quantity < 1) {
+            if (currentHon < reqHon || daXanhLam == null || daXanhLam.quantity < reqDa) {
                 Service.gI().sendThongBao(player, "Không đủ vật phẩm để thực hiện.");
                 return;
             }
@@ -138,8 +143,8 @@ public class NangChiSoBongTai3 {
             } else {
                 CombineService.gI().sendEffectFailCombine(player);
             }
-            InventoryService.gI().subParamItemsBag(player, HON_BONG_TAI_ID, ITEM_PARAM_INDEX, REQUIRED_HON_BONG_TAI);
-            InventoryService.gI().subQuantityItemsBag(player, daXanhLam, 1);
+            InventoryService.gI().subParamItemsBag(player, HON_BONG_TAI_ID, ITEM_PARAM_INDEX, reqHon);
+            InventoryService.gI().subQuantityItemsBag(player, daXanhLam, reqDa);
 
             Service.gI().sendMoney(player);
             InventoryService.gI().sendItemBags(player);

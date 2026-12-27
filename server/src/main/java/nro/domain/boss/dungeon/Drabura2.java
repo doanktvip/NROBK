@@ -41,6 +41,13 @@ public class Drabura2 extends Boss {
     }
 
     @Override
+    protected void onBossKilled(Player plKill) {
+        plKill.event.addEventPoint(5);
+        Service.gI().sendThongBao(plKill, "+5 Point");
+        plKill.fightMabu.changePoint((byte) 10);
+    }
+
+    @Override
     public void reward(Player plKill) {
         int diem = 5;
         plKill.event.addEventPoint(diem);

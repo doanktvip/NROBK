@@ -14,12 +14,15 @@ import nro.utils.Util;
 
 public class HoiPhucSach {
 
+    private static final String RECIPE_CODE = "hoi_phuc_sach_tuyet_ky";
+
     private static int getGem(int param) {
-        int gem = (1000 - param) * 50 / 1000;
-        if (gem < 5) {
-            gem = 5;
+        int fallbackGem = (1000 - param) * 50 / 1000;
+        if (fallbackGem < 5) {
+            fallbackGem = 5;
         }
-        return gem;
+        int dbGem = CombineRecipeResolver.gemCost(RECIPE_CODE, 1, 0);
+        return dbGem > 0 ? dbGem : fallbackGem;
     }
     
     public static void showInfoCombine(Player player) {

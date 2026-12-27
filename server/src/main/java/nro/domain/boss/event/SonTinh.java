@@ -36,12 +36,18 @@ public class SonTinh extends Boss {
     }
 
     @Override
-    public void reward(Player plKill) {
-        int diem = 5;
-        plKill.event.addEventPoint(diem);
+    protected void onBossKilled(Player plKill) {
+        plKill.event.addEventPoint(5);
         Service.gI().sendThongBao(plKill, "+5 Point");
-        this.parentBoss.playerReward = plKill;
-        this.parentBoss.changeStatus(BossStatus.AFK);
+        if (this.parentBoss != null) {
+            this.parentBoss.playerReward = plKill;
+            this.parentBoss.changeStatus(BossStatus.AFK);
+        }
+    }
+
+    @Override
+    public void reward(Player plKill) {
+        onBossKilled(plKill);
     }
 
     @Override

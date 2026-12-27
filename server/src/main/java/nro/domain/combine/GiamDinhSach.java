@@ -15,6 +15,13 @@ import nro.utils.Util;
 
 public class GiamDinhSach {
 
+    private static final String RECIPE_CODE_C1 = "giam_dinh_sach_tuyet_ky_c1";
+    private static final String RECIPE_CODE_C2 = "giam_dinh_sach_tuyet_ky_c2";
+
+    private static String recipeCodeFor(Item sachTuyetKy) {
+        return sachTuyetKy.isSachTuyetKy2() ? RECIPE_CODE_C2 : RECIPE_CODE_C1;
+    }
+
     public static void showInfoCombine(Player player) {
         if (player.combineNew.itemsCombine.size() != 2) {
             Service.gI().sendDialogMessage(player, "Cần Sách Tuyệt Kỹ và bùa giám định.");
@@ -37,6 +44,10 @@ public class GiamDinhSach {
             return;
         }
 
+        String code = recipeCodeFor(sachTuyetKy);
+        int reqBua = CombineRecipeResolver.materialQty(code, 1, 1284, 1);
+        long goldCost = CombineRecipeResolver.goldCost(code, 1, 0L);
+
         StringBuilder text = new StringBuilder();
         text.append(ConstFont.BOLD_GREEN)
             .append("Giám định ")
@@ -45,7 +56,11 @@ public class GiamDinhSach {
             .append(ConstFont.BOLD_BLUE)
             .append("Bùa giám định ")
             .append(buaGiamDinh.quantity)
-            .append("/1");
+            .append("/")
+            .append(reqBua);
+        if (goldCost > 0) {
+            text.append("\nCần ").append(Util.numberToMoney(goldCost)).append(" vàng");
+        }
 
         CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, text.toString(), "Giám định", "Từ chối");
     }
@@ -71,6 +86,17 @@ public class GiamDinhSach {
             return;
         }
 
+        String code = recipeCodeFor(sachTuyetKy);
+        int reqBua = CombineRecipeResolver.materialQty(code, 1, 1284, 1);
+        long goldCost = CombineRecipeResolver.goldCost(code, 1, 0L);
+        if (buaGiamDinh.quantity < reqBua || player.inventory.gold < goldCost) {
+            Service.gI().sendThongBao(player, "Không đủ nguyên liệu hoặc vàng để giám định.");
+            return;
+        }
+        if (goldCost > 0) {
+            player.inventory.gold -= goldCost;
+        }
+
         int[] options = {77, 103, 50, 108, 94, 14, 80, 81, 175, 5, 214, 216};
 
         for (int i = 0; i < sachTuyetKy.itemOptions.size(); i++) {
@@ -83,7 +109,10 @@ public class GiamDinhSach {
         }
 
         CombineService.gI().sendEffectSuccessCombine(player);
-        InventoryService.gI().subQuantityItemsBag(player, buaGiamDinh, 1);
+        InventoryService.gI().subQuantityItemsBag(player, buaGiamDinh, reqBua);
+        if (goldCost > 0) {
+            Service.gI().sendMoney(player);
+        }
         InventoryService.gI().sendItemBags(player);
         CombineService.gI().reOpenItemCombine(player);
     }

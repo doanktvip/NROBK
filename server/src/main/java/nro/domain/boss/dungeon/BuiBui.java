@@ -30,6 +30,13 @@ public class BuiBui extends Boss {
         super(FINAL, BossID.BUI_BUI, BossesData.BUI_BUI);
     }
     @Override
+    protected void onBossKilled(Player plKill) {
+        plKill.event.addEventPoint(5);
+        Service.gI().sendThongBao(plKill, "+5 Point");
+        plKill.fightMabu.changePoint((byte) 10);
+    }
+
+    @Override
     public void reward(Player plKill) {
         int diem = 5;
         plKill.event.addEventPoint(diem);
@@ -141,7 +148,7 @@ public class BuiBui extends Boss {
     @Override
     public void die(Player plKill) {
         if (plKill != null) {
-            reward(plKill);
+            handleBossRewards(plKill);
             ServerNotify.gI().notify(plKill.name + ": Đã tiêu diệt được " + this.name + " mọi người đều ngưỡng mộ.");
         }
         this.lastTimeAfk = System.currentTimeMillis();

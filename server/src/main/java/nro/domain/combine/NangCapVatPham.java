@@ -19,6 +19,8 @@ import nro.utils.Util;
  */
 public class NangCapVatPham {
 
+    private static final String RECIPE_CODE = "nang_cap_vat_pham";
+
     public static void showInfoCombine(Player player) {
         if (player.combineNew.itemsCombine.size() >= 2 && player.combineNew.itemsCombine.size() < 4) {
             if (player.combineNew.itemsCombine.stream().filter(item -> item.isNotNullItem() && item.template.type < 5).count() < 1) {
@@ -58,10 +60,11 @@ public class NangCapVatPham {
                     }
                 }
                 if (level < CombineService.MAX_LEVEL_ITEM) {
-                    player.combineNew.goldCombine = CombineSystem.getGoldNangCapDo(level);
-                    player.combineNew.ratioCombine = (float) CombineSystem.getTileNangCapDo(level);
-                    player.combineNew.countDaNangCap = CombineSystem.getCountDaNangCapDo(level);
-                    player.combineNew.countDaBaoVe = (short) CombineSystem.getCountDaBaoVe(level);
+                    int tier = level + 1;
+                    player.combineNew.goldCombine = (int) CombineRecipeResolver.goldCost(RECIPE_CODE, tier, CombineSystem.getGoldNangCapDo(level));
+                    player.combineNew.ratioCombine = CombineRecipeResolver.successRate(RECIPE_CODE, tier, (float) CombineSystem.getTileNangCapDo(level));
+                    player.combineNew.countDaNangCap = CombineRecipeResolver.materialQty(RECIPE_CODE, tier, itemDNC.template.id, CombineSystem.getCountDaNangCapDo(level));
+                    player.combineNew.countDaBaoVe = (short) CombineRecipeResolver.materialQty(RECIPE_CODE, tier, 987, CombineSystem.getCountDaBaoVe(level));
                     String npcSay = "|2|Hiện tại " + itemDo.template.name + " (+" + level + ")\n|0|";
                     for (Item.ItemOption io : itemDo.itemOptions) {
                         if (io.optionTemplate.id != 72) {

@@ -15,6 +15,7 @@ import nro.utils.Util;
  */
 public class CuongHoaLoSaoPhaLe {
 
+    private static final String RECIPE_CODE = "cuong_hoa_lo_sao_pha_le";
     private static final int COST = 500_000_000;
 
     public static void showInfoCombine(Player player) {
@@ -47,15 +48,18 @@ public class CuongHoaLoSaoPhaLe {
                         return;
                     }
 
+                    int tier = star >= 9 ? 2 : 1;
+                    long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, tier, COST);
+                    float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, tier, 50f);
                     String npcSay = item.template.name + "\n|2|";
                     for (ItemOption io : Hematite.itemOptions) {
                         npcSay += io.getOptionString() + "\n";
                     }
                     npcSay += "Cường hóa\n" + " Ô sao pha lê thứ 8 hoặc 9\n" + item.template.name
-                            + "\nTỉ lệ thành công: 50%\n"
+                            + "\nTỉ lệ thành công: " + (int) ratio + "%\n"
                             + "|7| Cần 1 " + Hematite.template.name
                             + "\n|7| Cần 1 " + DuiDuc.template.name
-                            + "\nCần " + Util.numberToMoney(COST) + " vàng";
+                            + "\nCần " + Util.numberToMoney(goldCost) + " vàng";
 
                     CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, npcSay, "Cường Hóa", "Từ chối");
                 } else {
@@ -78,7 +82,8 @@ public class CuongHoaLoSaoPhaLe {
             return;
         }
 
-        if (player.inventory.gold < COST) {
+        long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, COST);
+        if (player.inventory.gold < goldCost) {
             Service.gI().sendThongBao(player, "Con cần thêm vàng để cường hóa...");
             return;
         }
@@ -134,8 +139,15 @@ public class CuongHoaLoSaoPhaLe {
             return;
         }
 
-        boolean success = Util.isTrue(50, 200);
-        player.inventory.gold -= COST;
+        int tier = star >= 9 ? 2 : 1;
+        long tierGoldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, tier, COST);
+        if (player.inventory.gold < tierGoldCost) {
+            Service.gI().sendThongBao(player, "Con cần thêm vàng để cường hóa...");
+            return;
+        }
+        float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, tier, 25f);
+        boolean success = Util.isTrue(ratio, 100);
+        player.inventory.gold -= tierGoldCost;
 
         if (star == 8) {
             if (opt228 == null) {

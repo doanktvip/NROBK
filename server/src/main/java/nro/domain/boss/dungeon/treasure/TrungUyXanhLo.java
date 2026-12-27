@@ -77,7 +77,7 @@ public class TrungUyXanhLo extends Boss {
     @Override
     public void die(Player plKill) {
         if (plKill != null) {
-            reward(plKill);
+            handleBossRewards(plKill);
         }
         this.changeStatus(BossStatus.DIE);
     }

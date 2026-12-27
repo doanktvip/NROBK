@@ -18,6 +18,8 @@ import nro.utils.Util;
  */
 
 public class CheTaoTrangBiThienSu {
+
+    private static final String RECIPE_CODE = "che_tao_trang_bi_thien_su";
       public static void showInfoCombine(Player player) {
      if (player.combineNew.itemsCombine.size() < 4 || player.combineNew.itemsCombine.size() > 4) {
                     Service.gI().sendThongBao(player, "Thiếu vật phẩm, vui lòng thêm vào");
@@ -53,13 +55,14 @@ public class CheTaoTrangBiThienSu {
                     }
                 }
                 if (InventoryService.gI().getCountEmptyBag(player) > 0) {//check chỗ trống hành trang
-                    if (player.inventory.gold < 10000000) {
+                    long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, 10_000_000L);
+                    if (player.inventory.gold < goldCost) {
                         Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện");
                         return;
                     }
-                    player.inventory.gold -= 10000000;
+                    player.inventory.gold -= goldCost;
 
-                    int tilemacdinh = 90;
+                    int tilemacdinh = (int) CombineRecipeResolver.successRate(RECIPE_CODE, 1, 90f);
                     int tileLucky = 5;
                     if (daNC != null) {
                         tilemacdinh += (daNC.template.id - 1073);
@@ -142,7 +145,8 @@ public class CheTaoTrangBiThienSu {
             Service.gI().sendThongBao(player, "Thiếu đồ");
             return;
         }
-        if (player.inventory.gold < 500_000_000) {
+        long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, 500_000_000L);
+        if (player.inventory.gold < goldCost) {
             Service.gI().sendThongBao(player, "Ảo ít thôi con...");
             return;
         }
@@ -153,7 +157,7 @@ public class CheTaoTrangBiThienSu {
         Item itemTL = player.combineNew.itemsCombine.stream().filter(item -> item.isNotNullItem() && item.isDHD()).findFirst().get();
         Item itemManh = player.combineNew.itemsCombine.stream().filter(item -> item.isNotNullItem() && item.isManhTS() && item.quantity >= 5).findFirst().get();
 
-        player.inventory.gold -= 500_000_000;
+        player.inventory.gold -= goldCost;
           CombineService.gI().sendEffectSuccessCombine(player);
         short[][] itemIds = {{1048, 1051, 1054, 1057, 1060}, {1049, 1052, 1055, 1058, 1061}, {1050, 1053, 1056, 1059, 1062}}; // thứ tự td - 0,nm - 1, xd - 2
 

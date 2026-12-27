@@ -97,7 +97,7 @@ public class Drabura extends Boss {
     @Override
     public void die(Player plKill) {
         if (plKill != null) {
-            reward(plKill);
+            handleBossRewards(plKill);
             ServerNotify.gI().notify(plKill.name + ": Đã tiêu diệt được " + this.name + " mọi người đều ngưỡng mộ.");
         }
         this.lastTimeAfk = System.currentTimeMillis();
@@ -145,6 +145,13 @@ public class Drabura extends Boss {
                 LoggerFactory.getLogger(Drabura.class).error("Unhandled exception", ex);
             }
         }
+    }
+
+    @Override
+    protected void onBossKilled(Player plKill) {
+        plKill.event.addEventPoint(5);
+        Service.gI().sendThongBao(plKill, "+5 Point");
+        plKill.fightMabu.changePoint((byte) 10);
     }
 
     @Override

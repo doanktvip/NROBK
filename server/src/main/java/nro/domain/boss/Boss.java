@@ -70,7 +70,8 @@ import java.io.IOException;
 public class Boss extends Player implements IBoss {
 
     public int currentLevel = -1;
-    public final BossData[] data;
+    private final BossData[] fallbackData;
+    public BossData[] data;
 
     public BossStatus bossStatus;
 
@@ -128,7 +129,8 @@ public class Boss extends Player implements IBoss {
         if (data == null || data.length == 0) {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
-        this.data = resolveDbBossData(id, data);
+        this.fallbackData = data.clone();
+        this.data = resolveDbBossData(id, this.fallbackData);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         BossManager.gI().addBoss(this);
@@ -155,7 +157,8 @@ public class Boss extends Player implements IBoss {
         if (data == null || data.length == 0) {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
-        this.data = resolveDbBossData(id, data);
+        this.fallbackData = data.clone();
+        this.data = resolveDbBossData(id, this.fallbackData);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         switch (bossType) {
@@ -416,8 +419,26 @@ public class Boss extends Player implements IBoss {
         if (this.currentLevel >= this.data.length) {
             this.currentLevel = 0;
         }
+        if (this.currentLevel == 0) {
+            refreshBossDataFromDb();
+        }
         this.initBase();
         this.changeToTypeNonPK();
+    }
+
+    /**
+     * Nạp lại toàn bộ các phase của boss từ {@link Manager#BOSS_TEMPLATES} trước khi hồi sinh
+     * để hỗ trợ hot-reload (/api/admin/reload/bosses) mà không cần khởi động lại server.
+     */
+    public void refreshBossDataFromDb() {
+        BossData[] refreshed = resolveDbBossData((int) this.id, this.fallbackData);
+        if (refreshed != null && refreshed.length > 0) {
+            this.data = refreshed;
+            this.secondsRest = this.data[0].getSecondsRest();
+            if (this.currentLevel >= this.data.length) {
+                this.currentLevel = 0;
+            }
+        }
     }
 
     @Override
@@ -640,56 +661,114 @@ public class Boss extends Player implements IBoss {
                 && (this.zone.map.mapId != 140 || !MapService.gI().isMapMaBu(this.zone.map.mapId)
                 || !MapService.gI().isMapDoanhTrai(this.zone.map.mapId)
                 || !MapService.gI().isMapBanDoKhoBau(this.zone.map.mapId))) {
-            if (!plKill.isBot) {
-                reward(plKill);
-            }
+            handleBossRewards(plKill);
             ServerNotify.gI().notify(plKill.name + ": Đã tiêu diệt được " + this.name + " mọi người đều ngưỡng mộ.");
             this.changeStatus(BossStatus.DIE);
         } else {
-            if (plKill != null && !plKill.isBot) {
-                reward(plKill);
-            }
+            handleBossRewards(plKill);
             this.changeStatus(BossStatus.DIE);
         }
     }
 
-    private static BossData[] resolveDbBossData(int bossId, BossData[] fallback) {
-        BossData dbData = Manager.BOSS_TEMPLATES.get(bossId);
-        if (dbData == null || fallback == null || fallback.length == 0) {
+    /**
+     * Điều phối phần thưởng khi Boss bị tiêu diệt theo cơ chế DB-First:
+     * - Luôn cập nhật nhiệm vụ giết boss 1 lần duy nhất.
+     * - Nếu boss_drop_template có cấu hình cho bossId này -> chỉ roll drop từ DB + chạy hook phi-drop {@link #onBossKilled(Player)}.
+     * - Nếu DB chưa có cấu hình -> fallback về {@link #reward(Player)} của subclass.
+     */
+    protected final void handleBossRewards(Player plKill) {
+        if (plKill == null || plKill.isBot) {
+            return;
+        }
+        TaskService.gI().checkDoneTaskKillBoss(plKill, this);
+        boolean handledByDb = dropFromDbTemplates(plKill);
+        if (handledByDb) {
+            onBossKilled(plKill);
+        } else {
+            reward(plKill);
+        }
+    }
+
+    /**
+     * Hook phi-drop (mở cửa phó bản, cộng điểm sự kiện/Mabu, tạo đệ tử...) chạy khi drop đã được xử lý từ DB.
+     */
+    protected void onBossKilled(Player plKill) {
+    }
+
+    protected boolean dropFromDbTemplates(Player plKill) {
+        if (plKill == null || this.zone == null || Manager.BOSS_DROP_TEMPLATES.isEmpty()) {
+            return false;
+        }
+        List<BossRepository.BossDropTemplate> templates = Manager.BOSS_DROP_TEMPLATES.get((int) this.id);
+        if (templates == null || templates.isEmpty()) {
+            return false;
+        }
+        List<DropRateResolver.RolledDrop> drops = DropRateResolver.resolveBossDrops(templates, Math::random);
+        for (DropRateResolver.RolledDrop drop : drops) {
+            if (drop.itemId() == null) {
+                continue;
+            }
+            for (int c = 0; c < drop.dropCount(); c++) {
+                int offsetX = this.location.x + Util.nextInt(-30, 30);
+                ItemMap itemMap = new ItemMap(
+                        this.zone,
+                        drop.itemId(),
+                        (int) Math.min(drop.quantity(), Integer.MAX_VALUE),
+                        offsetX,
+                        this.zone.map.yPhysicInTop(offsetX, this.location.y - 24),
+                        drop.ownerOnly() ? plKill.id : -1
+                );
+                itemMap.options.addAll(drop.options());
+                Service.gI().dropItemMap(this.zone, itemMap);
+            }
+        }
+        return true;
+    }
+
+    public static BossData[] resolveDbBossData(int bossId, BossData[] fallback) {
+        List<BossData> dbPhases = Manager.BOSS_TEMPLATES.get(bossId);
+        if (dbPhases == null || dbPhases.isEmpty()) {
             return fallback;
         }
-        BossData[] merged = fallback.clone();
-        merged[0] = dbData;
+        if (fallback == null || fallback.length == 0) {
+            return dbPhases.toArray(BossData[]::new);
+        }
+        int len = Math.max(fallback.length, dbPhases.size());
+        BossData[] merged = new BossData[len];
+        for (int i = 0; i < len; i++) {
+            BossData fb = i < fallback.length ? fallback[i] : null;
+            BossData db = i < dbPhases.size() ? dbPhases.get(i) : null;
+            if (db != null) {
+                if (fb != null && (db.getMapJoin() == null || db.getMapJoin().length == 0)
+                        && fb.getMapJoin() != null && fb.getMapJoin().length > 0) {
+                    BossData patched = new BossData(
+                            db.getName(),
+                            db.getGender(),
+                            db.getOutfit(),
+                            db.getDame(),
+                            db.getHp(),
+                            fb.getMapJoin(),
+                            db.getSkillTemp(),
+                            db.getTextS(),
+                            db.getTextM(),
+                            db.getTextE(),
+                            db.getSecondsRest(),
+                            db.getTypeAppear()
+                    );
+                    patched.setBossesAppearTogether(db.getBossesAppearTogether());
+                    merged[i] = patched;
+                } else {
+                    merged[i] = db;
+                }
+            } else {
+                merged[i] = fb;
+            }
+        }
         return merged;
     }
 
     @Override
     public void reward(Player plKill) {
-        TaskService.gI().checkDoneTaskKillBoss(plKill, this);
-        if (plKill != null && this.zone != null && !Manager.BOSS_DROP_TEMPLATES.isEmpty()) {
-            List<BossRepository.BossDropTemplate> templates = Manager.BOSS_DROP_TEMPLATES.get((int) this.id);
-            if (templates != null && !templates.isEmpty()) {
-                List<DropRateResolver.RolledDrop> drops = DropRateResolver.resolveBossDrops(templates, Math::random);
-                for (DropRateResolver.RolledDrop drop : drops) {
-                    if (drop.itemId() == null) {
-                        continue;
-                    }
-                    for (int c = 0; c < drop.dropCount(); c++) {
-                        int offsetX = this.location.x + Util.nextInt(-30, 30);
-                        ItemMap itemMap = new ItemMap(
-                                this.zone,
-                                drop.itemId(),
-                                (int) Math.min(drop.quantity(), Integer.MAX_VALUE),
-                                offsetX,
-                                this.zone.map.yPhysicInTop(offsetX, this.location.y - 24),
-                                drop.ownerOnly() ? plKill.id : -1
-                        );
-                        itemMap.options.addAll(drop.options());
-                        Service.gI().dropItemMap(this.zone, itemMap);
-                    }
-                }
-            }
-        }
     }
 
     @Override

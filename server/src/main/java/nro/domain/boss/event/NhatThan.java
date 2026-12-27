@@ -36,9 +36,16 @@ public class NhatThan extends Boss {
     }
 
     @Override
+    protected void onBossKilled(Player plKill) {
+        if (this.parentBoss != null) {
+            this.parentBoss.playerReward = plKill;
+            this.parentBoss.changeStatus(BossStatus.AFK);
+        }
+    }
+
+    @Override
     public void reward(Player plKill) {
-        this.parentBoss.playerReward = plKill;
-        this.parentBoss.changeStatus(BossStatus.AFK);
+        onBossKilled(plKill);
     }
 
     @Override

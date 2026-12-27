@@ -16,6 +16,7 @@ import nro.utils.Util;
 
 public class NangCapSaoPhaLe {
 
+    private static final String RECIPE_CODE = "nang_cap_sao_pha_le";
     private static final int GOLD_NANG_CAP = 200_000_000;
     private static final int GEM_NANG_CAP = 10;
     private static final int RATIO_NANG_CAP = 50;
@@ -34,9 +35,9 @@ public class NangCapSaoPhaLe {
             }
 
             if (saoPhaLe != null && hematite != null) {
-                player.combineNew.goldCombine = GOLD_NANG_CAP;
-                player.combineNew.gemCombine = GEM_NANG_CAP;
-                player.combineNew.ratioCombine = RATIO_NANG_CAP;
+                player.combineNew.goldCombine = (int) CombineRecipeResolver.goldCost(RECIPE_CODE, 1, GOLD_NANG_CAP);
+                player.combineNew.gemCombine = CombineRecipeResolver.gemCost(RECIPE_CODE, 1, GEM_NANG_CAP);
+                player.combineNew.ratioCombine = CombineRecipeResolver.successRate(RECIPE_CODE, 1, RATIO_NANG_CAP);
 
                 String npcSay = "|2|Nâng cấp Sao Pha Lê từ cấp 1 lên cấp 2\n";
                 npcSay += "|2|Tỉ lệ thành công: " + player.combineNew.ratioCombine + "%\n";

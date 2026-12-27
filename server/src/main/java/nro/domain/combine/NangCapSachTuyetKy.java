@@ -16,6 +16,7 @@ import nro.utils.Util;
 
 public class NangCapSachTuyetKy {
 
+    private static final String RECIPE_CODE = "nang_cap_sach_tuyet_ky_c2";
     private static final int KIM_BAM_GIAY_ID = 1285;
     private static final int REQUIRED_KIM_BAM_GIAY_QUANTITY = 10;
     private static final int SUCCESS_RATE_PERCENT = 10;
@@ -42,15 +43,19 @@ public class NangCapSachTuyetKy {
             return;
         }
 
-        String statusColor = kimBamGiay.quantity >= REQUIRED_KIM_BAM_GIAY_QUANTITY ? ConstFont.BOLD_BLUE : ConstFont.BOLD_RED;
+        int reqKim = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, KIM_BAM_GIAY_ID, REQUIRED_KIM_BAM_GIAY_QUANTITY);
+        int failKim = CombineRecipeResolver.materialFailQty(RECIPE_CODE, 1, KIM_BAM_GIAY_ID, reqKim);
+        int ratio = (int) CombineRecipeResolver.successRate(RECIPE_CODE, 1, SUCCESS_RATE_PERCENT);
+
+        String statusColor = kimBamGiay.quantity >= reqKim ? ConstFont.BOLD_BLUE : ConstFont.BOLD_RED;
         String message = String.format(
-            "%sNâng cấp sách tuyệt kỹ\n%sCần 10 Kìm bấm giấy\n%sTỉ lệ thành công: %d%%\n%sNâng cấp thất bại sẽ mất 10 Kìm bấm giấy",
-            ConstFont.BOLD_BLUE, statusColor, ConstFont.BOLD_BLUE, SUCCESS_RATE_PERCENT, ConstFont.BOLD_BLUE
+            "%sNâng cấp sách tuyệt kỹ\n%sCần %d Kìm bấm giấy\n%sTỉ lệ thành công: %d%%\n%sNâng cấp thất bại sẽ mất %d Kìm bấm giấy",
+            ConstFont.BOLD_BLUE, statusColor, reqKim, ConstFont.BOLD_BLUE, ratio, ConstFont.BOLD_BLUE, failKim
         );
 
-        if (kimBamGiay.quantity < REQUIRED_KIM_BAM_GIAY_QUANTITY) {
+        if (kimBamGiay.quantity < reqKim) {
             CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, message,
-                    String.format("Còn thiếu\n%d Kìm bấm giấy", REQUIRED_KIM_BAM_GIAY_QUANTITY - kimBamGiay.quantity));
+                    String.format("Còn thiếu\n%d Kìm bấm giấy", reqKim - kimBamGiay.quantity));
             return;
         }
 
@@ -78,18 +83,33 @@ public class NangCapSachTuyetKy {
             return;
         }
 
-        if (Util.isTrue(SUCCESS_RATE_PERCENT, 100)) {
+        int reqKim = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, KIM_BAM_GIAY_ID, REQUIRED_KIM_BAM_GIAY_QUANTITY);
+        int failKim = CombineRecipeResolver.materialFailQty(RECIPE_CODE, 1, KIM_BAM_GIAY_ID, reqKim);
+        float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, 1, SUCCESS_RATE_PERCENT);
+        long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, 0L);
+        if (kimBamGiay.quantity < reqKim || player.inventory.gold < goldCost) {
+            return;
+        }
+        if (goldCost > 0) {
+            player.inventory.gold -= goldCost;
+        }
+
+        if (Util.isTrue(ratio, 100)) {
             switch (sachTuyetKy.template.id) {
                 case 1044 -> sachTuyetKy.template = ItemService.gI().getTemplate(1278);
                 case 1211 -> sachTuyetKy.template = ItemService.gI().getTemplate(1279);
                 case 1212 -> sachTuyetKy.template = ItemService.gI().getTemplate(1280);
             }
+            InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, reqKim);
             CombineService.gI().sendEffectSuccessCombine(player);
         } else {
+            InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, failKim);
             CombineService.gI().sendEffectFailCombine(player);
         }
 
-        InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, REQUIRED_KIM_BAM_GIAY_QUANTITY);
+        if (goldCost > 0) {
+            Service.gI().sendMoney(player);
+        }
         InventoryService.gI().sendItemBags(player);
         CombineService.gI().reOpenItemCombine(player);
     }

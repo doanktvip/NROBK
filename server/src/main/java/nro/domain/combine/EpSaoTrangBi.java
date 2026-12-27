@@ -15,6 +15,8 @@ import nro.utils.Util;
  */
 public class EpSaoTrangBi {
 
+    private static final String RECIPE_CODE = "ep_sao_trang_bi";
+
     public static void showInfoCombine(Player player) {
         if (player.combineNew.itemsCombine.size() == 2) {
             Item trangBi = null;
@@ -44,7 +46,7 @@ public class EpSaoTrangBi {
                         return;
                     }
 
-                    player.combineNew.gemCombine = CombineSystem.getGemEpSao(star);
+                    player.combineNew.gemCombine = CombineRecipeResolver.gemCost(RECIPE_CODE, star + 1, CombineSystem.getGemEpSao(star));
                     String npcSay = trangBi.template.name + "\n|2|";
                     for (ItemOption io : trangBi.itemOptions) {
                         if (io.optionTemplate.id != 102) {

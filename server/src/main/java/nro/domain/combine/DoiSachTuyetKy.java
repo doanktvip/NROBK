@@ -15,6 +15,7 @@ import nro.utils.Util;
  */
 public class DoiSachTuyetKy {
 
+    private static final String RECIPE_CODE = "doi_sach_tuyet_ky_c1";
     private static final int REQUIRED_CUON_SACH_CU = 10;
     private static final int REQUIRED_KIM_BAM_GIAY = 1;
     private static final int REQUIRED_CON_DAU = 1;
@@ -31,14 +32,18 @@ public class DoiSachTuyetKy {
         int quantityKimBamGiay = kimBamGiay != null ? kimBamGiay.quantity : 0;
         int quantityConDau = conDau != null ? conDau.quantity : 0;
 
+        int reqCuon = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, 1283, REQUIRED_CUON_SACH_CU);
+        int reqKim = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, 1285, REQUIRED_KIM_BAM_GIAY);
+        int ratio = (int) CombineRecipeResolver.successRate(RECIPE_CODE, 1, SUCCESS_RATE_PERCENT);
+
         StringBuilder text = new StringBuilder();
         text.append(ConstFont.BOLD_GREEN).append("Đổi sách Tuyệt Kỹ 1\n")
-                .append(formatRequirement("Cuốn sách cũ", quantityCuonSachCu, REQUIRED_CUON_SACH_CU))
-                .append(formatRequirement("Kìm bấm giấy", quantityKimBamGiay, REQUIRED_KIM_BAM_GIAY));
+                .append(formatRequirement("Cuốn sách cũ", quantityCuonSachCu, reqCuon))
+                .append(formatRequirement("Kìm bấm giấy", quantityKimBamGiay, reqKim));
 
-        boolean hasAllMaterials = quantityCuonSachCu >= REQUIRED_CUON_SACH_CU && quantityKimBamGiay >= REQUIRED_KIM_BAM_GIAY;
+        boolean hasAllMaterials = quantityCuonSachCu >= reqCuon && quantityKimBamGiay >= reqKim;
         text.append(hasAllMaterials ? ConstFont.BOLD_BLUE : ConstFont.BOLD_RED)
-                .append("Tỉ lệ thành công: ").append(SUCCESS_RATE_PERCENT).append("%\n");
+                .append("Tỉ lệ thành công: ").append(ratio).append("%\n");
         text.append(formatNote("Nếu dùng con dấu tỷ lệ thành công là 100%\nvà X5 tỷ lệ ra thêm dòng cho sách"));
 
         if (!hasAllMaterials) {
@@ -65,12 +70,17 @@ public class DoiSachTuyetKy {
             return;
         }
 
+        int reqCuon = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, 1283, REQUIRED_CUON_SACH_CU);
+        int reqKim = CombineRecipeResolver.materialQty(RECIPE_CODE, 1, 1285, REQUIRED_KIM_BAM_GIAY);
+        int failCuon = CombineRecipeResolver.materialFailQty(RECIPE_CODE, 1, 1283, reqCuon / 2);
+        float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, 1, SUCCESS_RATE_PERCENT);
+
         Item cuonSachCu = InventoryService.gI().findItemBag(player, 1283);
         Item kimBamGiay = InventoryService.gI().findItemBag(player, 1285);
         Item conDau = useConDau ? InventoryService.gI().findItemBag(player, 1794) : null;
 
-        if (cuonSachCu == null || cuonSachCu.quantity < REQUIRED_CUON_SACH_CU
-                || kimBamGiay == null || kimBamGiay.quantity < REQUIRED_KIM_BAM_GIAY
+        if (cuonSachCu == null || cuonSachCu.quantity < reqCuon
+                || kimBamGiay == null || kimBamGiay.quantity < reqKim
                 || (useConDau && (conDau == null || conDau.quantity < REQUIRED_CON_DAU))) {
             Service.gI().sendThongBao(player, "Bạn không đủ nguyên liệu để đổi sách.");
             return;
@@ -78,19 +88,19 @@ public class DoiSachTuyetKy {
         CombineService.gI().sendAddItemCombine(player, ConstNpc.BA_HAT_MIT, cuonSachCu, kimBamGiay, conDau);
 
         if (useConDau) {
-            processSuccess(player, cuonSachCu, kimBamGiay, conDau, true);
+            processSuccess(player, cuonSachCu, kimBamGiay, conDau, true, reqCuon, reqKim);
         } else {
-            if (Util.isTrue(SUCCESS_RATE_PERCENT, 100)) {
-                processSuccess(player, cuonSachCu, kimBamGiay, null, false);
+            if (Util.isTrue(ratio, 100)) {
+                processSuccess(player, cuonSachCu, kimBamGiay, null, false, reqCuon, reqKim);
             } else {
-                processFailure(player, cuonSachCu, kimBamGiay);
+                processFailure(player, cuonSachCu, kimBamGiay, failCuon, reqKim);
             }
         }
     }
 
-    private static void processSuccess(Player player, Item cuonSachCu, Item kimBamGiay, Item conDau, boolean useConDau) {
-        InventoryService.gI().subQuantityItemsBag(player, cuonSachCu, REQUIRED_CUON_SACH_CU);
-        InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, REQUIRED_KIM_BAM_GIAY);
+    private static void processSuccess(Player player, Item cuonSachCu, Item kimBamGiay, Item conDau, boolean useConDau, int reqCuon, int reqKim) {
+        InventoryService.gI().subQuantityItemsBag(player, cuonSachCu, reqCuon);
+        InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, reqKim);
         if (useConDau && conDau != null) {
             InventoryService.gI().subQuantityItemsBag(player, conDau, REQUIRED_CON_DAU);
         }
@@ -105,9 +115,9 @@ public class DoiSachTuyetKy {
         }, 2000);
     }
 
-    private static void processFailure(Player player, Item cuonSachCu, Item kimBamGiay) {
-        InventoryService.gI().subQuantityItemsBag(player, cuonSachCu, REQUIRED_CUON_SACH_CU / 2);
-        InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, REQUIRED_KIM_BAM_GIAY);
+    private static void processFailure(Player player, Item cuonSachCu, Item kimBamGiay, int failCuon, int reqKim) {
+        InventoryService.gI().subQuantityItemsBag(player, cuonSachCu, failCuon);
+        InventoryService.gI().subQuantityItemsBag(player, kimBamGiay, reqKim);
 
         CombineService.gI().sendEffFailVip(player);
 

@@ -82,7 +82,7 @@ public class NADIC extends Boss {
             }
         }
         if (plKill != null) {
-            reward(plKill);
+            handleBossRewards(plKill);
         }
         this.changeStatus(BossStatus.DIE);
     }

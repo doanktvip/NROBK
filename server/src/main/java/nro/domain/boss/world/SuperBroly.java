@@ -51,10 +51,15 @@ public class SuperBroly extends Boss {
     }
 
     @Override
-    public void reward(Player plKill) {
+    protected void onBossKilled(Player plKill) {
         if (plKill.pet == null) {
             PetService.gI().createNormalPet(plKill);
         }
+    }
+
+    @Override
+    public void reward(Player plKill) {
+        onBossKilled(plKill);
     }
 
     @Override

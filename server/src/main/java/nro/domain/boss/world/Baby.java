@@ -21,6 +21,11 @@ public class Baby extends Boss {
     }
 
     @Override
+    protected void onBossKilled(Player plKill) {
+        plKill.bossBabyDefeatParticipationCount++;
+    }
+
+    @Override
     public void reward(Player plKill) {
         int x = this.location.x; // đâyyyy
         int y = this.zone.map.yPhysicInTop(x, this.location.y - 24);

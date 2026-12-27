@@ -35,14 +35,20 @@ public class ThuyTinh extends Boss {
     }
 
     @Override
-    public void reward(Player plKill) {
-        int diem = 5;
-        plKill.event.addEventPoint(diem);
+    protected void onBossKilled(Player plKill) {
+        plKill.event.addEventPoint(5);
         Service.gI().sendThongBao(plKill, "+5 Point");
         for (Boss boss : this.bossAppearTogether[this.currentLevel]) {
-            boss.playerReward = plKill;
-            boss.changeStatus(BossStatus.AFK);
+            if (boss != null) {
+                boss.playerReward = plKill;
+                boss.changeStatus(BossStatus.AFK);
+            }
         }
+    }
+
+    @Override
+    public void reward(Player plKill) {
+        onBossKilled(plKill);
     }
 
     @Override
