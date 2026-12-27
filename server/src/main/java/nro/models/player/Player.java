@@ -188,6 +188,7 @@ public class Player implements Runnable {
     public EffectSkill effectSkill;
     public MabuEgg mabuEgg;
     public DuaHauEgg DuaHauEgg;
+    public String dataLinhThuEgg = "[]";
     public TaskPlayer playerTask;
     public ItemTime itemTime;
     public Fusion fusion;

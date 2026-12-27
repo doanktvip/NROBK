@@ -338,16 +338,16 @@ public class PlayerDAO {
                     + "task_id, sub_task, task_time, data_location, data_point, data_inventory, "
                     + "items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, "
                     + "skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, "
-                    + "data_magic_tree, data_mabu_egg, data_duahau_egg, data_black_ball, "
+                    + "data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, data_black_ball, "
                     + "data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, "
                     + "data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, "
                     + "baovetaikhoan, giftcode, notify, have_tennis_space_ship) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     userId, name, hair, gender, -1, nowMs, 2000L,
                     0, 0, nowMs, location, point, inventory,
                     itemsBody, itemsBag, itemsBox, itemsBoxCaiTrang, itemsBoxLuckyRound, itemsDaBan,
                     skills, skillsShortcut, intrinsic, charms, itemTime, petData,
-                    magicTree, mabuEgg, DuaHauEgg, dataBlackBall,
+                    magicTree, mabuEgg, DuaHauEgg, "[]", dataBlackBall,
                     dataSideTask, dataClanTask, achievementData, dataTaskBadges, dataKol,
                     dataCard, luyenTapData, dataVoDaiSinhTu, dataRuongGo, friends, enemies,
                     dataBaoVeTaiKhoan, giftCode, null, 0);
@@ -990,12 +990,15 @@ public class PlayerDAO {
                         ? Util.toDateString(player.firstTimeLogin)
                         : Util.toDateString(new Date(nowMs));
 
+                String dataLinhThuEgg = (player.dataLinhThuEgg != null && !player.dataLinhThuEgg.isBlank())
+                        ? player.dataLinhThuEgg : "[]";
+
                 String query = "UPDATE player SET head = ?, have_tennis_space_ship = ?, clan_id = ?, "
                         + "total_power = ?, power_updated_at = ?, task_id = ?, sub_task = ?, task_time = ?, "
                         + "data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
                         + "items_body = ?, items_bag = ?, items_box = ?, items_box_lucky_round = ?, items_daban = ?, "
                         + "friends = ?, enemies = ?, data_intrinsic = ?, data_item_time = ?, "
-                        + "data_mabu_egg = ?, data_duahau_egg = ?, pet = ?, data_black_ball = ?, "
+                        + "data_mabu_egg = ?, data_duahau_egg = ?, data_linh_thu_egg = ?, pet = ?, data_black_ball = ?, "
                         + "data_side_task = ?, data_clan_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, "
                         + "notify = ?, baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, "
                         + "data_luyentap = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, "
@@ -1024,6 +1027,7 @@ public class PlayerDAO {
                         itemTime,
                         mabuEgg,
                         DuaHauEgg,
+                        dataLinhThuEgg,
                         pet,
                         dataBlackBall,
                         sideTask,

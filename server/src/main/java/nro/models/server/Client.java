@@ -74,7 +74,8 @@ public class Client implements Runnable {
         if (session.joinedGame) {
             session.joinedGame = false;
             try {
-                LocalManager.executeCommonUpdate("update account set last_time_logout = ? where id = ?", new Timestamp(System.currentTimeMillis()), session.userId);
+                LocalManager.executeCommonUpdate("UPDATE account SET last_time_logout = ?, server_login = 0 WHERE id = ?",
+                        new Timestamp(System.currentTimeMillis()), session.userId);
             } catch (Exception e) {
                 Logger.logException(Client.class, e);
             }
