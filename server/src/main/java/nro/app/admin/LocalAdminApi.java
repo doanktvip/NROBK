@@ -1,0 +1,477 @@
+package nro.app.admin;
+
+import com.google.gson.JsonObject;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import nro.app.Client;
+import nro.app.Maintenance;
+import nro.app.Manager;
+import nro.app.ServerNotify;
+import nro.data.DataGame;
+import nro.db.codec.JsonCodec;
+import nro.db.repository.server.PlayerRepository;
+import nro.domain.common.Service;
+import nro.domain.item.InventoryService;
+import nro.domain.item.Item;
+import nro.domain.item.ItemService;
+import nro.domain.player.Inventory;
+import nro.domain.player.Player;
+import nro.domain.player.StatCalculator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Local HTTP Admin API (default {@code 127.0.0.1:14446}) implementing all 18 endpoints
+ * required by WebBaKhi {@code GameServerBridge}, {@code ServerHealthService}, and {@code GameSyncQueue}.
+ */
+public class LocalAdminApi {
+
+    private static final Logger LOG = LoggerFactory.getLogger(LocalAdminApi.class);
+    private static final long IDEMPOTENCY_TTL_MS = 10L * 60L * 1000L; // 10 minutes
+
+    private static volatile LocalAdminApi instance;
+
+    private final boolean enabled;
+    private final String host;
+    private final int port;
+    private final String secret;
+    private final long startedAtMs;
+    private final Map<String, Long> idempotencyCache = new ConcurrentHashMap<>();
+
+    private HttpServer server;
+    private ExecutorService executor;
+
+    public LocalAdminApi(boolean enabled, String host, int port, String secret) {
+        this.enabled = enabled;
+        this.host = (host == null || host.isBlank()) ? "127.0.0.1" : host.trim();
+        this.port = port;
+        this.secret = secret == null ? "" : secret.trim();
+        this.startedAtMs = System.currentTimeMillis();
+    }
+
+    public static LocalAdminApi gI() {
+        if (instance == null) {
+            synchronized (LocalAdminApi.class) {
+                if (instance == null) {
+                    instance = new LocalAdminApi(
+                            Manager.ADMIN_API_ENABLED,
+                            Manager.ADMIN_API_HOST,
+                            Manager.ADMIN_API_PORT,
+                            Manager.ADMIN_API_SECRET
+                    );
+                }
+            }
+        }
+        return instance;
+    }
+
+    public synchronized void start() throws IOException {
+        if (!enabled) {
+            LOG.info("LocalAdminApi is disabled by configuration.");
+            return;
+        }
+        if (server != null) {
+            return;
+        }
+        if (secret.isEmpty()) {
+            LOG.warn("admin.api.secret is empty! LocalAdminApi will reject all incoming requests with HTTP 401.");
+        }
+        server = HttpServer.create(new InetSocketAddress(host, port), 0);
+        executor = Executors.newVirtualThreadPerTaskExecutor();
+        server.setExecutor(executor);
+        server.createContext("/api/admin", this::handleExchange);
+        server.start();
+        LOG.info("LocalAdminApi listening on http://{}:{}/api/admin", host, getBoundPort());
+    }
+
+    public synchronized void stop() {
+        if (server != null) {
+            server.stop(1);
+            server = null;
+        }
+        if (executor != null) {
+            executor.shutdownNow();
+            executor = null;
+        }
+        LOG.info("LocalAdminApi stopped.");
+    }
+
+    public int getBoundPort() {
+        return server != null ? server.getAddress().getPort() : port;
+    }
+
+    private void handleExchange(HttpExchange exchange) throws IOException {
+        try {
+            if (!isAuthorized(exchange)) {
+                sendJson(exchange, 401, false, "Unauthorized", null);
+                return;
+            }
+            String method = exchange.getRequestMethod().toUpperCase();
+            String path = exchange.getRequestURI().getPath();
+            String body = readBody(exchange);
+            JsonObject payload = JsonCodec.parseObject(body);
+
+            switch (path) {
+                // === Operations & Health (4) ===
+                case "/api/admin/health" -> {
+                    if (!"GET".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleHealth(exchange);
+                }
+                case "/api/admin/server/config" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleServerConfig(exchange, payload);
+                }
+                case "/api/admin/server/maintenance" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleMaintenance(exchange, payload);
+                }
+                case "/api/admin/broadcast" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleBroadcast(exchange, payload);
+                }
+
+                // === Account & Player (3) ===
+                case "/api/admin/player/kick" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleKickPlayer(exchange, payload);
+                }
+                case "/api/admin/player/sync-account" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleSyncAccount(exchange, payload);
+                }
+                case "/api/admin/player/send-gift" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleSendGift(exchange, payload);
+                }
+
+                // === 11 Reload Endpoints (GameSyncQueue::MODULES) ===
+                case "/api/admin/reload/item-options" -> handlePostReload(exchange, method, "item_options", Manager::reloadItemOptions);
+                case "/api/admin/reload/items" -> handleReloadItems(exchange, method, payload);
+                case "/api/admin/reload/shops" -> handlePostReload(exchange, method, "shops", Manager::reloadShops);
+                case "/api/admin/reload/giftcodes" -> handlePostReload(exchange, method, "giftcodes", Manager::reloadGiftCodes);
+                case "/api/admin/reload/recipes" -> handlePostReload(exchange, method, "recipes", Manager::reloadRecipes);
+                case "/api/admin/reload/tasks" -> handlePostReload(exchange, method, "tasks", Manager::reloadTasks);
+                case "/api/admin/reload/events" -> handlePostReload(exchange, method, "events", Manager::reloadEvents);
+                case "/api/admin/reload/notifies" -> handlePostReload(exchange, method, "notifies", Manager::reloadNotifies);
+                case "/api/admin/reload/bosses" -> handlePostReload(exchange, method, "bosses", Manager::reloadBosses);
+                case "/api/admin/reload/npcs" -> handlePostReload(exchange, method, "npcs", Manager::reloadNpcs);
+                case "/api/admin/reload/mob-drops" -> handlePostReload(exchange, method, "mob_drops", Manager::reloadMobDrops);
+
+                default -> sendJson(exchange, 404, false, "Endpoint not found: " + path, null);
+            }
+        } catch (Exception ex) {
+            LOG.error("LocalAdminApi error handling {}", exchange.getRequestURI(), ex);
+            sendJson(exchange, 500, false, "Internal server error", null);
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private boolean isAuthorized(HttpExchange exchange) {
+        if (secret.isEmpty()) {
+            return false;
+        }
+        String headerSecret = exchange.getRequestHeaders().getFirst("X-Admin-Secret");
+        if (headerSecret == null || headerSecret.isEmpty()) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                secret.getBytes(StandardCharsets.UTF_8),
+                headerSecret.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private void handleHealth(HttpExchange exchange) throws IOException {
+        Runtime rt = Runtime.getRuntime();
+        long usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024L * 1024L);
+        long maxMb = rt.maxMemory() / (1024L * 1024L);
+
+        int onlinePlayers = 0;
+        try {
+            onlinePlayers = Client.gI().getPlayers().size();
+        } catch (Exception ex) {
+            LOG.warn("Unable to read online player count", ex);
+        }
+
+        JsonObject data = new JsonObject();
+        data.addProperty("online_players", onlinePlayers);
+        data.addProperty("rate_exp_server", (int) Manager.RATE_EXP_SERVER);
+        data.addProperty("max_player", Manager.MAX_PLAYER);
+        data.addProperty("maintenance_running", Maintenance.isRunning);
+        data.addProperty("maintenance", Maintenance.isRunning);
+        data.addProperty("vs_item", (int) DataGame.vsItem);
+        data.addProperty("uptime_ms", System.currentTimeMillis() - startedAtMs);
+        data.addProperty("memory_used_mb", usedMb);
+        data.addProperty("memory_max_mb", maxMb);
+        data.addProperty("server_id", (int) Manager.SERVER);
+
+        sendJson(exchange, 200, true, "OK", data);
+    }
+
+    private void handleServerConfig(HttpExchange exchange, JsonObject payload) throws IOException {
+        if (payload.has("rate_exp_server") || payload.has("exp_server")) {
+            int rate = payload.has("rate_exp_server")
+                    ? JsonCodec.getInt(payload.get("rate_exp_server"), Manager.RATE_EXP_SERVER)
+                    : JsonCodec.getInt(payload.get("exp_server"), Manager.RATE_EXP_SERVER);
+            if (rate >= 1 && rate <= 127) {
+                Manager.RATE_EXP_SERVER = (byte) rate;
+            }
+        }
+        if (payload.has("max_player")) {
+            int maxP = JsonCodec.getInt(payload.get("max_player"), Manager.MAX_PLAYER);
+            if (maxP >= 1) {
+                Manager.MAX_PLAYER = maxP;
+            }
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("rate_exp_server", (int) Manager.RATE_EXP_SERVER);
+        data.addProperty("max_player", Manager.MAX_PLAYER);
+        sendJson(exchange, 200, true, "Updated server config", data);
+    }
+
+    private void handleMaintenance(HttpExchange exchange, JsonObject payload) throws IOException {
+        String action = JsonCodec.getString(payload.get("action"), "start");
+        int seconds = Math.max(1, JsonCodec.getInt(payload.get("seconds"), 60));
+        if ("start".equalsIgnoreCase(action)) {
+            Maintenance.gI().startSeconds(seconds);
+            JsonObject data = new JsonObject();
+            data.addProperty("maintenance_running", Maintenance.isRunning);
+            data.addProperty("seconds", seconds);
+            sendJson(exchange, 200, true, "Maintenance countdown started", data);
+        } else {
+            sendJson(exchange, 400, false, "Unsupported maintenance action: " + action, null);
+        }
+    }
+
+    private void handleBroadcast(HttpExchange exchange, JsonObject payload) throws IOException {
+        String message = JsonCodec.getString(payload.get("message"), "").trim();
+        if (message.isEmpty()) {
+            sendJson(exchange, 400, false, "Message is required", null);
+            return;
+        }
+        String mode = JsonCodec.getString(payload.get("mode"), "ticker");
+        Service.gI().sendThongBaoAllPlayer(message);
+        if ("ticker".equalsIgnoreCase(mode)) {
+            ServerNotify.gI().notify(message);
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("mode", mode);
+        sendJson(exchange, 200, true, "Broadcast sent", data);
+    }
+
+    private void handleKickPlayer(HttpExchange exchange, JsonObject payload) throws IOException {
+        int accountId = JsonCodec.getInt(payload.get("account_id"), 0);
+        if (accountId <= 0) {
+            sendJson(exchange, 400, false, "Invalid account_id", null);
+            return;
+        }
+        Player target = findOnlinePlayerByAccountId(accountId);
+        if (target == null) {
+            JsonObject data = new JsonObject();
+            data.addProperty("online", false);
+            sendJson(exchange, 200, true, "Player is not online", data);
+            return;
+        }
+        PlayerRepository.updatePlayer(target);
+        if (target.getSession() != null) {
+            Client.gI().kickSession(target.getSession());
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("online", true);
+        data.addProperty("player_id", target.id);
+        sendJson(exchange, 200, true, "Player saved and kicked", data);
+    }
+
+    private void handleSyncAccount(HttpExchange exchange, JsonObject payload) throws IOException {
+        int accountId = JsonCodec.getInt(payload.get("account_id"), 0);
+        if (accountId <= 0) {
+            sendJson(exchange, 400, false, "Invalid account_id", null);
+            return;
+        }
+
+        String idempotencyKey = JsonCodec.getString(payload.get("idempotency_key"), "").trim();
+        if (!idempotencyKey.isEmpty()) {
+            purgeExpiredIdempotencyKeys();
+            Long prev = idempotencyCache.putIfAbsent(idempotencyKey, System.currentTimeMillis() + IDEMPOTENCY_TTL_MS);
+            if (prev != null) {
+                JsonObject dup = new JsonObject();
+                dup.addProperty("duplicate", true);
+                dup.addProperty("idempotency_key", idempotencyKey);
+                sendJson(exchange, 200, true, "Duplicate request ignored (idempotent)", dup);
+                return;
+            }
+        }
+
+        Player target = findOnlinePlayerByAccountId(accountId);
+        JsonObject data = new JsonObject();
+        data.addProperty("duplicate", false);
+        if (target == null) {
+            data.addProperty("online", false);
+            sendJson(exchange, 200, true, "Player offline; DB value will apply on login", data);
+            return;
+        }
+
+        synchronized (target) {
+            if (payload.has("active") && target.getSession() != null) {
+                target.getSession().actived = JsonCodec.getInt(payload.get("active"), 0) == 1;
+            }
+            int vndDelta = JsonCodec.getInt(payload.get("vnd_delta"), 0);
+            if (vndDelta != 0 && target.getSession() != null) {
+                target.getSession().vnd = Math.max(0, target.getSession().vnd + vndDelta);
+            }
+            int rubyDelta = JsonCodec.getInt(payload.get("hong_ngoc_delta"),
+                    JsonCodec.getInt(payload.get("ruby_delta"), 0));
+            if (rubyDelta != 0 && target.inventory != null) {
+                target.inventory.ruby = Math.max(0, target.inventory.ruby + rubyDelta);
+            }
+            Service.gI().sendMoney(target);
+        }
+
+        data.addProperty("online", true);
+        data.addProperty("player_id", target.id);
+        sendJson(exchange, 200, true, "Account synced live", data);
+    }
+
+    private void handleSendGift(HttpExchange exchange, JsonObject payload) throws IOException {
+        int accountId = JsonCodec.getInt(payload.get("account_id"), 0);
+        if (accountId <= 0) {
+            sendJson(exchange, 400, false, "Invalid account_id", null);
+            return;
+        }
+        Player target = findOnlinePlayerByAccountId(accountId);
+        if (target == null) {
+            sendJson(exchange, 200, false, "Player is offline", null);
+            return;
+        }
+
+        long gold = JsonCodec.getLong(payload.get("gold"), 0L);
+        int gem = JsonCodec.getInt(payload.get("gem"), 0);
+        int ruby = JsonCodec.getInt(payload.get("ruby"), 0);
+        int itemId = JsonCodec.getInt(payload.get("item_id"), -1);
+        int itemQty = Math.max(1, JsonCodec.getInt(payload.get("item_qty"), 1));
+        String message = JsonCodec.getString(payload.get("message"), "Bạn nhận được quà từ Quản trị viên!");
+
+        synchronized (target) {
+            if (gold > 0) {
+                target.inventory.gold = StatCalculator.addGoldCapped(target.inventory.gold, gold, Inventory.LIMIT_GOLD);
+            }
+            if (gem > 0) {
+                target.inventory.gem += gem;
+            }
+            if (ruby > 0) {
+                target.inventory.ruby += ruby;
+            }
+            if (itemId >= 0) {
+                Item reward = ItemService.gI().createNewItem((short) itemId, itemQty);
+                if (InventoryService.gI().getCountEmptyBag(target) > 0) {
+                    InventoryService.gI().addItemBag(target, reward);
+                    InventoryService.gI().sendItemBags(target);
+                } else {
+                    target.inventory.itemsBox.add(reward);
+                }
+            }
+            Service.gI().sendMoney(target);
+            if (!message.isBlank()) {
+                Service.gI().sendThongBao(target, message);
+            }
+        }
+
+        JsonObject data = new JsonObject();
+        data.addProperty("player_id", target.id);
+        sendJson(exchange, 200, true, "Gift delivered live", data);
+    }
+
+    private void handleReloadItems(HttpExchange exchange, String method, JsonObject payload) throws IOException {
+        if (!"POST".equals(method)) {
+            sendJson(exchange, 405, false, "Method Not Allowed", null);
+            return;
+        }
+        Manager.reloadItems();
+        boolean bumped = payload.has("bump_vs_item") && payload.get("bump_vs_item").getAsBoolean();
+        if (bumped) {
+            DataGame.vsItem = (byte) (DataGame.vsItem + 1);
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("module", "items");
+        data.addProperty("vs_item", (int) DataGame.vsItem);
+        sendJson(exchange, 200, true, "Reloaded items", data);
+    }
+
+    private void handlePostReload(HttpExchange exchange, String method, String module, Runnable action) throws IOException {
+        if (!"POST".equals(method)) {
+            sendJson(exchange, 405, false, "Method Not Allowed", null);
+            return;
+        }
+        action.run();
+        JsonObject data = new JsonObject();
+        data.addProperty("module", module);
+        sendJson(exchange, 200, true, "Reloaded " + module, data);
+    }
+
+    private Player findOnlinePlayerByAccountId(int accountId) {
+        List<Player> players = Client.gI().getPlayers();
+        for (int i = players.size() - 1; i >= 0; i--) {
+            Player pl = players.get(i);
+            if (pl != null && pl.getSession() != null && pl.getSession().userId == accountId) {
+                return pl;
+            }
+        }
+        return null;
+    }
+
+    private void purgeExpiredIdempotencyKeys() {
+        long now = System.currentTimeMillis();
+        idempotencyCache.entrySet().removeIf(e -> e.getValue() < now);
+    }
+
+    private static String readBody(HttpExchange exchange) throws IOException {
+        try (InputStream is = exchange.getRequestBody()) {
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static void sendJson(HttpExchange exchange, int status, boolean ok, String message, JsonObject data) throws IOException {
+        JsonObject root = new JsonObject();
+        root.addProperty("ok", ok);
+        root.addProperty("message", message);
+        root.add("data", data != null ? data : new JsonObject());
+        byte[] bytes = root.toString().getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+}

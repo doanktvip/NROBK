@@ -35,3 +35,9 @@ db.server.max=20
 db.server.lifetime=1800000
 
 db.log=false
+
+#LOCAL ADMIN HTTP API (WebBaKhi GameServerBridge)
+admin.api.enabled=true
+admin.api.host=127.0.0.1
+admin.api.port=14446
+admin.api.secret=

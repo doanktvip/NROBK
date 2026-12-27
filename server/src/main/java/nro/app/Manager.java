@@ -90,6 +90,10 @@ public final class Manager {
     public static boolean LOCAL = false;
     public static boolean TEST = false;
     public static boolean DAO_AUTO_UPDATER = false;
+    public static boolean ADMIN_API_ENABLED = true;
+    public static String ADMIN_API_HOST = "127.0.0.1";
+    public static int ADMIN_API_PORT = 14446;
+    public static String ADMIN_API_SECRET = "";
     public static MapTemplate[] MAP_TEMPLATES;
     public static final List<nro.domain.world.map.Map> MAPS = new ArrayList<>();
     private final ScheduledExecutorService mapUpdater = Executors.newSingleThreadScheduledExecutor();
@@ -466,6 +470,18 @@ public final class Manager {
         if ((value = properties.get("server.waitlogin")) != null) {
             SECOND_WAIT_LOGIN = Byte.parseByte(String.valueOf(value));
         }
+        if ((value = properties.get("admin.api.enabled")) != null) {
+            ADMIN_API_ENABLED = Boolean.parseBoolean(String.valueOf(value).trim());
+        }
+        if ((value = properties.get("admin.api.host")) != null) {
+            ADMIN_API_HOST = String.valueOf(value).trim();
+        }
+        if ((value = properties.get("admin.api.port")) != null) {
+            ADMIN_API_PORT = Integer.parseInt(String.valueOf(value).trim());
+        }
+        if ((value = properties.get("admin.api.secret")) != null) {
+            ADMIN_API_SECRET = String.valueOf(value).trim();
+        }
         if ((value = properties.get("server.maxperip")) != null) {
             MAX_PER_IP = Integer.parseInt(String.valueOf(value));
         }
@@ -673,6 +689,15 @@ public final class Manager {
             Logger.success("Hot-reloaded notify (" + NOTIFY.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading notify");
+        }
+    }
+
+    public static synchronized void reloadEvents() {
+        try {
+            EventRepository.loadInternationalWomensDayEvent();
+            Logger.success("Hot-reloaded events\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading events");
         }
     }
 

@@ -794,15 +794,17 @@ public class Boss extends Player implements IBoss {
                 this.parentBoss.chat(textChat);
             }
         } else if (prefix >= 0) {
-            if (this.bossAppearTogether != null && this.bossAppearTogether[this.currentLevel] != null) {
+            if (this.bossAppearTogether != null && this.bossAppearTogether[this.currentLevel] != null
+                    && prefix < this.bossAppearTogether[this.currentLevel].length) {
                 Boss boss = this.bossAppearTogether[this.currentLevel][prefix];
-                if (!boss.isDie()) {
+                if (boss != null && !boss.isDie()) {
                     boss.chat(textChat);
                 }
             } else if (this.parentBoss != null && this.parentBoss.bossAppearTogether != null
-                    && this.parentBoss.bossAppearTogether[this.parentBoss.currentLevel] != null) {
+                    && this.parentBoss.bossAppearTogether[this.parentBoss.currentLevel] != null
+                    && prefix < this.parentBoss.bossAppearTogether[this.parentBoss.currentLevel].length) {
                 Boss boss = this.parentBoss.bossAppearTogether[this.parentBoss.currentLevel][prefix];
-                if (!boss.isDie()) {
+                if (boss != null && !boss.isDie()) {
                     boss.chat(textChat);
                 }
             }
@@ -816,6 +818,9 @@ public class Boss extends Player implements IBoss {
             return;
         }
         for (Boss boss : this.bossAppearTogether[this.currentLevel]) {
+            if (boss == null || boss.data == null || boss.data.length == 0) {
+                continue;
+            }
             int nextLevelBoss = boss.currentLevel + 1;
             if (nextLevelBoss >= boss.data.length) {
                 nextLevelBoss = 0;

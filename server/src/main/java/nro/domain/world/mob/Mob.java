@@ -270,44 +270,40 @@ public class Mob {
         }
 
         if (this.isDie() && !Maintenance.isRunning && !isBigBoss()) {
-            switch (zone.map.type) {
-                case ConstMap.MAP_DOANH_TRAI:
-                    if (this.tempId == ConstMob.BULON && this.zone.isTUTAlive && Util.canDoWithTime(lastTimeDie, 10000)) {
-                        this.hoiSinh();
-                        this.hoiSinhMobPhoBan();
-                        if (this.id == 13) {
-                            this.zone.isbulon1Alive = true;
-                        }
-                        if (this.id == 14) {
-                            this.zone.isbulon2Alive = true;
-                        }
+            int mapId = zone.map.mapId;
+            if (ConstMap.isDoanhTrai(mapId)) {
+                if (this.tempId == ConstMob.BULON && this.zone.isTUTAlive && Util.canDoWithTime(lastTimeDie, 10000)) {
+                    this.hoiSinh();
+                    this.hoiSinhMobPhoBan();
+                    if (this.id == 13) {
+                        this.zone.isbulon1Alive = true;
                     }
-                    break;
-                case ConstMap.MAP_BAN_DO_KHO_BAU:
-                    break;
-                case ConstMap.MAP_CON_DUONG_RAN_DOC:
-                    break;
-                case ConstMap.MAP_KHI_GAS_HUY_DIET:
-                    break;
-                case ConstMap.MAP_TAY_KARIN:
-                    break;
-                default:
-                    if (this.zone.isGoldenFriezaAlive && TimeUtil.is21H()) {
-                        return;
+                    if (this.id == 14) {
+                        this.zone.isbulon2Alive = true;
                     }
-                    if (Util.canDoWithTime(lastTimeDie, 3000)) {
-                        this.hoiSinh();
+                }
+            } else if (ConstMap.isBanDoKhoBau(mapId)
+                    || ConstMap.isConDuongRanDoc(mapId)
+                    || ConstMap.isKhiGasHuyDiet(mapId)
+                    || ConstMap.isTayKarin(mapId)) {
+                // Dungeon / Tay Karin mobs do not auto-respawn
+            } else {
+                if (this.zone.isGoldenFriezaAlive && TimeUtil.is21H()) {
+                    return;
+                }
+                if (Util.canDoWithTime(lastTimeDie, 3000)) {
+                    this.hoiSinh();
+                    this.sendMobHoiSinh();
+                }
+                if (Util.canDoWithTime(lastTimePhucHoi, 30000) && !isDie()) {
+                    lastTimePhucHoi = System.currentTimeMillis();
+                    long hpMax = this.point.maxHp;
+                    if (this.point.hp < hpMax) {
+                        hoi_hp(hpMax / 10);
+                    } else {
                         this.sendMobHoiSinh();
                     }
-                    if (Util.canDoWithTime(lastTimePhucHoi, 30000) && !isDie()) {
-                        lastTimePhucHoi = System.currentTimeMillis();
-                        long hpMax = this.point.maxHp;
-                        if (this.point.hp < hpMax) {
-                            hoi_hp(hpMax / 10);
-                        } else {
-                            this.sendMobHoiSinh();
-                        }
-                    }
+                }
             }
         }
 

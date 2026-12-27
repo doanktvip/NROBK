@@ -450,11 +450,11 @@ public class MapService {
     }
 
     public boolean isMapBlackBallWar(int mapId) {
-        return mapId >= 85 && mapId <= 91;
+        return ConstMap.isBlackBallWar(mapId);
     }
 
     public boolean isMapMaBu(int mapId) {
-        return mapId >= 114 && mapId <= 120;
+        return ConstMap.isMaBu12H(mapId);
     }
 
     public boolean isHome(int mapId) {
@@ -488,11 +488,11 @@ public class MapService {
     }
 
     public boolean isMapDoanhTrai(int mapId) {
-        return mapId >= 53 && mapId <= 62;
+        return ConstMap.isDoanhTrai(mapId);
     }
 
     public boolean isMapSieuThanhThuy(int mapId) {
-        return mapId == 146;
+        return ConstMap.isTayKarin(mapId);
     }
 
     public boolean isMapRiengTu(int mapId) {
@@ -508,15 +508,15 @@ public class MapService {
     }
 
     public boolean isMapBanDoKhoBau(int mapId) {
-        return mapId >= 135 && mapId <= 138;
+        return ConstMap.isBanDoKhoBau(mapId);
     }
 
     public boolean isMapConDuongRanDoc(int mapId) {
-        return mapId >= 141 && mapId <= 144;
+        return ConstMap.isConDuongRanDoc(mapId);
     }
 
     public boolean isMapKhiGasHuyDiet(int mapId) {
-        return mapId >= 147 && mapId <= 152 && mapId != 150;
+        return ConstMap.isKhiGasHuyDiet(mapId);
     }
 
     public boolean isMapHanhTinhThucVat(int mapId) {
@@ -568,7 +568,7 @@ public class MapService {
     }
 
     public boolean isMapMabu2H(int mapId) {
-        return mapId == 127 || mapId == 128;
+        return ConstMap.isMaBu14H(mapId);
     }
 
     public boolean isMapUpPorata(int mapId) {

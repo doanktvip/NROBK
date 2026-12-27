@@ -1,6 +1,7 @@
 package nro.app;
 
 
+import nro.app.admin.LocalAdminApi;
 import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import nro.db.repository.server.HistoryTransactionRepository;
@@ -104,6 +105,7 @@ public class ServerManager {
         try {
             isRunning = true;
             activeServerSocket();
+            LocalAdminApi.gI().start();
 
             // Gửi các nhiệm vụ cập nhật theo từng dịch vụ
             GameScheduler.runVirtual("Update NRNM", NgocRongNamecService.gI());
@@ -241,6 +243,7 @@ public class ServerManager {
 
     public void close() {
         isRunning = false;
+        LocalAdminApi.gI().stop();
         try {
             ClanService.gI().close();
         } catch (Exception e) {
@@ -264,7 +267,7 @@ public class ServerManager {
 
     private static void activeCommandLine() {
         Scanner sc = new Scanner(System.in);
-        while (true) {
+        while (sc.hasNextLine()) {
             String line = sc.nextLine();
             switch (line) {
                 case "bt":

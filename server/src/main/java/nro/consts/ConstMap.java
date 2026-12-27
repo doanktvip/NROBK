@@ -3,17 +3,49 @@ public class ConstMap {
 
     public static final int TILE_TOP = 2;
 
-    //type map
+    // Standard map_template.type (0..5), aligned 1-1 with database/schema/nrobakhi_common.sql & AdminMapRepository::MAP_TYPES
     public static final byte MAP_NORMAL = 0;
     public static final byte MAP_OFFLINE = 1;
-    public static final byte MAP_DOANH_TRAI = 2;
-    public static final byte MAP_BLACK_BALL_WAR = 3;
-    public static final byte MAP_BAN_DO_KHO_BAU = 4;
-    public static final byte MAP_MA_BU = 5;
-    public static final byte MAP_CON_DUONG_RAN_DOC = 6;
-    public static final byte MAP_KHI_GAS_HUY_DIET = 7;
-    public static final byte MAP_TAY_KARIN = 8;
-    public static final byte MAP_MABU_14H = 9;
+    public static final byte MAP_CLAN = 2;
+    public static final byte MAP_EVENT = 3;
+    public static final byte MAP_CLAN_DUNGEON = 4;
+    public static final byte MAP_SOLO_DUNGEON = 5;
+
+    public static boolean isDoanhTrai(int mapId) {
+        return mapId >= 53 && mapId <= 62;
+    }
+
+    public static boolean isBanDoKhoBau(int mapId) {
+        return mapId >= 135 && mapId <= 138;
+    }
+
+    public static boolean isConDuongRanDoc(int mapId) {
+        return mapId >= 141 && mapId <= 144;
+    }
+
+    public static boolean isKhiGasHuyDiet(int mapId) {
+        return (mapId >= 147 && mapId <= 149) || mapId == 151 || mapId == 152;
+    }
+
+    public static boolean isBlackBallWar(int mapId) {
+        return mapId >= 85 && mapId <= 91;
+    }
+
+    public static boolean isMaBu12H(int mapId) {
+        return mapId >= 114 && mapId <= 120;
+    }
+
+    public static boolean isMaBu14H(int mapId) {
+        return mapId == 127 || mapId == 128;
+    }
+
+    public static boolean isTayKarin(int mapId) {
+        return mapId == 146;
+    }
+
+    public static boolean isClanMap(int mapId) {
+        return mapId == 153;
+    }
 // DataMap
     public static final int LANG_ARU = 0;
     public static final int DOI_HOA_CUC = 1;

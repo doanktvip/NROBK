@@ -127,43 +127,41 @@ public class Map implements Runnable {
     }
 
     private void initZone(int nZone, int maxPlayer) {
-        switch (this.type) {
-            case ConstMap.MAP_OFFLINE ->
-                nZone = 1;
-            case ConstMap.MAP_BLACK_BALL_WAR ->
-                nZone = BlackBallWar.AVAILABLE;
-            case ConstMap.MAP_MA_BU ->
-                nZone = MajinBuuService.AVAILABLE;
-            case ConstMap.MAP_MABU_14H ->
-                nZone = MajinBuu14H.AVAILABLE;
-            case ConstMap.MAP_DOANH_TRAI ->
-                nZone = RedRibbonHQ.AVAILABLE;
-            case ConstMap.MAP_BAN_DO_KHO_BAU ->
-                nZone = BanDoKhoBau.AVAILABLE;
-            case ConstMap.MAP_CON_DUONG_RAN_DOC ->
-                nZone = SnakeWay.AVAILABLE;
-            case ConstMap.MAP_KHI_GAS_HUY_DIET ->
-                nZone = DestronGas.AVAILABLE;
+        if (this.type == ConstMap.MAP_OFFLINE) {
+            nZone = 1;
+        } else if (ConstMap.isBlackBallWar(this.mapId)) {
+            nZone = BlackBallWar.AVAILABLE;
+        } else if (ConstMap.isMaBu12H(this.mapId)) {
+            nZone = MajinBuuService.AVAILABLE;
+        } else if (ConstMap.isMaBu14H(this.mapId)) {
+            nZone = MajinBuu14H.AVAILABLE;
+        } else if (ConstMap.isDoanhTrai(this.mapId)) {
+            nZone = RedRibbonHQ.AVAILABLE;
+        } else if (ConstMap.isBanDoKhoBau(this.mapId)) {
+            nZone = BanDoKhoBau.AVAILABLE;
+        } else if (ConstMap.isConDuongRanDoc(this.mapId)) {
+            nZone = SnakeWay.AVAILABLE;
+        } else if (ConstMap.isKhiGasHuyDiet(this.mapId)) {
+            nZone = DestronGas.AVAILABLE;
         }
 
         for (int i = 0; i < nZone; i++) {
             Zone zone = new Zone(this, i, maxPlayer);
             this.zones.add(zone);
-            switch (this.type) {
-                case ConstMap.MAP_BLACK_BALL_WAR ->
-                    BlackBallWarService.gI().addMapBlackBallWar(i, zone);
-                case ConstMap.MAP_DOANH_TRAI ->
-                    RedRibbonHQService.gI().addMapDoanhTrai(i, zone);
-                case ConstMap.MAP_BAN_DO_KHO_BAU ->
-                    TreasureUnderSeaService.gI().addMapBanDoKhoBau(i, zone);
-                case ConstMap.MAP_CON_DUONG_RAN_DOC ->
-                    SnakeWayService.gI().addMapConDuongRanDoc(i, zone);
-                case ConstMap.MAP_KHI_GAS_HUY_DIET ->
-                    DestronGasService.gI().addMapKhiGasHuyDiet(i, zone);
-                case ConstMap.MAP_TAY_KARIN ->
-                    SuperDivineWaterService.gI().addZone(zone);
-                case ConstMap.MAP_MABU_14H ->
-                    MajinBuu14HService.gI().addMapMaBu2H(i, zone);
+            if (ConstMap.isBlackBallWar(this.mapId)) {
+                BlackBallWarService.gI().addMapBlackBallWar(i, zone);
+            } else if (ConstMap.isDoanhTrai(this.mapId)) {
+                RedRibbonHQService.gI().addMapDoanhTrai(i, zone);
+            } else if (ConstMap.isBanDoKhoBau(this.mapId)) {
+                TreasureUnderSeaService.gI().addMapBanDoKhoBau(i, zone);
+            } else if (ConstMap.isConDuongRanDoc(this.mapId)) {
+                SnakeWayService.gI().addMapConDuongRanDoc(i, zone);
+            } else if (ConstMap.isKhiGasHuyDiet(this.mapId)) {
+                DestronGasService.gI().addMapKhiGasHuyDiet(i, zone);
+            } else if (ConstMap.isTayKarin(this.mapId)) {
+                SuperDivineWaterService.gI().addZone(zone);
+            } else if (ConstMap.isMaBu14H(this.mapId)) {
+                MajinBuu14HService.gI().addMapMaBu2H(i, zone);
             }
         }
     }
