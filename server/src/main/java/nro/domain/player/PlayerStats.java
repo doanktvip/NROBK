@@ -78,4 +78,16 @@ public final class PlayerStats {
     public long hp() { return hp; }
     public long mp() { return mp; }
     public byte speed() { return 6; }
+
+    public synchronized void addPower(long delta) {
+        if (delta > 0) {
+            this.power = Math.min(Long.MAX_VALUE - 1, this.power + delta);
+        }
+    }
+
+    public synchronized void addTiemNang(long delta) {
+        if (delta > 0) {
+            this.tiemNang = Math.min(Long.MAX_VALUE - 1, this.tiemNang + delta);
+        }
+    }
 }

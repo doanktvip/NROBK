@@ -6,6 +6,7 @@ import nro.db.AccountRepository;
 import nro.db.DatabaseManager;
 import nro.db.PlayerRepository;
 import nro.domain.player.Player;
+import nro.domain.task.TaskEngine;
 import nro.domain.world.WorldManager;
 import nro.domain.world.Zone;
 import nro.network.GameSession;
@@ -19,6 +20,8 @@ import nro.protocol.GameDataPresenter;
 import nro.protocol.ItemDataPresenter;
 import nro.protocol.MapPresenter;
 import nro.protocol.MovementPacketHandler;
+import nro.protocol.NpcPacketHandler;
+import nro.protocol.NpcPresenter;
 import nro.protocol.PlayerAppearancePresenter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,15 +75,25 @@ public final class ServerMain {
             ItemDataPresenter itemDataPresenter = new ItemDataPresenter(registry);
             GameDataPresenter dataPresenter = new GameDataPresenter(registry, itemDataPresenter, Path.of(config.dataDir()));
             MapPresenter mapPresenter = new MapPresenter(registry);
+            NpcPresenter npcPresenter = new NpcPresenter(registry);
             PlayerAppearancePresenter appearancePresenter = new PlayerAppearancePresenter();
             EffectPresenter effectPresenter = new EffectPresenter();
+
+            TaskEngine taskEngine = new TaskEngine(registry, mapPresenter, p -> {
+                try {
+                    playerRepo.savePlayer(p);
+                } catch (SQLException e) {
+                    LOG.warn("Failed to save task progress for player={}", p.id(), e);
+                }
+            });
 
             PacketDispatcher dispatcher = new PacketDispatcher();
             new AuthPacketHandler(
                     config, accountRepo, playerRepo, registry, worldManager,
                     dataPresenter, mapPresenter, appearancePresenter
             ).registerAll(dispatcher);
-            new MovementPacketHandler(worldManager, mapPresenter).registerAll(dispatcher);
+            new MovementPacketHandler(worldManager, mapPresenter, taskEngine).registerAll(dispatcher);
+            new NpcPacketHandler(registry, taskEngine, npcPresenter).registerAll(dispatcher);
 
             LOG.debug("Presenters ready: appearance={}, effects={}",
                     appearancePresenter.getClass().getSimpleName(),

@@ -23,6 +23,7 @@ import nro.data.model.PowerLimit;
 import nro.data.model.ServerInfo;
 import nro.data.model.SkillTemplate;
 import nro.data.model.TaskMainTemplate;
+import nro.data.model.TaskReward;
 import nro.data.model.TaskSubTemplate;
 import nro.db.DatabaseManager;
 import org.slf4j.Logger;
@@ -98,7 +99,8 @@ public final class DataRegistry {
                     loadMobTemplates(conn),
                     loadNpcTemplates(conn),
                     loadTaskMainTemplates(conn),
-                    loadTaskSubTemplates(conn)
+                    loadTaskSubTemplates(conn),
+                    loadTaskRewards(conn)
             );
             snapshotRef.set(loaded);
             long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
@@ -137,6 +139,10 @@ public final class DataRegistry {
 
     public Optional<TaskMainTemplate> findTaskMain(int id) {
         return Optional.ofNullable(snapshotRef.get().taskMains().get(id));
+    }
+
+    public List<TaskReward> taskRewards(int taskMainId) {
+        return snapshotRef.get().taskRewardsByTask().getOrDefault(taskMainId, List.of());
     }
 
     public Map<Integer, ItemTemplate> items() {
@@ -666,6 +672,26 @@ public final class DataRegistry {
                         rs.getString("objective_type"),
                         rs.getLong("max_count"),
                         rs.getString("by_planet")
+                ));
+            }
+        }
+        return list;
+    }
+
+    private static List<TaskReward> loadTaskRewards(Connection conn) throws SQLException {
+        String sql = """
+                SELECT id, task_main_id, reward_type, amount
+                FROM task_reward
+                ORDER BY task_main_id ASC, id ASC
+                """;
+        List<TaskReward> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new TaskReward(
+                        rs.getInt("id"),
+                        rs.getInt("task_main_id"),
+                        rs.getString("reward_type"),
+                        rs.getLong("amount")
                 ));
             }
         }

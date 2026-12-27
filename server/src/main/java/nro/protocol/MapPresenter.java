@@ -53,6 +53,23 @@ public final class MapPresenter {
         }
     }
 
+    /**
+     * Gửi thông báo góc trên (`cmd = -25`: `GameScr.info1.addInfo(text, 0)` khớp `Controller.cs:2642`).
+     */
+    public void sendSystemInfo(GameSession session, String text) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = new Message(-25);
+        try {
+            msg.writer().writeUTF(text != null ? text : "");
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send system info (-25) to session={}", session.id(), e);
+        }
+    }
+
     public void sendOpenCreateChar(GameSession session) {
         if (session == null || !session.isConnected()) {
             return;

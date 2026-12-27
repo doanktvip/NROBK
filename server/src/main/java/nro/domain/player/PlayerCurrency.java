@@ -49,4 +49,22 @@ public final class PlayerCurrency {
     public int diemSanBoss() {
         return diemSanBoss;
     }
+
+    public synchronized void addGold(long delta) {
+        if (delta > 0) {
+            this.gold = Math.min(2_000_000_000L, this.gold + delta);
+        }
+    }
+
+    public synchronized void addGem(int delta) {
+        if (delta > 0) {
+            this.gem = (int) Math.min(Integer.MAX_VALUE, (long) this.gem + delta);
+        }
+    }
+
+    public synchronized void addRuby(int delta) {
+        if (delta > 0) {
+            this.ruby = (int) Math.min(Integer.MAX_VALUE, (long) this.ruby + delta);
+        }
+    }
 }

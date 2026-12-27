@@ -23,6 +23,7 @@ public final class Player {
     private volatile int taskId;
     private volatile int subTask;
     private volatile int subTaskCount;
+    private volatile long taskTime;
     private volatile int head;
     private volatile int bodyPart = -1;
     private volatile int legPart = -1;
@@ -51,6 +52,7 @@ public final class Player {
         this.clanId = clanId;
         this.taskId = taskId;
         this.subTask = subTask;
+        this.taskTime = System.currentTimeMillis();
         this.location = Objects.requireNonNull(location, "location must not be null");
         this.stats = Objects.requireNonNull(stats, "stats must not be null");
         this.currency = Objects.requireNonNull(currency, "currency must not be null");
@@ -67,11 +69,27 @@ public final class Player {
     public int taskId() { return taskId; }
     public int subTask() { return subTask; }
     public int subTaskCount() { return subTaskCount; }
+    public long taskTime() { return taskTime; }
+    public void setTaskTime(long taskTime) { this.taskTime = taskTime; }
     public void setSubTaskCount(int count) { this.subTaskCount = Math.max(0, count); }
+
+    public synchronized int incrementSubTaskCount(int delta) {
+        this.subTaskCount = Math.max(0, this.subTaskCount + delta);
+        this.taskTime = System.currentTimeMillis();
+        return this.subTaskCount;
+    }
 
     public synchronized void advanceSubTask() {
         this.subTask++;
         this.subTaskCount = 0;
+        this.taskTime = System.currentTimeMillis();
+    }
+
+    public synchronized void advanceTaskMain() {
+        this.taskId++;
+        this.subTask = 0;
+        this.subTaskCount = 0;
+        this.taskTime = System.currentTimeMillis();
     }
 
     public PlayerLocation location() { return location; }

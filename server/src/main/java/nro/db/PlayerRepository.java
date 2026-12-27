@@ -21,7 +21,7 @@ import java.util.Optional;
 public final class PlayerRepository {
 
     private static final String SQL_FIND_BY_ACCOUNT = """
-            SELECT id, account_id, name, head, gender, clan_id, task_id, sub_task,
+            SELECT id, account_id, name, head, gender, clan_id, task_id, sub_task, task_time,
                    data_location, data_point, data_inventory, items_body
             FROM player
             WHERE account_id = ?
@@ -66,6 +66,7 @@ public final class PlayerRepository {
                 power_updated_at = ?,
                 task_id = ?,
                 sub_task = ?,
+                task_time = ?,
                 data_location = ?,
                 data_point = ?,
                 data_inventory = ?,
@@ -94,7 +95,7 @@ public final class PlayerRepository {
                 PlayerCurrency currency = PlayerJsonCodec.parseInventory(rs.getString("data_inventory"));
                 BodyEquipment body = PlayerJsonCodec.parseItemsBody(rs.getString("items_body"));
 
-                return Optional.of(new Player(
+                Player loaded = new Player(
                         rs.getInt("id"),
                         rs.getInt("account_id"),
                         rs.getString("name"),
@@ -107,7 +108,9 @@ public final class PlayerRepository {
                         stats,
                         currency,
                         body
-                ));
+                );
+                loaded.setTaskTime(rs.getLong("task_time"));
+                return Optional.of(loaded);
             }
         }
     }
@@ -170,11 +173,12 @@ public final class PlayerRepository {
             ps.setLong(3, System.currentTimeMillis());
             ps.setInt(4, player.taskId());
             ps.setInt(5, player.subTask());
-            ps.setString(6, PlayerJsonCodec.serializeLocation(player.location()));
-            ps.setString(7, PlayerJsonCodec.serializePoint(player.stats()));
-            ps.setString(8, PlayerJsonCodec.serializeInventory(player.currency()));
-            ps.setString(9, PlayerJsonCodec.serializeItemsBody(player.body()));
-            ps.setInt(10, player.id());
+            ps.setLong(6, player.taskTime());
+            ps.setString(7, PlayerJsonCodec.serializeLocation(player.location()));
+            ps.setString(8, PlayerJsonCodec.serializePoint(player.stats()));
+            ps.setString(9, PlayerJsonCodec.serializeInventory(player.currency()));
+            ps.setString(10, PlayerJsonCodec.serializeItemsBody(player.body()));
+            ps.setInt(11, player.id());
             ps.executeUpdate();
         }
     }

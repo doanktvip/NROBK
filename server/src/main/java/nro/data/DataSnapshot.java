@@ -23,6 +23,7 @@ import nro.data.model.PowerLimit;
 import nro.data.model.ServerInfo;
 import nro.data.model.SkillTemplate;
 import nro.data.model.TaskMainTemplate;
+import nro.data.model.TaskReward;
 import nro.data.model.TaskSubTemplate;
 
 import java.util.ArrayList;
@@ -54,7 +55,8 @@ public record DataSnapshot(
         Map<Integer, MapTemplate> maps,
         Map<Integer, MobTemplate> mobs,
         Map<Integer, NpcTemplate> npcs,
-        Map<Integer, TaskMainTemplate> taskMains
+        Map<Integer, TaskMainTemplate> taskMains,
+        Map<Integer, List<TaskReward>> taskRewardsByTask
 ) {
 
     public DataSnapshot {
@@ -77,13 +79,14 @@ public record DataSnapshot(
         mobs = unmodifiableCopy(mobs);
         npcs = unmodifiableCopy(npcs);
         taskMains = unmodifiableCopy(taskMains);
+        taskRewardsByTask = unmodifiableListMap(taskRewardsByTask);
     }
 
     public static DataSnapshot empty() {
         return new DataSnapshot(
                 Map.of(), List.of(), Map.of(), Map.of(), Map.of(), Map.of(),
                 Map.of(), Map.of(), List.of(), Map.of(), Map.of(), Map.of(),
-                Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of()
+                Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of()
         );
     }
 
@@ -147,6 +150,40 @@ public record DataSnapshot(
             List<NpcTemplate> npcList,
             List<TaskMainTemplate> rawTaskMainList,
             List<TaskSubTemplate> taskSubList) {
+        return assemble(
+                serverList, settingsList, partList, headAvatarList, head2FramesList, imgByNameList,
+                bgItemList, flagBagList, captionList, powerLimitList, nClassList, skillList,
+                intrinsicList, itemOptionList, rawItemList, itemTemplateOptions, rawMapList,
+                mapWaypoints, mapMobs, mapNpcs, mobList, npcList, rawTaskMainList, taskSubList, List.of()
+        );
+    }
+
+    public static DataSnapshot assemble(
+            List<ServerInfo> serverList,
+            List<GameSettings> settingsList,
+            List<PartTemplate> partList,
+            List<HeadAvatar> headAvatarList,
+            List<Head2Frames> head2FramesList,
+            List<ImgByName> imgByNameList,
+            List<BgItemTemplate> bgItemList,
+            List<FlagBag> flagBagList,
+            List<Caption> captionList,
+            List<PowerLimit> powerLimitList,
+            List<NClassTemplate> nClassList,
+            List<SkillTemplate> skillList,
+            List<IntrinsicTemplate> intrinsicList,
+            List<ItemOptionTemplate> itemOptionList,
+            List<ItemTemplate> rawItemList,
+            List<ItemTemplateOption> itemTemplateOptions,
+            List<MapTemplate> rawMapList,
+            List<MapWaypoint> mapWaypoints,
+            List<MapMobSpawn> mapMobs,
+            List<MapNpcSpawn> mapNpcs,
+            List<MobTemplate> mobList,
+            List<NpcTemplate> npcList,
+            List<TaskMainTemplate> rawTaskMainList,
+            List<TaskSubTemplate> taskSubList,
+            List<TaskReward> taskRewardList) {
 
         Map<Integer, List<ItemTemplateOption>> optsByItem = new LinkedHashMap<>();
         if (itemTemplateOptions != null) {
@@ -328,10 +365,17 @@ public record DataSnapshot(
             }
         }
 
+        Map<Integer, List<TaskReward>> rewardsByTask = new LinkedHashMap<>();
+        if (taskRewardList != null) {
+            for (TaskReward r : taskRewardList) {
+                rewardsByTask.computeIfAbsent(r.taskMainId(), k -> new ArrayList<>()).add(r);
+            }
+        }
+
         return new DataSnapshot(
                 serversMap, settingsList, partsMap, headAvatarsMap, head2Map, imgMap,
                 bgMap, flagMap, captionList, powerMap, nClassMap, skillsMap,
-                intrinsicMap, itemOptMap, itemsById, mapsById, mobMap, npcMap, taskMainMap
+                intrinsicMap, itemOptMap, itemsById, mapsById, mobMap, npcMap, taskMainMap, rewardsByTask
         );
     }
 
