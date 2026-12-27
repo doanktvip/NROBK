@@ -22,6 +22,8 @@ import nro.data.model.PartTemplate;
 import nro.data.model.PowerLimit;
 import nro.data.model.ServerInfo;
 import nro.data.model.SkillTemplate;
+import nro.data.model.TaskMainTemplate;
+import nro.data.model.TaskSubTemplate;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,7 +53,8 @@ public record DataSnapshot(
         Map<Integer, ItemTemplate> items,
         Map<Integer, MapTemplate> maps,
         Map<Integer, MobTemplate> mobs,
-        Map<Integer, NpcTemplate> npcs
+        Map<Integer, NpcTemplate> npcs,
+        Map<Integer, TaskMainTemplate> taskMains
 ) {
 
     public DataSnapshot {
@@ -73,13 +76,14 @@ public record DataSnapshot(
         maps = unmodifiableCopy(maps);
         mobs = unmodifiableCopy(mobs);
         npcs = unmodifiableCopy(npcs);
+        taskMains = unmodifiableCopy(taskMains);
     }
 
     public static DataSnapshot empty() {
         return new DataSnapshot(
                 Map.of(), List.of(), Map.of(), Map.of(), Map.of(), Map.of(),
                 Map.of(), Map.of(), List.of(), Map.of(), Map.of(), Map.of(),
-                Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of()
+                Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of()
         );
     }
 
@@ -110,6 +114,39 @@ public record DataSnapshot(
             List<MapNpcSpawn> mapNpcs,
             List<MobTemplate> mobList,
             List<NpcTemplate> npcList) {
+        return assemble(
+                serverList, settingsList, partList, headAvatarList, head2FramesList, imgByNameList,
+                bgItemList, flagBagList, captionList, powerLimitList, nClassList, skillList,
+                intrinsicList, itemOptionList, rawItemList, itemTemplateOptions, rawMapList,
+                mapWaypoints, mapMobs, mapNpcs, mobList, npcList, List.of(), List.of()
+        );
+    }
+
+    public static DataSnapshot assemble(
+            List<ServerInfo> serverList,
+            List<GameSettings> settingsList,
+            List<PartTemplate> partList,
+            List<HeadAvatar> headAvatarList,
+            List<Head2Frames> head2FramesList,
+            List<ImgByName> imgByNameList,
+            List<BgItemTemplate> bgItemList,
+            List<FlagBag> flagBagList,
+            List<Caption> captionList,
+            List<PowerLimit> powerLimitList,
+            List<NClassTemplate> nClassList,
+            List<SkillTemplate> skillList,
+            List<IntrinsicTemplate> intrinsicList,
+            List<ItemOptionTemplate> itemOptionList,
+            List<ItemTemplate> rawItemList,
+            List<ItemTemplateOption> itemTemplateOptions,
+            List<MapTemplate> rawMapList,
+            List<MapWaypoint> mapWaypoints,
+            List<MapMobSpawn> mapMobs,
+            List<MapNpcSpawn> mapNpcs,
+            List<MobTemplate> mobList,
+            List<NpcTemplate> npcList,
+            List<TaskMainTemplate> rawTaskMainList,
+            List<TaskSubTemplate> taskSubList) {
 
         Map<Integer, List<ItemTemplateOption>> optsByItem = new LinkedHashMap<>();
         if (itemTemplateOptions != null) {
@@ -271,10 +308,30 @@ public record DataSnapshot(
             }
         }
 
+        Map<Integer, List<TaskSubTemplate>> subsByMain = new LinkedHashMap<>();
+        if (taskSubList != null) {
+            List<TaskSubTemplate> sortedSubs = new ArrayList<>(taskSubList);
+            sortedSubs.sort(Comparator.comparingInt(TaskSubTemplate::step).thenComparingInt(TaskSubTemplate::id));
+            for (TaskSubTemplate sub : sortedSubs) {
+                subsByMain.computeIfAbsent(sub.taskMainId(), k -> new ArrayList<>()).add(sub);
+            }
+        }
+
+        Map<Integer, TaskMainTemplate> taskMainMap = new LinkedHashMap<>();
+        if (rawTaskMainList != null) {
+            for (TaskMainTemplate raw : rawTaskMainList) {
+                TaskMainTemplate enriched = new TaskMainTemplate(
+                        raw.id(), raw.code(), raw.name(), raw.detail(), raw.active(),
+                        subsByMain.getOrDefault(raw.id(), List.of())
+                );
+                taskMainMap.put(enriched.id(), enriched);
+            }
+        }
+
         return new DataSnapshot(
                 serversMap, settingsList, partsMap, headAvatarsMap, head2Map, imgMap,
                 bgMap, flagMap, captionList, powerMap, nClassMap, skillsMap,
-                intrinsicMap, itemOptMap, itemsById, mapsById, mobMap, npcMap
+                intrinsicMap, itemOptMap, itemsById, mapsById, mobMap, npcMap, taskMainMap
         );
     }
 
@@ -284,16 +341,18 @@ public record DataSnapshot(
         int totalWaypoints = maps.values().stream().mapToInt(m -> m.waypoints().size()).sum();
         int totalMapMobs = maps.values().stream().mapToInt(m -> m.mobs().size()).sum();
         int totalMapNpcs = maps.values().stream().mapToInt(m -> m.npcs().size()).sum();
+        int totalTaskSubs = taskMains.values().stream().mapToInt(t -> t.subTasks().size()).sum();
         return String.format(
                 "servers=%d, settings=%d, parts=%d, headAvatars=%d, head2Frames=%d, imgByName=%d, "
                         + "bgItems=%d, flagBags=%d, captions=%d, powerLimits=%d, nClasses=%d, skills=%d, "
                         + "intrinsics=%d, itemOptions=%d, items=%d (defaultOpts=%d), "
-                        + "maps=%d (waypoints=%d, mobs=%d, npcs=%d), mobTemplates=%d, npcTemplates=%d",
+                        + "maps=%d (waypoints=%d, mobs=%d, npcs=%d), mobTemplates=%d, npcTemplates=%d, "
+                        + "tasks=%d (subs=%d)",
                 servers.size(), settings.size(), parts.size(), headAvatars.size(), head2Frames.size(),
                 imgByNames.size(), bgItems.size(), flagBags.size(), captions.size(), powerLimits.size(),
                 nClasses.size(), totalSkills, intrinsics.size(), itemOptions.size(),
                 items.size(), totalItemOpts, maps.size(), totalWaypoints, totalMapMobs, totalMapNpcs,
-                mobs.size(), npcs.size()
+                mobs.size(), npcs.size(), taskMains.size(), totalTaskSubs
         );
     }
 

@@ -46,6 +46,15 @@ public final class MovementPacketHandler {
         }
         player.location().updatePosition(x, y);
         player.zone().broadcast(() -> mapPresenter.buildPlayerMoveMessage(player.id(), x, y), player.id());
+
+        // Task #0 Sub 0 (MOVE_POINT tại map 39/40/41): di chuyển qua x >= 300 -> tự chuyển sang Sub 1
+        int mapId = player.location().mapId();
+        if (player.taskId() == 0 && player.subTask() == 0
+                && (mapId == 39 || mapId == 40 || mapId == 41)
+                && x >= 300) {
+            player.advanceSubTask();
+            mapPresenter.sendNextSubTask(session);
+        }
     }
 
     private void handleChangeMap(GameSession session, Message msg) {
@@ -61,6 +70,13 @@ public final class MovementPacketHandler {
         oldZone.broadcast(() -> mapPresenter.buildPlayerRemoveMessage(player.id()), player.id());
         mapPresenter.sendClearMap(session);
         mapPresenter.sendMapInfo(session, player, nextZone.get());
+
+        // Task #0 Sub 1 (ENTER_MAP): vào nhà (21/22/23 theo hành tinh) -> tự chuyển sang Sub 2
+        int homeMapId = 21 + player.gender();
+        if (player.taskId() == 0 && player.subTask() == 1 && nextZone.get().mapId() == homeMapId) {
+            player.advanceSubTask();
+            mapPresenter.sendNextSubTask(session);
+        }
     }
 
     private void handleZoneChat(GameSession session, Message msg) throws IOException {

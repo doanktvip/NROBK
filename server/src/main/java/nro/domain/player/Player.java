@@ -15,13 +15,14 @@ public final class Player {
     private final String name;
     private final int gender;
     private final int clanId;
-    private final int taskId;
-    private final int subTask;
     private final PlayerLocation location;
     private final PlayerStats stats;
     private final PlayerCurrency currency;
     private final BodyEquipment body;
 
+    private volatile int taskId;
+    private volatile int subTask;
+    private volatile int subTaskCount;
     private volatile int head;
     private volatile int bodyPart = -1;
     private volatile int legPart = -1;
@@ -65,6 +66,14 @@ public final class Player {
     public int clanId() { return clanId; }
     public int taskId() { return taskId; }
     public int subTask() { return subTask; }
+    public int subTaskCount() { return subTaskCount; }
+    public void setSubTaskCount(int count) { this.subTaskCount = Math.max(0, count); }
+
+    public synchronized void advanceSubTask() {
+        this.subTask++;
+        this.subTaskCount = 0;
+    }
+
     public PlayerLocation location() { return location; }
     public PlayerStats stats() { return stats; }
     public PlayerCurrency currency() { return currency; }
@@ -98,10 +107,10 @@ public final class Player {
 
     public static int defaultStartMapForGender(int gender) {
         return switch (gender) {
-            case 0 -> 21; // Nhà Gôhan (Trái Đất)
-            case 1 -> 22; // Nhà Moori (Namếc)
-            case 2 -> 23; // Nhà Broly (Xayda)
-            default -> 21;
+            case 0 -> 39; // Vách núi Aru (Trái Đất)
+            case 1 -> 40; // Vách núi Moori (Namếc)
+            case 2 -> 41; // Vách núi Kakarot (Xayda)
+            default -> 39;
         };
     }
 }

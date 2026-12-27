@@ -62,6 +62,7 @@ public final class AuthPacketHandler {
         dispatcher.register(-28, this::handleNotMap);
         dispatcher.register(-87, (session, msg) -> dataPresenter.sendUpdateData(session));
         dispatcher.register(-41, this::handleUpdateCaption);
+        dispatcher.register(-39, this::handleFinishLoadMap);
         dispatcher.register(-38, this::handleFinishUpdate);
         dispatcher.register(-67, this::handleRequestIcon);
         dispatcher.register(-66, this::handleRequestEffect);
@@ -237,6 +238,20 @@ public final class AuthPacketHandler {
         LOG.info("EnterWorld: player={} (id={}) -> map={} zone={}",
                 player.name(), player.id(), entered.get().mapId(), entered.get().zoneId());
         mapPresenter.sendMapInfo(session, player, entered.get());
+        if (mapPresenter.currentSubTaskHasPopupNotify(player)) {
+            mapPresenter.sendTaskMain(session, player);
+        }
+    }
+
+    private void handleFinishLoadMap(GameSession session, Message msg) {
+        Player player = session.player();
+        if (player == null) {
+            return;
+        }
+        LOG.debug("Client finishLoadMap (-39) from player={} (session={})", player.name(), session.id());
+        if (mapPresenter.currentSubTaskHasPopupNotify(player)) {
+            mapPresenter.sendTaskMain(session, player);
+        }
     }
 
     private void handleUpdateCaption(GameSession session, Message msg) throws IOException {

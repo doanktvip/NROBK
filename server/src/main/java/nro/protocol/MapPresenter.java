@@ -7,6 +7,8 @@ import nro.data.model.MapNpcSpawn;
 import nro.data.model.MapTemplate;
 import nro.data.model.MapWaypoint;
 import nro.data.model.NpcTemplate;
+import nro.data.model.TaskMainTemplate;
+import nro.data.model.TaskSubTemplate;
 import nro.domain.player.BodyEquipment;
 import nro.domain.player.EquippedItem;
 import nro.domain.player.ItemOption;
@@ -117,10 +119,10 @@ public final class MapPresenter {
                 msg.writer().writeShort(ha.avatarId());
             }
 
-            // GameScr.info1.charId[gender][0..2] (head, body, leg)
-            msg.writer().writeShort(player.head());
-            msg.writer().writeShort(player.bodyPart() >= 0 ? player.bodyPart() : defaultBodyForGender(player.gender()));
-            msg.writer().writeShort(player.legPart() >= 0 ? player.legPart() : defaultLegForGender(player.gender()));
+            // GameScr.info1.charId[gender][0..2] (avatar NPC trợ lý: 514, 515, 537 khớp Teamobi2026 & Char.cs)
+            msg.writer().writeShort(514);
+            msg.writer().writeShort(515);
+            msg.writer().writeShort(537);
 
             msg.writer().writeByte(0); // isNhapThe
             msg.writer().writeInt((int) (System.currentTimeMillis() / 1000L)); // deltaTime
@@ -181,7 +183,7 @@ public final class MapPresenter {
     }
 
     /**
-     * Gửi nhiệm vụ chính (`cmd = 40`) khớp 100% `Controller.cs` dòng 3243–3286 để `taskMaint` không null khi vào map.
+     * Gửi nhiệm vụ chính (`cmd = 40`) từ `task_main_template` + `task_sub_template` trong `DataRegistry`.
      */
     public void sendTaskMain(GameSession session, Player player) {
         if (session == null || !session.isConnected() || player == null) {
@@ -192,23 +194,96 @@ public final class MapPresenter {
 
     Message buildTaskMainMessage(Player player) {
         Message msg = new Message(40);
+        int gender = player.gender();
         try {
-            msg.writer().writeShort(player.taskId());
-            msg.writer().writeByte(0); // subIndex
-            msg.writer().writeUTF("Nhiệm vụ tân thủ");
-            msg.writer().writeUTF("Khám phá thế giới Ngọc Rồng");
-            msg.writer().writeByte(1); // số sub-task
-            msg.writer().writeUTF("Di chuyển và làm quen bản đồ");
-            msg.writer().writeByte(-1); // npcId
-            msg.writer().writeShort(player.location().mapId());
-            msg.writer().writeUTF(""); // subDetail
-            msg.writer().writeShort(0); // count
-            msg.writer().writeShort(1); // maxCount cho sub-task 0
+            TaskMainTemplate task = registry.findTaskMain(player.taskId()).orElse(null);
+            if (task != null && !task.subTasks().isEmpty()) {
+                List<TaskSubTemplate> subs = task.subTasks();
+                int safeSubIdx = Math.max(0, Math.min(player.subTask(), subs.size() - 1));
+                msg.writer().writeShort(task.id());
+                msg.writer().writeByte(safeSubIdx);
+                msg.writer().writeUTF(TaskTextFormatter.format(gender, task.name()));
+                msg.writer().writeUTF(TaskTextFormatter.format(gender, task.detail()));
+                msg.writer().writeByte(subs.size());
+                for (TaskSubTemplate sub : subs) {
+                    msg.writer().writeUTF(TaskTextFormatter.format(gender, sub.name()));
+                    msg.writer().writeByte(sub.npcId(gender));
+                    msg.writer().writeShort(sub.mapId(gender));
+                    msg.writer().writeUTF(TaskTextFormatter.format(gender, sub.notifyText()));
+                }
+                msg.writer().writeShort(player.subTaskCount());
+                for (TaskSubTemplate sub : subs) {
+                    msg.writer().writeShort((int) Math.min(sub.maxCount(), Short.MAX_VALUE));
+                }
+            } else {
+                msg.writer().writeShort(player.taskId());
+                msg.writer().writeByte(0); // subIndex
+                msg.writer().writeUTF("Nhiệm vụ tân thủ");
+                msg.writer().writeUTF("Khám phá thế giới Ngọc Rồng");
+                msg.writer().writeByte(1); // số sub-task
+                msg.writer().writeUTF("Di chuyển và làm quen bản đồ");
+                msg.writer().writeByte(-1); // npcId
+                msg.writer().writeShort(player.location().mapId());
+                msg.writer().writeUTF(""); // subDetail
+                msg.writer().writeShort(0); // count
+                msg.writer().writeShort(1); // maxCount cho sub-task 0
+            }
         } catch (IOException e) {
             msg.close();
             LOG.warn("Failed to build taskMain (40) for player={}", player.id(), e);
         }
         return msg;
+    }
+
+    /**
+     * Báo Client chuyển sang bước nhiệm vụ tiếp theo (`cmd = 41`), client tự `index++` và bật `notify`.
+     */
+    public void sendNextSubTask(GameSession session) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        session.sendMessage(buildNextSubTaskMessage());
+    }
+
+    Message buildNextSubTaskMessage() {
+        return new Message(41);
+    }
+
+    /**
+     * Cập nhật tiến độ đếm của bước nhiệm vụ hiện tại (`cmd = 43`).
+     */
+    public void sendUpdateCountSubTask(GameSession session, int count) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        session.sendMessage(buildUpdateCountSubTaskMessage(count));
+    }
+
+    Message buildUpdateCountSubTaskMessage(int count) {
+        Message msg = new Message(43);
+        try {
+            msg.writer().writeShort(count);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build updateCountSubTask (43) count={}", count, e);
+        }
+        return msg;
+    }
+
+    public boolean currentSubTaskHasPopupNotify(Player player) {
+        if (player == null) {
+            return false;
+        }
+        TaskMainTemplate task = registry.findTaskMain(player.taskId()).orElse(null);
+        if (task == null || task.subTasks().isEmpty()) {
+            return false;
+        }
+        int idx = player.subTask();
+        if (idx < 0 || idx >= task.subTasks().size()) {
+            return false;
+        }
+        String notify = task.subTasks().get(idx).notifyText();
+        return notify != null && notify.startsWith("#");
     }
 
     public void sendClearMap(GameSession session) {

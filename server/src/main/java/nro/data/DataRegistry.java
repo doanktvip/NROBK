@@ -22,6 +22,8 @@ import nro.data.model.PartTemplate;
 import nro.data.model.PowerLimit;
 import nro.data.model.ServerInfo;
 import nro.data.model.SkillTemplate;
+import nro.data.model.TaskMainTemplate;
+import nro.data.model.TaskSubTemplate;
 import nro.db.DatabaseManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,14 +96,16 @@ public final class DataRegistry {
                     loadMapMobs(conn),
                     loadMapNpcs(conn),
                     loadMobTemplates(conn),
-                    loadNpcTemplates(conn)
+                    loadNpcTemplates(conn),
+                    loadTaskMainTemplates(conn),
+                    loadTaskSubTemplates(conn)
             );
             snapshotRef.set(loaded);
             long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
             int totalSkills = loaded.skillsByClass().values().stream().mapToInt(List::size).sum();
-            LOG.info("Loaded core data in {} ms (maps={}, items={}, mobs={}, npcs={}, skills={})",
+            LOG.info("Loaded core data in {} ms (maps={}, items={}, mobs={}, npcs={}, skills={}, tasks={})",
                     elapsedMs, loaded.maps().size(), loaded.items().size(),
-                    loaded.mobs().size(), loaded.npcs().size(), totalSkills);
+                    loaded.mobs().size(), loaded.npcs().size(), totalSkills, loaded.taskMains().size());
             LOG.debug("DataRegistry detail: {}", loaded.summary());
             return loaded;
         }
@@ -129,6 +133,10 @@ public final class DataRegistry {
 
     public Optional<NpcTemplate> findNpc(int id) {
         return Optional.ofNullable(snapshotRef.get().npcs().get(id));
+    }
+
+    public Optional<TaskMainTemplate> findTaskMain(int id) {
+        return Optional.ofNullable(snapshotRef.get().taskMains().get(id));
     }
 
     public Map<Integer, ItemTemplate> items() {
@@ -611,6 +619,53 @@ public final class DataRegistry {
                         rs.getString("spawn_scope"),
                         rs.getString("event_code"),
                         rs.getString("note")
+                ));
+            }
+        }
+        return list;
+    }
+
+    private static List<TaskMainTemplate> loadTaskMainTemplates(Connection conn) throws SQLException {
+        String sql = """
+                SELECT id, code, name, detail, is_active
+                FROM task_main_template
+                WHERE is_active = 1
+                ORDER BY id ASC
+                """;
+        List<TaskMainTemplate> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new TaskMainTemplate(
+                        rs.getInt("id"),
+                        rs.getString("code"),
+                        rs.getString("name"),
+                        rs.getString("detail"),
+                        rs.getBoolean("is_active"),
+                        List.of()
+                ));
+            }
+        }
+        return list;
+    }
+
+    private static List<TaskSubTemplate> loadTaskSubTemplates(Connection conn) throws SQLException {
+        String sql = """
+                SELECT id, task_main_id, step, name, notify, objective_type, max_count, by_planet
+                FROM task_sub_template
+                ORDER BY task_main_id ASC, step ASC, id ASC
+                """;
+        List<TaskSubTemplate> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new TaskSubTemplate(
+                        rs.getInt("id"),
+                        rs.getInt("task_main_id"),
+                        rs.getInt("step"),
+                        rs.getString("name"),
+                        rs.getString("notify"),
+                        rs.getString("objective_type"),
+                        rs.getLong("max_count"),
+                        rs.getString("by_planet")
                 ));
             }
         }

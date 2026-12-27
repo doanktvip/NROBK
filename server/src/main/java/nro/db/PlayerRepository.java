@@ -64,6 +64,8 @@ public final class PlayerRepository {
             SET head = ?,
                 total_power = ?,
                 power_updated_at = ?,
+                task_id = ?,
+                sub_task = ?,
                 data_location = ?,
                 data_point = ?,
                 data_inventory = ?,
@@ -125,7 +127,7 @@ public final class PlayerRepository {
 
     public Player createPlayer(int accountId, String name, int gender, int head) throws SQLException {
         int startMap = Player.defaultStartMapForGender(gender);
-        PlayerLocation location = new PlayerLocation(startMap, 300, 336);
+        PlayerLocation location = new PlayerLocation(startMap, 100, 384);
         PlayerStats stats = PlayerStats.defaultForGender(gender);
         PlayerCurrency currency = PlayerCurrency.defaultNew();
         BodyEquipment body = new BodyEquipment();
@@ -166,11 +168,13 @@ public final class PlayerRepository {
             ps.setInt(1, player.head());
             ps.setLong(2, player.stats().power());
             ps.setLong(3, System.currentTimeMillis());
-            ps.setString(4, PlayerJsonCodec.serializeLocation(player.location()));
-            ps.setString(5, PlayerJsonCodec.serializePoint(player.stats()));
-            ps.setString(6, PlayerJsonCodec.serializeInventory(player.currency()));
-            ps.setString(7, PlayerJsonCodec.serializeItemsBody(player.body()));
-            ps.setInt(8, player.id());
+            ps.setInt(4, player.taskId());
+            ps.setInt(5, player.subTask());
+            ps.setString(6, PlayerJsonCodec.serializeLocation(player.location()));
+            ps.setString(7, PlayerJsonCodec.serializePoint(player.stats()));
+            ps.setString(8, PlayerJsonCodec.serializeInventory(player.currency()));
+            ps.setString(9, PlayerJsonCodec.serializeItemsBody(player.body()));
+            ps.setInt(10, player.id());
             ps.executeUpdate();
         }
     }
