@@ -170,27 +170,7 @@ public class ServerManager {
     }
 
     private void updateTop() {
-        try (Connection con = LocalManager.gI().getConnection()) {
-            if (Manager.isTopMaydamChanged) {
-                Manager.Topmaydam = Manager.realTop(Manager.queryTopmaydam, con);
-            }
-            if (Manager.isTopSukienChanged) {
-                Manager.Topsukien = Manager.realTop(Manager.queryTopsukien, con);
-            }
-            if (Manager.isTopSukien1Changed) {
-                Manager.Topsukien1 = Manager.realTop(Manager.queryTopsukien1, con);
-            }
-            if (Manager.isTopSukien2Changed) {
-                Manager.Topsukien1 = Manager.realTop(Manager.queryTopsukien1, con);
-            }
-            if (Manager.isTopWhisChanged) {
-                Manager.Topwhis = Manager.realTop(Manager.queryTopwhis, con);
-            }
-
-            Manager.resetTopFlags();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        Manager.resetTopFlags();
     }
 
     public void activeServerSocket() {

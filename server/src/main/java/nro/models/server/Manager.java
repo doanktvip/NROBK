@@ -111,16 +111,16 @@ public final class Manager {
     public static final List<BadgesTaskTemplate> TASKS_BADGES_TEMPLATE = new ArrayList<>();
     public static final List<BagesTemplate> BAGES_TEMPLATES = new ArrayList<>();
     public static final short[][] trangBiKichHoat = {{0, 6, 21, 27}, {1, 7, 22, 28}, {2, 8, 23, 29}};
-    public static List<TOP> Topsukien;
-    public static List<TOP> Topsukien1;
+    public static List<TOP> Topsukien = new ArrayList<>();
+    public static List<TOP> Topsukien1 = new ArrayList<>();
     public static List<TOP> Topsukien2 = new ArrayList<>();
-    public static List<TOP> Topwhis;
-    public static List<TOP> Topmaydam;
-    public static final String queryTopmaydam = "SELECT id, point_maydam, total_damage_maydam FROM player ORDER BY point_maydam DESC LIMIT 100";
-    public static final String queryTopsukien1 = "SELECT id, point_sukien1 FROM player ORDER BY point_sukien1 DESC LIMIT 100";
-    public static final String queryTopsukien2 = "SELECT id, point_sukien2 FROM player ORDER BY point_sukien2 DESC LIMIT 100";
-    public static final String queryTopwhis = "SELECT id, thachdauwhis FROM player ORDER BY thachdauwhis DESC LIMIT 100";
-    public static final String queryTopsukien = "SELECT id, point_sukien FROM player ORDER BY point_sukien DESC LIMIT 100";
+    public static List<TOP> Topwhis = new ArrayList<>();
+    public static List<TOP> Topmaydam = new ArrayList<>();
+    public static final String queryTopmaydam = "";
+    public static final String queryTopsukien1 = "";
+    public static final String queryTopsukien2 = "";
+    public static final String queryTopwhis = "";
+    public static final String queryTopsukien = "";
     public static boolean isTopMaydamChanged = false;
     public static boolean isTopSukienChanged = false;
     public static boolean isTopSukien1Changed = false;
@@ -947,13 +947,12 @@ public final class Manager {
             }
             Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
 
-            // 27. Load leaderboard snapshots (nrobakhi_sv1)
-            Topsukien = realTop(queryTopsukien, serverCon);
-            Logger.success(Logger.PURPLE + "Successfully Top Su Kien (" + Topsukien.size() + ")\n");
-            Topsukien1 = realTop(queryTopsukien1, serverCon);
-            Topwhis = realTop(queryTopwhis, serverCon);
-            Logger.success(Logger.RED + "Successfully top Thach Dau Whis (" + Topwhis.size() + ")\n");
-            Topmaydam = realTop(queryTopmaydam, serverCon);
+            // 27. Leaderboard snapshots disabled (legacy columns removed from nrobakhi_sv1.player)
+            Topsukien = new ArrayList<>();
+            Topsukien1 = new ArrayList<>();
+            Topsukien2 = new ArrayList<>();
+            Topwhis = new ArrayList<>();
+            Topmaydam = new ArrayList<>();
             Manager.timeRealTop = System.currentTimeMillis();
 
         } catch (Exception e) {
@@ -1144,52 +1143,7 @@ public final class Manager {
     }
 
     public static List<TOP> realTop(String query, Connection con) {
-        List<TOP> tops = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                TOP top = TOP.builder()
-                        .id_player(rs.getInt("id"))
-                        .build();
-
-                if (query.equals(Manager.queryTopsukien)) {
-                    int point = rs.getInt("point_sukien");
-                    top.setInfo1(point + " điểm");
-                    top.setInfo2(point + " điểm");
-
-                } else if (query.equals(Manager.queryTopsukien1)) {
-                    int point1 = rs.getInt("point_sukien1");
-                    top.setInfo1(point1 + " điểm");
-                    top.setInfo2(point1 + " điểm");
-
-                } else if (query.equals(Manager.queryTopsukien2)) {
-                    int point2 = rs.getInt("point_sukien2");
-                    top.setInfo1(point2 + " điểm");
-                    top.setInfo2(point2 + " điểm");
-
-                } else if (query.equals(Manager.queryTopwhis)) {
-                    int whis = rs.getInt("thachdauwhis");
-                    top.setInfo1(whis + " Level");
-                    top.setInfo2(whis + " Level");
-
-                } else if (query.equals(Manager.queryTopmaydam)) {
-                    int maydam = rs.getInt("point_maydam");
-                    long totalDame = rs.getLong("total_damage_maydam");
-                    top.setInfo1(maydam + " điểm");
-                    top.setInfo2(Util.formatNumber(totalDame) + " sát thương");
-                }
-
-                tops.add(top);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        if (tops.isEmpty()) {
-            System.out.println("No data found for the query: " + query);
-        }
-
-        return tops;
+        return new ArrayList<>();
     }
 
     public void loadProperties() throws IOException {

@@ -251,9 +251,10 @@ public class PlayerService {
 
     public void banPlayer(Player playerBaned) {
         try {
-            LocalManager.executeUpdate("update account set ban = 0 where id = ? and username = ?",
+            LocalManager.executeCommonUpdate("update account set ban = 0 where id = ? and username = ?",
                     playerBaned.getSession().userId, playerBaned.getSession().uu);
         } catch (Exception e) {
+            Logger.logException(PlayerService.class, e);
         }
         Service.gI().sendThongBao(playerBaned,
                 "Tài khoản của bạn đã bị khóa\nGame sẽ mất kết nối sau 5 giây...");

@@ -46,7 +46,7 @@ public class GiftCodeManager {
 
     public void updateGiftCode(GiftCode giftcode) {
         try {
-            LocalManager.executeUpdate("update giftcode set count_left = ? where id = ?", giftcode.countLeft, giftcode.id);
+            LocalManager.executeCommonUpdate("update giftcode set count_left = ? where id = ?", giftcode.countLeft, giftcode.id);
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -885,18 +885,12 @@ public class ClanService {
     }
 
     private void removeClanPlayer(int plId) {
-        PreparedStatement ps = null;
-        try (Connection con = LocalManager.getConnection();) {
-            ps = con.prepareStatement("update player set clan_id = -1 where id = " + plId);
+        try (Connection con = LocalManager.getServerConnection();
+             PreparedStatement ps = con.prepareStatement("UPDATE player SET clan_id = -1 WHERE id = ?")) {
+            ps.setInt(1, plId);
             ps.executeUpdate();
-            ps.close();
         } catch (Exception ex) {
-            removeClanPlayer(plId);
-        } finally {
-            try {
-                ps.close();
-            } catch (Exception e) {
-            }
+            Logger.logException(ClanService.class, ex, "Lỗi removeClanPlayer id=" + plId);
         }
     }
 
@@ -981,9 +975,9 @@ public class ClanService {
     }
 
     public void close() {
-        PreparedStatement ps;
-        try (Connection con = LocalManager.getConnection();) {
-            ps = con.prepareStatement("update clan set slogan = ?, img_id = ?, power_point = ?, max_member = ?, clan_point = ?, level = ?, members = ?, name_2 = ?, tops = ? where id = ? limit 1");
+        String sql = "UPDATE clan SET slogan = ?, img_id = ?, power_point = ?, max_member = ?, capsule_clan = ?, LEVEL = ?, members = ?, NAME_2 = ? WHERE id = ? LIMIT 1";
+        try (Connection con = LocalManager.getServerConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             for (Clan clan : Manager.CLANS) {
                 JSONArray dataArray = new JSONArray();
                 JSONObject dataObject = new JSONObject();
@@ -1016,13 +1010,12 @@ public class ClanService {
                 ps.setInt(6, clan.level);
                 ps.setString(7, member);
                 ps.setString(8, clan.name2);
-                ps.setString(9, "cc");
-                ps.setInt(10, clan.id);
+                ps.setInt(9, clan.id);
                 ps.addBatch();
             }
             ps.executeBatch();
-            ps.close();
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e, "Lỗi save clan khi đóng server");
         }
     }
 

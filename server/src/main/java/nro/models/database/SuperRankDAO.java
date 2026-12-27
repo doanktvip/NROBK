@@ -22,7 +22,7 @@ public class SuperRankDAO {
 
         List<SuperRankBuilder> list = new ArrayList<>();
         try {
-            LocalResultSet rs = LocalManager.executeQuery("SELECT * FROM super_rank WHERE rank <= ? AND rank > 0 ORDER BY rank DESC LIMIT ?", Math.max(rank, 10), limit);
+            LocalResultSet rs = LocalManager.executeServerQuery("SELECT * FROM super_rank WHERE rank <= ? AND rank > 0 ORDER BY rank DESC LIMIT ?", Math.max(rank, 10), limit);
             while (rs.next()) {
                 list.add(readData(rs));
             }
@@ -31,7 +31,7 @@ public class SuperRankDAO {
         try {
             int rand = random(rank);
             if (rand != -1) {
-                LocalResultSet rs = LocalManager.executeQuery("SELECT * FROM super_rank WHERE rank = ? LIMIT 1", rand);
+                LocalResultSet rs = LocalManager.executeServerQuery("SELECT * FROM super_rank WHERE rank = ? LIMIT 1", rand);
                 if (rs.first()) {
                     list.add(readData(rs));
                 }
@@ -45,7 +45,7 @@ public class SuperRankDAO {
     public static List<SuperRankBuilder> getPlayerListInRank(int rank, int limit) {
         List<SuperRankBuilder> list = new ArrayList<>();
         try {
-            LocalResultSet rs = LocalManager.executeQuery("SELECT * FROM super_rank WHERE rank > 0 ORDER BY rank ASC LIMIT ?", limit);
+            LocalResultSet rs = LocalManager.executeServerQuery("SELECT * FROM super_rank WHERE rank > 0 ORDER BY rank ASC LIMIT ?", limit);
             while (rs.next()) {
                 list.add(readData(rs));
             }
@@ -53,7 +53,7 @@ public class SuperRankDAO {
         }
         try {
             if (rank > 100) {
-                LocalResultSet rs = LocalManager.executeQuery("SELECT * FROM super_rank WHERE rank > ? AND rank < ? ORDER BY rank ASC LIMIT 4", rank - 3, rank + 2);
+                LocalResultSet rs = LocalManager.executeServerQuery("SELECT * FROM super_rank WHERE rank > ? AND rank < ? ORDER BY rank ASC LIMIT 4", rank - 3, rank + 2);
                 while (rs.next()) {
                     list.add(readData(rs));
                 }
@@ -146,7 +146,7 @@ public class SuperRankDAO {
                 dataArray.clear();
                 updateData(player);
                 String query = "UPDATE player SET data_inventory = ? WHERE id = ?";
-                LocalManager.executeUpdate(query, inventory, player.id);
+                LocalManager.executeServerUpdate(query, inventory, player.id);
             } catch (Exception e) {
                 Logger.logException(SuperRankDAO.class, e);
             }
@@ -155,7 +155,7 @@ public class SuperRankDAO {
 
     public static void loadData(Player player) {
         try {
-            LocalResultSet rs = LocalManager.executeQuery("SELECT * FROM super_rank WHERE player_id = " + player.id);
+            LocalResultSet rs = LocalManager.executeServerQuery("SELECT * FROM super_rank WHERE player_id = ?", player.id);
             if (rs.first()) {
                 player.superRank.rank = rs.getInt("rank");
                 player.superRank.lastPKTime = rs.getLong("last_pk_time");
@@ -187,7 +187,7 @@ public class SuperRankDAO {
 
     public static int getRank(int playerId) {
         try {
-            LocalResultSet rs = LocalManager.executeQuery("SELECT rank FROM super_rank WHERE player_id = " + playerId);
+            LocalResultSet rs = LocalManager.executeServerQuery("SELECT rank FROM super_rank WHERE player_id = ?", playerId);
             if (rs.first()) {
                 return rs.getInt("rank");
             }
@@ -198,7 +198,7 @@ public class SuperRankDAO {
 
     public static int getCurrentHighestRank() {
         try {
-            LocalResultSet rs = LocalManager.executeQuery("SELECT rank FROM super_rank ORDER BY rank DESC LIMIT 1");
+            LocalResultSet rs = LocalManager.executeServerQuery("SELECT rank FROM super_rank ORDER BY rank DESC LIMIT 1");
             if (rs.first()) {
                 return rs.getInt("rank");
             }
@@ -224,7 +224,7 @@ public class SuperRankDAO {
         info.put("dame", player.nPoint.dame);
         info.put("def", player.nPoint.def);
         try {
-            LocalManager.executeUpdate("INSERT INTO `super_rank` (`player_id`, `rank`, `name`, `info`, `last_pk_time`, `last_reward_time`, `ticket`, `win`, `lose`, `history`)"
+            LocalManager.executeServerUpdate("INSERT INTO `super_rank` (`player_id`, `rank`, `name`, `info`, `last_pk_time`, `last_reward_time`, `ticket`, `win`, `lose`, `history`)"
                     + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     player.id,
                     player.superRank.rank,
@@ -258,7 +258,7 @@ public class SuperRankDAO {
         info.put("dame", player.nPoint.dame);
         info.put("def", player.nPoint.def);
         try {
-            LocalManager.executeUpdate("UPDATE `super_rank` SET `rank` = ?, `name` = ?, `info` = ?,"
+            LocalManager.executeServerUpdate("UPDATE `super_rank` SET `rank` = ?, `name` = ?, `info` = ?,"
                     + "last_pk_time = ?, last_reward_time = ?, `ticket` = ?, `win` = ?, `lose` = ?, `history` = ? WHERE `player_id` = ?",
                     player.superRank.rank,
                     player.name,

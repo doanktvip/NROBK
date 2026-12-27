@@ -14,6 +14,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -305,17 +306,17 @@ public class PlayerDAO {
             dataArray.add(0); //mức độ nhiệm vụ
             String dataSideTask = dataArray.toJSONString();
             dataArray.clear();
-            String dataBadges = "[]";
             String dataTaskBadges = "[]";
-            String dailyGift = "[]";
-            String luyenTapData = "[]";
+            String luyenTapData = "[0,false,-1,0," + System.currentTimeMillis() + ",0,0,0,0,0]";
             String achievementData = "[]";
-            String giftCode = "";
-            String Archievement = dataArray.toJSONString();
-            dataArray.clear();
-            dataArray.add(gender == 0 ? 0 : gender == 1 ? 2 : 4);
-            String dataBoughtSkill = dataArray.toJSONString();
-            dataArray.clear();
+            String giftCode = "[]";
+            String itemsBoxCaiTrang = "[]";
+            String dataClanTask = "[-1,0,0,0,20,0]";
+            String dataCard = "[]";
+            String dataVoDaiSinhTu = "[false,0,0,0]";
+            String dataRuongGo = "[0,50000000,100," + System.currentTimeMillis() + ",0]";
+            String dataBaoVeTaiKhoan = "[0,false," + System.currentTimeMillis() + "]";
+            long nowMs = System.currentTimeMillis();
 
             //data KOL
             Player player = new Player();
@@ -332,15 +333,24 @@ public class PlayerDAO {
             String dataKol = gson.toJson(kolData);
             dataArray.clear();
 
-            LocalManager.executeUpdate("insert into player"
-                    + "(account_id, name, head, gender, have_tennis_space_ship, clan_id, "
-                    + "data_inventory, data_location, data_point, data_magic_tree, items_body, "
-                    + "items_bag, items_box, items_box_lucky_round, items_daban, friends, enemies, data_intrinsic, data_item_time,"
-                    + "data_task, data_mabu_egg, data_charm, skills, skills_shortcut, pet,"
-                    + "data_black_ball, data_side_task, BoughtSkill, dailyGift, masterDoesNotAttack, data_luyentap, data_achievement, giftcode, total_damage_maydam, data_duahau_egg, nhiem_vu_kol) "
-                    + "values ()", userId, name, hair, gender, 0, -1, inventory, location, point, magicTree,
-                    itemsBody, itemsBag, itemsBox, itemsBoxLuckyRound, itemsDaBan, friends, enemies, intrinsic,
-                    itemTime, task, mabuEgg, charms, skills, skillsShortcut, petData, dataBlackBall, dataSideTask, dataBoughtSkill, dailyGift, 0, luyenTapData, achievementData, giftCode, 0, DuaHauEgg, dataKol);
+            LocalManager.executeServerUpdate("INSERT INTO player "
+                    + "(account_id, name, head, gender, clan_id, power_updated_at, total_power, "
+                    + "task_id, sub_task, task_time, data_location, data_point, data_inventory, "
+                    + "items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, "
+                    + "skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, "
+                    + "data_magic_tree, data_mabu_egg, data_duahau_egg, data_black_ball, "
+                    + "data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, "
+                    + "data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, "
+                    + "baovetaikhoan, giftcode, notify, have_tennis_space_ship) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    userId, name, hair, gender, -1, nowMs, 2000L,
+                    0, 0, nowMs, location, point, inventory,
+                    itemsBody, itemsBag, itemsBox, itemsBoxCaiTrang, itemsBoxLuckyRound, itemsDaBan,
+                    skills, skillsShortcut, intrinsic, charms, itemTime, petData,
+                    magicTree, mabuEgg, DuaHauEgg, dataBlackBall,
+                    dataSideTask, dataClanTask, achievementData, dataTaskBadges, dataKol,
+                    dataCard, luyenTapData, dataVoDaiSinhTu, dataRuongGo, friends, enemies,
+                    dataBaoVeTaiKhoan, giftCode, null, 0);
             Logger.success(Logger.PURPLE + "Tạo player mới thành công!\n");
             return true;
         } catch (Exception e) {
@@ -970,24 +980,35 @@ public class PlayerDAO {
                 String dataEvent = dataArray.toJSONString();
                 dataArray.clear();
 
-                String dataBadges = JSONValue.toJSONString(player.dataBadges);
-
                 String dataTaskBadges = JSONValue.toJSONString(player.dataTaskBadges);
+                int taskId = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.id : 0;
+                int subTask = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.index : 0;
+                long taskTime = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.lastTime : System.currentTimeMillis();
+                long totalPower = player.nPoint != null ? player.nPoint.power : 0L;
+                long nowMs = System.currentTimeMillis();
+                String firstLoginStr = player.firstTimeLogin != null
+                        ? Util.toDateString(player.firstTimeLogin)
+                        : Util.toDateString(new Date(nowMs));
 
-                String dataDailyGift = JSONValue.toJSONString(player.dailyGiftData);
-                String query = "update player set head = ?, have_tennis_space_ship = ?, "
-                        + "clan_id = ?, data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
-                        + "items_body = ?, items_bag = ?, items_box = ?, items_box_lucky_round = ?, items_daban = ?, friends = ?, "
-                        + "enemies = ?, data_intrinsic = ?, data_item_time = ?, data_task = ?, data_mabu_egg = ?, pet = ?, "
-                        + "data_black_ball = ?, data_side_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, notify = ?, "
-                        + "baovetaikhoan = ?, data_card = ?, lasttimepkcommeson = ?, bandokhobau = ?, doanhtrai = ?, conduongrandoc = ?, masterDoesNotAttack = ?, "
-                        + "nhanthoivang = ?, ruonggo = ?, sieuthanthuy = ?, vodaisinhtu = ?, rongxuong = ?, data_item_event = ?, data_luyentap = ?, data_clan_task = ?, data_vip = ?, "
-                        + "rank = ?, data_achievement = ?, giftcode = ?, event_point = ?, data_event = ?, dataBadges = ?, dataTaskBadges = ?, BoughtSkill = ?, LearnSkill = ?, "
-                        + "firstTimeLogin = ?,  dailyGift = ?, point_sukien = ?, thachdauwhis = ?, point_sukien1 = ?, point_maydam = ?, total_damage_maydam = ?, data_duahau_egg = ?, checkNhanQua = ?, nhiem_vu_kol = ?, point_sukien2 = ? where id = ?";
-                LocalManager.executeUpdate(query,
+                String query = "UPDATE player SET head = ?, have_tennis_space_ship = ?, clan_id = ?, "
+                        + "total_power = ?, power_updated_at = ?, task_id = ?, sub_task = ?, task_time = ?, "
+                        + "data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
+                        + "items_body = ?, items_bag = ?, items_box = ?, items_box_lucky_round = ?, items_daban = ?, "
+                        + "friends = ?, enemies = ?, data_intrinsic = ?, data_item_time = ?, "
+                        + "data_mabu_egg = ?, data_duahau_egg = ?, pet = ?, data_black_ball = ?, "
+                        + "data_side_task = ?, data_clan_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, "
+                        + "notify = ?, baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, "
+                        + "data_luyentap = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, "
+                        + "kol_task_data = ?, firstTimeLogin = ? WHERE id = ?";
+                LocalManager.executeServerUpdate(query,
                         player.head,
                         player.haveTennisSpaceShip,
                         (player.clan != null ? player.clan.id : -1),
+                        totalPower,
+                        nowMs,
+                        taskId,
+                        subTask,
+                        taskTime,
                         inventory,
                         location,
                         point,
@@ -1001,51 +1022,26 @@ public class PlayerDAO {
                         enemy,
                         intrinsic,
                         itemTime,
-                        task,
                         mabuEgg,
+                        DuaHauEgg,
                         pet,
                         dataBlackBall,
                         sideTask,
+                        clanTask,
                         charm,
                         skills,
                         skillShortcut,
                         player.notify,
                         dataBVTK,
                         dataCard,
-                        player.lastPkCommesonTime,
-                        dataBDKB,
-                        player.lastTimeJoinDT,
-                        dataCDRD,
-                        player.doesNotAttack,
-                        dataNhanThoiVang,
                         dataRuongGo,
-                        dataSieuThanThuy,
                         dataVoDaiSinhTu,
-                        player.lastTimeShenronAppeared,
-                        dataItemEvent,
                         dataLuyenTap,
-                        clanTask,
-                        dataVip,
-                        player.superRank.rank,
                         achievement,
                         giftCode,
-                        player.event.getEventPoint(),
-                        dataEvent, // Thêm data_event vào đây
-                        dataBadges,
                         dataTaskBadges,
-                        BoughtSkill,
-                        LearnSkill,
-                        Util.toDateString(player.firstTimeLogin),
-                        dataDailyGift,
-                        player.point_sukien,
-                        player.thachdauwhis,
-                        player.point_sukien1,
-                        player.point_maydam,
-                        player.total_damage_maydam,
-                        DuaHauEgg,
-                        checkNhanQua,
                         dataKol,
-                        player.point_sukien2,
+                        firstLoginStr,
                         player.id);
                 SuperRankDAO.updateData(player);
                 if (player.isOffline) {
@@ -1065,42 +1061,34 @@ public class PlayerDAO {
     public static boolean checkLogout(Connection con, Player player) {
         long lastTimeLogout = 0;
         long lastTimeLogin = 0;
-        try {
-            PreparedStatement ps = con.prepareStatement("select * from account where id = ? limit 1");
+        try (Connection commonCon = LocalManager.getCommonConnection();
+             PreparedStatement ps = commonCon.prepareStatement("SELECT last_time_logout, last_time_login FROM account WHERE id = ? LIMIT 1")) {
             ps.setInt(1, player.getSession().userId);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                lastTimeLogout = rs.getTimestamp("last_time_logout").getTime();
-                lastTimeLogin = rs.getTimestamp("last_time_login").getTime();
-            }
-            try {
-                if (rs != null) {
-                    rs.close();
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Timestamp tsLogout = rs.getTimestamp("last_time_logout");
+                    Timestamp tsLogin = rs.getTimestamp("last_time_login");
+                    lastTimeLogout = tsLogout != null ? tsLogout.getTime() : 0L;
+                    lastTimeLogin = tsLogin != null ? tsLogin.getTime() : 0L;
                 }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException ex) {
             }
         } catch (Exception e) {
+            Logger.logException(PlayerDAO.class, e);
             return false;
         }
         return lastTimeLogout > lastTimeLogin;
     }
 
     public static boolean subvnd(Player player, int num) {
-        PreparedStatement ps = null;
-        try (Connection con = LocalManager.getConnection();) {
-            if (player.getSession().vnd >= num) {
-            } else {
-                return false;
-            }
-            ps = con.prepareStatement("update account set vnd = vnd - ? where id = ?");
+        if (player.getSession().vnd < num) {
+            return false;
+        }
+        try (Connection con = LocalManager.getCommonConnection();
+             PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = vnd - ? WHERE id = ?")) {
             ps.setInt(1, num);
             ps.setInt(2, player.getSession().userId);
             ps.executeUpdate();
             player.getSession().vnd -= num;
-
         } catch (Exception e) {
             Logger.logException(PlayerDAO.class, e, "Lỗi update vnd " + player.name);
             return false;
@@ -1109,13 +1097,11 @@ public class PlayerDAO {
     }
 
     public static boolean MuaThanhVien(Player player, int num) {
-        PreparedStatement ps = null;
-        try (Connection con = LocalManager.getConnection();) {
-            if (player.getSession().vnd >= num) {
-            } else {
-                return false;
-            }
-            ps = con.prepareStatement("update account set vnd = (vnd - ?), active = ? where id = ?");
+        if (player.getSession().vnd < num) {
+            return false;
+        }
+        try (Connection con = LocalManager.getCommonConnection();
+             PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = (vnd - ?), active = ? WHERE id = ?")) {
             ps.setInt(1, num);
             ps.setInt(2, player.getSession().actived ? 1 : 0);
             ps.setInt(3, player.getSession().userId);

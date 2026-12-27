@@ -863,7 +863,7 @@ public class Controller implements IMessageHandler {
                 int gender = msg.reader().readByte();
                 int hair = msg.reader().readByte();
                 if (name.length() >= 5 && name.length() <= 10) {
-                    rs = LocalManager.executeQuery("select * from player where name = ?", name);
+                    rs = LocalManager.executeServerQuery("SELECT id FROM player WHERE name = ?", name);
                     if (rs.first()) {
                         Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
                     } else {

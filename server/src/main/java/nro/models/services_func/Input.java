@@ -396,11 +396,11 @@ public class Input {
                 case CHANGE_NAME -> {
                     Player plChanged = (Player) PLAYER_ID_OBJECT.get((int) player.id);
                     if (plChanged != null) {
-                        if (LocalManager.executeQuery("select * from player where name = ?", text[0]).next()) {
+                        if (LocalManager.executeServerQuery("SELECT id FROM player WHERE name = ?", text[0]).next()) {
                             Service.gI().sendThongBao(player, "Tên nhân vật đã tồn tại");
                         } else {
                             plChanged.name = text[0];
-                            LocalManager.executeUpdate("update player set name = ? where id = ?", plChanged.name, plChanged.id);
+                            LocalManager.executeServerUpdate("UPDATE player SET name = ? WHERE id = ?", plChanged.name, plChanged.id);
                             Service.gI().player(plChanged);
                             Service.gI().Send_Caitrang(plChanged);
                             Service.gI().sendFlagBag(plChanged);
@@ -413,7 +413,7 @@ public class Input {
                 }
                 case CHANGE_NAME_BY_ITEM -> {
                     if (player != null) {
-                        if (LocalManager.executeQuery("select * from player where name = ?", text[0]).next()) {
+                        if (LocalManager.executeServerQuery("SELECT id FROM player WHERE name = ?", text[0]).next()) {
                             Service.gI().sendThongBao(player, "Tên nhân vật đã tồn tại");
                             createFormChangeNameByItem(player);
                         } else if (Util.haveSpecialCharacter(text[0])) {
@@ -429,7 +429,7 @@ public class Input {
                             } else {
                                 InventoryService.gI().subQuantityItemsBag(player, theDoiTen, 1);
                                 player.name = text[0].toLowerCase();
-                                LocalManager.executeUpdate("update player set name = ? where id = ?", player.name, player.id);
+                                LocalManager.executeServerUpdate("UPDATE player SET name = ? WHERE id = ?", player.name, player.id);
                                 Service.gI().player(player);
                                 Service.gI().Send_Caitrang(player);
                                 Service.gI().sendFlagBag(player);

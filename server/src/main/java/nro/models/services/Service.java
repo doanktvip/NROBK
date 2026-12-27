@@ -1798,7 +1798,7 @@ public class Service {
                 if (newPass.equals(rePass)) {
                     player.getSession().pp = newPass;
                     try {
-                        LocalManager.executeUpdate("update account set password = ? where id = ? and username = ?",
+                        LocalManager.executeCommonUpdate("update account set password = ? where id = ? and username = ?",
                                 rePass, player.getSession().userId, player.getSession().uu);
                         Service.gI().sendThongBao(player, "Đổi mật khẩu thành công!");
                     } catch (Exception ex) {
@@ -2708,29 +2708,11 @@ public class Service {
     }
 
     public void updatePlayerTotalDamage(Player pl) {
-        java.sql.PreparedStatement ps = null;
-        try (java.sql.Connection con = LocalManager.getConnection();) {
-            ps = con.prepareStatement("update player SET total_damage_maydam = ? WHERE id = ?");
-            ps.setLong(1, pl.total_damage_maydam);
-            ps.setLong(2, pl.id);
-
-            ps.executeUpdate();
-
-        } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e, "Lỗi update Total dame");
-        }
+        // Legacy column `total_damage_maydam` removed from nrobakhi_sv1.player; no-op.
     }
 
     public void updatePlayerPointMayDam(Player pl) {
-        java.sql.PreparedStatement ps = null;
-        try (java.sql.Connection con = LocalManager.getConnection()) {
-            ps = con.prepareStatement("UPDATE player SET point_maydam = ? WHERE id = ?");
-            ps.setInt(1, pl.point_maydam);
-            ps.setLong(2, pl.id);
-            ps.executeUpdate();
-        } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e, "Lỗi update point_maydam");
-        }
+        // Legacy column `point_maydam` removed from nrobakhi_sv1.player; no-op.
     }
 
     public void sendDanhQuaiNhanNgoc(Player player) {
