@@ -1,0 +1,37 @@
+[Unit]
+Description=NgocRongBaKhi Java 21 Game Server
+After=network-online.target mysql.service mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nrobakhi
+Group=nrobakhi
+WorkingDirectory=/opt/nrobakhi/server
+
+# Override heap/GC if needed (e.g. -XX:+UseG1GC on low-RAM VPS)
+Environment="JVM_XMS=2G"
+Environment="JVM_XMX=4G"
+Environment="JVM_GC=-XX:+UseZGC -XX:+ZGenerational"
+
+ExecStart=/opt/nrobakhi/ops/server/start_server.sh
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=45
+
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=65535
+
+# Basic process hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/nrobakhi/server/logs /opt/nrobakhi/server/data /opt/nrobakhi/ops/server
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nrobakhi-server
+
+[Install]
+WantedBy=multi-user.target

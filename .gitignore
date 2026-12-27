@@ -69,6 +69,12 @@ client/**/*.unitypackage
 !database/schema/*.sql
 !database/migrations/*.sql
 
+# --- Operations (ops/) ---
+ops/backup.env
+ops/backups/
+ops/server/*.pid
+!ops/backup.env.example
+
 # --- Chung (Archives, Binaries, IDE, OS, Logs, Runtime State) ---
 *.rar
 *.zip
