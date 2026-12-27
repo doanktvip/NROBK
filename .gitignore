@@ -4,6 +4,9 @@
 
 # --- Java Server (server/) ---
 server/NroBaKhi.jar
+server/20.jar
+server/maintenanceConfig.txt
+server/sql/
 server/target/
 server/logs/
 server/build/
