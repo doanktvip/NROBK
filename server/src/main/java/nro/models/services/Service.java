@@ -864,7 +864,7 @@ public class Service {
                     msg.writer().writeByte(itemOptions.size());
                     for (ItemOption itemOption : itemOptions) {
                         msg.writer().writeByte(itemOption.optionTemplate.id);
-                        msg.writer().writeShort(itemOption.param);
+                        msg.writer().writeInt(itemOption.param);
                     }
                 }
 
@@ -884,7 +884,7 @@ public class Service {
                     msg.writer().writeByte(itemOptions.size());
                     for (ItemOption itemOption : itemOptions) {
                         msg.writer().writeByte(itemOption.optionTemplate.id);
-                        msg.writer().writeShort(itemOption.param);
+                        msg.writer().writeInt(itemOption.param);
                     }
                 }
 
@@ -904,7 +904,7 @@ public class Service {
                     msg.writer().writeByte(itemOptions.size());
                     for (ItemOption itemOption : itemOptions) {
                         msg.writer().writeByte(itemOption.optionTemplate.id);
-                        msg.writer().writeShort(itemOption.param);
+                        msg.writer().writeInt(itemOption.param);
                     }
                 }
             }
@@ -1590,7 +1590,7 @@ public class Service {
                         msg.writer().writeByte(countOption);
                         for (ItemOption iop : item.itemOptions) {
                             msg.writer().writeByte(iop.optionTemplate.id);
-                            msg.writer().writeShort(iop.param);
+                            msg.writer().writeInt(iop.param);
                         }
                     }
                 }

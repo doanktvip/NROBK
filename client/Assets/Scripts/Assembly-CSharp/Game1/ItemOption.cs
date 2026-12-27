@@ -25,16 +25,6 @@ namespace Game1
 
 		public ItemOption(int optionTemplateId, int param)
 		{
-			if (optionTemplateId == 22)
-			{
-				optionTemplateId = 6;
-				param *= 1000;
-			}
-			if (optionTemplateId == 23)
-			{
-				optionTemplateId = 7;
-				param *= 1000;
-			}
 			this.param = param;
 			optionTemplate = GameScr.gI().iOptionTemplates[optionTemplateId];
 		}

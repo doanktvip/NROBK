@@ -588,10 +588,10 @@ public class InventoryService {
                             param /= 1000;
                         }
                         msg.writer().writeByte(opId);
-                        msg.writer().writeShort(param);
+                        msg.writer().writeInt(param);
                     } else {
                         msg.writer().writeByte(item.itemOptions.get(j).optionTemplate.id);
-                        msg.writer().writeShort(item.itemOptions.get(j).param);
+                        msg.writer().writeInt(item.itemOptions.get(j).param);
                     }
                 }
             }
@@ -631,10 +631,10 @@ public class InventoryService {
                                 param /= 1000;
                             }
                             msg.writer().writeByte(opId);
-                            msg.writer().writeShort(param);
+                            msg.writer().writeInt(param);
                         } else {
                             msg.writer().writeByte(itemOption.optionTemplate.id);
-                            msg.writer().writeShort(itemOption.param);
+                            msg.writer().writeInt(itemOption.param);
                         }
                     }
                 }
@@ -671,10 +671,10 @@ public class InventoryService {
                                 param /= 1000;
                             }
                             msg.writer().writeByte(opId);
-                            msg.writer().writeShort(param);
+                            msg.writer().writeInt(param);
                         } else {
                             msg.writer().writeByte(io.optionTemplate.id);
-                            msg.writer().writeShort(io.param);
+                            msg.writer().writeInt(io.param);
                         }
                     }
                 }

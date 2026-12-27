@@ -217,7 +217,7 @@ public class ConsignShopService {
                 msg.writer().writeByte(it.itemOptions.size());
                 for (int a = 0; a < it.itemOptions.size(); a++) {
                     msg.writer().writeByte(it.itemOptions.get(a).optionTemplate.id);
-                    msg.writer().writeShort(it.itemOptions.get(a).param);
+                    msg.writer().writeInt(it.itemOptions.get(a).param);
                 }
                 msg.writer().writeByte(0);
             }
@@ -477,7 +477,7 @@ public class ConsignShopService {
                         msg.writer().writeByte(it.itemOptions.size());
                         for (int a = 0; a < it.itemOptions.size(); a++) {
                             msg.writer().writeByte(it.itemOptions.get(a).optionTemplate.id);
-                            msg.writer().writeShort(it.itemOptions.get(a).param);
+                            msg.writer().writeInt(it.itemOptions.get(a).param);
                         }
                         msg.writer().writeByte(0);
                         msg.writer().writeByte(0);
@@ -508,7 +508,7 @@ public class ConsignShopService {
                         msg.writer().writeByte(it.itemOptions.size());
                         for (int a = 0; a < it.itemOptions.size(); a++) {
                             msg.writer().writeByte(it.itemOptions.get(a).optionTemplate.id);
-                            msg.writer().writeShort(it.itemOptions.get(a).param);
+                            msg.writer().writeInt(it.itemOptions.get(a).param);
                         }
                         msg.writer().writeByte(0);
                         msg.writer().writeByte(0);

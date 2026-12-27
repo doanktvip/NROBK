@@ -100,7 +100,7 @@ public class ItemService {
         }
         if (item.template.type == 1) {
             item.itemOptions.add(new ItemOption(21, 80));
-            item.itemOptions.add(new ItemOption(22, Util.nextInt(150, 200)));
+            item.itemOptions.add(new ItemOption(6, Util.nextInt(150, 200) * 1000));
         }
         if (item.template.type == 2) {
             item.itemOptions.add(new ItemOption(21, 80));
@@ -108,7 +108,7 @@ public class ItemService {
         }
         if (item.template.type == 3) {
             item.itemOptions.add(new ItemOption(21, 80));
-            item.itemOptions.add(new ItemOption(23, Util.nextInt(150, 200)));
+            item.itemOptions.add(new ItemOption(7, Util.nextInt(150, 200) * 1000));
         }
         if (item.template.type == 4) {
             item.itemOptions.add(new ItemOption(21, 80));
@@ -880,7 +880,7 @@ public class ItemService {
                 break;
             case 556: // Quần Thần Linh TD
                 int chiso = 52000 * tiLe / 100;
-                itemoptions.add(new ItemOption(22, chiso / 1000));
+                itemoptions.add(new ItemOption(6, chiso));
                 itemoptions.add(new ItemOption(27, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
@@ -888,7 +888,7 @@ public class ItemService {
                 break;
             case 558: // Quần Thần Linh NM
                 chiso = 50000 * tiLe / 100;
-                itemoptions.add(new ItemOption(22, chiso / 1000));
+                itemoptions.add(new ItemOption(6, chiso));
                 itemoptions.add(new ItemOption(27, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
@@ -896,7 +896,7 @@ public class ItemService {
                 break;
             case 560: // Quần Thần Linh XD
                 chiso = 48000 * tiLe / 100;
-                itemoptions.add(new ItemOption(22, chiso / 1000));
+                itemoptions.add(new ItemOption(6, chiso));
                 itemoptions.add(new ItemOption(27, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
@@ -922,7 +922,7 @@ public class ItemService {
                 break;
             case 563: // Giày Thần Linh TD
                 chiso = 48000 * tiLe / 100;
-                itemoptions.add(new ItemOption(23, chiso / 1000));
+                itemoptions.add(new ItemOption(7, chiso));
                 itemoptions.add(new ItemOption(28, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
@@ -930,7 +930,7 @@ public class ItemService {
                 break;
             case 565: // Giày Thần Linh NM
                 chiso = 50000 * tiLe / 100;
-                itemoptions.add(new ItemOption(23, chiso / 1000));
+                itemoptions.add(new ItemOption(7, chiso));
                 itemoptions.add(new ItemOption(28, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
@@ -938,7 +938,7 @@ public class ItemService {
                 break;
             case 567: // Giày Thần Linh XD
                 chiso = 46000 * tiLe / 100;
-                itemoptions.add(new ItemOption(23, chiso / 1000));
+                itemoptions.add(new ItemOption(7, chiso));
                 itemoptions.add(new ItemOption(28, chiso * 150 / 1000));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
@@ -1010,7 +1010,7 @@ public class ItemService {
                 break;
             case 556: // Quần Thần Linh TD
                 int chiso = 52000 * tiLe / 100;
-                itemoptions.add(new ItemOption(22, chiso / 1000));
+                itemoptions.add(new ItemOption(6, chiso));
                 itemoptions.add(new ItemOption(27, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
@@ -1018,7 +1018,7 @@ public class ItemService {
                 break;
             case 558: // Quần Thần Linh NM
                 chiso = 50000 * tiLe / 100;
-                itemoptions.add(new ItemOption(22, chiso / 1000));
+                itemoptions.add(new ItemOption(6, chiso));
                 itemoptions.add(new ItemOption(27, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
@@ -1026,7 +1026,7 @@ public class ItemService {
                 break;
             case 560: // Quần Thần Linh XD
                 chiso = 48000 * tiLe / 100;
-                itemoptions.add(new ItemOption(22, chiso / 1000));
+                itemoptions.add(new ItemOption(6, chiso));
                 itemoptions.add(new ItemOption(27, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
@@ -1052,7 +1052,7 @@ public class ItemService {
                 break;
             case 563: // Giày Thần Linh TD
                 chiso = 48000 * tiLe / 100;
-                itemoptions.add(new ItemOption(23, chiso / 1000));
+                itemoptions.add(new ItemOption(7, chiso));
                 itemoptions.add(new ItemOption(28, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
@@ -1060,7 +1060,7 @@ public class ItemService {
                 break;
             case 565: // Giày Thần Linh NM
                 chiso = 50000 * tiLe / 100;
-                itemoptions.add(new ItemOption(23, chiso / 1000));
+                itemoptions.add(new ItemOption(7, chiso));
                 itemoptions.add(new ItemOption(28, chiso / 20));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
@@ -1068,7 +1068,7 @@ public class ItemService {
                 break;
             case 567: // Giày Thần Linh XD
                 chiso = 46000 * tiLe / 100;
-                itemoptions.add(new ItemOption(23, chiso / 1000));
+                itemoptions.add(new ItemOption(7, chiso));
                 itemoptions.add(new ItemOption(28, chiso * 150 / 1000));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
@@ -1110,11 +1110,11 @@ public class ItemService {
         //quần
         if (Util.isTrue(80, 100)) {
             if (quan.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(22, Util.highlightsItem(gender == 0, new Random().nextInt(11) + 120))); // hp 120k-130k
+                dots.itemOptions.add(new ItemOption(6, Util.highlightsItem(gender == 0, new Random().nextInt(11) + 120) * 1000)); // hp 120k-130k
             }
         } else {
             if (quan.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(22, Util.highlightsItem(gender == 0, new Random().nextInt(21) + 130))); // hp 130-150k 15%
+                dots.itemOptions.add(new ItemOption(6, Util.highlightsItem(gender == 0, new Random().nextInt(21) + 130) * 1000)); // hp 130-150k 15%
             }
         }
         //găng
@@ -1130,11 +1130,11 @@ public class ItemService {
         //giày
         if (Util.isTrue(80, 100)) {
             if (giay.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(23, Util.highlightsItem(gender == 1, new Random().nextInt(21) + 90))); // ki 90-110k
+                dots.itemOptions.add(new ItemOption(7, Util.highlightsItem(gender == 1, new Random().nextInt(21) + 90) * 1000)); // ki 90-110k
             }
         } else {
             if (giay.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(23, Util.highlightsItem(gender == 1, new Random().nextInt(21) + 110))); // ki 110-130k
+                dots.itemOptions.add(new ItemOption(7, Util.highlightsItem(gender == 1, new Random().nextInt(21) + 110) * 1000)); // ki 110-130k
             }
         }
         if (nhan.contains(itemId)) {

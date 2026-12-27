@@ -409,7 +409,7 @@ namespace Game1.Assets.src.f
 									for (int num23 = 0; num23 < item.itemOption.Length; num23++)
 									{
 										int num24 = msg.reader().readUnsignedByte();
-										int param2 = msg.reader().readUnsignedShort();
+										int param2 = msg.reader().readInt();
 										if (num24 != -1)
 										{
 											item.itemOption[num23] = new ItemOption(num24, param2);
@@ -528,7 +528,7 @@ namespace Game1.Assets.src.f
 							for (int k = 0; k < Char.myCharz().arrItemShop[b3][j].itemOption.Length; k++)
 							{
 								int num8 = msg.reader().readUnsignedByte();
-								int param = msg.reader().readUnsignedShort();
+								int param = msg.reader().readInt();
 								if (num8 != -1)
 								{
 									Char.myCharz().arrItemShop[b3][j].itemOption[k] = new ItemOption(num8, param);
@@ -752,7 +752,7 @@ namespace Game1.Assets.src.f
 					{
 						int num33 = msg.reader().readUnsignedByte();
 						Res.outz("id o= " + num33);
-						int param3 = msg.reader().readUnsignedShort();
+						int param3 = msg.reader().readInt();
 						if (num33 != -1)
 						{
 							item2.itemOption[num32] = new ItemOption(num33, param3);
@@ -1102,7 +1102,7 @@ namespace Game1.Assets.src.f
 							for (int j = 0; j < array.Length; j++)
 							{
 								int num4 = msg.reader().readUnsignedByte();
-								int param = msg.reader().readUnsignedShort();
+								int param = msg.reader().readInt();
 								sbyte activeCard = msg.reader().readByte();
 								if (num4 != -1)
 								{
