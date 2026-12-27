@@ -1,5 +1,6 @@
 package nro.db.repository.common;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.sql.Connection;
@@ -130,6 +131,7 @@ public final class TaskRepository {
                 subTask.notify = rs.getString("notify");
                 subTask.objectiveType = rs.getString("objective_type");
                 long rawMaxCount = rs.getLong("max_count");
+                subTask.rawMaxCount = rawMaxCount;
                 subTask.maxCount = (short) Math.min(rawMaxCount, Short.MAX_VALUE);
                 applyByPlanetJson(subTask, rs.getString("by_planet"));
                 task.subTasks.add(subTask);
@@ -321,20 +323,57 @@ public final class TaskRepository {
         if (root.isEmpty()) {
             return;
         }
-        fillPlanetValues(root.get("npc_id"), subTask.npcIdsByPlanet);
-        fillPlanetValues(root.get("map_id"), subTask.mapIdsByPlanet);
-        fillPlanetValues(root.get("target_id"), subTask.targetIdsByPlanet);
-        fillPlanetValues(root.get("item_id"), subTask.itemIdsByPlanet);
+        fillPlanetIdMatrix(root.get("npc_id"), subTask.npcIdsByPlanet);
+        fillPlanetIdMatrix(root.get("map_id"), subTask.mapIdsByPlanet);
+        mergePlanetIdMatrix(root.get("map_ids"), subTask.mapIdsByPlanet);
+        fillPlanetIdMatrix(root.get("target_id"), subTask.targetIdsByPlanet);
+        fillPlanetIdMatrix(root.get("boss_id"), subTask.bossIdsByPlanet);
+        mergePlanetIdMatrix(root.get("boss_ids"), subTask.bossIdsByPlanet);
+        fillPlanetIdMatrix(root.get("item_id"), subTask.itemIdsByPlanet);
+        fillPlanetIdMatrix(root.get("hint_map_id"), subTask.hintMapIdsByPlanet);
+        fillPlanetIdMatrix(root.get("hint_npc_id"), subTask.hintNpcIdsByPlanet);
+        fillPlanetIdMatrix(root.get("open_map_id"), subTask.openMapIdsByPlanet);
+        fillPlanetIdMatrix(root.get("open_npc_id"), subTask.openNpcIdsByPlanet);
 
-        if (subTask.npcIdsByPlanet[0] >= 0) {
-            subTask.npcId = (byte) subTask.npcIdsByPlanet[0];
+        if (root.has("power") && !root.get("power").isJsonNull()) {
+            subTask.requiredPower = JsonCodec.getLong(root.get("power"), -1L);
         }
-        if (subTask.mapIdsByPlanet[0] >= 0) {
-            subTask.mapId = (short) subTask.mapIdsByPlanet[0];
+        if (root.has("damage") && !root.get("damage").isJsonNull()) {
+            subTask.requiredDamage = JsonCodec.getLong(root.get("damage"), -1L);
+        }
+        if (root.has("drop_rate") && !root.get("drop_rate").isJsonNull()) {
+            subTask.dropRate = JsonCodec.getDouble(root.get("drop_rate"), -1.0);
+        }
+        if (root.has("dungeon") && !root.get("dungeon").isJsonNull()) {
+            subTask.dungeonCode = JsonCodec.getString(root.get("dungeon"), null);
+        }
+        if (root.has("clan_share") && !root.get("clan_share").isJsonNull()) {
+            subTask.clanShare = JsonCodec.getBoolean(root.get("clan_share"), false);
+        }
+        if (root.has("require_win") && !root.get("require_win").isJsonNull()) {
+            subTask.requireWin = JsonCodec.getBoolean(root.get("require_win"), false);
+        }
+        if (root.has("min_level") && !root.get("min_level").isJsonNull()) {
+            subTask.minLevel = JsonCodec.getInt(root.get("min_level"), 0);
+        }
+        if (root.has("min_members") && !root.get("min_members").isJsonNull()) {
+            subTask.minMembers = JsonCodec.getInt(root.get("min_members"), 0);
+        }
+        if (root.has("phase") && !root.get("phase").isJsonNull()) {
+            subTask.phases = parseIntValues(root.get("phase"));
+        } else if (root.has("phases") && !root.get("phases").isJsonNull()) {
+            subTask.phases = parseIntValues(root.get("phases"));
+        }
+
+        if (subTask.npcIdsByPlanet[0].length > 0) {
+            subTask.npcId = (byte) subTask.npcIdsByPlanet[0][0];
+        }
+        if (subTask.mapIdsByPlanet[0].length > 0) {
+            subTask.mapId = (short) subTask.mapIdsByPlanet[0][0];
         }
     }
 
-    private static void fillPlanetValues(JsonElement rawValue, int[] targetByPlanet) {
+    private static void fillPlanetIdMatrix(JsonElement rawValue, int[][] targetByPlanet) {
         if (rawValue == null || rawValue.isJsonNull()) {
             return;
         }
@@ -342,13 +381,58 @@ public final class TaskRepository {
             JsonObject obj = rawValue.getAsJsonObject();
             for (int p = 0; p < targetByPlanet.length; p++) {
                 JsonElement val = obj.get(String.valueOf(p));
-                if (val != null && !val.isJsonNull()) {
-                    targetByPlanet[p] = JsonCodec.getInt(val, -1);
+                int[] parsed = parseIntValues(val);
+                if (parsed.length > 0) {
+                    targetByPlanet[p] = parsed;
                 }
             }
         } else {
-            int single = JsonCodec.getInt(rawValue, -1);
-            Arrays.fill(targetByPlanet, single);
+            int[] shared = parseIntValues(rawValue);
+            if (shared.length > 0) {
+                for (int p = 0; p < targetByPlanet.length; p++) {
+                    targetByPlanet[p] = Arrays.copyOf(shared, shared.length);
+                }
+            }
         }
+    }
+
+    private static void mergePlanetIdMatrix(JsonElement rawValue, int[][] targetByPlanet) {
+        if (rawValue == null || rawValue.isJsonNull()) {
+            return;
+        }
+        int[][] extra = {new int[0], new int[0], new int[0]};
+        fillPlanetIdMatrix(rawValue, extra);
+        for (int p = 0; p < targetByPlanet.length; p++) {
+            if (extra[p].length == 0) {
+                continue;
+            }
+            if (targetByPlanet[p].length == 0) {
+                targetByPlanet[p] = extra[p];
+            } else {
+                int[] merged = Arrays.copyOf(targetByPlanet[p], targetByPlanet[p].length + extra[p].length);
+                System.arraycopy(extra[p], 0, merged, targetByPlanet[p].length, extra[p].length);
+                targetByPlanet[p] = merged;
+            }
+        }
+    }
+
+    private static int[] parseIntValues(JsonElement el) {
+        if (el == null || el.isJsonNull()) {
+            return new int[0];
+        }
+        if (el.isJsonArray()) {
+            JsonArray arr = el.getAsJsonArray();
+            int[] out = new int[arr.size()];
+            int count = 0;
+            for (JsonElement item : arr) {
+                int v = JsonCodec.getInt(item, Integer.MIN_VALUE);
+                if (v != Integer.MIN_VALUE) {
+                    out[count++] = v;
+                }
+            }
+            return count == out.length ? out : Arrays.copyOf(out, count);
+        }
+        int single = JsonCodec.getInt(el, Integer.MIN_VALUE);
+        return single != Integer.MIN_VALUE ? new int[]{single} : new int[0];
     }
 }

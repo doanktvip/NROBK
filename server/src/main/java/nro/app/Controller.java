@@ -810,7 +810,7 @@ public class Controller implements IMessageHandler {
                             // -70 thông báo bigmessage
                             sendThongBaoServer(player);
 
-                            if (TaskService.gI().getIdTask(player) == ConstTask.TASK_0_0) {
+                            if (TaskService.gI().isAtTask(player, "MAIN_00_FIRST", 0)) {
                                 TaskService.gI().sendCurrentSubTaskTutorial(player);
                             }
 
@@ -872,10 +872,39 @@ public class Controller implements IMessageHandler {
     }
 
     private void sendThongBaoServer(Player player) {
-        if (Manager.WELCOME_NOTICE == null || Manager.WELCOME_NOTICE.isBlank()) {
+        if (Manager.NOTIFY == null || Manager.NOTIFY.isEmpty()) {
             return;
         }
-        Service.gI().sendThongBaoFromAdmin(player, Manager.WELCOME_NOTICE);
+        String loginNotice = null;
+        String firstValid = null;
+        for (String entry : Manager.NOTIFY) {
+            if (entry == null || entry.isBlank()) {
+                continue;
+            }
+            String name = "";
+            String text = entry;
+            int sep = entry.indexOf("<>");
+            if (sep >= 0) {
+                name = entry.substring(0, sep).trim();
+                text = entry.substring(sep + 2).trim();
+            } else {
+                text = entry.trim();
+            }
+            if (text.isEmpty()) {
+                continue;
+            }
+            if ("LOGIN_NOTICE".equalsIgnoreCase(name)) {
+                loginNotice = text;
+                break;
+            }
+            if (firstValid == null) {
+                firstValid = text;
+            }
+        }
+        String noticeToSend = loginNotice != null ? loginNotice : firstValid;
+        if (noticeToSend != null && !noticeToSend.isBlank()) {
+            Service.gI().sendThongBaoFromAdmin(player, noticeToSend);
+        }
     }
 
     public void createChar(MySession session, Message msg) {

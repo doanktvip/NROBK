@@ -189,6 +189,45 @@ public final class JsonCodec {
         }
     }
 
+    public static double getDouble(JsonElement el, double fallback) {
+        if (el == null || el.isJsonNull()) {
+            return fallback;
+        }
+        try {
+            return el.getAsDouble();
+        } catch (Exception e) {
+            try {
+                return Double.parseDouble(el.getAsString());
+            } catch (Exception ignored) {
+                return fallback;
+            }
+        }
+    }
+
+    public static boolean getBoolean(JsonElement el, boolean fallback) {
+        if (el == null || el.isJsonNull()) {
+            return fallback;
+        }
+        try {
+            if (el.isJsonPrimitive() && el.getAsJsonPrimitive().isBoolean()) {
+                return el.getAsBoolean();
+            }
+            if (el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+                return el.getAsInt() != 0;
+            }
+            String s = el.getAsString().trim();
+            if ("true".equalsIgnoreCase(s) || "1".equals(s)) {
+                return true;
+            }
+            if ("false".equalsIgnoreCase(s) || "0".equals(s)) {
+                return false;
+            }
+            return fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
     public static String getString(JsonElement el, String fallback) {
         if (el == null || el.isJsonNull()) {
             return fallback;
