@@ -26,6 +26,7 @@ import java.util.concurrent.Executors;
 import nro.models.server.Manager;
 import nro.models.network.MySession;
 import nro.models.utils.Logger;
+import nro.models.utils.Util;
 
 import nro.models.player_system.Template.BgItem;
 
@@ -119,7 +120,7 @@ public class DataGame {
             for (MobTemplate temp : Manager.MOB_TEMPLATES) {
                 msg.writer().writeByte(temp.type);
                 msg.writer().writeUTF(temp.name);
-                msg.writer().writeInt(temp.hp);
+                msg.writer().writeInt(Util.maxIntValue(temp.hp));
                 msg.writer().writeByte(temp.rangeMove);
                 msg.writer().writeByte(temp.speed);
                 msg.writer().writeByte(temp.dartType);

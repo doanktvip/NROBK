@@ -592,9 +592,9 @@ public class Service {
         try {
             msg = Service.gI().messageSubCommand((byte) 14);//Cập nhật máu
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hp));
             msg.writer().writeByte(0);//Hiệu ứng Ăn Đậu
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hpMax));
             sendMessAnotherNotMeInMap(pl, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -608,9 +608,9 @@ public class Service {
         try {
             msg = Service.gI().messageSubCommand((byte) 14);//Cập nhật máu
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hp));
             msg.writer().writeByte(2);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hpMax));
             sendMessAnotherNotMeInMap(pl, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -624,9 +624,9 @@ public class Service {
         try {
             msg = Service.gI().messageSubCommand((byte) 14);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hp));
             msg.writer().writeByte(1);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hpMax));
             sendMessAnotherNotMeInMap(pl, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -640,8 +640,8 @@ public class Service {
         try {
             msg = messageSubCommand((byte) 9);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hp));
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hpMax));
             sendMessAnotherNotMeInMap(pl, msg);
         } catch (Exception e) {
             e.printStackTrace();
@@ -773,18 +773,18 @@ public class Service {
             Message msg;
             try {
                 msg = new Message(-42);
-                msg.writer().writeInt(player.nPoint.hpg);
-                msg.writer().writeInt(player.nPoint.mpg);
-                msg.writer().writeInt(player.nPoint.dameg);
-                msg.writer().writeInt(player.nPoint.hpMax);
-                msg.writer().writeInt(player.nPoint.mpMax);
-                msg.writer().writeInt(player.nPoint.hp);
-                msg.writer().writeInt(player.nPoint.mp);
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.hpg));
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.mpg));
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.dameg));
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.hpMax));
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.mpMax));
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.hp));
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.mp));
                 msg.writer().writeByte(player.nPoint.speed);
                 msg.writer().writeByte(20);
                 msg.writer().writeByte(20);
                 msg.writer().writeByte(1);
-                msg.writer().writeInt(player.nPoint.dame);
+                msg.writer().writeInt(Util.maxIntValue(player.nPoint.dame));
                 msg.writer().writeInt(player.nPoint.def);
                 msg.writer().writeByte(player.nPoint.crit);
                 msg.writer().writeLong(player.nPoint.tiemNang);
@@ -1099,7 +1099,7 @@ public class Service {
         return 19;
     }
 
-    public void hsChar(Player pl, int hp, int mp) {
+    public void hsChar(Player pl, long hp, long mp) {
         Message msg;
         try {
             if (pl.isPl() && pl.effectSkill != null && pl.effectSkill.isBodyChangeTechnique) {
@@ -1117,8 +1117,8 @@ public class Service {
 
             msg = messageSubCommand((byte) 15);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(hp);
-            msg.writer().writeInt(mp);
+            msg.writer().writeInt(Util.maxIntValue(hp));
+            msg.writer().writeInt(Util.maxIntValue(mp));
             msg.writer().writeShort(pl.location.x);
             msg.writer().writeShort(pl.location.y);
             sendMessAllPlayerInMap(pl, msg);
@@ -1595,11 +1595,11 @@ public class Service {
                     }
                 }
 
-                msg.writer().writeInt(pl.pet.nPoint.hp); //hp
-                msg.writer().writeInt(pl.pet.nPoint.hpMax); //hpfull
-                msg.writer().writeInt(pl.pet.nPoint.mp); //mp
-                msg.writer().writeInt(pl.pet.nPoint.mpMax); //mpfull
-                msg.writer().writeInt(pl.pet.nPoint.dame); //damefull
+                msg.writer().writeInt(Util.maxIntValue(pl.pet.nPoint.hp)); //hp
+                msg.writer().writeInt(Util.maxIntValue(pl.pet.nPoint.hpMax)); //hpfull
+                msg.writer().writeInt(Util.maxIntValue(pl.pet.nPoint.mp)); //mp
+                msg.writer().writeInt(Util.maxIntValue(pl.pet.nPoint.mpMax)); //mpfull
+                msg.writer().writeInt(Util.maxIntValue(pl.pet.nPoint.dame)); //damefull
                 msg.writer().writeUTF(pl.pet.name); //name
                 msg.writer().writeUTF(getCurrStrLevel(pl.pet)); //curr level
                 msg.writer().writeLong(pl.pet.nPoint.power); //power
@@ -2277,7 +2277,7 @@ public class Service {
         }
     }
 
-    public void sendBigBoss(Zone zone, int action, int size, int id, int dame) {
+    public void sendBigBoss(Zone zone, int action, int size, int id, long dame) {
         Message msg = null;
         try {
             msg = new Message(102);
@@ -2285,7 +2285,7 @@ public class Service {
             if (action != 6 && action != 7) {
                 msg.writer().writeByte(size); // SIZE PLAYER ATTACK
                 msg.writer().writeInt(id); // PLAYER ID
-                msg.writer().writeInt(dame); // DAME
+                msg.writer().writeInt(Util.maxIntValue(dame)); // DAME
             }
             sendMessAllPlayerInMap(zone, msg);
         } catch (Exception e) {
@@ -2437,8 +2437,8 @@ public class Service {
             msg.writer().writeByte(player.zone.getNotBosses().size()); // số player
             for (Player plM : player.zone.getNotBosses()) {
                 msg.writer().writeInt((int) plM.id);
-                int damage = plM.injured(player, player.nPoint.dame + plM.nPoint.hp / 10, true, false);
-                msg.writer().writeInt(damage);
+                long damage = plM.injured(player, player.nPoint.dame + plM.nPoint.hp / 10, true, false);
+                msg.writer().writeInt(Util.maxIntValue(damage));
             }
             sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
@@ -2558,8 +2558,8 @@ public class Service {
             msg.writer().writeByte(pl.gender);
             msg.writer().writeShort(plHead);
             msg.writer().writeUTF(plName);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hp));
+            msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hpMax));
             msg.writer().writeShort(plBody);
             msg.writer().writeShort(plLeg);
             int flagbag = pl.getFlagBag();
@@ -2759,8 +2759,8 @@ public class Service {
 
             msg.writer().writeShort(bot.head);
             msg.writer().writeUTF(bot.name);
-            msg.writer().writeInt(bot.nPoint.hp);
-            msg.writer().writeInt(bot.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(bot.nPoint.hp));
+            msg.writer().writeInt(Util.maxIntValue(bot.nPoint.hpMax));
             msg.writer().writeShort(bot.body);
             msg.writer().writeShort(bot.leg);
 
@@ -2855,8 +2855,8 @@ public class Service {
             msg.writer().writeByte(player.gender);
             msg.writer().writeShort(player.getHead());
             msg.writer().writeUTF(player.name);
-            msg.writer().writeInt(player.nPoint.hp);
-            msg.writer().writeInt(player.nPoint.hpMax);
+            msg.writer().writeInt(Util.maxIntValue(player.nPoint.hp));
+            msg.writer().writeInt(Util.maxIntValue(player.nPoint.hpMax));
             msg.writer().writeShort(player.getBody());
             msg.writer().writeShort(player.getLeg());
             msg.writer().writeByte(player.getFlagBag());
@@ -2886,8 +2886,8 @@ public class Service {
             msg.writer().writeByte(gauTuong.status);
             msg.writer().writeShort(gauTuong.location.x);
             msg.writer().writeShort(gauTuong.location.y);
-            msg.writer().writeInt(gauTuong.point.gethp());
-            msg.writer().writeInt(gauTuong.point.getHpFull());
+            msg.writer().writeInt(Util.maxIntValue(gauTuong.point.gethp()));
+            msg.writer().writeInt(Util.maxIntValue(gauTuong.point.getHpFull()));
             msg.writer().writeByte(0);
             msg.writer().writeInt(gauTuong.level);
             msg.writer().writeBoolean(true);

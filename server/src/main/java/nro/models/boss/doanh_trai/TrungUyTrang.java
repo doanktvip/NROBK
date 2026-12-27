@@ -132,7 +132,7 @@ public class TrungUyTrang extends Boss {
     }
 
     @Override
-    public synchronized int injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
+    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
         if (!this.isDie() && !this.zone.isbulon1Alive && !this.zone.isbulon2Alive) {
             if (!piercing && Util.isTrue(20, 100)) {
                 this.chat("Xí hụt");

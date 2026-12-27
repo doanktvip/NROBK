@@ -16,6 +16,7 @@ import nro.models.skill.PlayerSkill;
 import nro.models.skill.Skill;
 import nro.models.utils.Logger;
 import nro.models.utils.SkillUtil;
+import nro.models.utils.Util;
 
 import java.util.List;
 import java.util.Random;
@@ -152,7 +153,7 @@ public class BotAttackplayer extends Bot {
         }
 
         boolean isMiss = false;
-        int realDame = targetPlayer.injured(this, isMiss ? 0 : damage, false, false);
+        long realDame = targetPlayer.injured(this, isMiss ? 0 : damage, false, false);
 
         Skill skill = playerSkill.skillSelect;
 
@@ -164,7 +165,7 @@ public class BotAttackplayer extends Bot {
             msg.writer().writeInt((int) targetPlayer.id);
             msg.writer().writeByte(1);
             msg.writer().writeByte(0);
-            msg.writer().writeInt(realDame);
+            msg.writer().writeInt(Util.maxIntValue(realDame));
             msg.writer().writeBoolean(targetPlayer.isDie());
             msg.writer().writeBoolean(nPoint.isCrit);
             Service.gI().sendMessAllPlayerInMap(this, msg);
@@ -222,7 +223,7 @@ public class BotAttackplayer extends Bot {
             return;
         }
 
-        int damePST = (int) (dame * percentPST / 100L);
+        long damePST = dame * percentPST / 100L;
         if (damePST >= attacker.nPoint.hp) {
             damePST = attacker.nPoint.hp - 1;
         }
@@ -232,8 +233,8 @@ public class BotAttackplayer extends Bot {
             msg = new Message(56);
             msg.writer().writeInt((int) attacker.id);
             damePST = attacker.injured(attacker, damePST, true, false);
-            msg.writer().writeInt(attacker.nPoint.hp);
-            msg.writer().writeInt(damePST);
+            msg.writer().writeInt(Util.maxIntValue(attacker.nPoint.hp));
+            msg.writer().writeInt(Util.maxIntValue(damePST));
             msg.writer().writeBoolean(false);
             msg.writer().writeByte(36);
             Service.gI().sendMessAllPlayerInMap(attacker, msg);

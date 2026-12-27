@@ -297,7 +297,7 @@ public class Mob {
                     }
                     if (Util.canDoWithTime(lastTimePhucHoi, 30000) && !isDie()) {
                         lastTimePhucHoi = System.currentTimeMillis();
-                        int hpMax = this.point.maxHp;
+                        long hpMax = this.point.maxHp;
                         if (this.point.hp < hpMax) {
                             hoi_hp(hpMax / 10);
                         } else {
@@ -396,7 +396,7 @@ public class Mob {
             return;
         }
 
-        int dameMob = this.point.getDameAttack();
+        long dameMob = this.point.getDameAttack();
 
         if (player.charms != null && player.charms.tdDaTrau > System.currentTimeMillis()) {
             dameMob /= 2;
@@ -425,19 +425,19 @@ public class Mob {
             // giữ nguyên dameMob
         }
 
-        int dame = player.injured(null, dameMob, false, true);
+        long dame = player.injured(null, dameMob, false, true);
         this.sendMobAttackMe(player, dame);
         this.sendMobAttackPlayer(player);
         this.phanSatThuong(player, dame);
     }
 
-    private void sendMobAttackMe(Player player, int dame) {
+    private void sendMobAttackMe(Player player, long dame) {
         if (!player.isPet && !player.isBot && !player.isNewPet) {
             Message msg;
             try {
                 msg = new Message(-11);
                 msg.writer().writeByte(this.id);
-                msg.writer().writeInt(dame); //dame
+                msg.writer().writeInt(Util.maxIntValue(dame)); //dame
                 player.sendMessage(msg);
                 msg.cleanup();
             } catch (Exception e) {
@@ -452,7 +452,7 @@ public class Mob {
             msg = new Message(-10);
             msg.writer().writeByte(this.id);
             msg.writer().writeInt((int) player.id);
-            msg.writer().writeInt(player.nPoint.hp);
+            msg.writer().writeInt(Util.maxIntValue(player.nPoint.hp));
             Service.gI().sendMessAnotherNotMeInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -484,7 +484,7 @@ public class Mob {
             msg.writer().writeByte(this.id);
             msg.writer().writeByte(this.tempId);
             msg.writer().writeByte(lvMob());
-            msg.writer().writeInt(this.point.hp);
+            msg.writer().writeInt(Util.maxIntValue(this.point.hp));
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             this.sendMobMaxHp(this.point.hp);
         } catch (Exception e) {
@@ -496,15 +496,15 @@ public class Mob {
         }
     }
 
-    public void hoi_hp(int hp) {
+    public void hoi_hp(long hp) {
         Message msg = null;
         try {
             this.point.sethp(this.point.gethp() + hp);
-            int HP = hp > 0 ? 1 : Math.abs(hp);
+            long HP = hp > 0 ? 1 : Math.abs(hp);
             msg = new Message(-9);
             msg.writer().writeByte(this.id);
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeInt(HP);
+            msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
+            msg.writer().writeInt(Util.maxIntValue(HP));
             msg.writer().writeBoolean(false);
             msg.writer().writeByte(-1);
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
@@ -523,8 +523,8 @@ public class Mob {
         try {
             msg = new Message(-9);
             msg.writer().writeByte(this.id);
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeInt(this.point.gethp());
+            msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
+            msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
             msg.writer().writeBoolean(false);
             msg.writer().writeByte(Effect);
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
@@ -1097,13 +1097,13 @@ public class Mob {
         return null;
     }
 
-    private void sendMobStillAliveAffterAttacked(int dameHit, boolean crit) {
+    private void sendMobStillAliveAffterAttacked(long dameHit, boolean crit) {
         Message msg;
         try {
             msg = new Message(-9);
             msg.writer().writeByte(this.id);
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeInt(dameHit);
+            msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
+            msg.writer().writeInt(Util.maxIntValue(dameHit));
             msg.writer().writeBoolean(crit); // chí mạng
             msg.writer().writeInt(-1);
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
@@ -1122,7 +1122,7 @@ public class Mob {
             msg.writer().writeByte(this.id);
             msg.writer().writeByte(this.tempId);
             msg.writer().writeByte(this.lvMob); //level mob
-            msg.writer().writeInt(this.point.hp);
+            msg.writer().writeInt(Util.maxIntValue(this.point.hp));
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -1139,7 +1139,7 @@ public class Mob {
             msg.writer().writeByte(this.id);
             msg.writer().writeByte(this.tempId);
             msg.writer().writeByte(this.lvMob); //level mob
-            msg.writer().writeInt(this.point.hp);
+            msg.writer().writeInt(Util.maxIntValue(this.point.hp));
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
@@ -1218,12 +1218,12 @@ public class Mob {
         }
     }
 
-    public void sendMobMaxHp(int maxHp) {
+    public void sendMobMaxHp(long maxHp) {
         Message msg;
         try {
             msg = new Message(87);
             msg.writer().writeByte(this.id);
-            msg.writer().writeInt(maxHp);
+            msg.writer().writeInt(Util.maxIntValue(maxHp));
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
@@ -1239,7 +1239,7 @@ public class Mob {
         }
         int percentPST = plTarget.nPoint.tlPST;
         if (percentPST != 0) {
-            int damePST = (int) (long) (dame * percentPST / 100L);
+            long damePST = dame * percentPST / 100L;
             Message msg;
             try {
                 msg = new Message(-9);
@@ -1247,11 +1247,11 @@ public class Mob {
                 if (damePST >= this.point.hp) {
                     damePST = this.point.hp - 1;
                 }
-                int hpMob = this.point.hp;
+                long hpMob = this.point.hp;
                 injured(null, damePST, true);
                 damePST = hpMob - this.point.hp;
-                msg.writer().writeInt(this.point.hp);
-                msg.writer().writeInt(damePST);
+                msg.writer().writeInt(Util.maxIntValue(this.point.hp));
+                msg.writer().writeInt(Util.maxIntValue(damePST));
                 msg.writer().writeBoolean(false);
                 msg.writer().writeByte(36);
                 Service.gI().sendMessAllPlayerInMap(this.zone, msg);

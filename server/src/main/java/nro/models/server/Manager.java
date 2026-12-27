@@ -1011,7 +1011,7 @@ public final class Manager {
             }
         }
 
-        Map<Integer, List<int[]>> mobsByMap = new HashMap<>();
+        Map<Integer, List<long[]>> mobsByMap = new HashMap<>();
         String mobSql = "SELECT map_id, mob_id, level, hp, x, y FROM map_mobs WHERE is_active = 1 ORDER BY map_id, sort_order, id";
         try (PreparedStatement ps = commonCon.prepareStatement(mobSql);
              ResultSet rs = ps.executeQuery()) {
@@ -1020,12 +1020,10 @@ public final class Manager {
                 if (!mapById.containsKey(mapId)) {
                     continue;
                 }
-                long rawHp = rs.getLong("hp");
-                int clampedHp = (int) Math.min(rawHp, Integer.MAX_VALUE);
-                mobsByMap.computeIfAbsent(mapId, k -> new ArrayList<>()).add(new int[]{
+                mobsByMap.computeIfAbsent(mapId, k -> new ArrayList<>()).add(new long[]{
                         rs.getInt("mob_id"),
                         rs.getInt("level"),
-                        clampedHp,
+                        rs.getLong("hp"),
                         rs.getInt("x"),
                         rs.getInt("y")
                 });
@@ -1050,14 +1048,14 @@ public final class Manager {
         }
 
         for (MapTemplate mapTemplate : mapList) {
-            List<int[]> mobRows = mobsByMap.getOrDefault(mapTemplate.id, Collections.emptyList());
+            List<long[]> mobRows = mobsByMap.getOrDefault(mapTemplate.id, Collections.emptyList());
             mapTemplate.mobTemp = new byte[mobRows.size()];
             mapTemplate.mobLevel = new byte[mobRows.size()];
-            mapTemplate.mobHp = new int[mobRows.size()];
+            mapTemplate.mobHp = new long[mobRows.size()];
             mapTemplate.mobX = new short[mobRows.size()];
             mapTemplate.mobY = new short[mobRows.size()];
             for (int j = 0; j < mobRows.size(); j++) {
-                int[] m = mobRows.get(j);
+                long[] m = mobRows.get(j);
                 mapTemplate.mobTemp[j] = (byte) m[0];
                 mapTemplate.mobLevel[j] = (byte) m[1];
                 mapTemplate.mobHp[j] = m[2];

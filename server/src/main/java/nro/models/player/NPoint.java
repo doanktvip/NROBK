@@ -67,9 +67,9 @@ public class NPoint {
     public long power;
     public long tiemNang;
 
-    public int hp, hpMax, hpg;
-    public int mp, mpMax, mpg;
-    public int dame, dameg;
+    public long hp, hpMax, hpg;
+    public long mp, mpMax, mpg;
+    public long dame, dameg;
     public int def, defg;
     public int crit, critg, critdragon;
     public byte speed = 8;
@@ -81,7 +81,8 @@ public class NPoint {
     /**
      * Chỉ số cộng thêm
      */
-    public int hpAdd, mpAdd, dameAdd, defAdd, critAdd, hpHoiAdd, mpHoiAdd;
+    public long hpAdd, mpAdd, dameAdd, defAdd;
+    public int critAdd, hpHoiAdd, mpHoiAdd;
 
     /**
      * //+#% sức đánh chí mạng
@@ -734,7 +735,7 @@ public class NPoint {
     }
 
     private void setHpHoi() {
-        this.hpHoi = this.hpMax / 100;
+        this.hpHoi = Util.maxIntValue(this.hpMax / 100);
         this.hpHoi += this.hpHoiAdd;
 
         if (this.tlHpHoi > 100) {
@@ -755,7 +756,7 @@ public class NPoint {
     }
 
     private void setMpHoi() {
-        this.mpHoi = this.mpMax / 100;
+        this.mpHoi = Util.maxIntValue(this.mpMax / 100);
         this.mpHoi += this.mpHoiAdd;
 
         if (this.tlMpHoi > 100) {
@@ -913,11 +914,7 @@ public class NPoint {
             }
         }
 
-        if (hpMax > 2_147_483_647) {
-            hpMax = 2_147_483_647;
-        }
-
-        this.hpMax = (int) hpMax;
+        this.hpMax = hpMax;
     }
 
     private void setHp() {
@@ -1018,37 +1015,32 @@ public class NPoint {
             }
         }
 
-        if (mpMax
-                > 2_147_483_647) {
-            mpMax = 2_147_483_647;
-        }
-
-        this.mpMax = (int) mpMax;
+        this.mpMax = mpMax;
     }
 
     private void setMp() {
         this.mp = Math.min(this.mp, this.mpMax);
     }
 
-    public int getHP() {
+    public long getHP() {
         return Math.min(this.hp, this.hpMax);
     }
 
     public void setHP(long hp) {
         if (hp > 0) {
-            this.hp = (int) (hp <= this.hpMax ? hp : this.hpMax);
+            this.hp = Math.min(hp, this.hpMax);
         } else {
             player.setDie();
         }
     }
 
-    public int getMP() {
+    public long getMP() {
         return Math.min(this.mp, this.mpMax);
     }
 
     public void setMP(long mp) {
         if (mp > 0) {
-            this.mp = (int) (mp <= this.mpMax ? mp : this.mpMax);
+            this.mp = Math.min(mp, this.mpMax);
         } else {
             this.mp = 0;
         }
@@ -1198,24 +1190,19 @@ public class NPoint {
             dame /= 2;
         }
 
-        if (dame > 2_147_483_647) {
-            dame = 2_147_483_647;
-        }
-
-        this.dame = (int) dame;
+        this.dame = dame;
     }
 
     public void setDame(long dame) {
         if (dame > 0) {
-            this.dame = (int) (dame <= this.dame ? dame : this.dame);
+            this.dame = Math.min(dame, this.dame);
         } else {
             this.dame = 0;
         }
     }
 
     private void setDef() {
-        this.def = this.defg * 4;
-        this.def += this.defAdd;
+        this.def = (int) Math.min(Integer.MAX_VALUE, (long) this.defg * 4 + this.defAdd);
 
         if (this.player.itemTime != null && this.player.itemTime.isUseNuocMia3) {
             this.def += this.def * 10 / 100;
@@ -1298,12 +1285,8 @@ public class NPoint {
 
     public void addHp(long hp) {
         if (hp > 0) {
-            long potentialHp = (long) this.hp + hp;
-            if (potentialHp > this.hpMax) {
-                this.hp = this.hpMax;
-            } else {
-                this.hp = (int) Math.min(potentialHp, 2_147_483_647);
-            }
+            long potentialHp = this.hp + hp;
+            this.hp = Math.min(potentialHp, this.hpMax);
         }
     }
 
@@ -1315,24 +1298,16 @@ public class NPoint {
         } else if (potentialMp < 0) {
             this.mp = 0;
         } else {
-            this.mp = (int) potentialMp;
+            this.mp = potentialMp;
         }
     }
 
     public void setHp(long hp) {
-        if (hp < 0) {
-            this.hp = 0;
-        } else {
-            this.hp = (int) Math.min(hp, 2_147_483_647);
-        }
+        this.hp = Math.max(0L, hp);
     }
 
     public void setMp(long mp) {
-        if (mp < 0) {
-            this.mp = 0;
-        } else {
-            this.mp = (int) Math.min(mp, 2_147_483_647);
-        }
+        this.mp = Math.max(0L, mp);
     }
 
     private void setIsCrit() {
@@ -1347,7 +1322,7 @@ public class NPoint {
         }
     }
 
-    public int getDameAttack(boolean isAttackMob) {
+    public long getDameAttack(boolean isAttackMob) {
         setIsCrit();
         long dameAttack = this.dame;
         intrinsic = this.player.playerIntrinsic.intrinsic;
@@ -1433,14 +1408,15 @@ public class NPoint {
             case Skill.DICH_CHUYEN_TUC_THOI:
                 isCrit = true;
                 isCritTele = true;
-                dameAttack = Util.nextInt((int) (int) Math.min(2_147_483_647L, (dameAttack - (dameAttack / 100 * 5))),
-                        (int) (int) Math.min(2_147_483_647L, (dameAttack + (dameAttack / 100 * 5))));
+                long minTele = Math.max(1L, dameAttack - (dameAttack / 100 * 5));
+                long maxTele = Math.max(minTele, dameAttack + (dameAttack / 100 * 5));
+                dameAttack = Util.nextLong(minTele, maxTele);
                 break;
             case Skill.MAKANKOSAPPO:
                 percentDameSkill = skillSelect.damage;
-                int dameSkill = (int) Math.min(2_147_483_647L, (long) this.mpMax * percentDameSkill / 100);
+                long dameSkill = this.mpMax * percentDameSkill / 100;
                 if (this.player.setClothes.picolo == 5) {
-                    dameSkill *= 3 / 2;
+                    dameSkill = dameSkill * 3 / 2;
                 }
                 return dameSkill;
             case Skill.QUA_CAU_KENH_KHI:
@@ -1467,18 +1443,12 @@ public class NPoint {
                 }
 
                 dameqckk = dameqckk + (Util.nextInt(-5, 5) * dameqckk / 100);
-                if (dameqckk > 2_147_483_647) {
-                    dameqckk = 2_147_483_647;
-                }
-                return (int) dameqckk;
+                return dameqckk;
             case Skill.DE_TRUNG:
                 if (player.setClothes.pikkoroDaimao == 5) {
                     dameAttack *= 4;
                 }
-                if (dameAttack > 2_147_483_647) {
-                    dameAttack = 2_147_483_647;
-                }
-                return (int) dameAttack;
+                return dameAttack;
         }
 
         if (intrinsic.id == 18 && this.player.effectSkill.isMonkey) {
@@ -1515,14 +1485,11 @@ public class NPoint {
 
         dameAttack += ((long) dameAttack * percentXDame / 100);
 
-        long tempDameAttack = (long) (dameAttack / 100L * 5L);
-        if (tempDameAttack
-                <= 0) {
+        long tempDameAttack = dameAttack / 100L * 5L;
+        if (tempDameAttack <= 0) {
             tempDameAttack = 1;
         }
-        dameAttack += (long) (Util.getOne(
-                -1, 1) * Util.nextInt((int) tempDameAttack
-                ) + 1);
+        dameAttack += (Util.getOne(-1, 1) * Util.nextLong(tempDameAttack) + 1);
 
         if (player.effectSkin != null && player.effectSkin.isXChuong && (player.playerSkill.skillSelect.template.id == Skill.KAMEJOKO || player.playerSkill.skillSelect.template.id == Skill.ANTOMIC || player.playerSkill.skillSelect.template.id == Skill.MASENKO)) {
             dameAttack *= xChuong;
@@ -1531,11 +1498,7 @@ public class NPoint {
             player.effectSkin.lastTimeXChuong = System.currentTimeMillis();
         }
 
-        if (dameAttack
-                > 2_147_483_647) {
-            dameAttack = 2_147_483_647;
-        }
-        return (int) dameAttack;
+        return dameAttack;
     }
 
     public int getCurrPercentHP() {
@@ -1566,10 +1529,6 @@ public class NPoint {
         this.mp -= sub;
         if (this.mp <= 0) {
             this.mp = 0;
-        }
-
-        if (this.mp > 2_147_483_647) {
-            this.mp = 2_147_483_647;
         }
     }
 

@@ -182,6 +182,16 @@ public class Util {
         return rand.nextLong(max);
     }
 
+    public static int maxIntValue(long value) {
+        if (value > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        if (value < 0) {
+            return 0;
+        }
+        return (int) value;
+    }
+
     public static int nextInt(int[] percen) {
         int next = nextInt(1000), i;
         for (i = 0; i < percen.length; i++) {
