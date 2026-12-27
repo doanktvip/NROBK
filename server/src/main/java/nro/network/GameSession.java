@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  */
 public final class GameSession implements AutoCloseable {
 
-    public static final int DEFAULT_SEND_QUEUE_CAPACITY = 512;
+    public static final int DEFAULT_SEND_QUEUE_CAPACITY = 4096;
     public static final int SOCKET_READ_TIMEOUT_MS = 120_000;
 
     private static final Logger LOG = LoggerFactory.getLogger(GameSession.class);

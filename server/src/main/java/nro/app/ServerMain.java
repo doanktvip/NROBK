@@ -38,6 +38,7 @@ public final class ServerMain {
     }
 
     public static void main(String[] args) {
+        long startMs = System.currentTimeMillis();
         Path configPath = Path.of("Config.properties");
         boolean dryRun = false;
 
@@ -51,17 +52,15 @@ public final class ServerMain {
 
         try {
             ServerConfig config = ServerConfig.load(configPath);
-            LOG.info("Starting {} (sv={}, bind={}:{}, publicIp={}, maxPerIp={}, maxPlayer={})",
-                    config.serverName(), config.serverId(), config.bindHost(), config.serverPort(),
-                    config.serverIp(), config.maxPerIp(), config.maxPlayer());
+            LOG.info("=== {} (SV {}) | public={}:{} | maxPlayer={} ===",
+                    config.serverName(), config.serverId(), config.serverIp(), config.serverPort(), config.maxPlayer());
 
             DatabaseManager db = new DatabaseManager(config);
             DataRegistry registry = new DataRegistry(db);
             DataSnapshot snapshot = registry.loadAll();
-            LOG.info("Initial data snapshot ready: {}", snapshot.summary());
 
             if (dryRun) {
-                LOG.info("Dry-run completed successfully, shutting down.");
+                LOG.info("Dry-run READY in {} ms, shutting down.", System.currentTimeMillis() - startMs);
                 db.close();
                 return;
             }
@@ -83,8 +82,7 @@ public final class ServerMain {
             ).registerAll(dispatcher);
             new MovementPacketHandler(worldManager, mapPresenter).registerAll(dispatcher);
 
-            LOG.info("Registered {} packet handlers (appearance={}, effects={})",
-                    dispatcher.handlerCount(),
+            LOG.debug("Presenters ready: appearance={}, effects={}",
                     appearancePresenter.getClass().getSimpleName(),
                     effectPresenter.getClass().getSimpleName());
 
@@ -108,6 +106,8 @@ public final class ServerMain {
             }));
 
             networkServer.start();
+            LOG.info("Server READY in {} ms (bind={}:{}, handlers={})",
+                    System.currentTimeMillis() - startMs, config.bindHost(), networkServer.boundPort(), dispatcher.handlerCount());
             shutdownLatch.await();
         } catch (Exception e) {
             LOG.error("Fatal error during server startup", e);

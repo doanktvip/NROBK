@@ -98,7 +98,11 @@ public final class DataRegistry {
             );
             snapshotRef.set(loaded);
             long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
-            LOG.info("DataRegistry loaded in {} ms: {}", elapsedMs, loaded.summary());
+            int totalSkills = loaded.skillsByClass().values().stream().mapToInt(List::size).sum();
+            LOG.info("Loaded core data in {} ms (maps={}, items={}, mobs={}, npcs={}, skills={})",
+                    elapsedMs, loaded.maps().size(), loaded.items().size(),
+                    loaded.mobs().size(), loaded.npcs().size(), totalSkills);
+            LOG.debug("DataRegistry detail: {}", loaded.summary());
             return loaded;
         }
     }

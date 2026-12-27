@@ -60,9 +60,12 @@ public final class AuthPacketHandler {
     public void registerAll(PacketDispatcher dispatcher) {
         dispatcher.register(-29, this::handleNotLogin);
         dispatcher.register(-28, this::handleNotMap);
+        dispatcher.register(-87, (session, msg) -> dataPresenter.sendUpdateData(session));
+        dispatcher.register(-41, this::handleUpdateCaption);
+        dispatcher.register(-38, this::handleFinishUpdate);
         dispatcher.register(-67, this::handleRequestIcon);
         dispatcher.register(-66, this::handleRequestEffect);
-        dispatcher.register(-74, (session, msg) -> dataPresenter.sendImageSourceVersion(session));
+        dispatcher.register(-74, this::handleResource);
         dispatcher.register(-63, this::handleRequestFlagBagImage);
         dispatcher.register(-32, this::handleRequestBgItem);
         dispatcher.register(11, this::handleRequestMobTemplate);
@@ -130,6 +133,7 @@ public final class AuthPacketHandler {
 
             session.setAccount(account.id(), account.username());
             accountRepo.markLoggedIn(account.id(), config.serverId(), session.remoteIp());
+            LOG.info("Login OK: user={} (accountId={}, session={})", account.username(), account.id(), session.id());
 
             dataPresenter.sendDataVersion(session);
         } catch (SQLException e) {
@@ -148,6 +152,7 @@ public final class AuthPacketHandler {
             case 8 -> dataPresenter.sendUpdateItem(session);
             case 10 -> dataPresenter.sendMapTileTemplate(session, msg.reader().readByte() & 0xFF);
             case 13 -> {
+                LOG.info("Client ready (clientOk -28/13): session={}, accountId={}", session.id(), session.accountId());
                 if (session.accountId() > 0 && session.player() == null) {
                     enterGameOrCreateChar(session, session.accountId());
                 }
@@ -224,7 +229,31 @@ public final class AuthPacketHandler {
             mapPresenter.sendServerDialog(session, "Bản đồ hiện không khả dụng.");
             return;
         }
+        LOG.info("EnterWorld: player={} (id={}) -> map={} zone={}",
+                player.name(), player.id(), entered.get().mapId(), entered.get().zoneId());
         mapPresenter.sendMapInfo(session, player, entered.get());
+    }
+
+    private void handleUpdateCaption(GameSession session, Message msg) throws IOException {
+        byte gender = msg.reader().available() >= 1 ? msg.reader().readByte() : (byte) 0;
+        dataPresenter.sendUpdateCaption(session, gender);
+    }
+
+    private void handleFinishUpdate(GameSession session, Message msg) throws IOException {
+        if (msg.reader().available() >= 4) {
+            int targetId = msg.reader().readInt();
+            Player self = session.player();
+            if (self != null && self.zone() != null) {
+                for (Player p : self.zone().playersSnapshot()) {
+                    if (p != null && p.id() == targetId) {
+                        session.sendMessage(mapPresenter.buildPlayerAddMessage(p));
+                        break;
+                    }
+                }
+            }
+            return;
+        }
+        LOG.debug("Client finishUpdate (-38) from session={}", session.id());
     }
 
     private void handleRequestIcon(GameSession session, Message msg) throws IOException {
@@ -235,6 +264,17 @@ public final class AuthPacketHandler {
     private void handleRequestEffect(GameSession session, Message msg) throws IOException {
         int effId = msg.reader().readShort();
         dataPresenter.sendEffectData(session, effId);
+    }
+
+    private void handleResource(GameSession session, Message msg) throws IOException {
+        byte action = msg.reader().readByte();
+        switch (action) {
+            case 0 -> dataPresenter.sendImageSourceVersion(session);
+            case 1 -> dataPresenter.sendResourceSize(session);
+            case 2 -> dataPresenter.sendAllResources(session);
+            case 3 -> LOG.debug("Client session={} finished resource sync (-74 action=3)", session.id());
+            default -> LOG.debug("Unhandled -74 action={} from session={}", action, session.id());
+        }
     }
 
     private void handleRequestFlagBagImage(GameSession session, Message msg) throws IOException {

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import nro.data.DataRegistry;
 import nro.data.DataSnapshot;
+import nro.data.model.Caption;
 import nro.data.model.ImgByName;
 import nro.data.model.MapTemplate;
 import nro.data.model.MobTemplate;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Xử lý chuỗi khởi tạo dữ liệu Client (`-28`) và trả tài nguyên tĩnh (`-67`, `-66`, `-74`, `-32`, `11`, `12`)
@@ -178,8 +180,33 @@ public final class GameDataPresenter {
         itemDataPresenter.sendUpdateItem(session);
     }
 
+    /**
+     * Trả bảng danh hiệu sức mạnh (`cmd = -41`) khớp `Controller.cs:2303`.
+     */
+    public void sendUpdateCaption(GameSession session, byte gender) {
+        List<Caption> captions = new ArrayList<>(registry.snapshot().captions());
+        captions.sort(Comparator.comparingInt(Caption::id));
+        Message msg = new Message(-41);
+        try {
+            msg.writer().writeByte(captions.size());
+            for (Caption c : captions) {
+                String label = switch (gender) {
+                    case 1 -> c.namek();
+                    case 2 -> c.saiya();
+                    default -> c.earth();
+                };
+                msg.writer().writeUTF(label != null ? label : "");
+            }
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send updateCaption (-41) to session={}", session.id(), e);
+        }
+    }
+
     public void sendIcon(GameSession session, int iconId) {
-        byte[] bytes = readFileSafe(dataDir.resolve("icon/x" + session.zoomLevel() + "/" + iconId + ".png"));
+        Path path = dataDir.resolve("icon/x" + session.zoomLevel() + "/" + iconId + ".png");
+        byte[] bytes = readFileOrWarn(path);
         Message msg = new Message(-67);
         try {
             msg.writer().writeInt(iconId);
@@ -193,8 +220,10 @@ public final class GameDataPresenter {
     }
 
     public void sendEffectData(GameSession session, int effectId) {
-        byte[] effData = readFileSafe(dataDir.resolve("effdata/DataEffect_" + effectId));
-        byte[] effImg = readFileSafe(dataDir.resolve("effect/x" + session.zoomLevel() + "/ImgEffect_" + effectId + ".png"));
+        Path effDataPath = dataDir.resolve("effdata/DataEffect_" + effectId);
+        Path effImgPath = dataDir.resolve("effect/x" + session.zoomLevel() + "/ImgEffect_" + effectId + ".png");
+        byte[] effData = readFileOrWarn(effDataPath);
+        byte[] effImg = readFileOrWarn(effImgPath);
         if (effData.length == 0 || effImg.length == 0) {
             return;
         }
@@ -214,7 +243,8 @@ public final class GameDataPresenter {
     }
 
     public void sendBgItem(GameSession session, int bgId) {
-        byte[] bytes = readFileSafe(dataDir.resolve("item_bg_temp/x" + session.zoomLevel() + "/" + bgId + ".png"));
+        Path path = dataDir.resolve("item_bg_temp/x" + session.zoomLevel() + "/" + bgId + ".png");
+        byte[] bytes = readFileOrWarn(path);
         Message msg = new Message(-32);
         try {
             msg.writer().writeShort(bgId);
@@ -273,7 +303,8 @@ public final class GameDataPresenter {
     }
 
     public void sendMapTileTemplate(GameSession session, int mapId) {
-        byte[] tileBytes = readFileSafe(dataDir.resolve("map/tile_map_data/" + mapId));
+        Path path = dataDir.resolve("map/tile_map_data/" + mapId);
+        byte[] tileBytes = readFileOrWarn(path);
         if (tileBytes.length == 0) {
             return;
         }
@@ -282,6 +313,7 @@ public final class GameDataPresenter {
             msg.writer().writeByte(10);
             msg.writer().write(tileBytes);
             session.sendMessage(msg);
+            LOG.info("Sent map tile mapId={} ({} bytes) to session={}", mapId, tileBytes.length, session.id());
         } catch (IOException e) {
             msg.close();
             LOG.debug("Failed to send map tile={} to session={}", mapId, session.id(), e);
@@ -289,14 +321,94 @@ public final class GameDataPresenter {
     }
 
     public void sendImageSourceVersion(GameSession session) {
+        int resVersion = resolveResVersion(session.zoomLevel());
         Message msg = new Message(-74);
         try {
             msg.writer().writeByte(0);
-            msg.writer().writeInt(1);
+            msg.writer().writeInt(resVersion);
             session.sendMessage(msg);
         } catch (IOException e) {
             msg.close();
             LOG.debug("Failed to send image source version to session={}", session.id(), e);
+        }
+    }
+
+    public void sendResourceSize(GameSession session) {
+        List<Path> files = listResourceFiles(session.zoomLevel());
+        int count = Math.min(files.size(), Short.MAX_VALUE);
+        Message msg = new Message(-74);
+        try {
+            msg.writer().writeByte(1);
+            msg.writer().writeShort(count);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send resource size to session={}", session.id(), e);
+            return;
+        }
+        if (count == 0) {
+            sendResourceDone(session, resolveResVersion(session.zoomLevel()));
+        }
+    }
+
+    public void sendAllResources(GameSession session) {
+        List<Path> files = listResourceFiles(session.zoomLevel());
+        int resVersion = files.isEmpty() ? 1 : files.size();
+        for (Path file : files) {
+            if (!session.isConnected()) {
+                return;
+            }
+            byte[] bytes = readFileSafe(file);
+            if (bytes.length == 0) {
+                continue;
+            }
+            Message msg = new Message(-74);
+            try {
+                msg.writer().writeByte(2);
+                msg.writer().writeUTF(file.getFileName().toString());
+                msg.writer().writeInt(bytes.length);
+                msg.writer().write(bytes);
+                if (!session.sendMessage(msg)) {
+                    return;
+                }
+            } catch (IOException e) {
+                msg.close();
+                LOG.warn("Failed to send resource file {} to session={}", file.getFileName(), session.id(), e);
+            }
+        }
+        sendResourceDone(session, resVersion);
+    }
+
+    private void sendResourceDone(GameSession session, int resVersion) {
+        Message msg = new Message(-74);
+        try {
+            msg.writer().writeByte(3);
+            msg.writer().writeInt(resVersion);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send resource done (-74/3) to session={}", session.id(), e);
+        }
+    }
+
+    private int resolveResVersion(byte zoomLevel) {
+        int count = listResourceFiles(zoomLevel).size();
+        return count > 0 ? count : 1;
+    }
+
+    private List<Path> listResourceFiles(byte zoomLevel) {
+        Path resDir = dataDir.resolve("res/x" + zoomLevel);
+        if (!Files.isDirectory(resDir)) {
+            return List.of();
+        }
+        try (Stream<Path> stream = Files.list(resDir)) {
+            return stream
+                    .filter(Files::isRegularFile)
+                    .sorted(Comparator.comparing(p -> p.getFileName().toString()))
+                    .toList();
+        } catch (IOException e) {
+            LOG.warn("Failed to list resource dir {}", resDir, e);
+            return List.of();
         }
     }
 
@@ -358,11 +470,19 @@ public final class GameDataPresenter {
     }
 
     private static void writeAssetChunk(Message msg, Path path) throws IOException {
-        byte[] bytes = readFileSafe(path);
+        byte[] bytes = readFileOrWarn(path);
         msg.writer().writeInt(bytes.length);
         if (bytes.length > 0) {
             msg.writer().write(bytes);
         }
+    }
+
+    private static byte[] readFileOrWarn(Path path) {
+        if (!Files.isRegularFile(path)) {
+            LOG.warn("Missing asset file: {}", path.toAbsolutePath());
+            return new byte[0];
+        }
+        return readFileSafe(path);
     }
 
     private static byte[] readFileSafe(Path path) {
