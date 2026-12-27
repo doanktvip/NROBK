@@ -19,21 +19,14 @@ namespace Game1
 
 		public static int[][] hairID = new int[3][]
 		{
-			new int[3] { 106, 108, 127 },
-			new int[3] { 111, 112, 128 },
-			new int[3] { 105, 107, 126 }
-		};
-
-		public static int[][] hairIDOld = new int[3][]
-		{
 			new int[3] { 64, 30, 31 },
 			new int[3] { 9, 29, 32 },
 			new int[3] { 6, 27, 28 }
 		};
 
-		public static int[] defaultLeg = new int[3] { 158, 150, 152 };
+		public static int[] defaultLeg = new int[3] { 58, 60, 58 };
 
-		public static int[] defaultBody = new int[3] { 157, 149, 151 };
+		public static int[] defaultBody = new int[3] { 57, 59, 57 };
 
 		private int yButton;
 
@@ -505,7 +498,7 @@ namespace Game1
 					break;
 				}
 				InfoDlg.showWait();
-				Service.gI().createChar(tAddName.getText(), indexGender, hairIDOld[indexGender][indexHair]);
+				Service.gI().createChar(tAddName.getText(), indexGender, hairID[indexGender][indexHair]);
 				break;
 			case 10019:
 				Session_ME.gI().close();

@@ -305,15 +305,18 @@ public final class AuthPacketHandler {
         dataPresenter.sendImgByName(session, name);
     }
 
-    private static int resolveDefaultHead(int gender, int hair) {
-        if (hair >= 0 && hair < 1000) {
-            return hair;
-        }
-        return switch (gender) {
-            case 0 -> 64;
-            case 1 -> 9;
-            case 2 -> 6;
-            default -> 64;
+    static int resolveDefaultHead(int gender, int hair) {
+        int[] allowed = switch (gender) {
+            case 0 -> new int[]{64, 30, 31};
+            case 1 -> new int[]{9, 29, 32};
+            case 2 -> new int[]{6, 27, 28};
+            default -> new int[]{64, 30, 31};
         };
+        for (int candidate : allowed) {
+            if (candidate == hair) {
+                return hair;
+            }
+        }
+        return allowed[0];
     }
 }
