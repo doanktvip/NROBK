@@ -238,9 +238,6 @@ public final class AuthPacketHandler {
         LOG.info("EnterWorld: player={} (id={}) -> map={} zone={}",
                 player.name(), player.id(), entered.get().mapId(), entered.get().zoneId());
         mapPresenter.sendMapInfo(session, player, entered.get());
-        if (mapPresenter.currentSubTaskHasPopupNotify(player)) {
-            mapPresenter.sendTaskMain(session, player);
-        }
     }
 
     private void handleFinishLoadMap(GameSession session, Message msg) {
@@ -249,7 +246,7 @@ public final class AuthPacketHandler {
             return;
         }
         LOG.debug("Client finishLoadMap (-39) from player={} (session={})", player.name(), session.id());
-        if (mapPresenter.currentSubTaskHasPopupNotify(player)) {
+        if (mapPresenter.currentSubTaskHasPopupNotify(player) && session.tryMarkInitialTaskPopupSent()) {
             mapPresenter.sendTaskMain(session, player);
         }
     }

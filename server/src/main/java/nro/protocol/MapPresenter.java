@@ -293,6 +293,24 @@ public final class MapPresenter {
         session.sendMessage(new Message(-22));
     }
 
+    /**
+     * Gửi `resetPoint` (`cmd = 46`) để Client gỡ bảng "Xin chờ" và mở khóa di chuyển khi đổi map thất bại.
+     */
+    public void sendResetPoint(GameSession session, int x, int y) {
+        if (session == null || !session.isConnected()) {
+            return;
+        }
+        Message msg = new Message(46);
+        try {
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.debug("Failed to send resetPoint (46) to session={}", session.id(), e);
+        }
+    }
+
     public void sendMapInfo(GameSession session, Player player, Zone zone) {
         if (session == null || !session.isConnected() || player == null || zone == null) {
             return;

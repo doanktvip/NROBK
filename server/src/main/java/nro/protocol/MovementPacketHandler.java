@@ -29,6 +29,7 @@ public final class MovementPacketHandler {
     public void registerAll(PacketDispatcher dispatcher) {
         dispatcher.register(-7, this::handleMove);
         dispatcher.register(-23, this::handleChangeMap);
+        dispatcher.register(-33, this::handleChangeMap);
         dispatcher.register(44, this::handleZoneChat);
     }
 
@@ -65,6 +66,7 @@ public final class MovementPacketHandler {
         Zone oldZone = player.zone();
         Optional<Zone> nextZone = worldManager.changeMapByWaypoint(player);
         if (nextZone.isEmpty()) {
+            mapPresenter.sendResetPoint(session, player.location().x(), player.location().y());
             return;
         }
         oldZone.broadcast(() -> mapPresenter.buildPlayerRemoveMessage(player.id()), player.id());

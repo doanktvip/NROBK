@@ -40,6 +40,7 @@ public final class GameSession implements AutoCloseable {
     private final Consumer<GameSession> onDisconnect;
     private final BlockingQueue<Message> sendQueue;
     private final AtomicBoolean connected = new AtomicBoolean(true);
+    private final AtomicBoolean initialTaskPopupSent = new AtomicBoolean(false);
     private final Object writeLock = new Object();
 
     private volatile boolean keySent;
@@ -165,6 +166,10 @@ public final class GameSession implements AutoCloseable {
         if (current != null) {
             current.unbindSession();
         }
+    }
+
+    public boolean tryMarkInitialTaskPopupSent() {
+        return initialTaskPopupSent.compareAndSet(false, true);
     }
 
     public void start() throws IOException {
