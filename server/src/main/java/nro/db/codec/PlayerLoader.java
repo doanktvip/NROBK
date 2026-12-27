@@ -755,11 +755,20 @@ public class PlayerLoader {
                 } else {
                     skill = SkillUtil.createSkillLevel0(tempId);
                 }
-                skill.lastTimeUseThisSkill = getLong(dataSkill, 2, 0L);
+                long lastUse = getLong(dataSkill, 2, 0L);
+                skill.lastTimeUseThisSkill = lastUse > System.currentTimeMillis() ? 0L : lastUse;
                 if (dataSkill.size() > 3) {
                     skill.currLevel = (short) getInt(dataSkill, 3, 0);
                 }
                 player.playerSkill.skills.add(skill);
+            }
+            if (player.playerSkill.skills.isEmpty()) {
+                int baseSkillId = player.gender == ConstPlayer.TRAI_DAT
+                        ? Skill.DRAGON : (player.gender == ConstPlayer.NAMEC ? Skill.DEMON : Skill.GALICK);
+                Skill baseSkill = SkillUtil.createSkill(baseSkillId, 1);
+                player.playerSkill.skills.add(baseSkill);
+                player.playerSkill.skillShortCut[0] = (byte) baseSkillId;
+                player.playerSkill.skillSelect = baseSkill;
             }
             dataArray.clear();
 

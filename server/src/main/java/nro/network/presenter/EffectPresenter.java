@@ -217,10 +217,8 @@ public class EffectPresenter {
             msg = new Message(-94);
             for (Skill skill : pl.playerSkill.skills) {
                 msg.writer().writeShort(skill.skillId);
-                int timeLeft = (int) (skill.lastTimeUseThisSkill + skill.coolDown - System.currentTimeMillis());
-                if (timeLeft < 0) {
-                    timeLeft = 0;
-                }
+                long rawTimeLeft = skill.lastTimeUseThisSkill + skill.coolDown - System.currentTimeMillis();
+                int timeLeft = (int) Math.max(0L, Math.min(rawTimeLeft, skill.coolDown));
                 msg.writer().writeInt(timeLeft);
             }
             pl.sendMessage(msg);
@@ -235,10 +233,8 @@ public class EffectPresenter {
         try {
             msg = new Message(-94);
             msg.writer().writeShort(skill.skillId);
-            int timeLeft = (int) (skill.lastTimeUseThisSkill + skill.coolDown - System.currentTimeMillis());
-            if (timeLeft < 0) {
-                timeLeft = 0;
-            }
+            long rawTimeLeft = skill.lastTimeUseThisSkill + skill.coolDown - System.currentTimeMillis();
+            int timeLeft = (int) Math.max(0L, Math.min(rawTimeLeft, skill.coolDown));
             msg.writer().writeInt(timeLeft);
             pl.sendMessage(msg);
             msg.cleanup();

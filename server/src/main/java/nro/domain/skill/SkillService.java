@@ -85,7 +85,9 @@ public class SkillService {
         if (player.effectSkill != null && player.effectSkill.isHaveEffectSkill()) {
             return false;
         }
-        if (player.playerSkill == null) {
+        if (player.playerSkill == null
+                || player.playerSkill.skillSelect == null
+                || player.playerSkill.skillSelect.template == null) {
             return false;
         }
         if (player.playerSkill.skillSelect.template.type == 2 && canUseSkillWithMana(player) && canUseSkillWithCooldown(player)) {

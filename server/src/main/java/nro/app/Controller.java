@@ -606,6 +606,22 @@ public class Controller implements IMessageHandler {
                         Service.gI().attackMob(player, mobId, isMobMe, masterId);
                     }
                     break;
+                case 67:
+                case -4:
+                    if (player != null) {
+                        byte mobCount = _msg.reader().readByte();
+                        for (int i = 0; i < mobCount; i++) {
+                            int mobId = _msg.reader().readByte();
+                            Service.gI().attackMob(player, mobId, false, -1);
+                        }
+                        while (_msg.reader().available() >= 4) {
+                            int playerId = _msg.reader().readInt();
+                            if (playerId != -1) {
+                                Service.gI().attackPlayer(player, playerId);
+                            }
+                        }
+                    }
+                    break;
                 case -60:
                     if (player != null) {
                         int playerId = _msg.reader().readInt();
