@@ -38,24 +38,22 @@ public class Cui extends Npc {
                 } else {
                     switch (this.mapId) {
                         case 19 -> {
-                            int taskId = TaskService.gI().getIdTask(pl);
-                            switch (taskId) {
-                                case ConstTask.TASK_19_0 ->
-                                    this.createOtherMenu(pl, ConstNpc.MENU_FIND_KUKU,
-                                            "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
-                                            "Đến chỗ\nKuku\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
-                                case ConstTask.TASK_19_1 ->
-                                    this.createOtherMenu(pl, ConstNpc.MENU_FIND_MAP_DAU_DINH,
-                                            "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
-                                            "Đến chỗ\nMập đầu đinh\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
-                                case ConstTask.TASK_19_2 ->
-                                    this.createOtherMenu(pl, ConstNpc.MENU_FIND_RAMBO,
-                                            "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
-                                            "Đến chỗ\nRambo\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
-                                default ->
-                                    this.createOtherMenu(pl, ConstNpc.BASE_MENU,
-                                            "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
-                                            "Đến Cold", "Đến\nNappa", "Từ chối");
+                            if (TaskService.gI().isAtTask(pl, "MAIN_21_FIDE_HENCHMEN", 1)) {
+                                this.createOtherMenu(pl, ConstNpc.MENU_FIND_KUKU,
+                                        "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
+                                        "Đến chỗ\nKuku\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
+                            } else if (TaskService.gI().isAtTask(pl, "MAIN_21_FIDE_HENCHMEN", 2)) {
+                                this.createOtherMenu(pl, ConstNpc.MENU_FIND_MAP_DAU_DINH,
+                                        "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
+                                        "Đến chỗ\nMập đầu đinh\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
+                            } else if (TaskService.gI().isAtTask(pl, "MAIN_21_FIDE_HENCHMEN", 3)) {
+                                this.createOtherMenu(pl, ConstNpc.MENU_FIND_RAMBO,
+                                        "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
+                                        "Đến chỗ\nRambo\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
+                            } else {
+                                this.createOtherMenu(pl, ConstNpc.BASE_MENU,
+                                        "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
+                                        "Đến Cold", "Đến\nNappa", "Từ chối");
                             }
                         }
                         case 68 ->

@@ -67,9 +67,13 @@ public class TaskService {
                 newTaskMain.detail = transformName(player, newTaskMain.detail);
                 for (SubTaskMain stm : newTaskMain.subTasks) {
                     int planetMap = stm.getMapIdForPlanet(player.gender);
-                    stm.mapId = (short) (planetMap >= 0 ? planetMap : transformMapId(player, stm.mapId));
+                    if (planetMap >= 0) {
+                        stm.mapId = (short) planetMap;
+                    }
                     int planetNpc = stm.getNpcIdForPlanet(player.gender);
-                    stm.npcId = (byte) (planetNpc >= 0 ? planetNpc : transformNpcId(player, stm.npcId));
+                    if (planetNpc >= 0) {
+                        stm.npcId = (byte) planetNpc;
+                    }
                     stm.notify = transformName(player, stm.notify);
                     stm.name = transformName(player, stm.name);
                 }
@@ -98,6 +102,18 @@ public class TaskService {
         }
         TaskMain tm = player.playerTask.taskMain;
         return tm.code != null && tm.code.equalsIgnoreCase(taskCode) && tm.index == step;
+    }
+
+    public boolean hasReachedTaskCode(Player player, String taskCode) {
+        if (player == null || taskCode == null || player.playerTask == null || player.playerTask.taskMain == null) {
+            return false;
+        }
+        for (TaskMain tm : Manager.TASKS) {
+            if (tm.code != null && tm.code.equalsIgnoreCase(taskCode)) {
+                return player.playerTask.taskMain.id >= tm.id;
+            }
+        }
+        return false;
     }
 
     public boolean hasCompletedTaskCode(Player player, String taskCode) {
@@ -573,64 +589,11 @@ public class TaskService {
         return false;
     }
 
-    private int transformMapId(Player player, int id) {
-        if (id == ConstTask.MAP_NHA) {
-            return (short) (player.gender + 21);
-        } else if (id == ConstTask.MAP_200) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? 1 : (player.gender == ConstPlayer.NAMEC
-                            ? 8 : 15);
-        } else if (id == ConstTask.MAP_VACH_NUI) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? 39 : (player.gender == ConstPlayer.NAMEC
-                            ? 40 : 41);
-        } else if (id == ConstTask.MAP_TTVT) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? 24 : (player.gender == ConstPlayer.NAMEC
-                            ? 25 : 26);
-        } else if (id == ConstTask.MAP_QUAI_BAY_600) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? 3 : (player.gender == ConstPlayer.NAMEC
-                            ? 11 : 17);
-        } else if (id == ConstTask.MAP_LANG) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? 0 : (player.gender == ConstPlayer.NAMEC
-                            ? 7 : 14);
-        } else if (id == ConstTask.MAP_QUY_LAO) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? 5 : (player.gender == ConstPlayer.NAMEC
-                            ? 13 : 20);
-        }
-        return id;
-    }
-
-    private int transformNpcId(Player player, int id) {
-        if (id == ConstTask.NPC_NHA) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.ONG_GOHAN : (player.gender == ConstPlayer.NAMEC
-                            ? ConstNpc.ONG_MOORI : ConstNpc.ONG_PARAGUS);
-        } else if (id == ConstTask.NPC_TTVT) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.DR_DRIEF : (player.gender == ConstPlayer.NAMEC
-                            ? ConstNpc.CARGO : ConstNpc.CUI);
-        } else if (id == ConstTask.NPC_SHOP_LANG) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.BUNMA : (player.gender == ConstPlayer.NAMEC
-                            ? ConstNpc.DENDE : ConstNpc.APPULE);
-        } else if (id == ConstTask.NPC_QUY_LAO) {
-            return player.gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.QUY_LAO_KAME : (player.gender == ConstPlayer.NAMEC
-                            ? ConstNpc.TRUONG_LAO_GURU : ConstNpc.VUA_VEGETA);
-        }
-        return id;
-    }
-
     private String transformName(Player player, String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
-        byte gender = player.gender;
-        Map<String, String> terms = Manager.PLANET_TERMS.get(gender);
+        Map<String, String> terms = Manager.PLANET_TERMS.get(player.gender);
         if (terms != null && !terms.isEmpty()) {
             for (Map.Entry<String, String> entry : terms.entrySet()) {
                 String token = entry.getKey();
@@ -645,49 +608,6 @@ public class TaskService {
                 }
             }
         }
-        // Fallback tương thích ngược cho chuỗi cũ dùng %1..%14
-        text = text.replaceAll(ConstTask.TEN_QUAI_1000, player.gender == ConstPlayer.XAYDA
-                ? "thằn lằn mẹ" : (player.gender == ConstPlayer.TRAI_DAT
-                        ? "phi long mẹ" : "quỷ bay mẹ"));
-        text = text.replaceAll(ConstTask.TEN_MAP_600, player.gender == ConstPlayer.TRAI_DAT
-                ? "Rừng nấm" : (player.gender == ConstPlayer.NAMEC
-                        ? "Thung lũng Namếc" : "Rừng nguyên sinh"));
-        text = text.replaceAll(ConstTask.TEN_NPC_QUY_LAO, player.gender == ConstPlayer.TRAI_DAT
-                ? "Quy Lão Kame" : (player.gender == ConstPlayer.NAMEC
-                        ? "Trưởng lão Guru" : "Vua Vegeta"));
-        text = text.replaceAll(ConstTask.TEN_MAP_QUY_LAO, player.gender == ConstPlayer.TRAI_DAT
-                ? "Đảo Kamê" : (player.gender == ConstPlayer.NAMEC
-                        ? "Đảo Guru" : "Vách núi đen"));
-        text = text.replaceAll(ConstTask.TEN_QUAI_3000, player.gender == ConstPlayer.TRAI_DAT
-                ? "ốc mượn hồn" : (player.gender == ConstPlayer.NAMEC
-                        ? "ốc sên" : "heo Xayda mẹ"));
-        text = text.replaceAll(ConstTask.TEN_LANG, player.gender == ConstPlayer.TRAI_DAT
-                ? "Làng Aru" : (player.gender == ConstPlayer.NAMEC
-                        ? "Làng Mori" : "Làng Kakarot"));
-        text = text.replaceAll(ConstTask.TEN_NPC_NHA, player.gender == ConstPlayer.TRAI_DAT
-                ? "ông Gôhan" : (player.gender == ConstPlayer.NAMEC
-                        ? "ông Moori" : "ông Paragus"));
-        text = text.replaceAll(ConstTask.TEN_QUAI_200, player.gender == ConstPlayer.TRAI_DAT
-                ? "khủng long" : (player.gender == ConstPlayer.NAMEC
-                        ? "lợn lòi" : "quỷ đất"));
-        text = text.replaceAll(ConstTask.TEN_MAP_200, player.gender == ConstPlayer.TRAI_DAT
-                ? "Đồi hoa cúc" : (player.gender == ConstPlayer.NAMEC
-                        ? "Đồi nấm tím" : "Đồi hoang"));
-        text = text.replaceAll(ConstTask.TEN_VACH_NUI, player.gender == ConstPlayer.TRAI_DAT
-                ? "Vách núi Aru" : (player.gender == ConstPlayer.NAMEC
-                        ? "Vách núi Moori" : "Vách núi Kakarot"));
-        text = text.replaceAll(ConstTask.TEN_MAP_500, player.gender == ConstPlayer.TRAI_DAT
-                ? "Thung lũng tre" : (player.gender == ConstPlayer.NAMEC
-                        ? "Thị trấn Moori" : "Làng Plant"));
-        text = text.replaceAll(ConstTask.TEN_NPC_TTVT, player.gender == ConstPlayer.TRAI_DAT
-                ? "Dr. Brief" : (player.gender == ConstPlayer.NAMEC
-                        ? "Cargo" : "Cui"));
-        text = text.replaceAll(ConstTask.TEN_QUAI_BAY_600, player.gender == ConstPlayer.TRAI_DAT
-                ? "thằn lằn bay" : (player.gender == ConstPlayer.NAMEC
-                        ? "phi long" : "quỷ bay"));
-        text = text.replaceAll(ConstTask.TEN_NPC_SHOP_LANG, player.gender == ConstPlayer.TRAI_DAT
-                ? "Bunma" : (player.gender == ConstPlayer.NAMEC
-                        ? "Dende" : "Appule"));
         return text;
     }
 

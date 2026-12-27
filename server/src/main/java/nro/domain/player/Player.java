@@ -442,7 +442,9 @@ public class Player implements Runnable {
                         activeEffects.entrySet().removeIf(entry -> System.currentTimeMillis() >= entry.getValue());
                         this.spreadEffectToNearbyPlayers();
                     }
-                    if (this.isPl() && this.zone != null && this.zone.map.mapId == this.gender + 21 && (TaskService.gI().getIdTask(this) == ConstTask.TASK_0_0 || TaskService.gI().getIdTask(this) == ConstTask.TASK_0_1)) {
+                    if (this.isPl() && this.zone != null && this.zone.map.mapId == this.gender + 21
+                            && (TaskService.gI().isAtTask(this, "MAIN_00_FIRST", 0)
+                            || TaskService.gI().isAtTask(this, "MAIN_00_FIRST", 1))) {
                         this.playerTask.taskMain.index = 2;
                         TaskService.gI().sendTaskMain(this);
                     }
@@ -1000,7 +1002,7 @@ public class Player implements Runnable {
         } else if (this.idNRNM >= 353 && this.idNRNM <= 359) {
             return 30;
         }
-        if (TaskService.gI().getIdTask(this) == ConstTask.TASK_3_2) {
+        if (TaskService.gI().isAtTask(this, "MAIN_03_METEOR", 2)) {
             return 28;
         }
         if (this.inventory.itemsBody.size() >= 11) {

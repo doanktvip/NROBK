@@ -618,7 +618,7 @@ public class Mob {
         }
 
         //========================TASK========================
-        if (player.isPl() && TaskService.gI().getIdTask(player) == ConstTask.TASK_8_1) {
+        if (player.isPl() && TaskService.gI().isAtTask(player, "MAIN_06_DRAGONBALL_7", 1)) {
             if (player.gender == 0 && this.tempId == 11 || player.gender == 1 && this.tempId == 12 || player.gender == 2 && this.tempId == 10) {
                 list.add(new ItemMap(zone, 20, 1, x, yEnd, player.id));
                 TaskService.gI().checkDoneTaskFind7Stars(player);
@@ -1091,14 +1091,14 @@ public class Mob {
             case ConstMob.KHUNG_LONG:
             case ConstMob.LON_LOI:
             case ConstMob.QUY_DAT:
-                if (TaskService.gI().getIdTask(player) == ConstTask.TASK_2_0) {
+                if (TaskService.gI().isAtTask(player, "MAIN_02_FOOD", 0)) {
                     itemMap = new ItemMap(zone, 73, 1, location.x, location.y, player.id);
                 }
                 break;
             case ConstMob.THAN_LAN_ME:
             case ConstMob.QUY_BAY_ME:
             case ConstMob.PHI_LONG_ME:
-                if (TaskService.gI().getIdTask(player) == ConstTask.TASK_8_1) {
+                if (TaskService.gI().isAtTask(player, "MAIN_06_DRAGONBALL_7", 1)) {
                     if (Util.isTrue(10, 10)) {
                         itemMap = new ItemMap(zone, 20, 1, location.x, location.y, player.id);
                     } else {

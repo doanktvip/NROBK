@@ -287,12 +287,12 @@ public class Zone {
         List<ItemMap> list = new ArrayList<>();
         for (ItemMap item : items) {
             if (item.itemTemplate.id == 78) {
-                if (TaskService.gI().getIdTask(player) != ConstTask.TASK_3_1) {
+                if (!TaskService.gI().isAtTask(player, "MAIN_03_METEOR", 1)) {
                     continue;
                 }
             }
             if (item.itemTemplate.id == 74) {
-                if (TaskService.gI().getIdTask(player) < ConstTask.TASK_3_0) {
+                if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_03_METEOR")) {
                     continue;
                 }
             }

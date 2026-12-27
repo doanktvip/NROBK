@@ -1,180 +1,30 @@
 package nro.consts;
-public class ConstTask {
 
-    //const level side task
+/**
+ * Constants for SideTask and ClanTask difficulty tiers and daily limits.
+ * Main task progression is 100% data-driven via {@code task_main_template.code}
+ * and {@code task_sub_template}.
+ */
+public final class ConstTask {
+
+    private ConstTask() {
+    }
+
+    // Side task / clan task difficulty levels
     public static final byte EASY = 0;
     public static final byte NORMAL = 1;
     public static final byte HARD = 2;
     public static final byte VERY_HARD = 3;
     public static final byte HELL = 4;
 
-    //const gold reward side task
+    // Fallback gold reward per difficulty level
     public static final int GOLD_EASY = 5000;
     public static final int GOLD_NORMAL = 20000;
     public static final int GOLD_HARD = 50000;
     public static final int GOLD_VERY_HARD = 200000;
     public static final int GOLD_HELL = 25;
 
-    //const max side task of date
+    // Daily task limits
     public static final byte MAX_SIDE_TASK = 10;
-
-    //const max clan task of date
     public static final byte MAX_CLAN_TASK = 5;
-
-    //const change map id
-    public static final byte MAP_NHA = -2;
-    public static final byte MAP_200 = -3;
-    public static final byte MAP_VACH_NUI = -4;
-    public static final byte MAP_TTVT = -6;
-    public static final byte MAP_QUAI_BAY_600 = -7;
-    public static final byte MAP_LANG = -8;
-    public static final byte MAP_QUY_LAO = -9;
-
-    //const change npc id
-    public static final byte NPC_NHA = -2;
-    public static final byte NPC_TTVT = -3;
-    public static final byte NPC_SHOP_LANG = -4;
-    public static final byte NPC_QUY_LAO = -5;
-
-    //const change text
-    public static final String TEN_LANG = "%1";
-    public static final String TEN_NPC_NHA = "%2";
-    public static final String TEN_MAP_200 = "%3";
-    public static final String TEN_QUAI_200 = "%4";
-    public static final String TEN_VACH_NUI = "%5";
-    public static final String TEN_MAP_500 = "%6";
-    public static final String TEN_NPC_TTVT = "%7";
-    public static final String TEN_NPC_SHOP_LANG = "%8";
-    public static final String TEN_QUAI_BAY_600 = "%9";
-    public static final String TEN_NPC_QUY_LAO = "%10";
-    public static final String TEN_MAP_QUY_LAO = "%11";
-    public static final String TEN_QUAI_3000 = "%12";
-    public static final String TEN_MAP_600 = "%13";
-    public static final String TEN_QUAI_1000 = "%14";
-
-    public static final int TASK_0_0 = 0;
-    public static final int TASK_0_1 = 2;
-    public static final int TASK_0_2 = 4;
-    public static final int TASK_0_3 = 6;
-    public static final int TASK_0_4 = 8;
-    public static final int TASK_0_5 = 10;
-    public static final int TASK_1_0 = 2048;
-    public static final int TASK_1_1 = 2050;
-    public static final int TASK_2_0 = 4096;
-    public static final int TASK_2_1 = 4098;
-    public static final int TASK_3_0 = 6144;
-    public static final int TASK_3_1 = 6146;
-    public static final int TASK_3_2 = 6148;
-    public static final int TASK_4_0 = 8192;
-    public static final int TASK_4_1 = 8194;
-    public static final int TASK_4_2 = 8196;
-    public static final int TASK_4_3 = 8198;
-    public static final int TASK_5_0 = 10240;
-    public static final int TASK_5_1 = 10242;
-    public static final int TASK_5_2 = 10244;
-    public static final int TASK_5_3 = 10246;
-    public static final int TASK_6_0 = 12288;
-    public static final int TASK_6_1 = 12290;
-    public static final int TASK_6_2 = 12292;
-    public static final int TASK_6_3 = 12294;
-    public static final int TASK_7_0 = 14336;
-    public static final int TASK_7_1 = 14338;
-    public static final int TASK_7_2 = 14340;
-    public static final int TASK_7_3 = 14342;
-    public static final int TASK_8_0 = 16384;
-    public static final int TASK_8_1 = 16386;
-    public static final int TASK_8_2 = 16388;
-    public static final int TASK_9_0 = 18432;
-    public static final int TASK_9_1 = 18434;
-    public static final int TASK_10_0 = 20480;
-    public static final int TASK_10_1 = 20482;
-    public static final int TASK_10_2 = 20484;
-    public static final int TASK_11_0 = 22528;
-    public static final int TASK_11_1 = 22530;
-    public static final int TASK_11_2 = 22532;
-    public static final int TASK_11_3 = 22534;
-    public static final int TASK_12_0 = 24576;
-    public static final int TASK_12_1 = 24578;
-    public static final int TASK_12_2 = 24580;
-    public static final int TASK_13_0 = 26624;
-    public static final int TASK_13_1 = 26626;
-    public static final int TASK_14_0 = 28672;
-    public static final int TASK_14_1 = 28674;
-    public static final int TASK_14_2 = 28676;
-    public static final int TASK_14_3 = 28678;
-    public static final int TASK_15_0 = 30720;
-    public static final int TASK_15_1 = 30722;
-    public static final int TASK_15_2 = 30724;
-    public static final int TASK_15_3 = 30726;
-    public static final int TASK_16_0 = 32768;
-    public static final int TASK_16_1 = 32770;
-    public static final int TASK_16_2 = 32772;
-    public static final int TASK_16_3 = 32774;
-    public static final int TASK_17_0 = 34816;
-    public static final int TASK_17_1 = 34818;
-    public static final int TASK_18_0 = 36864;
-    public static final int TASK_18_1 = 36866;
-    public static final int TASK_18_2 = 36868;
-    public static final int TASK_18_3 = 36870;
-    public static final int TASK_18_4 = 36872;
-    public static final int TASK_18_5 = 36874;
-    public static final int TASK_19_0 = 38912;
-    public static final int TASK_19_1 = 38914;
-    public static final int TASK_19_2 = 38916;
-    public static final int TASK_19_3 = 38918;
-    public static final int TASK_20_0 = 40960;
-    public static final int TASK_20_1 = 40962;
-    public static final int TASK_20_2 = 40964;
-    public static final int TASK_20_3 = 40966;
-    public static final int TASK_20_4 = 40968;
-    public static final int TASK_20_5 = 40970;
-    public static final int TASK_20_6 = 40972;
-    public static final int TASK_21_0 = 43008;
-    public static final int TASK_21_1 = 43010;
-    public static final int TASK_21_2 = 43012;
-    public static final int TASK_21_3 = 43014;
-    public static final int TASK_21_4 = 43016;
-    public static final int TASK_22_0 = 45056;
-    public static final int TASK_22_1 = 45058;
-    public static final int TASK_22_2 = 45060;
-    public static final int TASK_22_3 = 45062;
-    public static final int TASK_22_4 = 45064;
-    public static final int TASK_22_5 = 45066;
-    public static final int TASK_23_0 = 47104;
-    public static final int TASK_23_1 = 47106;
-    public static final int TASK_23_2 = 47108;
-    public static final int TASK_23_3 = 47110;
-    public static final int TASK_23_4 = 47112;
-    public static final int TASK_24_0 = 49152;
-    public static final int TASK_24_1 = 49154;
-    public static final int TASK_24_2 = 49156;
-    public static final int TASK_24_3 = 49158;
-    public static final int TASK_24_4 = 49160;
-    public static final int TASK_25_0 = 51200;
-    public static final int TASK_25_1 = 51202;
-    public static final int TASK_25_2 = 51204;
-    public static final int TASK_25_3 = 51206;
-    public static final int TASK_25_4 = 51208;
-    public static final int TASK_25_5 = 51210;
-    public static final int TASK_26_0 = 53248;
-    public static final int TASK_26_1 = 53250;
-    public static final int TASK_26_2 = 53252;
-    public static final int TASK_26_3 = 53254;
-    public static final int TASK_26_4 = 53256;
-    public static final int TASK_26_5 = 53258;
-    public static final int TASK_27_0 = 55296;
-    public static final int TASK_27_1 = 55298;
-    public static final int TASK_27_2 = 55300;
-    public static final int TASK_27_3 = 55302;
-    public static final int TASK_27_4 = 55304;
-    public static final int TASK_27_5 = 55306;
-    public static final int TASK_28_0 = 57344;
-    public static final int TASK_28_1 = 57346;
-    public static final int TASK_28_2 = 57348;
-    public static final int TASK_28_3 = 57350;
-    public static final int TASK_28_4 = 57352;
-    public static final int TASK_28_5 = 57354;
-    public static final int TASK_28_6 = 57356;
-    public static final int TASK_28_7 = 57358;
-    public static final int TASK_31_1 = 63490;
 }

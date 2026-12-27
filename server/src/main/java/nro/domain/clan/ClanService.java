@@ -284,7 +284,7 @@ public class ClanService {
         Player pl = Client.gI().getPlayer(playerId);
         if (pl != null && player.clan != null && (player.clan.isLeader(player) || player.clan.isDeputy(player))) {
             if (player.clan.getCurrMembers() < player.clan.maxMember) {
-                if (TaskService.gI().getIdTask(pl) < ConstTask.TASK_10_0) {
+                if (!TaskService.gI().hasReachedTaskCode(pl, "MAIN_12_CLAN_JOIN")) {
                     Service.gI().sendThongBao(player, pl.name + " chưa thể vào bang lúc này");
                     return;
                 }
@@ -318,7 +318,7 @@ public class ClanService {
      */
     private void acceptJoinClan(Player player, int clanId) {
         try {
-            if (TaskService.gI().getIdTask(player) < ConstTask.TASK_10_0) {
+            if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_12_CLAN_JOIN")) {
                 Service.gI().sendThongBao(player, "Bạn chưa thể vào bang lúc này");
                 return;
             }
