@@ -46,8 +46,8 @@ public final class MobMe extends Mob {
                     msg.writer().writeByte(2);
                     msg.writer().writeInt(this.id);
                     msg.writer().writeInt((int) pl.id);
-                    msg.writer().writeInt(Util.maxIntValue(dameHit));
-                    msg.writer().writeInt(Util.maxIntValue(pl.nPoint.hp));
+                    msg.writer().writeLong(dameHit);
+                    msg.writer().writeLong(pl.nPoint.hp);
                     Service.gI().sendMessAllPlayerInMap(this.player, msg);
                     msg.cleanup();
                 }
@@ -61,8 +61,8 @@ public final class MobMe extends Mob {
                     msg.writer().writeInt(this.id);
                     msg.writer().writeInt((int) mob.id);
                     mob.point.sethp(mob.point.gethp() - this.point.dame);
-                    msg.writer().writeInt(Util.maxIntValue(mob.point.gethp()));
-                    msg.writer().writeInt(Util.maxIntValue(this.point.dame));
+                    msg.writer().writeLong(mob.point.gethp());
+                    msg.writer().writeLong(this.point.dame);
                     Service.gI().sendMessAllPlayerInMap(this.player, msg);
                     msg.cleanup();
                     Service.gI().addSMTN(player, (byte) 2, tnsm, true);
@@ -80,7 +80,7 @@ public final class MobMe extends Mob {
             msg.writer().writeByte(0);//type
             msg.writer().writeInt((int) player.id);
             msg.writer().writeShort(this.tempId);
-            msg.writer().writeInt(Util.maxIntValue(this.point.hp));// hp mob
+            msg.writer().writeLong(this.point.hp);// hp mob
             Service.gI().sendMessAllPlayerInMap(this.player, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -132,8 +132,8 @@ public final class MobMe extends Mob {
             msg.writer().writeInt((int) plAtt.id);
             msg.writer().writeByte(plAtt.playerSkill.skillSelect.template.id); // id skill
             msg.writer().writeInt(id); //mob id
-            msg.writer().writeInt(Util.maxIntValue(damage));
-            msg.writer().writeInt(Util.maxIntValue(point.hp));
+            msg.writer().writeLong(damage);
+            msg.writer().writeLong(point.hp);
             Service.gI().sendMessAllPlayerInMap(this.player, msg);
             msg.cleanup();
             if (isDie()) {

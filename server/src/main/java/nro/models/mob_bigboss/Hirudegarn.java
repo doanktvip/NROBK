@@ -38,8 +38,8 @@ public class Hirudegarn extends BigBoss {
             try {
                 msg = new Message(-9);
                 msg.writer().writeByte(this.id);
-                msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
-                msg.writer().writeInt(1);
+                msg.writer().writeLong(this.point.gethp());
+                msg.writer().writeLong(1L);
                 Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             } catch (Exception e) {
             } finally {
@@ -121,8 +121,8 @@ public class Hirudegarn extends BigBoss {
                 try {
                     msg = new Message(-9);
                     msg.writer().writeByte(this.id);
-                    msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
-                    msg.writer().writeInt(1);
+                    msg.writer().writeLong(this.point.gethp());
+                    msg.writer().writeLong(1L);
                     Service.gI().sendMessAllPlayerInMap(this.zone, msg);
                 } catch (Exception e) {
                 } finally {
@@ -146,8 +146,8 @@ public class Hirudegarn extends BigBoss {
             try {
                 msg = new Message(-9);
                 msg.writer().writeByte(this.id);
-                msg.writer().writeInt(Util.maxIntValue(this.point.gethp()));
-                msg.writer().writeInt(1);
+                msg.writer().writeLong(this.point.gethp());
+                msg.writer().writeLong(1L);
                 Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             } catch (Exception e) {
             } finally {
