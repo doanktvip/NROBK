@@ -136,6 +136,10 @@ public class PlayerLoader {
                         if (!rs.first()) {
                             //-28 -4 version data game
                             DataGame.sendVersionGame(session);
+                            //-77 small image version (khởi tạo SmallImage.imgNew cho màn hình tạo nhân vật)
+                            DataGame.sendSmallVersion(session);
+                            //-93 bg item version
+                            DataGame.sendBgItemVersion(session);
                             //-31 data item background
                             DataGame.sendDataItemBG(session);
                             Service.gI().switchToCreateChar(session);
@@ -161,11 +165,15 @@ public class PlayerLoader {
                         }
                     }
                 }
-                al.reset();
+                if (al != null) {
+                    al.reset();
+                }
             } else {
                 Service.gI().sendThongBaoOK(session, "Thông tin tài khoản hoặc mật khẩu không chính xác");
                 Service.gI().sendLoginFail(session, false);
-                al.wrong();
+                if (al != null) {
+                    al.wrong();
+                }
             }
         } catch (Exception e) {
             Logger.error(session.uu);
