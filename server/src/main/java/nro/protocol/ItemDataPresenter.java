@@ -1,7 +1,11 @@
 package nro.protocol;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import nro.data.DataRegistry;
 import nro.data.DataSnapshot;
+import nro.data.model.Head2Frames;
 import nro.data.model.ItemOptionTemplate;
 import nro.data.model.ItemTemplate;
 import nro.network.GameSession;
@@ -37,7 +41,9 @@ public final class ItemDataPresenter {
         }
         DataSnapshot snap = registry.snapshot();
         sendItemOptionTemplates(session, snap);
-        sendItemTemplatesBatch(session, snap);
+        sendItemTemplatesBatch1(session, snap);
+        sendHead2Frames(session, snap);
+        sendItemTemplatesBatch2(session, snap);
     }
 
     private void sendItemOptionTemplates(GameSession session, DataSnapshot snap) {
@@ -61,7 +67,7 @@ public final class ItemDataPresenter {
         }
     }
 
-    private void sendItemTemplatesBatch(GameSession session, DataSnapshot snap) {
+    private void sendItemTemplatesBatch1(GameSession session, DataSnapshot snap) {
         List<ItemTemplate> items = new ArrayList<>(snap.items().values());
         items.sort(Comparator.comparingInt(ItemTemplate::id));
 
@@ -82,12 +88,55 @@ public final class ItemDataPresenter {
             batch1.close();
             LOG.warn("Failed to build ItemTemplate batch1 for session={}", session.id(), e);
         }
+    }
+
+    /**
+     * Gửi gói `type = 100` (`NRitem100` — `array_head_2_frames`) khớp `Controller.cs::loadItemNew()` & `readArrHead()`.
+     * Gửi trước `type = 2` để Client lưu đủ RMS `NRitem100` trước khi `type = 2` kích hoạt `clientOk()`.
+     */
+    private void sendHead2Frames(GameSession session, DataSnapshot snap) {
+        List<Head2Frames> rows = new ArrayList<>(snap.head2Frames().values());
+        rows.sort(Comparator.comparingInt(Head2Frames::id));
+
+        List<int[]> parsedRows = new ArrayList<>(rows.size());
+        for (Head2Frames row : rows) {
+            int[] frames = parseIntArray(row.data());
+            if (frames.length > 0) {
+                parsedRows.add(frames);
+            }
+        }
+
+        Message msg = new Message(-28);
+        try {
+            msg.writer().writeByte(8);
+            msg.writer().writeByte(VS_ITEM);
+            msg.writer().writeByte(100); // type 100: NRitem100
+            msg.writer().writeShort(parsedRows.size());
+            for (int[] frames : parsedRows) {
+                msg.writer().writeByte(frames.length);
+                for (int headId : frames) {
+                    msg.writer().writeShort(headId);
+                }
+            }
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to build NRitem100 (type=100) for session={}", session.id(), e);
+        }
+    }
+
+    private void sendItemTemplatesBatch2(GameSession session, DataSnapshot snap) {
+        List<ItemTemplate> items = new ArrayList<>(snap.items().values());
+        items.sort(Comparator.comparingInt(ItemTemplate::id));
+
+        int total = items.size();
+        int firstEnd = Math.min(total, BATCH_SPLIT_INDEX);
 
         Message batch2 = new Message(-28);
         try {
             batch2.writer().writeByte(8);
             batch2.writer().writeByte(VS_ITEM);
-            batch2.writer().writeByte(2); // type 2: firstEnd .. total
+            batch2.writer().writeByte(2); // type 2: firstEnd .. total (sets isUpdateItem=false & triggers clientOk)
             batch2.writer().writeShort(firstEnd);
             batch2.writer().writeShort(total);
             for (int i = firstEnd; i < total; i++) {
@@ -97,6 +146,26 @@ public final class ItemDataPresenter {
         } catch (IOException e) {
             batch2.close();
             LOG.warn("Failed to build ItemTemplate batch2 for session={}", session.id(), e);
+        }
+    }
+
+    private static int[] parseIntArray(String json) {
+        if (json == null || json.isBlank()) {
+            return new int[0];
+        }
+        try {
+            JsonElement el = JsonParser.parseString(json);
+            if (!el.isJsonArray()) {
+                return new int[0];
+            }
+            JsonArray arr = el.getAsJsonArray();
+            int[] result = new int[arr.size()];
+            for (int i = 0; i < arr.size(); i++) {
+                result[i] = arr.get(i).getAsInt();
+            }
+            return result;
+        } catch (RuntimeException e) {
+            return new int[0];
         }
     }
 

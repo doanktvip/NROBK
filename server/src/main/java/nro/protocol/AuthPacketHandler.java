@@ -132,7 +132,6 @@ public final class AuthPacketHandler {
             accountRepo.markLoggedIn(account.id(), config.serverId(), session.remoteIp());
 
             dataPresenter.sendDataVersion(session);
-            enterGameOrCreateChar(session, account.id());
         } catch (SQLException e) {
             LOG.error("Database error during login for user={}", username, e);
             mapPresenter.sendServerDialog(session, "Lỗi hệ thống khi đăng nhập, vui lòng thử lại.");
@@ -211,6 +210,7 @@ public final class AuthPacketHandler {
 
     private void enterWorld(GameSession session, Player player) {
         session.bindPlayer(player);
+        mapPresenter.sendMeLoadAll(session, player);
         mapPresenter.sendMyStats(session, player);
         mapPresenter.sendClearMap(session);
 

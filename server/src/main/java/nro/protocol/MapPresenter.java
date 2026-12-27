@@ -1,11 +1,15 @@
 package nro.protocol;
 
 import nro.data.DataRegistry;
+import nro.data.model.HeadAvatar;
 import nro.data.model.MapMobSpawn;
 import nro.data.model.MapNpcSpawn;
 import nro.data.model.MapTemplate;
 import nro.data.model.MapWaypoint;
 import nro.data.model.NpcTemplate;
+import nro.domain.player.BodyEquipment;
+import nro.domain.player.EquippedItem;
+import nro.domain.player.ItemOption;
 import nro.domain.player.Player;
 import nro.domain.player.PlayerStats;
 import nro.domain.world.Zone;
@@ -15,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -51,6 +56,92 @@ public final class MapPresenter {
             return;
         }
         session.sendMessage(new Message(2));
+    }
+
+    /**
+     * Gửi gói `meLoadAll` (`cmd = -30, sub = 0`) khớp 100% thứ tự byte với `Controller.cs::messageSubCommand()` `case 0:`.
+     */
+    public void sendMeLoadAll(GameSession session, Player player) {
+        if (session == null || !session.isConnected() || player == null) {
+            return;
+        }
+        Message msg = new Message(-30);
+        try {
+            msg.writer().writeByte(0); // subcommand 0: meLoadAll
+            msg.writer().writeInt(player.id());
+            msg.writer().writeByte(player.taskId());
+            msg.writer().writeByte(player.gender());
+            msg.writer().writeShort(player.head());
+            msg.writer().writeUTF(player.name());
+            msg.writer().writeByte(0); // cPk
+            msg.writer().writeByte(0); // cTypePk
+            msg.writer().writeLong(player.stats().power());
+            msg.writer().writeShort(0); // eff5BuffHp
+            msg.writer().writeShort(0); // eff5BuffMp
+            msg.writer().writeByte(player.gender()); // nClass
+            msg.writer().writeByte(0); // vSkill count
+
+            msg.writer().writeLong(player.currency().gold()); // xu
+            msg.writer().writeInt(player.currency().ruby());  // luongKhoa
+            msg.writer().writeInt(player.currency().gem());   // luong
+
+            // arrItemBody (17 slots)
+            List<EquippedItem> bodySlots = player.body().snapshot();
+            msg.writer().writeByte(BodyEquipment.MAX_SLOTS);
+            for (int i = 0; i < BodyEquipment.MAX_SLOTS; i++) {
+                EquippedItem item = i < bodySlots.size() ? bodySlots.get(i) : EquippedItem.empty();
+                if (!item.isPresent()) {
+                    msg.writer().writeShort(-1);
+                    continue;
+                }
+                msg.writer().writeShort(item.templateId());
+                msg.writer().writeInt(item.quantity());
+                msg.writer().writeUTF(""); // info
+                msg.writer().writeUTF(""); // content
+                List<ItemOption> opts = item.options();
+                msg.writer().writeByte(opts.size());
+                for (ItemOption opt : opts) {
+                    msg.writer().writeByte(opt.optionId());
+                    msg.writer().writeShort(opt.param());
+                }
+            }
+
+            msg.writer().writeByte(0); // arrItemBag
+            msg.writer().writeByte(0); // arrItemBox
+
+            // head_avatar table (Char.idHead / Char.idAvatar)
+            Collection<HeadAvatar> headAvatars = registry.snapshot().headAvatars().values();
+            msg.writer().writeShort(headAvatars.size());
+            for (HeadAvatar ha : headAvatars) {
+                msg.writer().writeShort(ha.headId());
+                msg.writer().writeShort(ha.avatarId());
+            }
+
+            // GameScr.info1.charId[gender][0..2] (head, body, leg)
+            msg.writer().writeShort(player.head());
+            msg.writer().writeShort(player.bodyPart() >= 0 ? player.bodyPart() : defaultBodyForGender(player.gender()));
+            msg.writer().writeShort(player.legPart() >= 0 ? player.legPart() : defaultLegForGender(player.gender()));
+
+            msg.writer().writeByte(0); // isNhapThe
+            msg.writer().writeInt((int) (System.currentTimeMillis() / 1000L)); // deltaTime
+            msg.writer().writeByte(0); // isNewMember / isTichXanh
+            msg.writer().writeShort(-1); // idAuraEff
+            msg.writer().writeByte(-1);  // idEff_Set_Item
+            msg.writer().writeShort(-1); // idHat
+
+            session.sendMessage(msg);
+        } catch (IOException e) {
+            msg.close();
+            LOG.warn("Failed to send meLoadAll (-30 sub 0) for player={}", player.id(), e);
+        }
+    }
+
+    private static int defaultBodyForGender(int gender) {
+        return gender == 1 ? 59 : 57;
+    }
+
+    private static int defaultLegForGender(int gender) {
+        return gender == 1 ? 60 : 58;
     }
 
     public void sendMyStats(GameSession session, Player player) {

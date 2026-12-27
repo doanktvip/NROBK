@@ -312,12 +312,22 @@ public final class GameDataPresenter {
                 return;
             }
             JsonArray arr = parsed.getAsJsonArray();
-            msg.writer().writeByte(arr.size());
+            List<JsonObject> validSkills = new ArrayList<>(arr.size());
             for (JsonElement el : arr) {
-                if (!el.isJsonObject()) {
+                if (el == null || el.isJsonNull()) {
                     continue;
                 }
-                JsonObject obj = el.getAsJsonObject();
+                if (el.isJsonObject()) {
+                    validSkills.add(el.getAsJsonObject());
+                } else if (el.isJsonPrimitive()) {
+                    JsonElement inner = JsonParser.parseString(el.getAsString());
+                    if (inner != null && inner.isJsonObject()) {
+                        validSkills.add(inner.getAsJsonObject());
+                    }
+                }
+            }
+            msg.writer().writeByte(validSkills.size());
+            for (JsonObject obj : validSkills) {
                 msg.writer().writeShort(jsonInt(obj, "id", 0));
                 msg.writer().writeByte(jsonInt(obj, "point", 1));
                 msg.writer().writeLong(jsonLong(obj, "power_require", 0L));
