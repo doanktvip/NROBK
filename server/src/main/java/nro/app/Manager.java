@@ -41,6 +41,7 @@ import nro.domain.skill.NClass;
 import nro.domain.skill.Skill;
 import nro.domain.task.SideTaskTemplate;
 import nro.domain.task.SubTaskMain;
+import nro.domain.task.TaskService;
 import nro.domain.task.TaskMain;
 import nro.domain.world.map.MapService;
 import nro.utils.Logger;
@@ -675,7 +676,29 @@ public final class Manager {
             KOL_TASKS_TEMPLATE.addAll(kolTasks);
             KOL_MONTHLY_BOXES.clear();
             KOL_MONTHLY_BOXES.putAll(kolBoxes);
-            Logger.success("Hot-reloaded tasks (" + TASKS.size() + "), planet_terms, daily_task_reward, kol_tasks\n");
+            // Push updated task templates live to all currently online players (no relog required)
+            List<Player> online = Client.gI().getPlayers();
+            for (int i = online.size() - 1; i >= 0; i--) {
+                Player pl = online.get(i);
+                if (pl == null || pl.playerTask == null || pl.playerTask.taskMain == null) {
+                    continue;
+                }
+                int curTaskId = pl.playerTask.taskMain.id;
+                int curIndex = pl.playerTask.taskMain.index;
+                short curCount = (curIndex >= 0 && curIndex < pl.playerTask.taskMain.subTasks.size())
+                        ? pl.playerTask.taskMain.subTasks.get(curIndex).count
+                        : 0;
+                TaskMain refreshed = TaskService.gI().getTaskMainById(pl, curTaskId);
+                if (refreshed != null) {
+                    refreshed.index = Math.min(curIndex, Math.max(0, refreshed.subTasks.size() - 1));
+                    if (!refreshed.subTasks.isEmpty()) {
+                        refreshed.subTasks.get(refreshed.index).count = curCount;
+                    }
+                    pl.playerTask.taskMain = refreshed;
+                    TaskService.gI().sendTaskMain(pl);
+                }
+            }
+            Logger.success("Hot-reloaded tasks (" + TASKS.size() + ") and pushed live to " + online.size() + " online players\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading tasks");
         }

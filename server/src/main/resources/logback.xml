@@ -6,8 +6,7 @@
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <withJansi>false</withJansi>
         <encoder>
-            <pattern>%gray(%d{HH:mm:ss.SSS}) %highlight(%-5level) %cyan([%-18.18thread]) %magenta(%-28.28logger{28}) - %msg%n</pattern>
-            <charset>UTF-8</charset>
+            <pattern>%gray(%d{HH:mm:ss}) %highlight(%-5level) %cyan([%thread]) %magenta(%logger{1}) - %msg%n</pattern>
         </encoder>
     </appender>
 

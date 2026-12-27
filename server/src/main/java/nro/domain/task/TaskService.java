@@ -1198,8 +1198,15 @@ public class TaskService {
         Map<String, String> terms = Manager.PLANET_TERMS.get(gender);
         if (terms != null && !terms.isEmpty()) {
             for (Map.Entry<String, String> entry : terms.entrySet()) {
-                if (entry.getKey() != null && entry.getValue() != null) {
-                    text = text.replace(entry.getKey(), entry.getValue());
+                String token = entry.getKey();
+                String val = entry.getValue();
+                if (token == null || token.isEmpty() || val == null) {
+                    continue;
+                }
+                if (token.startsWith("{") || token.startsWith("%")) {
+                    text = text.replace(token, val);
+                } else {
+                    text = text.replace("{" + token + "}", val);
                 }
             }
         }

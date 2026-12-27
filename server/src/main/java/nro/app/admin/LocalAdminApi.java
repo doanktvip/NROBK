@@ -92,7 +92,7 @@ public class LocalAdminApi {
         server.setExecutor(executor);
         server.createContext("/api/admin", this::handleExchange);
         server.start();
-        LOG.info("LocalAdminApi listening on http://{}:{}/api/admin", host, getBoundPort());
+        nro.utils.Logger.success("LocalAdminApi initialized and listening on http://" + host + ":" + getBoundPort() + "/api/admin\n");
     }
 
     public synchronized void stop() {
@@ -104,7 +104,7 @@ public class LocalAdminApi {
             executor.shutdownNow();
             executor = null;
         }
-        LOG.info("LocalAdminApi stopped.");
+        nro.utils.Logger.log("LocalAdminApi stopped.\n");
     }
 
     public int getBoundPort() {

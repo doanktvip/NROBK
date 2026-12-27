@@ -63,10 +63,11 @@ public class Network implements INetwork, Runnable {
             this.port = port;
             this.serverSocketChannel = ServerSocketChannel.open();
             this.serverSocketChannel.configureBlocking(false);
+            this.serverSocketChannel.socket().setReuseAddress(true);
             this.serverSocketChannel.socket().bind(new InetSocketAddress(port));
             this.serverSocketChannel.register(this.selector, 16);
         } catch (IOException ex) {
-            Logger.error("Error initializing server at port " + port + "\n");
+            Logger.logException(Network.class, ex, "Error initializing server at port " + port);
             System.exit(0);
         }
         this.start = true;
