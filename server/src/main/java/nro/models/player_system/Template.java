@@ -1,5 +1,6 @@
 package nro.models.player_system;
 
+import nro.models.item.Item;
 import nro.models.map.WayPoint;
 import nro.models.skill.Skill;
 import java.util.ArrayList;
@@ -64,6 +65,8 @@ public class Template {
         public int body;
 
         public int leg;
+
+        public List<Item.ItemOption> itemOptions = new ArrayList<>();
 
         public ItemTemplate() {
         }

@@ -1,44 +1,45 @@
 package nro.models.database;
-import nro.models.item.Item;
-import nro.models.shop.ItemShop;
-import nro.models.shop.Shop;
-import nro.models.shop.TabShop;
-import nro.models.services.ItemService;
-import nro.models.utils.Logger;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import nro.models.data.LocalManager;
+import nro.models.item.Item;
+import nro.models.services.ItemService;
+import nro.models.shop.ItemShop;
+import nro.models.shop.Shop;
+import nro.models.shop.TabShop;
+import nro.models.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
 
 public class ShopDAO {
 
-    public static List<Shop> getShops(Connection con) {
+    public static List<Shop> getShops() {
+        try (Connection con = LocalManager.getCommonConnection()) {
+            return getShops(con);
+        } catch (Exception e) {
+            Logger.logException(ShopDAO.class, e);
+            return new ArrayList<>();
+        }
+    }
+
+    public static List<Shop> getShops(Connection commonCon) {
         List<Shop> list = new ArrayList<>();
-        try {
-            PreparedStatement ps = con.prepareStatement("select * from shop order by npc_id asc");
-            ResultSet rs = ps.executeQuery();
+        String sql = "SELECT id, npc_id, tag_name, type_shop FROM shop WHERE is_active = 1 ORDER BY npc_id ASC, id ASC";
+        try (PreparedStatement ps = commonCon.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Shop shop = new Shop();
                 shop.id = rs.getInt("id");
                 shop.npcId = rs.getByte("npc_id");
                 shop.tagName = rs.getString("tag_name");
                 shop.typeShop = rs.getByte("type_shop");
-                loadShopTab(con, shop);
+                loadShopTab(commonCon, shop);
                 list.add(shop);
-            }
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException ex) {
             }
         } catch (Exception e) {
             Logger.logException(ShopDAO.class, e);
@@ -46,88 +47,68 @@ public class ShopDAO {
         return list;
     }
 
-    private static void loadShopTab(Connection con, Shop shop) {
-        try {
-            PreparedStatement ps = con.prepareStatement("select * from tab_shop where shop_id = ? order by id");
+    private static void loadShopTab(Connection commonCon, Shop shop) {
+        String sql = "SELECT id, NAME FROM tab_shop WHERE shop_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC";
+        try (PreparedStatement ps = commonCon.prepareStatement(sql)) {
             ps.setInt(1, shop.id);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                TabShop tab = new TabShop();
-                tab.shop = shop;
-                tab.id = rs.getInt("id");
-                tab.name = rs.getString("name").replaceAll("<>", "\n");
-                loadItemShop(con, tab);
-                shop.tabShops.add(tab);
-            }
-            try {
-                if (rs != null) {
-                    rs.close();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    TabShop tab = new TabShop();
+                    tab.shop = shop;
+                    tab.id = rs.getInt("id");
+                    String rawName = rs.getString("NAME");
+                    tab.name = rawName != null ? rawName.replaceAll("<>", "\n") : "";
+                    loadItemShop(commonCon, tab);
+                    shop.tabShops.add(tab);
                 }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException ex) {
             }
         } catch (Exception e) {
             Logger.logException(ShopDAO.class, e);
         }
     }
 
-    private static void loadItemShop(Connection con, TabShop tabShop) {
-        try {
-            PreparedStatement ps = con.prepareStatement("select * from item_shop where is_sell = 1 and tab_id = ? "
-                    + "order by create_time desc");
-            int id = tabShop.id;
-            if (id >= 41 && id <= 43){//10,11,12
-                id -= 31;
-            }
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                ItemShop itemShop = new ItemShop();
-                itemShop.tabShop = tabShop;
-                itemShop.id = rs.getInt("id");
-                itemShop.temp = ItemService.gI().getTemplate(rs.getShort("temp_id"));
-                itemShop.isNew = rs.getBoolean("is_new");
-                itemShop.cost = rs.getInt("cost");
-                itemShop.iconSpec = rs.getInt("icon_spec");
-                itemShop.typeSell = rs.getByte("type_sell");
-                loadItemShopOption(con, itemShop);
-                tabShop.itemShops.add(itemShop);
-            }
-            try {
-                if (rs != null) {
-                    rs.close();
+    private static void loadItemShop(Connection commonCon, TabShop tabShop) {
+        String sql = "SELECT id, temp_id, is_new, cost, icon_spec, type_sell, options_json "
+                + "FROM item_shop WHERE is_sell = 1 AND tab_id = ? ORDER BY sort_order ASC, id ASC";
+        try (PreparedStatement ps = commonCon.prepareStatement(sql)) {
+            ps.setInt(1, tabShop.id);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ItemShop itemShop = new ItemShop();
+                    itemShop.tabShop = tabShop;
+                    itemShop.id = rs.getInt("id");
+                    itemShop.temp = ItemService.gI().getTemplate(rs.getShort("temp_id"));
+                    itemShop.isNew = rs.getBoolean("is_new");
+                    itemShop.cost = rs.getInt("cost");
+                    itemShop.iconSpec = rs.getInt("icon_spec");
+                    itemShop.typeSell = rs.getByte("type_sell");
+                    parseOptionsJson(rs.getString("options_json"), itemShop.options);
+                    tabShop.itemShops.add(itemShop);
                 }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException ex) {
             }
         } catch (Exception e) {
             Logger.logException(ShopDAO.class, e);
         }
     }
 
-    private static void loadItemShopOption(Connection con, ItemShop itemShop) {
-        try {
-            PreparedStatement ps = con.prepareStatement("select * from item_shop_option where item_shop_id = ?");
-            ps.setInt(1, itemShop.id);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                itemShop.options.add(new Item.ItemOption(rs.getInt("option_id"), rs.getInt("param")));
+    private static void parseOptionsJson(String optionsJson, List<Item.ItemOption> target) {
+        if (optionsJson == null || optionsJson.isBlank()) {
+            return;
+        }
+        Object parsed = JSONValue.parse(optionsJson);
+        if (!(parsed instanceof JSONArray arr)) {
+            return;
+        }
+        for (Object entry : arr) {
+            if (entry instanceof JSONArray optArr && optArr.size() >= 2) {
+                int optionId = Integer.parseInt(String.valueOf(optArr.get(0)));
+                int param = Integer.parseInt(String.valueOf(optArr.get(1)));
+                target.add(new Item.ItemOption(optionId, param));
+            } else if (entry instanceof JSONObject optObj && optObj.get("id") != null && optObj.get("param") != null) {
+                int optionId = Integer.parseInt(String.valueOf(optObj.get("id")));
+                int param = Integer.parseInt(String.valueOf(optObj.get("param")));
+                target.add(new Item.ItemOption(optionId, param));
             }
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException ex) {
-            }
-        } catch (Exception e) {
-            Logger.logException(ShopDAO.class, e);
         }
     }
 }

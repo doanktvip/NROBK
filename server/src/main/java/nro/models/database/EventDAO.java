@@ -1,17 +1,13 @@
 package nro.models.database;
 
-
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import nro.models.data.LocalManager;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import lombok.Getter;
 import lombok.Setter;
-import nro.models.utils.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class EventDAO {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EventDAO.class);
 
     @Setter
     @Getter
@@ -27,36 +23,10 @@ public class EventDAO {
     private static long remainingTimeToIncreaseDame = 0;
 
     public static void loadInternationalWomensDayEvent() {
-        try (Connection con = LocalManager.getConnection();) {
-            PreparedStatement ps = con.prepareStatement("SELECT `data` FROM `event` WHERE `name` = 'international_womens_day'");
-            ResultSet rs = ps.executeQuery();
-            if (rs.first()) {
-                Gson gson = new Gson();
-                JsonObject jsonObject = gson.fromJson(String.valueOf(rs.getString("data")), JsonObject.class);
-                remainingTimeToIncreaseDame = jsonObject.getAsJsonPrimitive("damePrecent").getAsLong();
-                remainingTimeToIncreaseHP = jsonObject.getAsJsonPrimitive("hpPrecent").getAsLong();
-                remainingTimeToIncreaseMP = jsonObject.getAsJsonPrimitive("mpPrecent").getAsLong();
-                remainingTimeToIncreasePotentialAndPower = jsonObject.getAsJsonPrimitive("papPrecent").getAsLong();
-            }
-        } catch (Exception ex) {
-        }
+        LOG.warn("Skip loading legacy event JSON data: table `nrobakhi_common.event` uses (id, name, title, is_active) without `data` column.");
     }
 
     public static void save() {
-        try {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("damePrecent", remainingTimeToIncreaseDame);
-            jsonObject.addProperty("hpPrecent", remainingTimeToIncreaseHP);
-            jsonObject.addProperty("mpPrecent", remainingTimeToIncreaseMP);
-            jsonObject.addProperty("papPrecent", remainingTimeToIncreasePotentialAndPower);
-
-            String jsonData = jsonObject.toString();
-
-            LocalManager.executeUpdate("UPDATE `event` SET `data` = ? WHERE `name` = 'international_womens_day'", jsonData);
-        } catch (Exception e) {
-            Logger.error("Lỗi save Event Data\n");
-        }
-
+        LOG.warn("Skip saving legacy event JSON data: table `nrobakhi_common.event` does not have `data` column.");
     }
-
 }
