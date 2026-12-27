@@ -4,7 +4,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import nro.db.LocalManager;
 import nro.db.pool.CommonDataSource;
+import nro.utils.Logger;
 
 /**
  * Repository for {@code nrobakhi_common.account}.
@@ -14,6 +17,18 @@ public final class AccountRepository {
     private static final String SELECT_ACCOUNT_BY_USERNAME =
             "SELECT id, username, password, is_admin, ban, active, cash, vnd, danap, last_time_login, last_time_logout "
             + "FROM account WHERE username = ? LIMIT 1";
+
+    private static final String UPDATE_LOGOUT =
+            "UPDATE account SET last_time_logout = ?, server_login = 0 WHERE id = ?";
+
+    private static final String UPDATE_PASSWORD =
+            "UPDATE account SET password = ? WHERE id = ? AND username = ?";
+
+    private static final String UPDATE_UNBAN =
+            "UPDATE account SET ban = 0 WHERE id = ? AND username = ?";
+
+    private static final String UPDATE_SUB_VND =
+            "UPDATE account SET vnd = (vnd - ?) WHERE id = ?";
 
     private AccountRepository() {
     }
@@ -49,6 +64,34 @@ public final class AccountRepository {
                         rs.getInt("danap")
                 );
             }
+        }
+    }
+
+    public static void markLogout(int accountId, Timestamp logoutTime) {
+        try {
+            LocalManager.executeCommonUpdate(UPDATE_LOGOUT, logoutTime, accountId);
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Error updating account logout");
+        }
+    }
+
+    public static void updatePassword(int accountId, String username, String password) throws Exception {
+        LocalManager.executeCommonUpdate(UPDATE_PASSWORD, password, accountId, username);
+    }
+
+    public static void unbanAccount(int accountId, String username) throws Exception {
+        LocalManager.executeCommonUpdate(UPDATE_UNBAN, accountId, username);
+    }
+
+    public static boolean subtractVnd(int accountId, int amount) {
+        try (Connection con = CommonDataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(UPDATE_SUB_VND)) {
+            ps.setInt(1, amount);
+            ps.setInt(2, accountId);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Error subtracting vnd");
+            return false;
         }
     }
 }

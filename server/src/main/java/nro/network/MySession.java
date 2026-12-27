@@ -1,11 +1,13 @@
 package nro.network;
 
+
+import org.slf4j.LoggerFactory;
 import java.net.Socket;
 
 import nro.domain.player.Player;
 import nro.app.Controller;
 import nro.data.DataGame;
-import nro.db.MrBlue;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.item.Item;
 import java.io.IOException;
 import nro.app.Client;
@@ -121,7 +123,7 @@ public class MySession extends Session {
                 long st = System.currentTimeMillis();
                 this.uu = username;
                 this.pp = password;
-                pl = MrBlue.login(this, al);
+                pl = PlayerRepository.login(this, al);
                 if (pl != null) {
                     DataGame.sendSmallVersion(this);
                     DataGame.sendBgItemVersion(this);
@@ -151,7 +153,7 @@ public class MySession extends Session {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(MySession.class).error("Unhandled exception", e);
                 if (pl != null) {
                     pl.dispose();
                 }

@@ -1,5 +1,7 @@
 package nro.domain.boss.world;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.manager.BrolyManager;
 import nro.domain.boss.BossData;
@@ -152,7 +154,7 @@ public class SuperBroly extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(SuperBroly.class).error("Unhandled exception", ex);
             }
         }
     }

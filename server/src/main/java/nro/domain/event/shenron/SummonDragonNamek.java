@@ -1,9 +1,10 @@
 package nro.domain.event.shenron;
 
+
+import org.slf4j.LoggerFactory;
 import nro.network.Message;
 import nro.consts.ConstNpc;
-import nro.db.MrBlue;
-import nro.db.PlayerDAO;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.Zone;
@@ -69,7 +70,7 @@ public class SummonDragonNamek {
                     }
                     Thread.sleep(1000);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(SummonDragonNamek.class).error("Unhandled exception", e);
                 }
             }
         });
@@ -120,7 +121,7 @@ public class SummonDragonNamek {
             }
             Service.gI().sendMessAllPlayer(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SummonDragonNamek.class).error("Unhandled exception", e);
         }
     }
 
@@ -132,7 +133,7 @@ public class SummonDragonNamek {
                     + playerSummonShenron.zone.map.mapName + " khu vực " + playerSummonShenron.zone.zoneId);
             Service.gI().sendMessAllPlayerIgnoreMe(playerSummonShenron, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SummonDragonNamek.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -155,12 +156,12 @@ public class SummonDragonNamek {
                                     InventoryService.gI().addItemBag(p, it);
                                     InventoryService.gI().sendItemBags(p);
                                 } else {
-                                    Player p = MrBlue.loadById(m.id);
+                                    Player p = PlayerRepository.loadById(m.id);
                                     if (p != null) {
                                         Item it = ItemService.gI().createNewItem((short) 16);
                                         it.quantity = Util.nextInt(1, 20);
                                         InventoryService.gI().addItemBag(p, it);
-                                        PlayerDAO.updatePlayer(p);
+                                        PlayerRepository.updatePlayer(p);
                                     }
                                 }
                             });
@@ -195,7 +196,7 @@ public class SummonDragonNamek {
                                     InventoryService.gI().addItemBag(p, it);
                                     InventoryService.gI().sendItemBags(p);
                                 } else {
-                                    Player p = MrBlue.loadById(m.id);
+                                    Player p = PlayerRepository.loadById(m.id);
                                     if (p != null) {
                                         byte[] option = {77, 80, 81, 103, 50, 94, 5};
                                         byte[] option_v2 = {14, 16, 17, 19, 27, 28, 5, 47, 87}; //77 %hp // 80 //81 //103 //50 //94 //5 % sdcm
@@ -214,7 +215,7 @@ public class SummonDragonNamek {
                                         it.itemOptions.add(new Item.ItemOption(30, 0));
                                         it.quantity = 1;
                                         InventoryService.gI().addItemBag(p, it);
-                                        PlayerDAO.updatePlayer(p);
+                                        PlayerRepository.updatePlayer(p);
                                     }
                                 }
                             });
@@ -249,12 +250,12 @@ public class SummonDragonNamek {
                                     InventoryService.gI().addItemBag(p, it);
                                     InventoryService.gI().sendItemBags(p);
                                 } else {
-                                    Player p = MrBlue.loadById(m.id);
+                                    Player p = PlayerRepository.loadById(m.id);
                                     if (p != null) {
                                         Item it = ItemService.gI().createNewItem((short) 2053);
                                         it.quantity = 99;
                                         InventoryService.gI().addItemBag(p, it);
-                                        PlayerDAO.updatePlayer(p);
+                                        PlayerRepository.updatePlayer(p);
                                     }
                                 }
                             });
@@ -269,7 +270,7 @@ public class SummonDragonNamek {
                         break;
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(SummonDragonNamek.class).error("Unhandled exception", e);
             }
             break;
         }

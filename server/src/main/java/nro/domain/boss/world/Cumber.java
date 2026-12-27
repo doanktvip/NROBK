@@ -1,5 +1,7 @@
 package nro.domain.boss.world;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
@@ -157,7 +159,7 @@ public class Cumber extends Boss {
                     checkPlayerDie(pl);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(Cumber.class).error("Unhandled exception", ex);
             }
         }
     }

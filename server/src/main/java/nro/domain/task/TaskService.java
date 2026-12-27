@@ -7,11 +7,14 @@ import nro.domain.common.Service;
 import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
 import nro.domain.player.AchievementService;
+import java.util.Map;
+import nro.db.repository.common.TaskRepository;
 import nro.domain.world.npc.NpcService;
 
 import nro.consts.ConstMob;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
+import nro.domain.player.Inventory;
 import nro.domain.player.Player;
 import nro.consts.ConstTask;
 import nro.domain.boss.Boss;
@@ -1188,7 +1191,18 @@ public class TaskService {
     }
 
     private String transformName(Player player, String text) {
+        if (text == null || text.isEmpty()) {
+            return "";
+        }
         byte gender = player.gender;
+        Map<String, String> terms = Manager.PLANET_TERMS.get(gender);
+        if (terms != null && !terms.isEmpty()) {
+            for (Map.Entry<String, String> entry : terms.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null) {
+                    text = text.replace(entry.getKey(), entry.getValue());
+                }
+            }
+        }
         text = text.replaceAll(ConstTask.TEN_QUAI_1000, player.gender == ConstPlayer.XAYDA
                 ? "thằn lằn mẹ" : (player.gender == ConstPlayer.TRAI_DAT
                         ? "phi long mẹ" : "quỷ bay mẹ"));
@@ -1312,6 +1326,10 @@ public class TaskService {
                         }
                         break;
                 }
+                long dbSideGold = applyDailyTaskRewards(player, "SIDE", player.playerTask.sideTask.level + 1);
+                if (dbSideGold > 0) {
+                    goldReward = (int) Math.min(dbSideGold, Integer.MAX_VALUE);
+                }
 
                 if (InventoryService.gI().getCountEmptyBag(player) > 1) {
                     if (cayThong != -1 && canNhanCayThong) {
@@ -1349,6 +1367,7 @@ public class TaskService {
             }
         }
     }
+
 
     public void checkDoneSideTaskKillMob(Player player, Mob mob) {
         if (player.playerTask != null && player.playerTask.sideTask.template != null) {
@@ -1504,7 +1523,12 @@ public class TaskService {
     public void payClanTask(Player player) {
         if (player.playerTask.clanTask.template != null) {
             if (player.playerTask.clanTask.isDone()) {
-                int capsuleClan = (player.playerTask.clanTask.level + 1) * 10;
+                int difficulty = player.playerTask.clanTask.level + 1;
+                int capsuleClan = difficulty * 10;
+                long dbCapsule = applyDailyTaskRewards(player, "CLAN", difficulty);
+                if (dbCapsule > 0) {
+                    capsuleClan = (int) Math.min(dbCapsule, Integer.MAX_VALUE);
+                }
                 player.playerTask.clanTask.leftTask--;
                 player.playerTask.clanTask.reset();
                 Service.gI().sendThongBao(player, "Bạn vừa nhận được "
@@ -1529,6 +1553,55 @@ public class TaskService {
                 Service.gI().sendThongBao(player, "Bạn chưa hoàn thành nhiệm vụ");
             }
         }
+    }
+
+    private long applyDailyTaskRewards(Player player, String taskKind, int difficultyLevel) {
+        long primaryAmount = 0;
+        for (TaskRepository.DailyTaskRewardTemplate reward : Manager.DAILY_TASK_REWARDS) {
+            if (!taskKind.equalsIgnoreCase(reward.taskKind()) || reward.difficultyLevel() != difficultyLevel) {
+                continue;
+            }
+            if (reward.rate() < 100.0 && (Math.random() * 100.0) > reward.rate()) {
+                continue;
+            }
+            long min = Math.min(reward.minAmount(), reward.maxAmount());
+            long max = Math.max(reward.minAmount(), reward.maxAmount());
+            long amount = min == max ? min : (min + (long) (Math.random() * (max - min + 1)));
+            switch (reward.rewardType().toUpperCase()) {
+                case "GOLD" -> {
+                    if ("SIDE".equalsIgnoreCase(taskKind)) {
+                        primaryAmount += amount;
+                    } else {
+                        player.inventory.gold = Math.min(Inventory.LIMIT_GOLD, player.inventory.gold + amount);
+                        Service.gI().sendMoney(player);
+                    }
+                }
+                case "GEM" -> {
+                    player.inventory.gem += (int) Math.min(amount, Integer.MAX_VALUE);
+                    Service.gI().sendMoney(player);
+                }
+                case "RUBY" -> {
+                    player.inventory.ruby += (int) Math.min(amount, Integer.MAX_VALUE);
+                    Service.gI().sendMoney(player);
+                }
+                case "CAPSULE_BANG" -> primaryAmount += amount;
+                case "CLAN_POINT" -> {
+                    if (player.clan != null) {
+                        player.clan.powerPoint += amount;
+                    }
+                }
+                case "ITEM" -> {
+                    if (reward.itemId() != null && InventoryService.gI().getCountEmptyBag(player) > 0) {
+                        Item item = ItemService.gI().createNewItem(reward.itemId().shortValue(), (int) Math.min(amount, Integer.MAX_VALUE));
+                        InventoryService.gI().addItemBag(player, item);
+                        InventoryService.gI().sendItemBags(player);
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+        return primaryAmount;
     }
 
     public void checkDoneClanTaskKillMob(Player player, Mob mob) {

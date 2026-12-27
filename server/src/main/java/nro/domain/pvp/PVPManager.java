@@ -1,5 +1,7 @@
 package nro.domain.pvp;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.player.Player;
 import nro.utils.Functions;
 import java.util.ArrayList;
@@ -57,7 +59,7 @@ public class PVPManager implements Runnable {
                 }
                 Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - st), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(PVPManager.class).error("Unhandled exception", e);
             }
         }
     }

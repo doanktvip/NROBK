@@ -1,7 +1,9 @@
 package nro.app;
 
-import nro.db.LocalManager;
-import nro.db.PlayerDAO;
+
+import org.slf4j.LoggerFactory;
+import nro.db.repository.common.AccountRepository;
+import nro.db.repository.server.PlayerRepository;
 import lombok.Getter;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -74,8 +76,7 @@ public class Client implements Runnable {
         if (session.joinedGame) {
             session.joinedGame = false;
             try {
-                LocalManager.executeCommonUpdate("UPDATE account SET last_time_logout = ?, server_login = 0 WHERE id = ?",
-                        new Timestamp(System.currentTimeMillis()), session.userId);
+                AccountRepository.markLogout(session.userId, new Timestamp(System.currentTimeMillis()));
             } catch (Exception e) {
                 Logger.logException(Client.class, e);
             }
@@ -124,7 +125,7 @@ public class Client implements Runnable {
                 ChangeMapService.gI().exitMap(player.pet);
             }
         }
-        PlayerDAO.updatePlayer(player);
+        PlayerRepository.updatePlayer(player);
     }
 
     public void kickSession(MySession session) {
@@ -191,7 +192,7 @@ public class Client implements Runnable {
             try {
                 update();
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(Client.class).error("Unhandled exception", e);
             }
             Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - st), 10));
         }

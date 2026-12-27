@@ -1,5 +1,7 @@
 package nro.domain.world.npc;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.world.npc.scripts.Whis;
 import nro.domain.world.npc.scripts.LinhCanh;
 import nro.domain.world.npc.scripts.Bulma;
@@ -375,7 +377,7 @@ public class NpcFactory {
                                     break;
                             }
                         } catch (Exception e) {
-                            e.printStackTrace();
+                            LoggerFactory.getLogger(NpcFactory.class).error("Unhandled exception", e);
                         }
                     }
                     case 900 -> {
@@ -495,7 +497,7 @@ public class NpcFactory {
                             }
                             case 2 -> {
                                 if (player.isAdmin()) {
-                                    System.out.println(player.name + " Đang bảo trì game!");
+                                    LoggerFactory.getLogger(NpcFactory.class).info("{}", (Object) (player.name + " Đang bảo trì game!"));
                                     Maintenance.gI().startSeconds(5);
                                 }
                             }

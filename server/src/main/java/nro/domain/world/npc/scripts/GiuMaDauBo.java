@@ -14,7 +14,6 @@ import nro.domain.clan.ClanService;
 import nro.domain.common.Service;
 import nro.domain.shop.ShopService;
 import nro.utils.Util;
-import org.json.simple.JSONArray;
 
 /**
  *
@@ -107,8 +106,6 @@ public class GiuMaDauBo extends Npc {
                             }
                         }
                         player.event.luotNhanCapsuleBang = 0;
-                        JSONArray checkNhanQuaData = new JSONArray();
-                        checkNhanQuaData.add(0);
                         Service.gI().sendThongBao(player, "Bạn đã điểm danh và nhận được 1 Capsule Bang.");
                         for (ClanMember cm : player.clan.getMembers()) {
                             Player pl = Client.gI().getPlayer(cm.id);

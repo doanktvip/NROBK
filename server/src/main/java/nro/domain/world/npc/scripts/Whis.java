@@ -1,5 +1,7 @@
 package nro.domain.world.npc.scripts;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
 import nro.domain.combine.CombineService;
 import nro.consts.ConstNpc;
@@ -209,7 +211,7 @@ public class Whis extends Npc {
             InventoryService.gI().sendItemBags(player);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Whis.class).error("Unhandled exception", e);
         }
     }
 
@@ -233,7 +235,7 @@ public class Whis extends Npc {
             InventoryService.gI().sendItemBags(player);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Whis.class).error("Unhandled exception", e);
         }
     }
 

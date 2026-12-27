@@ -1,5 +1,7 @@
 package nro.domain.world.mob.bigboss;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.mob.BigBoss;
@@ -217,7 +219,7 @@ public class Hirudegarn extends BigBoss {
             } catch (Exception e) {
                 if (errors < 5) {
                     errors++;
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(Hirudegarn.class).error("Unhandled exception", e);
                 }
             } finally {
                 if (msg != null) {

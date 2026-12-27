@@ -193,6 +193,111 @@ public final class JsonCodec {
         if (el == null || el.isJsonNull()) {
             return fallback;
         }
-        return el.getAsString();
+        return el.isJsonPrimitive() ? el.getAsString() : el.toString();
+    }
+
+    public static String asString(JsonElement el) {
+        return getString(el, "");
+    }
+
+    public static void addAny(JsonArray arr, Object val) {
+        if (val == null) {
+            arr.add(com.google.gson.JsonNull.INSTANCE);
+        } else if (val instanceof JsonElement je) {
+            arr.add(je);
+        } else if (val instanceof Number num) {
+            arr.add(num);
+        } else if (val instanceof Boolean b) {
+            arr.add(b);
+        } else if (val instanceof Character c) {
+            arr.add(c);
+        } else {
+            arr.add(String.valueOf(val));
+        }
+    }
+
+    /**
+     * Gson-backed mutable list compatible with legacy array-of-mixed-values player JSON columns.
+     */
+    public static final class JsonList extends ArrayList<Object> {
+        public String toJSONString() {
+            return GSON.toJson(this);
+        }
+
+        @Override
+        public String toString() {
+            return GSON.toJson(this);
+        }
+    }
+
+    /**
+     * Gson-backed mutable map compatible with legacy object player JSON columns.
+     */
+    public static final class JsonMap extends java.util.LinkedHashMap<String, Object> {
+        public String toJSONString() {
+            return GSON.toJson(this);
+        }
+
+        @Override
+        public String toString() {
+            return GSON.toJson(this);
+        }
+    }
+
+    /**
+     * Parse any JSON string via Gson into {@link JsonList}, {@link JsonMap}, or Java primitives.
+     */
+    public static Object parseDynamic(String raw) {
+        JsonElement el = parse(raw);
+        return toJavaObject(el);
+    }
+
+    public static JsonList parseList(String raw) {
+        Object parsed = parseDynamic(raw);
+        return (parsed instanceof JsonList list) ? list : new JsonList();
+    }
+
+    public static JsonMap parseMap(String raw) {
+        Object parsed = parseDynamic(raw);
+        return (parsed instanceof JsonMap map) ? map : new JsonMap();
+    }
+
+    private static Object toJavaObject(JsonElement el) {
+        if (el == null || el.isJsonNull()) {
+            return null;
+        }
+        if (el.isJsonArray()) {
+            JsonList list = new JsonList();
+            for (JsonElement child : el.getAsJsonArray()) {
+                list.add(toJavaObject(child));
+            }
+            return list;
+        }
+        if (el.isJsonObject()) {
+            JsonMap map = new JsonMap();
+            for (java.util.Map.Entry<String, JsonElement> entry : el.getAsJsonObject().entrySet()) {
+                map.put(entry.getKey(), toJavaObject(entry.getValue()));
+            }
+            return map;
+        }
+        if (el.isJsonPrimitive()) {
+            var p = el.getAsJsonPrimitive();
+            if (p.isBoolean()) {
+                return p.getAsBoolean();
+            }
+            if (p.isNumber()) {
+                String numStr = p.getAsString();
+                if (numStr.contains(".") || numStr.contains("e") || numStr.contains("E")) {
+                    return p.getAsDouble();
+                }
+                try {
+                    return Long.parseLong(numStr);
+                } catch (NumberFormatException ex) {
+                    return p.getAsDouble();
+                }
+            }
+            return p.getAsString();
+        }
+        return null;
     }
 }

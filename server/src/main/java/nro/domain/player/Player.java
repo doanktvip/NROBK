@@ -1,5 +1,7 @@
 package nro.domain.player;
 
+
+import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import nro.utils.Functions;
 import nro.domain.world.npc.NonInteractiveNPC;
@@ -1852,14 +1854,14 @@ public class Player implements Runnable {
                         ItemTimeService.gI().sendItemTime(targetPlayer, 7143, (int) (effectDuration / 1000));
                         Service.gI().chat(targetPlayer, "Bạn đã bị lây hiệu ứng từ " + this.name + "!");
 
-                        System.out.println("[DEBUG] Hiệu ứng lan sang: " + targetPlayer.name);
+                        LoggerFactory.getLogger(Player.class).info("{}", (Object) ("[DEBUG] Hiệu ứng lan sang: " + targetPlayer.name));
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(Player.class).error("Unhandled exception", e);
             }
         } else {
-            System.out.println("[DEBUG] Không có hiệu ứng 7143, không lan ra cho người chơi khác.");
+            LoggerFactory.getLogger(Player.class).info("{}", (Object) ("[DEBUG] Không có hiệu ứng 7143, không lan ra cho người chơi khác."));
         }
     }
 

@@ -1,5 +1,7 @@
 package nro.domain.world.mob;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.item.InventoryService;
 import nro.domain.common.Service;
 import nro.domain.task.TaskService;
@@ -7,6 +9,8 @@ import nro.domain.world.map.ItemMapService;
 import nro.consts.ConstMap;
 import nro.consts.ConstMob;
 import nro.consts.ConstTask;
+import nro.app.Manager;
+import nro.domain.item.DropRateResolver;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
 import java.util.List;
@@ -358,7 +362,7 @@ public class Mob {
             }
             this.timeAttack = 2000;
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
 
         }
         return plAttack;
@@ -441,7 +445,7 @@ public class Mob {
                 player.sendMessage(msg);
                 msg.cleanup();
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
             }
         }
     }
@@ -456,7 +460,7 @@ public class Mob {
             Service.gI().sendMessAnotherNotMeInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         }
     }
 
@@ -488,7 +492,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             this.sendMobMaxHp(this.point.hp);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -509,7 +513,7 @@ public class Mob {
             msg.writer().writeByte(-1);
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -529,7 +533,7 @@ public class Mob {
             msg.writer().writeByte(Effect);
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -550,7 +554,7 @@ public class Mob {
             msg.cleanup();
             hutItem(plKill, items);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         }
     }
 
@@ -595,7 +599,7 @@ public class Mob {
                 msg.writer().writeInt((int) itemMap.playerId);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         }
         return itemReward;
     }
@@ -1064,6 +1068,21 @@ public class Mob {
             if (Util.isTrue(dropRate, 100)) { // spl
                 list.add(new ItemMap(Util.spl(zone, Util.nextInt(441, 447), 1, x, this.location.y, player.id)));
             }
+
+            // Data-driven mob drops from nrobakhi_common.mob_drop_template
+            if (!Manager.MOB_DROP_TEMPLATES.isEmpty()) {
+                List<DropRateResolver.RolledDrop> dbDrops = DropRateResolver.resolveMobDrops(
+                        Manager.MOB_DROP_TEMPLATES, this.zone.map.mapId, this.tempId, Math::random);
+                for (DropRateResolver.RolledDrop drop : dbDrops) {
+                    if (drop.itemId() == null) {
+                        continue;
+                    }
+                    ItemMap itemMap = new ItemMap(zone, drop.itemId(), (int) Math.min(drop.quantity(), Integer.MAX_VALUE),
+                            x, this.location.y, drop.ownerOnly() ? player.id : -1);
+                    itemMap.options.addAll(drop.options());
+                    list.add(itemMap);
+                }
+            }
         }
 
         return list;
@@ -1109,7 +1128,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         }
     }
 
@@ -1126,7 +1145,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Mob.class).error("Unhandled exception", e);
         }
     }
 

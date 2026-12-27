@@ -1,5 +1,7 @@
 package nro.domain.player;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
 import lombok.Getter;
@@ -562,7 +564,7 @@ public class Pet extends Player {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Pet.class).error("Unhandled exception", e);
         }
     }
 
@@ -746,7 +748,7 @@ public class Pet extends Player {
 
             return false;
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Pet.class).error("Unhandled exception", e);
             return false;
         }
     }

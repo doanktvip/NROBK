@@ -1,5 +1,7 @@
 package nro.domain.bot;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.Random;
 import nro.consts.ConstPlayer;
 import nro.domain.world.map.Map;
@@ -102,7 +104,7 @@ public class Bot extends Player {
                         });
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Bot.class).error("Unhandled exception", e);
         }
         if (zone != null) {
             this.index_ = 0;

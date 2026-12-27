@@ -1,6 +1,8 @@
 package nro.domain.boss.event;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
@@ -180,7 +182,7 @@ public class SonTinh extends Boss {
                     checkPlayerDie(pl);
                 }
             } catch (Exception ex) {
-//                ex.printStackTrace();
+//                LoggerFactory.getLogger(SonTinh.class).error("Unhandled exception", ex);
             }
         }
     }

@@ -1,5 +1,7 @@
 package nro.domain.dungeon;
 
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.dungeon.SAIBAMEN;
 import nro.domain.boss.dungeon.NADIC;
@@ -61,7 +63,7 @@ public class SnakeWay implements Runnable {
                 update();
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - startTime), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(SnakeWay.class).error("Unhandled exception", e);
             }
         }
     }

@@ -1,6 +1,8 @@
 package nro.domain.boss.training;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstRatio;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
@@ -122,7 +124,7 @@ public abstract class TrainingBoss extends Boss {
                 this.leaveMap();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(TrainingBoss.class).error("Unhandled exception", ex);
         }
     }
 

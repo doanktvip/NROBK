@@ -1,5 +1,7 @@
 package nro.domain.event.minigame;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -119,7 +121,7 @@ public class ChonAiDay_Gem implements Runnable {
 
                 Thread.sleep(1000);
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(ChonAiDay_Gem.class).error("Unhandled exception", e);
             }
         }
     }

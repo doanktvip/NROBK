@@ -3,6 +3,8 @@ package nro.app;
 import nro.domain.player.radar.OptionCard;
 import nro.domain.player.RadarService;
 import nro.domain.player.radar.RadarCard;
+import nro.db.pool.CommonDataSource;
+import nro.db.pool.ServerDataSource;
 import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.ClanFlagRepository;
 import nro.db.repository.common.CombineRepository;
@@ -17,14 +19,13 @@ import nro.db.repository.common.SkillRepository;
 import nro.db.repository.common.TaskRepository;
 import nro.db.repository.server.ClanRepository;
 import nro.db.repository.server.ConsignShopRepository;
-import nro.db.LocalManager;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstMap;
 import nro.data.DataGame;
-import nro.db.ShopDAO;
 import nro.domain.player.system.Template.*;
 import nro.domain.boss.BossData;
 import nro.domain.clan.Clan;
+import nro.domain.clan.FlagBagService;
 import nro.domain.clan.ClanMember;
 import static nro.data.DataGame.MAP_MOUNT_NUM;
 import nro.domain.player.system.GiftCode;
@@ -49,8 +50,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
@@ -63,9 +62,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import nro.domain.world.map.Zone;
 import nro.domain.pvp.TOP;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.JSONValue;
 import org.slf4j.LoggerFactory;
 import nro.domain.world.npc.NonInteractiveNPC;
 import nro.domain.player.Player;
@@ -264,7 +260,7 @@ public final class Manager {
                 }
 
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(Manager.class).error("Unhandled exception", e);
             }
         }, 0, 1, TimeUnit.SECONDS);
 
@@ -272,7 +268,7 @@ public final class Manager {
     }
 
     public static void loadPart() {
-        try (Connection con = LocalManager.getCommonConnection()) {
+        try (Connection con = CommonDataSource.getConnection()) {
             ItemRepository.loadAndWriteParts(con);
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error loading part");
@@ -281,8 +277,8 @@ public final class Manager {
 
     private void loadDatabase() {
         long st = System.currentTimeMillis();
-        try (Connection commonCon = LocalManager.getCommonConnection();
-             Connection serverCon = LocalManager.getServerConnection()) {
+        try (Connection commonCon = CommonDataSource.getConnection();
+             Connection serverCon = ServerDataSource.getConnection()) {
             // 1. Load part (nrobakhi_common)
             List<Part> parts = ItemRepository.loadAndWriteParts(commonCon);
             Logger.success(Logger.PURPLE + "Successfully loaded part (" + parts.size() + ")\n");
@@ -581,4 +577,167 @@ public final class Manager {
         }
     }
 
+
+    // ==================== HOT-RELOAD APIS (WebBaKhi GameSyncQueue) ====================
+
+    public static synchronized void reloadItemOptions() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            Map<Integer, ItemOptionTemplate> freshMap = new HashMap<>();
+            List<ItemOptionTemplate> freshList = ItemRepository.loadItemOptionTemplates(con, freshMap);
+            ITEM_OPTION_TEMPLATES.clear();
+            ITEM_OPTION_TEMPLATES.addAll(freshList);
+            ITEM_OPTION_TEMPLATE_MAP.clear();
+            ITEM_OPTION_TEMPLATE_MAP.putAll(freshMap);
+            Logger.success("Hot-reloaded item_option_template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading item_option_template");
+        }
+    }
+
+    public static synchronized void reloadItems() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            Map<Integer, ItemTemplate> freshMap = new HashMap<>();
+            List<ItemTemplate> freshList = ItemRepository.loadItemTemplates(con, freshMap, ITEM_OPTION_TEMPLATE_MAP);
+            ITEM_TEMPLATES.clear();
+            ITEM_TEMPLATES.addAll(freshList);
+            ITEM_TEMPLATE_MAP.clear();
+            ITEM_TEMPLATE_MAP.putAll(freshMap);
+            Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> freshBoxes = ItemRepository.loadItemBoxDropTemplates(con);
+            ITEM_BOX_DROP_TEMPLATES.clear();
+            ITEM_BOX_DROP_TEMPLATES.putAll(freshBoxes);
+            Logger.success("Hot-reloaded item_template (" + ITEM_TEMPLATES.size() + "), item_box_drop (" + ITEM_BOX_DROP_TEMPLATES.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading item_template");
+        }
+    }
+
+    public static synchronized void reloadShops() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            SHOPS = ShopRepository.loadShops(con);
+            Logger.success("Hot-reloaded shops (" + SHOPS.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading shops");
+        }
+    }
+
+    public static synchronized void reloadGiftCodes() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<GiftCode> fresh = GiftCodeRepository.loadAll(con);
+            GiftCodeManager.gI().listGiftCode.clear();
+            GiftCodeManager.gI().listGiftCode.addAll(fresh);
+            Logger.success("Hot-reloaded giftcode (" + fresh.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading giftcode");
+        }
+    }
+
+    public static synchronized void reloadRecipes() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<CombineRepository.CombineRecipeTemplate> fresh = CombineRepository.loadCombineRecipes(con);
+            COMBINE_RECIPES.clear();
+            COMBINE_RECIPES.addAll(fresh);
+            Logger.success("Hot-reloaded combine_recipes (" + COMBINE_RECIPES.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading combine_recipes");
+        }
+    }
+
+    public static synchronized void reloadTasks() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<TaskMain> mainTasks = TaskRepository.loadMainTasks(con);
+            Map<Byte, Map<String, String>> terms = TaskRepository.loadPlanetTerms(con);
+            List<TaskRepository.DailyTaskRewardTemplate> dailyRewards = TaskRepository.loadDailyTaskRewards(con);
+            List<TaskRepository.KolTaskTemplate> kolTasks = TaskRepository.loadKolTasks(con);
+            Map<Integer, TaskRepository.KolMonthlyBox> kolBoxes = TaskRepository.loadKolMonthlyBoxes(con);
+            TASKS.clear();
+            TASKS.addAll(mainTasks);
+            PLANET_TERMS.clear();
+            PLANET_TERMS.putAll(terms);
+            DAILY_TASK_REWARDS.clear();
+            DAILY_TASK_REWARDS.addAll(dailyRewards);
+            KOL_TASKS_TEMPLATE.clear();
+            KOL_TASKS_TEMPLATE.addAll(kolTasks);
+            KOL_MONTHLY_BOXES.clear();
+            KOL_MONTHLY_BOXES.putAll(kolBoxes);
+            Logger.success("Hot-reloaded tasks (" + TASKS.size() + "), planet_terms, daily_task_reward, kol_tasks\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading tasks");
+        }
+    }
+
+    public static synchronized void reloadNotifies() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<String> fresh = EventRepository.loadNotifications(con);
+            NOTIFY.clear();
+            NOTIFY.addAll(fresh);
+            Logger.success("Hot-reloaded notify (" + NOTIFY.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading notify");
+        }
+    }
+
+    public static synchronized void reloadBosses() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            Map<Integer, BossData> freshTemplates = BossRepository.loadBossTemplates(con);
+            Map<Integer, List<BossRepository.BossDropTemplate>> freshDrops = BossRepository.loadBossDropTemplates(con);
+            BOSS_TEMPLATES.clear();
+            BOSS_TEMPLATES.putAll(freshTemplates);
+            BOSS_DROP_TEMPLATES.clear();
+            BOSS_DROP_TEMPLATES.putAll(freshDrops);
+            Logger.success("Hot-reloaded boss_template (" + BOSS_TEMPLATES.size() + "), boss_drop (" + BOSS_DROP_TEMPLATES.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading bosses");
+        }
+    }
+
+    public static synchronized void reloadNpcs() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<NpcTemplate> fresh = NpcRepository.loadNpcTemplates(con);
+            NPC_TEMPLATES.clear();
+            NPC_TEMPLATES.addAll(fresh);
+            Logger.success("Hot-reloaded npc_template (" + NPC_TEMPLATES.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading npcs");
+        }
+    }
+
+    public static synchronized void reloadMobDrops() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<MobRepository.MobDropTemplate> fresh = MobRepository.loadMobDropTemplates(con);
+            MOB_DROP_TEMPLATES.clear();
+            MOB_DROP_TEMPLATES.addAll(fresh);
+            Logger.success("Hot-reloaded mob_drop_template (" + MOB_DROP_TEMPLATES.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading mob_drop_template");
+        }
+    }
+
+    public static synchronized void reloadClanFlags() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<FlagBag> freshBags = ClanFlagRepository.loadFlagBags(con);
+            List<ClanFlagRepository.ClanFlagTemplate> freshFlags = ClanFlagRepository.loadClanFlags(con, freshBags);
+            FLAGS_BAGS.clear();
+            FLAGS_BAGS.addAll(freshBags);
+            CLAN_FLAGS.clear();
+            CLAN_FLAGS.addAll(freshFlags);
+            FlagBagService.gI().clearCache();
+            Logger.success("Hot-reloaded clan_flag (" + CLAN_FLAGS.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading clan_flag");
+        }
+    }
+
+    public static synchronized void reloadPowerLimits() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<ItemRepository.PowerLimitTemplate> freshLimits = ItemRepository.loadPowerLimits(con);
+            List<ItemRepository.BlackBallRewardTemplate> freshBb = ItemRepository.loadBlackBallRewards(con);
+            POWER_LIMITS.clear();
+            POWER_LIMITS.addAll(freshLimits);
+            REWARD_BLACK_BALLS.clear();
+            REWARD_BLACK_BALLS.addAll(freshBb);
+            Logger.success("Hot-reloaded power_limit (" + POWER_LIMITS.size() + "), reward_black_ball (" + REWARD_BLACK_BALLS.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading power_limit");
+        }
+    }
 }

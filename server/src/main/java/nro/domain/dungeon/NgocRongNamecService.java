@@ -1,5 +1,7 @@
 package nro.domain.dungeon;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
@@ -246,7 +248,7 @@ public class NgocRongNamecService implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(NgocRongNamecService.class).error("Unhandled exception", e);
         }
         return getDisPlayer(pl, id, temp);
     }
@@ -286,7 +288,7 @@ public class NgocRongNamecService implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(NgocRongNamecService.class).error("Unhandled exception", e);
         }
         if (isReinit) {
             return getDisStone(pl, id, (short) 362);
@@ -332,7 +334,7 @@ public class NgocRongNamecService implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(NgocRongNamecService.class).error("Unhandled exception", e);
         }
         return "Hóa thạch Ngọc Rồng:Namếc ( ? m)";
     }
@@ -401,7 +403,7 @@ public class NgocRongNamecService implements Runnable {
             }
             return false;
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(NgocRongNamecService.class).error("Unhandled exception", e);
             return false;
         }
     }
@@ -423,7 +425,7 @@ public class NgocRongNamecService implements Runnable {
 
                 Thread.sleep(1000);
             } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(NgocRongNamecService.class).error("Unhandled exception", e);
             }
         }
     }

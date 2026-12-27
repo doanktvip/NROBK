@@ -1,5 +1,7 @@
 package nro.domain.player;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.world.mob.Mob;
@@ -124,7 +126,7 @@ public class EffectSkin {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
             }
             for (int i = 0; i < cts.length; i++) {
                 if (cts[i] != 0) {
@@ -203,7 +205,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -234,7 +236,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -302,7 +304,7 @@ public class EffectSkin {
             this.lastTimeXinbato = System.currentTimeMillis();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -328,7 +330,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -341,7 +343,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -362,7 +364,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -385,7 +387,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -398,7 +400,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -418,7 +420,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
         }
     }
 
@@ -438,7 +440,7 @@ public class EffectSkin {
     //             }
     //         }
     //     } catch (Exception e) {
-    //         e.printStackTrace();
+    //         LoggerFactory.getLogger(EffectSkin.class).error("Unhandled exception", e);
     //     }
     // }
     //giáp tập luyện

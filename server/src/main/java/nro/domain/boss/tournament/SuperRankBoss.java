@@ -1,6 +1,8 @@
 package nro.domain.boss.tournament;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstRatio;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
@@ -95,7 +97,7 @@ public abstract class SuperRankBoss extends Boss {
                 this.leaveMap();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(SuperRankBoss.class).error("Unhandled exception", ex);
         }
     }
 
@@ -169,7 +171,7 @@ public abstract class SuperRankBoss extends Boss {
                     break;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SuperRankBoss.class).error("Unhandled exception", e);
         }
     }
 

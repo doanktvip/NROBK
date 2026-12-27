@@ -1,6 +1,8 @@
 package nro.domain.boss.dungeon;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
@@ -201,7 +203,7 @@ public class CADICH extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(CADICH.class).error("Unhandled exception", ex);
             }
         }
     }

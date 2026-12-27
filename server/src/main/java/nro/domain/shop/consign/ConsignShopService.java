@@ -1,5 +1,7 @@
 package nro.domain.shop.consign;
 
+
+import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -223,7 +225,7 @@ public class ConsignShopService {
             }
             pl.sendMessage(msg);
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ConsignShopService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -358,7 +360,7 @@ public class ConsignShopService {
 
             return Collections.max(id);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ConsignShopService.class).error("Unhandled exception", e);
             return 0;
         }
     }
@@ -434,7 +436,7 @@ public class ConsignShopService {
                     break;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ConsignShopService.class).error("Unhandled exception", e);
         }
     }
 
@@ -517,7 +519,7 @@ public class ConsignShopService {
             }
             pl.sendMessage(msg);
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ConsignShopService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

@@ -1,5 +1,7 @@
 package nro.domain.boss.world;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.skill.SkillService;
 import nro.domain.common.Service;
 import nro.domain.skill.EffectSkillService;
@@ -174,7 +176,7 @@ public class GoldenFrieza extends Boss {
                         break;
                 }
             } catch (Exception ex) {
-                ex.printStackTrace(); // Logging khi có lỗi
+                LoggerFactory.getLogger(GoldenFrieza.class).error("Unhandled exception", ex); // Logging khi có lỗi
             }
         }
     }
@@ -194,7 +196,7 @@ public class GoldenFrieza extends Boss {
             Service.gI().sendMessAllPlayerInMap(this, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(GoldenFrieza.class).error("Unhandled exception", e);
         }
 
         bombScheduler.schedule(() -> {

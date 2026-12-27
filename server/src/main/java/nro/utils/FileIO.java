@@ -1,4 +1,6 @@
 package nro.utils;
+
+import org.slf4j.LoggerFactory;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -46,7 +48,7 @@ public class FileIO {
             openFileInput.close();
             return byteArrayOutputStream;
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(FileIO.class).error("Unhandled exception", e);
             return null;
         }
     }

@@ -1,5 +1,7 @@
 package nro.domain.boss.manager;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.app.Maintenance;
 import nro.utils.Functions;
@@ -26,7 +28,7 @@ public class RedRibbonHQManager extends BossManager {
                         try {
                             boss.update();
                         } catch (Exception e) {
-                            e.printStackTrace();
+                            LoggerFactory.getLogger(RedRibbonHQManager.class).error("Unhandled exception", e);
                             try {
                                 removeBoss(boss);
                             } catch (Exception ex) {
@@ -36,7 +38,7 @@ public class RedRibbonHQManager extends BossManager {
                 }
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - st), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(RedRibbonHQManager.class).error("Unhandled exception", e);
             }
         }
     }

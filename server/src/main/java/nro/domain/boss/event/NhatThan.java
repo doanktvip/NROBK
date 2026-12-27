@@ -1,6 +1,8 @@
 package nro.domain.boss.event;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
@@ -174,7 +176,7 @@ public class NhatThan extends Boss {
                     checkPlayerDie(pl);
                 }
             } catch (Exception ex) {
-//                ex.printStackTrace();
+//                LoggerFactory.getLogger(NhatThan.class).error("Unhandled exception", ex);
             }
         }
     }

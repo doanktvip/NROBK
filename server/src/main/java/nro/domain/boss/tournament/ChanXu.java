@@ -1,6 +1,8 @@
 package nro.domain.boss.tournament;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
@@ -57,7 +59,7 @@ public class ChanXu extends The23rdMartialArtCongress {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(ChanXu.class).error("Unhandled exception", ex);
         }
     }
 }

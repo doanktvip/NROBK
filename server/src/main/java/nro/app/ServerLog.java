@@ -1,5 +1,7 @@
 package nro.app;
 
+
+import org.slf4j.LoggerFactory;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.text.SimpleDateFormat;
@@ -29,7 +31,7 @@ public class ServerLog {
             bw.close();
             fw.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ServerLog.class).error("Unhandled exception", e);
         }
     }
 
@@ -45,7 +47,7 @@ public class ServerLog {
             bw.close();
             fw.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ServerLog.class).error("Unhandled exception", e);
         }
     }
 
@@ -65,7 +67,7 @@ public class ServerLog {
             String str = toTimeString(Date.from(Instant.now()));
             String filename = "admin/AD_" + dateFormat.format(dt) + ".txt";
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ServerLog.class).error("Unhandled exception", e);
         }
     }
 }

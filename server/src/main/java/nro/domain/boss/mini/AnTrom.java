@@ -1,5 +1,7 @@
 package nro.domain.boss.mini;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
@@ -116,7 +118,7 @@ public class AnTrom extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(AnTrom.class).error("Unhandled exception", ex);
             }
         }
     }

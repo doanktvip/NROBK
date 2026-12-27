@@ -1,5 +1,7 @@
 package nro.domain.boss.manager;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import nro.domain.boss.Boss;
@@ -28,7 +30,7 @@ public class OtherBossManager extends BossManager {
                         try {
                             boss.update();
                         } catch (Exception e) {
-                            e.printStackTrace();
+                            LoggerFactory.getLogger(OtherBossManager.class).error("Unhandled exception", e);
                             try {
                                 removeBoss(boss);
                             } catch (Exception ex) {
@@ -38,7 +40,7 @@ public class OtherBossManager extends BossManager {
                 }
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - st), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(OtherBossManager.class).error("Unhandled exception", e);
             }
         }
     }

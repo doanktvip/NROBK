@@ -1,11 +1,12 @@
 package nro.domain.boss.training;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
 import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
-import nro.db.PlayerDAO;
-import nro.db.TraningDAO;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.player.Player;
 import nro.domain.common.Service;
 import nro.domain.world.map.ChangeMapService;
@@ -101,15 +102,15 @@ public class Whis extends TrainingBoss {
                 Manager.isTopWhisChanged = true;
             }
             Service.gI().sendMoney(plKill);
-            PlayerDAO.updatePlayer(plKill);
+            PlayerRepository.updatePlayer(plKill);
 
             try {
                 playerAtt.traning.setTop((int) level);
                 playerAtt.traning.setTime((int) (System.currentTimeMillis() - lastJoinMapTime));
                 playerAtt.traning.setLastTime(System.currentTimeMillis());
-                TraningDAO.updatePlayer(playerAtt);
+                PlayerRepository.updateTraining(playerAtt);
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(Whis.class).error("Unhandled exception", e);
             }
         }
     }

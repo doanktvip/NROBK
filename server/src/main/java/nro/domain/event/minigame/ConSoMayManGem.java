@@ -1,5 +1,7 @@
 package nro.domain.event.minigame;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -65,7 +67,7 @@ public class ConSoMayManGem implements Runnable {
             } catch (InterruptedException e) {
                 break;
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(ConSoMayManGem.class).error("Unhandled exception", e);
             }
         }
     }

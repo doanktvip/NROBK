@@ -1,4 +1,6 @@
 package nro.domain.pvp.tournament;
+
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 
 import nro.utils.Functions;
@@ -30,7 +32,7 @@ public class The23rdMartialArtCongressManager implements Runnable {
                 update();
                 Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - start), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(The23rdMartialArtCongressManager.class).error("Unhandled exception", e);
             }
         }
     }

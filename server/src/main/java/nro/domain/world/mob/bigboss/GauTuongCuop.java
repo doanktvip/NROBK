@@ -1,5 +1,7 @@
 package nro.domain.world.mob.bigboss;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -85,7 +87,7 @@ public class GauTuongCuop extends Mob {
                 Service.gI().sendMessAllPlayerInMap(this.zone, msg);
                 lastAttackTime = System.currentTimeMillis();
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(GauTuongCuop.class).error("Unhandled exception", e);
             } finally {
                 if (msg != null) {
                     msg.cleanup();
@@ -116,7 +118,7 @@ public class GauTuongCuop extends Mob {
                 msg.writer().writeByte(this.id);
                 Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(GauTuongCuop.class).error("Unhandled exception", e);
             } finally {
                 if (msg != null) {
                     msg.cleanup();

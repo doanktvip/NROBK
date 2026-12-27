@@ -1,5 +1,7 @@
 package nro.data;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.player.system.Template.HeadAvatar;
 import nro.domain.player.system.Template.MapTemplate;
 
@@ -94,7 +96,7 @@ public class DataGame {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -242,7 +244,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -293,7 +295,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -313,7 +315,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -328,7 +330,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -363,7 +365,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -394,7 +396,7 @@ public class DataGame {
                 msg.writer().writeShort(ha.avatarId);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -417,7 +419,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -430,7 +432,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 
@@ -448,7 +450,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(DataGame.class).error("Unhandled exception", e);
         }
     }
 

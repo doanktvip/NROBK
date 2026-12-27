@@ -1,4 +1,6 @@
 package nro.domain.dungeon;
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
 import nro.domain.boss.dungeon.NinjaAoTim;
@@ -71,7 +73,7 @@ public class RedRibbonHQ implements Runnable {
                 update();
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - startTime), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(RedRibbonHQ.class).error("Unhandled exception", e);
             }
         }
     }
@@ -89,7 +91,7 @@ public class RedRibbonHQ implements Runnable {
             this.isOpened = true;
             this.init();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(RedRibbonHQ.class).error("Unhandled exception", e);
             player.clan.lastTimeOpenDoanhTrai = 0;
             player.clan.haveGoneDoanhTrai = false;
             this.dispose();

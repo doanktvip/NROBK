@@ -2,9 +2,10 @@ package nro.domain.dungeon;
 
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
-import nro.db.MrBlue;
-import nro.db.PlayerDAO;
+import nro.db.repository.server.PlayerRepository;
 import java.util.List;
 import java.util.concurrent.Executors;
 import nro.domain.player.Player;
@@ -60,7 +61,7 @@ public class BlackBallWar implements Runnable {
                 update();
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - startTime), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(BlackBallWar.class).error("Unhandled exception", e);
             }
         }
     }
@@ -75,8 +76,8 @@ public class BlackBallWar implements Runnable {
             try {
                 updatePlayer(players.get(i));
             } catch (Exception e) {
-                System.err.println("Error updating player: " + e.getMessage());
-                e.printStackTrace();
+                LoggerFactory.getLogger(BlackBallWar.class).error("{}", (Object) ("Error updating player: " + e.getMessage()));
+                LoggerFactory.getLogger(BlackBallWar.class).error("Unhandled exception", e);
             }
         }
     }
@@ -116,10 +117,10 @@ public class BlackBallWar implements Runnable {
                 if (p != null) {
                     p.rewardBlackBall.reward((byte) star);
                 } else {
-                    Player pFromDb = MrBlue.loadById(m.id);
+                    Player pFromDb = PlayerRepository.loadById(m.id);
                     if (pFromDb != null) {
                         pFromDb.rewardBlackBall.reward((byte) star);
-                        PlayerDAO.updatePlayer(pFromDb);
+                        PlayerRepository.updatePlayer(pFromDb);
                     }
                 }
             });

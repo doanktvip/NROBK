@@ -1,5 +1,7 @@
 package nro.domain.bot;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.Random;
 import java.util.ArrayList;
 import java.util.List;
@@ -178,7 +180,7 @@ public class BotPemQuai {
                     item.isPickedUp = true;
                     this.bot.zone.items.remove(item);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(BotPemQuai.class).error("Unhandled exception", e);
                 }
             }
 

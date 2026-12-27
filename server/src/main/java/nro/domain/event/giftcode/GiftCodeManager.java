@@ -1,5 +1,7 @@
 package nro.domain.event.giftcode;
-import nro.db.LocalManager;
+
+import org.slf4j.LoggerFactory;
+import nro.db.repository.common.GiftCodeRepository;
 import nro.domain.player.system.GiftCode;
 import nro.domain.player.Player;
 import nro.domain.world.npc.NpcService;
@@ -46,9 +48,9 @@ public class GiftCodeManager {
 
     public void updateGiftCode(GiftCode giftcode) {
         try {
-            LocalManager.executeCommonUpdate("update giftcode set count_left = ? where id = ?", giftcode.countLeft, giftcode.id);
+            GiftCodeRepository.updateCountLeft(giftcode.id, giftcode.countLeft);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(GiftCodeManager.class).error("Unhandled exception", e);
         }
     }
 

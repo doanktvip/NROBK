@@ -1,5 +1,7 @@
 package nro.domain.pvp.tournament;
 
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.consts.ConstTournament;
 import java.util.ArrayList;
@@ -81,7 +83,7 @@ public class WorldMartialArtsTournamentManager implements Runnable {
                 updateChatText();
                 Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - start), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(WorldMartialArtsTournamentManager.class).error("Unhandled exception", e);
             }
         }
     }

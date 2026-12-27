@@ -1,5 +1,7 @@
 package nro.domain.pvp.tournament;
 
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTournament;
@@ -54,7 +56,7 @@ public final class WorldMartialArtsTournament implements Runnable {
                 update();
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - startTime), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(WorldMartialArtsTournament.class).error("Unhandled exception", e);
                 dispose();
                 break;
             }

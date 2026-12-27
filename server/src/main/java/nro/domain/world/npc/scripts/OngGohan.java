@@ -1,7 +1,7 @@
 package nro.domain.world.npc.scripts;
 
 import nro.consts.ConstNpc;
-import nro.db.PlayerDAO;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.item.Item;
 import nro.domain.world.npc.NpcService;
 import nro.domain.world.npc.Npc;

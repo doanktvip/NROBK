@@ -4,9 +4,8 @@ package nro.domain.trade;
 import nro.domain.event.minigame.MiniGame;
 import nro.domain.clan.Clan;
 import nro.domain.clan.ClanMember;
-import nro.db.LocalManager;
 import nro.consts.ConstNpc;
-import nro.db.PlayerDAO;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.item.Item;
 import nro.domain.world.map.Zone;
 import nro.domain.world.npc.Npc;
@@ -157,7 +156,7 @@ public class Input {
                     if (player.getSession().vnd < cuantity1) {
                         Service.gI().sendThongBao(player, "Số dư không đủ, vui lòng nạp thêm");
                     } else {
-                        PlayerDAO.subvnd(player, cuantity1);
+                        PlayerRepository.subVnd(player, cuantity1);
 
                         int soLuongThoiVang = (cuantity1 / 1000) * 4;
                         Item item457 = ItemService.gI().createNewItem((short) 457, soLuongThoiVang);
@@ -189,7 +188,7 @@ public class Input {
                     if (player.getSession().vnd < quantity) {
                         Service.gI().sendThongBao(player, "Số dư không đủ, vui lòng nạp thêm");
                     } else {
-                        PlayerDAO.subvnd(player, quantity);
+                        PlayerRepository.subVnd(player, quantity);
 
                         player.inventory.gem += quantity;
                         Service.gI().sendMoney(player);
@@ -398,11 +397,11 @@ public class Input {
                 case CHANGE_NAME -> {
                     Player plChanged = (Player) PLAYER_ID_OBJECT.get((int) player.id);
                     if (plChanged != null) {
-                        if (LocalManager.executeServerQuery("SELECT id FROM player WHERE name = ?", text[0]).next()) {
+                        if (PlayerRepository.existsByName(text[0])) {
                             Service.gI().sendThongBao(player, "Tên nhân vật đã tồn tại");
                         } else {
                             plChanged.name = text[0];
-                            LocalManager.executeServerUpdate("UPDATE player SET name = ? WHERE id = ?", plChanged.name, plChanged.id);
+                            PlayerRepository.updateName(plChanged.id, plChanged.name);
                             Service.gI().player(plChanged);
                             Service.gI().Send_Caitrang(plChanged);
                             Service.gI().sendFlagBag(plChanged);
@@ -415,7 +414,7 @@ public class Input {
                 }
                 case CHANGE_NAME_BY_ITEM -> {
                     if (player != null) {
-                        if (LocalManager.executeServerQuery("SELECT id FROM player WHERE name = ?", text[0]).next()) {
+                        if (PlayerRepository.existsByName(text[0])) {
                             Service.gI().sendThongBao(player, "Tên nhân vật đã tồn tại");
                             createFormChangeNameByItem(player);
                         } else if (Util.haveSpecialCharacter(text[0])) {
@@ -431,7 +430,7 @@ public class Input {
                             } else {
                                 InventoryService.gI().subQuantityItemsBag(player, theDoiTen, 1);
                                 player.name = text[0].toLowerCase();
-                                LocalManager.executeServerUpdate("UPDATE player SET name = ? WHERE id = ?", player.name, player.id);
+                                PlayerRepository.updateName(player.id, player.name);
                                 Service.gI().player(player);
                                 Service.gI().Send_Caitrang(player);
                                 Service.gI().sendFlagBag(player);

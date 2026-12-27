@@ -473,7 +473,7 @@ public class ItemService {
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + item.template.name);
             CombineService.gI().sendEffectOpenItem(player, icon[0], icon[1]);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ItemService.class).error("Unhandled exception", e);
         }
     }
 
@@ -517,7 +517,7 @@ public class ItemService {
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + item.template.name);
             CombineService.gI().sendEffectOpenItem(player, icon[0], icon[1]);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ItemService.class).error("Unhandled exception", e);
         }
     }
 

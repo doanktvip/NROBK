@@ -1,5 +1,7 @@
 package nro.domain.boss;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.manager.BrolyManager;
 import nro.domain.boss.manager.LunarNewYearEventManager;
 import nro.domain.boss.manager.GasDestroyManager;
@@ -16,6 +18,10 @@ import nro.domain.boss.manager.HungVuongEventManager;
 import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.manager.BossManager;
 import nro.consts.AppearType;
+import nro.app.Manager;
+import nro.db.repository.common.BossRepository;
+import nro.domain.item.DropRateResolver;
+import nro.domain.world.map.ItemMap;
 import nro.consts.BossStatus;
 import nro.consts.BossType;
 import nro.consts.ConstPlayer;
@@ -122,7 +128,7 @@ public class Boss extends Player implements IBoss {
         if (data == null || data.length == 0) {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
-        this.data = data;
+        this.data = resolveDbBossData(id, data);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         BossManager.gI().addBoss(this);
@@ -149,7 +155,7 @@ public class Boss extends Player implements IBoss {
         if (data == null || data.length == 0) {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
-        this.data = data;
+        this.data = resolveDbBossData(id, data);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         switch (bossType) {
@@ -605,7 +611,7 @@ public class Boss extends Player implements IBoss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(Boss.class).error("Unhandled exception", ex);
             }
         }
     }
@@ -647,9 +653,43 @@ public class Boss extends Player implements IBoss {
         }
     }
 
+    private static BossData[] resolveDbBossData(int bossId, BossData[] fallback) {
+        BossData dbData = Manager.BOSS_TEMPLATES.get(bossId);
+        if (dbData == null || fallback == null || fallback.length == 0) {
+            return fallback;
+        }
+        BossData[] merged = fallback.clone();
+        merged[0] = dbData;
+        return merged;
+    }
+
     @Override
     public void reward(Player plKill) {
         TaskService.gI().checkDoneTaskKillBoss(plKill, this);
+        if (plKill != null && this.zone != null && !Manager.BOSS_DROP_TEMPLATES.isEmpty()) {
+            List<BossRepository.BossDropTemplate> templates = Manager.BOSS_DROP_TEMPLATES.get((int) this.id);
+            if (templates != null && !templates.isEmpty()) {
+                List<DropRateResolver.RolledDrop> drops = DropRateResolver.resolveBossDrops(templates, Math::random);
+                for (DropRateResolver.RolledDrop drop : drops) {
+                    if (drop.itemId() == null) {
+                        continue;
+                    }
+                    for (int c = 0; c < drop.dropCount(); c++) {
+                        int offsetX = this.location.x + Util.nextInt(-30, 30);
+                        ItemMap itemMap = new ItemMap(
+                                this.zone,
+                                drop.itemId(),
+                                (int) Math.min(drop.quantity(), Integer.MAX_VALUE),
+                                offsetX,
+                                this.zone.map.yPhysicInTop(offsetX, this.location.y - 24),
+                                drop.ownerOnly() ? plKill.id : -1
+                        );
+                        itemMap.options.addAll(drop.options());
+                        Service.gI().dropItemMap(this.zone, itemMap);
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -829,7 +869,7 @@ public class Boss extends Player implements IBoss {
                     Service.gI().sendMessAllPlayerInMap(Boss.this, msg);
                     msg.cleanup();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(Boss.class).error("Unhandled exception", e);
                 }
                 while (prepareBom) {
                     if (Util.canDoWithTime(lastTime, 2500)) {

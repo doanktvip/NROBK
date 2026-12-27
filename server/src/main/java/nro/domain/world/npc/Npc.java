@@ -1,4 +1,6 @@
 package nro.domain.world.npc;
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstNpc;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.Zone;
@@ -70,7 +72,7 @@ public abstract class Npc implements IAtionNpc {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Npc.class).error("Unhandled exception", e);
         }
     }
 
@@ -89,7 +91,7 @@ public abstract class Npc implements IAtionNpc {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Npc.class).error("Unhandled exception", e);
         }
     }
 

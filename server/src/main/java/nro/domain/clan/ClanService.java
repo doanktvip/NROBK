@@ -1,6 +1,11 @@
 package nro.domain.clan;
 
 
+import org.slf4j.LoggerFactory;
+import nro.db.repository.server.ClanRepository;
+import nro.db.repository.server.PlayerRepository;
+
+
 
 import nro.domain.task.TaskService;
 import nro.domain.common.Service;
@@ -9,7 +14,6 @@ import nro.domain.item.ItemService;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.AchievementService;
 import nro.domain.player.PlayerService;
-import nro.db.LocalManager;
 import java.util.List;
 import static nro.domain.clan.Clan.DEPUTY;
 import static nro.domain.clan.Clan.LEADER;
@@ -21,18 +25,12 @@ import nro.consts.ConstAchievement;
 import nro.domain.player.Player;
 import nro.network.Message;
 import nro.consts.ConstTask;
-import nro.db.MrBlue;
-import nro.db.PlayerDAO;
 import nro.app.Client;
 import nro.app.Manager;
 import nro.domain.world.npc.NpcService;
 import nro.utils.Logger;
 import nro.utils.Util;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.util.ArrayList;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
 import nro.utils.TimeUtil;
 
 /**
@@ -151,7 +149,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ClanService.class).error("Unhandled exception", e);
 
         }
     }
@@ -206,7 +204,7 @@ public class ClanService {
                                 //Cho đậu player offline
                                 if (plReceive.isOffline) {
                                     plReceive.notify = plGive.name + " đã cho bạn " + peaCopy.template.name;
-                                    PlayerDAO.updatePlayer(plReceive);
+                                    PlayerRepository.updatePlayer(plReceive);
                                 }
                             } else {
                                 Service.gI().sendThongBao(plGive, "Không tìm thấy đậu trong rương");
@@ -379,7 +377,7 @@ public class ClanService {
 
                 //lấy info player đã offline
                 if (pl == null) {
-                    pl = MrBlue.loadById(plxinvao);
+                    pl = PlayerRepository.loadById(plxinvao);
                 }
                 if (pl != null) {
                     if (pl.idMark.isHoldBlackBall()) {
@@ -404,7 +402,7 @@ public class ClanService {
                             //update thông tin khi player offline
                             if (pl.isOffline) {
                                 pl.notify = "Bạn đã gia nhập bang: " + clan.name;
-                                PlayerDAO.updatePlayer(pl);
+                                PlayerRepository.updatePlayer(pl);
                             }
                         } else {
                             Service.gI().sendThongBao(player, "Bang đã đủ thành viên.");
@@ -891,13 +889,7 @@ public class ClanService {
     }
 
     private void removeClanPlayer(int plId) {
-        try (Connection con = LocalManager.getServerConnection();
-             PreparedStatement ps = con.prepareStatement("UPDATE player SET clan_id = -1 WHERE id = ?")) {
-            ps.setInt(1, plId);
-            ps.executeUpdate();
-        } catch (Exception ex) {
-            Logger.logException(ClanService.class, ex, "Lỗi removeClanPlayer id=" + plId);
-        }
+        PlayerRepository.clearClanId(plId);
     }
 
     //Phong phó bang
@@ -981,48 +973,7 @@ public class ClanService {
     }
 
     public void close() {
-        String sql = "UPDATE clan SET slogan = ?, img_id = ?, power_point = ?, max_member = ?, capsule_clan = ?, LEVEL = ?, members = ?, NAME_2 = ? WHERE id = ? LIMIT 1";
-        try (Connection con = LocalManager.getServerConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            for (Clan clan : Manager.CLANS) {
-                JSONArray dataArray = new JSONArray();
-                JSONObject dataObject = new JSONObject();
-                for (ClanMember cm : clan.members) {
-                    dataObject.put("id", cm.id);
-                    dataObject.put("name", cm.name);
-                    dataObject.put("head", cm.head);
-                    dataObject.put("body", cm.body);
-                    dataObject.put("leg", cm.leg);
-                    dataObject.put("role", cm.role);
-                    dataObject.put("donate", cm.donate);
-                    dataObject.put("receive_donate", cm.receiveDonate);
-                    dataObject.put("member_point", cm.memberPoint);
-                    dataObject.put("clan_point", cm.clanPoint);
-                    dataObject.put("join_time", cm.joinTime);
-                    dataObject.put("ask_pea_time", cm.timeAskPea);
-                    dataObject.put("power", cm.powerPoint);
-                    dataArray.add(dataObject.toJSONString());
-                    dataObject.clear();
-                }
-
-                String member = dataArray.toJSONString();
-                dataArray.clear();
-
-                ps.setString(1, clan.slogan);
-                ps.setInt(2, clan.imgId);
-                ps.setLong(3, clan.powerPoint);
-                ps.setByte(4, clan.maxMember);
-                ps.setInt(5, clan.capsuleClan);
-                ps.setInt(6, clan.level);
-                ps.setString(7, member);
-                ps.setString(8, clan.name2);
-                ps.setInt(9, clan.id);
-                ps.addBatch();
-            }
-            ps.executeBatch();
-        } catch (Exception e) {
-            Logger.logException(ClanService.class, e, "Lỗi save clan khi đóng server");
-        }
+        ClanRepository.saveAll(Manager.CLANS);
     }
 
     public int capsule(Clan clan) {

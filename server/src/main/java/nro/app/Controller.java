@@ -2,7 +2,7 @@ package nro.app;
 
 import nro.domain.player.PlayerService;
 import nro.domain.player.IntrinsicService;
-import nro.db.SuperRankDAO;
+import nro.db.repository.server.SuperRankRepository;
 import nro.domain.boss.Boss;
 import nro.domain.boss.manager.BossManager;
 import nro.consts.ConstAchievement;
@@ -17,7 +17,6 @@ import nro.domain.world.npc.NpcService;
 import nro.domain.task.TaskService;
 import nro.domain.world.map.ItemMapService;
 import nro.domain.player.FriendAndEnemyService;
-import nro.db.LocalManager;
 import nro.consts.ConstIgnoreName;
 import nro.consts.ConstMap;
 import nro.utils.Util;
@@ -30,7 +29,7 @@ import nro.domain.trade.Input;
 import nro.consts.ConstNpc;
 import nro.consts.ConstTask;
 import nro.data.ItemData;
-import nro.db.PlayerDAO;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.player.radar.Card;
 import nro.domain.player.RadarService;
 import nro.domain.world.npc.NpcManager;
@@ -50,7 +49,6 @@ import nro.domain.event.minigame.LuckyRound;
 import nro.domain.trade.TransactionService;
 import nro.domain.skill.Skill;
 import nro.utils.Logger;
-import nro.db.LocalResultSet;
 import nro.domain.shop.consign.ConsignShopService;
 
 /**
@@ -860,15 +858,13 @@ public class Controller implements IMessageHandler {
 
     public void createChar(MySession session, Message msg) {
         if (!Maintenance.isRunning) {
-            LocalResultSet rs = null;
             boolean created = false;
             try {
                 String name = msg.reader().readUTF();
                 int gender = msg.reader().readByte();
                 int hair = msg.reader().readByte();
                 if (name.length() >= 5 && name.length() <= 10) {
-                    rs = LocalManager.executeServerQuery("SELECT id FROM player WHERE name = ?", name);
-                    if (rs.first()) {
+                    if (PlayerRepository.existsByName(name)) {
                         Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
                     } else {
                         if (Util.haveSpecialCharacter(name)) {
@@ -883,7 +879,7 @@ public class Controller implements IMessageHandler {
                                 }
                             }
                             if (isNotIgnoreName) {
-                                created = PlayerDAO.createNewPlayer(session.userId, name.toLowerCase(), (byte) gender, hair);
+                                created = PlayerRepository.createNewPlayer(session.userId, name.toLowerCase(), (byte) gender, hair);
                             }
                         }
                     }
@@ -892,10 +888,6 @@ public class Controller implements IMessageHandler {
                 }
             } catch (Exception e) {
                 Logger.logException(Controller.class, e);
-            } finally {
-                if (rs != null) {
-                    rs.dispose();
-                }
             }
             if (created) {
                 session.login(session.uu, session.pp);
@@ -923,9 +915,9 @@ public class Controller implements IMessageHandler {
             Service.gI().sendHavePet(player);
             Service.gI().sendTopRank(player);
             if (player.superRank != null && player.superRank.rank < 1) {
-                player.superRank.rank = SuperRankDAO.getRank((int) player.id);
+                player.superRank.rank = SuperRankRepository.getRank((int) player.id);
                 player.superRank.lastRewardTime = System.currentTimeMillis();
-                SuperRankDAO.insertData(player);
+                SuperRankRepository.insertData(player);
             }
             ServerNotify.gI().sendNotifyTab(player);
             player.setClothes.setup();

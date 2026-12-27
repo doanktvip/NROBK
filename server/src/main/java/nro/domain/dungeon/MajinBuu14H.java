@@ -1,4 +1,6 @@
 package nro.domain.dungeon;
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +39,7 @@ public final class MajinBuu14H implements Runnable {
                 update();
                 Functions.sleep(Math.max(150 - (System.currentTimeMillis() - startTime), 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(MajinBuu14H.class).error("Unhandled exception", e);
             }
         }
     }

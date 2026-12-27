@@ -1,7 +1,9 @@
 package nro.domain.player;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.event.giftcode.DailyGiftService;
-import nro.db.LocalManager;
+import nro.db.repository.common.AccountRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Month;
@@ -250,8 +252,7 @@ public class PlayerService {
 
     public void banPlayer(Player playerBaned) {
         try {
-            LocalManager.executeCommonUpdate("update account set ban = 0 where id = ? and username = ?",
-                    playerBaned.getSession().userId, playerBaned.getSession().uu);
+            AccountRepository.unbanAccount(playerBaned.getSession().userId, playerBaned.getSession().uu);
         } catch (Exception e) {
             Logger.logException(PlayerService.class, e);
         }
@@ -339,7 +340,7 @@ public class PlayerService {
             if (currentDate.isAfter(VIP_SEASON_END_DATE_FOR_CURRENT_YEAR)) {
                 if (player.vipPurchaseCount != 0) {
                     player.vipPurchaseCount = 0;
-                 //   System.out.println("DEBUG: VIP của người chơi " + player.name + " đã được reset do mùa VIP kết thúc.");
+                 //   LoggerFactory.getLogger(PlayerService.class).info("{}", (Object) ("DEBUG: VIP của người chơi " + player.name + " đã được reset do mùa VIP kết thúc."));
                     player.vip = 0;
                     player.timevip = 0L;
                     player.vipPurchaseCount = 0;

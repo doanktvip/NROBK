@@ -1,5 +1,7 @@
 package nro.domain.world.map;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstMap;
 import nro.domain.world.mob.Mob;
 import nro.domain.player.Player;
@@ -345,7 +347,7 @@ public class MapService {
                 zone = map.zones.get(Util.nextInt(map.zones.size()));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(MapService.class).error("Unhandled exception", e);
         }
         return zone;
     }

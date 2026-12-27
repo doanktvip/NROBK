@@ -1,6 +1,11 @@
 package nro.domain.combine;
 
+
+import org.slf4j.LoggerFactory;
+import java.util.List;
+import nro.app.Manager;
 import nro.consts.ConstNpc;
+import nro.db.repository.common.CombineRepository;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import java.io.IOException;
@@ -43,6 +48,14 @@ public class CombineService {
     
     public static final int GIAM_DINH_SACH = 104;
     public static final int TAY_SACH = 105;
+
+    public CombineRepository.CombineRecipeTemplate getDbRecipe(String code) {
+        return CombineRecipeResolver.findByCode(Manager.COMBINE_RECIPES, code);
+    }
+
+    public List<CombineRepository.CombineRecipeTemplate> getDbRecipesForNpc(int npcId, int mapId, byte planet) {
+        return CombineRecipeResolver.findByNpcAndMap(Manager.COMBINE_RECIPES, npcId, mapId, planet);
+    }
     public static final int NANG_CAP_SACH_TUYET_KY = 106;
     public static final int HOI_PHUC_SACH = 107;
     public static final int PHAN_RA_SACH = 108;
@@ -284,7 +297,7 @@ public class CombineService {
             }
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(CombineService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -376,7 +389,7 @@ public class CombineService {
             msg.writer().writeShort(-1); // y
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(CombineService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -515,7 +528,7 @@ public class CombineService {
             msg.writer().writeByte(COMBINE_SUCCESS);
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(CombineService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -546,7 +559,7 @@ public class CombineService {
             msg.writer().writeByte(COMBINE_FAIL);
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(CombineService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -574,7 +587,7 @@ public class CombineService {
             }
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(CombineService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -596,7 +609,7 @@ public class CombineService {
             msg.writer().writeShort(icon);
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(CombineService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

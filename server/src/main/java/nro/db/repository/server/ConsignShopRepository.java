@@ -4,11 +4,14 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import nro.db.codec.JsonCodec;
+import nro.db.pool.ServerDataSource;
 import nro.domain.item.Item;
 import nro.domain.shop.consign.ConsignItem;
+import nro.utils.Logger;
 
 /**
  * Repository for {@code nrobakhi_sv1.shop_ky_gui}.
@@ -17,6 +20,12 @@ public final class ConsignShopRepository {
 
     private static final String SELECT_ALL_CONSIGN_ITEMS =
             "SELECT id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy FROM shop_ky_gui";
+
+    private static final String TRUNCATE_CONSIGN = "TRUNCATE shop_ky_gui";
+
+    private static final String INSERT_CONSIGN_ITEM =
+            "INSERT INTO shop_ky_gui (id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private ConsignShopRepository() {
     }
@@ -40,5 +49,33 @@ public final class ConsignShopRepository {
             }
         }
         return items;
+    }
+
+    public static void saveAll(List<ConsignItem> items) {
+        try (Connection con = ServerDataSource.getConnection()) {
+            try (Statement s = con.createStatement()) {
+                s.execute(TRUNCATE_CONSIGN);
+            }
+            try (PreparedStatement ps = con.prepareStatement(INSERT_CONSIGN_ITEM)) {
+                for (ConsignItem it : items) {
+                    if (it == null) {
+                        continue;
+                    }
+                    ps.setInt(1, it.id);
+                    ps.setInt(2, it.player_sell);
+                    ps.setByte(3, it.tab);
+                    ps.setShort(4, it.itemId);
+                    ps.setInt(5, it.goldSell);
+                    ps.setInt(6, it.quantity);
+                    ps.setString(7, JsonCodec.toJson(it.options));
+                    ps.setInt(8, it.isUpTop);
+                    ps.setInt(9, it.isBuy ? 1 : 0);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+            }
+        } catch (Exception e) {
+            Logger.logException(ConsignShopRepository.class, e, "Error saving shop_ky_gui");
+        }
     }
 }

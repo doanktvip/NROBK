@@ -1,6 +1,5 @@
 package nro.domain.trade;
-import nro.db.LocalManager;
-import nro.db.PlayerDAO;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.player.Player;
 import nro.network.Message;
 import nro.app.Client;
@@ -10,7 +9,6 @@ import nro.utils.Functions;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import nro.utils.Util;
-import java.sql.Connection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -88,11 +86,8 @@ public class TransactionService implements Runnable {
                                         && Util.canDoWithTime(plMap.idMark.getLastTimeTrade(), TIME_DELAY_TRADE)) {
                                     boolean checkLogout1 = false;
                                     boolean checkLogout2 = false;
-                                    try (Connection con = LocalManager.getConnection()) {
-                                        checkLogout1 = PlayerDAO.checkLogout(con, pl);
-                                        checkLogout2 = PlayerDAO.checkLogout(con, plMap);
-                                    } catch (Exception e) {
-                                    }
+                                    checkLogout1 = PlayerRepository.checkLogout(pl);
+                                    checkLogout2 = PlayerRepository.checkLogout(plMap);
                                     if (checkLogout1) {
                                         Client.gI().kickSession(pl.getSession());
                                         break;

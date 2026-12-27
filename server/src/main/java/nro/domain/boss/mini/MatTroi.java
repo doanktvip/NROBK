@@ -1,5 +1,7 @@
 package nro.domain.boss.mini;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -89,7 +91,7 @@ public class MatTroi extends Boss {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(MatTroi.class).error("Unhandled exception", e);
         }
     }
 
@@ -116,7 +118,7 @@ public class MatTroi extends Boss {
                     this.moveToPlayer(pl);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(MatTroi.class).error("Unhandled exception", ex);
             }
         }
     }

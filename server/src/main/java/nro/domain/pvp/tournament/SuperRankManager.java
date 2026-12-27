@@ -1,5 +1,7 @@
 package nro.domain.pvp.tournament;
 
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -51,7 +53,7 @@ public class SuperRankManager implements Runnable {
                 }
 
             } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SuperRankManager.class).error("Unhandled exception", e);
             }
 
             long elapsedTime = System.currentTimeMillis() - startTime;

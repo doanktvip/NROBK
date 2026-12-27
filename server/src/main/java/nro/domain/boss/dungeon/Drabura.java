@@ -1,6 +1,8 @@
 package nro.domain.boss.dungeon;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
@@ -140,7 +142,7 @@ public class Drabura extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(Drabura.class).error("Unhandled exception", ex);
             }
         }
     }

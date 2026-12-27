@@ -1,5 +1,7 @@
 package nro.domain.boss.mini;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
@@ -99,7 +101,7 @@ public class Odo extends Boss {
                 this.lastTimeOdo = System.currentTimeMillis(); // Cập nhật thời gian của Odo
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Odo.class).error("Unhandled exception", e);
         }
     }
 
@@ -113,7 +115,7 @@ public class Odo extends Boss {
                 this.lastTimeHpRegen = System.currentTimeMillis();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Odo.class).error("Unhandled exception", e);
         }
     }
 
@@ -148,7 +150,7 @@ public class Odo extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(Odo.class).error("Unhandled exception", ex);
             }
         }
         this.regenHp();
@@ -187,7 +189,7 @@ public class Odo extends Boss {
             Service.gI().sendThongBao(plKill, "+5 Point");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Odo.class).error("Unhandled exception", e);
         }
     }
 

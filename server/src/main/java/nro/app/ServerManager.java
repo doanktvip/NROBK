@@ -1,10 +1,10 @@
 package nro.app;
 
+
+import org.slf4j.LoggerFactory;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import nro.db.HistoryTransactionDAO;
+import nro.db.repository.server.HistoryTransactionRepository;
+import nro.db.repository.server.PlayerRepository;
 import nro.domain.boss.manager.BossManager;
 import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.manager.TreasureUnderSeaManager;
@@ -34,7 +34,6 @@ import nro.domain.boss.manager.BrolyManager;
 import nro.domain.event.EventManager;
 import nro.domain.bot.BotManager;
 import nro.domain.boss.manager.FinalBossManager;
-import nro.db.LocalManager;
 import nro.domain.event.shenron.ShenronEventManager;
 import nro.domain.event.minigame.ChonAiDay_Gem;
 import nro.domain.event.minigame.ChonAiDay_Gold;
@@ -67,7 +66,7 @@ public class ServerManager {
     public void init() {
         Manager.gI();
         //TaskService.gI().loadTask();
-        HistoryTransactionDAO.deleteHistory();
+        HistoryTransactionRepository.deleteHistory();
     }
 
     public static ServerManager gI() {
@@ -97,8 +96,8 @@ public class ServerManager {
     }
 
     public static void logException(Class<?> clazz, Exception e) {
-        System.err.println("Lỗi tại " + clazz.getSimpleName() + ": " + e.getMessage());
-        e.printStackTrace();
+        LoggerFactory.getLogger(ServerManager.class).error("{}", (Object) ("Lỗi tại " + clazz.getSimpleName() + ": " + e.getMessage()));
+        LoggerFactory.getLogger(ServerManager.class).error("Unhandled exception", e);
     }
 
     public void run() {
@@ -107,36 +106,36 @@ public class ServerManager {
             activeServerSocket();
 
             // Gửi các nhiệm vụ cập nhật theo từng dịch vụ
-            new Thread(NgocRongNamecService.gI(), "Update NRNM").start();
-            new Thread(SuperRankManager.gI(), "Update Super Rank").start();
-            new Thread(The23rdMartialArtCongressManager.gI(), "Update DHVT23").start();
-            new Thread(DeathOrAliveArenaManager.gI(), "Update Võ Đài Sinh Tử").start();
-            new Thread(WorldMartialArtsTournamentManager.gI(), "Update WMAT").start();
-            new Thread(AutoMaintenance.gI(), "Update Bảo Trì Tự Động").start();
+            GameScheduler.runVirtual("Update NRNM", NgocRongNamecService.gI());
+            GameScheduler.runVirtual("Update Super Rank", SuperRankManager.gI());
+            GameScheduler.runVirtual("Update DHVT23", The23rdMartialArtCongressManager.gI());
+            GameScheduler.runVirtual("Update Võ Đài Sinh Tử", DeathOrAliveArenaManager.gI());
+            GameScheduler.runVirtual("Update WMAT", WorldMartialArtsTournamentManager.gI());
+            GameScheduler.runVirtual("Update Bảo Trì Tự Động", AutoMaintenance.gI());
             AutoMaintenance.AutoMaintenance = true;
             AutoMaintenance.gI().start();
-            new Thread(ShenronEventManager.gI(), "Update Shenron").start();
+            GameScheduler.runVirtual("Update Shenron", ShenronEventManager.gI());
 
             BossManager.gI().loadBoss();
             Manager.MAPS.forEach(nro.domain.world.map.Map::initBoss);
             EventManager.gI().init();
 
-            new Thread(BossManager.gI(), "Update boss").start();
-            new Thread(YardartManager.gI(), "Update yardart boss").start();
-            new Thread(FinalBossManager.gI(), "Update final boss").start();
-            new Thread(SkillSummonedManager.gI(), "Update skill-summoned boss").start();
-            new Thread(BrolyManager.gI(), "Update broly boss").start();
-            new Thread(OtherBossManager.gI(), "Update other boss").start();
-            new Thread(RedRibbonHQManager.gI(), "Update red ribbon hq boss").start();
-            new Thread(TreasureUnderSeaManager.gI(), "Update treasure under sea boss").start();
-            new Thread(SnakeWayManager.gI(), "Update snake way boss").start();
-            new Thread(GasDestroyManager.gI(), "Update gas destroy boss").start();
+            GameScheduler.runVirtual("Update boss", BossManager.gI());
+            GameScheduler.runVirtual("Update yardart boss", YardartManager.gI());
+            GameScheduler.runVirtual("Update final boss", FinalBossManager.gI());
+            GameScheduler.runVirtual("Update skill-summoned boss", SkillSummonedManager.gI());
+            GameScheduler.runVirtual("Update broly boss", BrolyManager.gI());
+            GameScheduler.runVirtual("Update other boss", OtherBossManager.gI());
+            GameScheduler.runVirtual("Update red ribbon hq boss", RedRibbonHQManager.gI());
+            GameScheduler.runVirtual("Update treasure under sea boss", TreasureUnderSeaManager.gI());
+            GameScheduler.runVirtual("Update snake way boss", SnakeWayManager.gI());
+            GameScheduler.runVirtual("Update gas destroy boss", GasDestroyManager.gI());
 
-            new Thread(BotManager.gI(), "Thread Bot Game").start();
-            new Thread(ChonAiDay_Gem.gI(), "Thread MiniGame").start();
-            new Thread(ChonAiDay_Gold.gI(), "Thread MiniGame").start();
-            new Thread(ConSoMayManGold.gI(), "ConSoMayManGoldThread").start();
-            new Thread(ConSoMayManGem.gI(), "ConSoMayManGemThread").start();
+            GameScheduler.runVirtual("Thread Bot Game", BotManager.gI());
+            GameScheduler.runVirtual("Thread MiniGame", ChonAiDay_Gem.gI());
+            GameScheduler.runVirtual("Thread MiniGame", ChonAiDay_Gold.gI());
+            GameScheduler.runVirtual("ConSoMayManGoldThread", ConSoMayManGold.gI());
+            GameScheduler.runVirtual("ConSoMayManGemThread", ConSoMayManGem.gI());
 
             startTopUpdater();
         } catch (Exception e) {
@@ -165,7 +164,7 @@ public class ServerManager {
     private void stopTopUpdater() {
         if (topUpdater != null && !topUpdater.isShutdown()) {
             topUpdater.shutdown();
-            System.out.println("Top updater stopped.");
+            LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Top updater stopped."));
         }
     }
 
@@ -196,7 +195,8 @@ public class ServerManager {
             }).setTypeSessioClone(MySession.class)
                     .setDoSomeThingWhenClose(() -> {
                         Logger.error("SERVER CLOSE\n");
-                        System.exit(0);
+                        GameScheduler.shutdown();
+        System.exit(0);
                     })
                     .start(PORT);
         } catch (Exception e) {
@@ -235,18 +235,8 @@ public class ServerManager {
 
     public void resetNhanQuaHangNgay() {
         String resetJson = "[1,1,\"1970-01-01T00:00:00\"]";
-        String sql = "UPDATE player SET checkNhanQua = ? WHERE checkNhanQua != ?";
-
-        try (Connection conn = LocalManager.getServerConnection();
-             PreparedStatement statement = conn.prepareStatement(sql)) {
-            statement.setString(1, resetJson);
-            statement.setString(2, resetJson);
-
-            int rowsUpdated = statement.executeUpdate();
-            Logger.success("Đã reset nhận quà hằng ngày cho " + rowsUpdated + " người chơi với dữ liệu: " + resetJson);
-        } catch (SQLException e) {
-            Logger.logException(ServerManager.class, e);
-        }
+        int rowsUpdated = PlayerRepository.resetDailyGift(resetJson);
+        Logger.success("Đã reset nhận quà hằng ngày cho " + rowsUpdated + " người chơi với dữ liệu: " + resetJson);
     }
 
     public void close() {
@@ -267,7 +257,7 @@ public class ServerManager {
         try {
             Runtime.getRuntime().exec("cmd /c start restart_server.bat");
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ServerManager.class).error("Unhandled exception", e);
         }
         System.exit(0);
     }
@@ -282,24 +272,24 @@ public class ServerManager {
                     break;
                 case "bat":
                     AutoMaintenance.AutoMaintenance = true;
-                    System.out.println("Đã bật chế độ bảo trì tự động.");
+                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã bật chế độ bảo trì tự động."));
                     break;
                 case "tat":
                     AutoMaintenance.AutoMaintenance = false;
-                    System.out.println("Đã tắt chế độ bảo trì tự động.");
+                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã tắt chế độ bảo trì tự động."));
                     break;
                 case "run":
                 try {
                     ProcessBuilder pb = new ProcessBuilder("cmd", "/c", "run.bat");
                     pb.inheritIO();
                     pb.start();
-                    System.out.println("Đã chạy run.bat");
+                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã chạy run.bat"));
                 } catch (IOException e) {
-                    System.out.println("Lỗi khi chạy run.bat: " + e.getMessage());
+                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Lỗi khi chạy run.bat: " + e.getMessage()));
                 }
                 break;
                 default:
-                    System.out.println("Lệnh không hợp lệ.");
+                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Lệnh không hợp lệ."));
                     break;
             }
         }

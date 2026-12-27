@@ -1,5 +1,7 @@
 package nro.domain.player;
 
+import nro.app.Manager;
+import nro.db.repository.common.ItemRepository;
 import nro.domain.common.Service;
 import nro.utils.TimeUtil;
 import nro.utils.Util;
@@ -7,9 +9,8 @@ import nro.utils.Util;
 /**
  *
  * @author By Mr Blue
- * 
+ *
  */
-
 public class RewardBlackBall {
 
     private static final int TIME_REWARD = 79200000;
@@ -46,6 +47,19 @@ public class RewardBlackBall {
         time8h = TimeUtil.getStartTimeBlackBallWar();
     }
 
+    /**
+     * Resolve reward parameter for a Black Ball star (1..7) from {@code Manager.REWARD_BLACK_BALLS}
+     * with safe fallback when DB has no entry for that star.
+     */
+    public static int getParamForStar(int star, int fallback) {
+        for (ItemRepository.BlackBallRewardTemplate tpl : Manager.REWARD_BLACK_BALLS) {
+            if (tpl.star() == star) {
+                return tpl.param();
+            }
+        }
+        return fallback;
+    }
+
     public void reward(byte star) {
         if (this.timeOutOfDateReward[star - 1] > time8h) {
             quantilyBlackBall[star - 1]++;
@@ -71,15 +85,9 @@ public class RewardBlackBall {
         if (timeOutOfDateReward[star - 1] > System.currentTimeMillis()
                 && Util.canDoWithTime(lastTimeGetReward[star - 1], TIME_WAIT)) {
             switch (star) {
-                case 1:
-                case 2:
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                case 7:
-                    Service.gI().sendThongBao(player, "Chỉ Số Tự Cộng Khi Nhặt xong");
-                    break;
+                case 1, 2, 3, 4, 5, 6, 7 -> Service.gI().sendThongBao(player, "Chỉ Số Tự Cộng Khi Nhặt xong");
+                default -> {
+                }
             }
         } else {
             Service.gI().sendThongBao(player, "Chờ Đi....");

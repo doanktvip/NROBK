@@ -1,6 +1,8 @@
 package nro.domain.boss.tournament;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstRatio;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
@@ -67,7 +69,7 @@ public abstract class The23rdMartialArtCongress extends Boss {
                 this.leaveMap();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(The23rdMartialArtCongress.class).error("Unhandled exception", ex);
         }
     }
 
@@ -119,7 +121,7 @@ public abstract class The23rdMartialArtCongress extends Boss {
                     break;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(The23rdMartialArtCongress.class).error("Unhandled exception", e);
         }
     }
 

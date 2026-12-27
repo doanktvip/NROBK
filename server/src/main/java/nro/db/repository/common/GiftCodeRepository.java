@@ -21,6 +21,9 @@ public final class GiftCodeRepository {
     private static final String SELECT_GIFTCODES =
             "SELECT id, code, count_left, detail, datecreate, expired FROM giftcode";
 
+    private static final String UPDATE_GIFTCODE_COUNT =
+            "UPDATE giftcode SET count_left = ? WHERE id = ?";
+
     private GiftCodeRepository() {
     }
 
@@ -57,5 +60,9 @@ public final class GiftCodeRepository {
             }
         }
         return list;
+    }
+
+    public static void updateCountLeft(int giftCodeId, int countLeft) throws Exception {
+        nro.db.LocalManager.executeCommonUpdate(UPDATE_GIFTCODE_COUNT, countLeft, giftCodeId);
     }
 }

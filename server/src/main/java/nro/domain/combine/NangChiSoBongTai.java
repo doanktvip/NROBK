@@ -1,5 +1,7 @@
 package nro.domain.combine;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstNpc;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
@@ -130,7 +132,7 @@ public class NangChiSoBongTai {
             CombineService.gI().reOpenItemCombine(player);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(NangChiSoBongTai.class).error("Unhandled exception", e);
         }
     }
 }

@@ -1,9 +1,11 @@
 package nro.domain.pvp.tournament;
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstSuperRank;
 import java.util.List;
 import nro.consts.ConstTaskBadges;
-import nro.db.MrBlue;
-import nro.db.SuperRankDAO;
+import nro.db.repository.server.PlayerRepository;
+import nro.db.repository.server.SuperRankRepository;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.Zone;
 import nro.network.Message;
@@ -61,7 +63,7 @@ public class SuperRankService {
             Service.gI().sendThongBao(player, "Bạn không đủ ngọc, còn thiếu 1 ngọc nữa");
             return;
         }
-        SuperRankDAO.loadData(player);
+        SuperRankRepository.loadData(player);
         switch (menuType) {
             case 0 -> {
                 Service.gI().sendThongBao(player, ConstSuperRank.TEXT_TOP_100);
@@ -85,7 +87,7 @@ public class SuperRankService {
         player.idMark.setMenuType(type);
         Message msg = null;
         try {
-            List<SuperRankBuilder> list = type == 0 ? SuperRankDAO.getPlayerListInRank(player.superRank.rank, 100) : SuperRankDAO.getPlayerListInRankRange(player.superRank.rank, 11);
+            List<SuperRankBuilder> list = type == 0 ? SuperRankRepository.getPlayerListInRank(player.superRank.rank, 100) : SuperRankRepository.getPlayerListInRankRange(player.superRank.rank, 11);
             msg = new Message(-96);
             msg.writer().writeByte(0);
             msg.writer().writeUTF("Top 100 Cao Thủ");
@@ -111,7 +113,7 @@ public class SuperRankService {
             }
             list.clear();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SuperRankService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -121,7 +123,7 @@ public class SuperRankService {
 
 
     public Player loadPlayer(long id) {
-        Player pl = MrBlue.loadById(id);
+        Player pl = PlayerRepository.loadById(id);
         if (pl != null) {
             pl.setClothes.setup();
             if (pl.pet != null) {
@@ -225,7 +227,7 @@ public class SuperRankService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SuperRankService.class).error("Unhandled exception", e);
         }
         return null;
     }

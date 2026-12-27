@@ -1,5 +1,7 @@
 package nro.domain.world.map;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.player.Player;
 import nro.network.Message;
 import nro.domain.common.Service;
@@ -37,7 +39,7 @@ public class EffectMapService {
             msg.writer().writeShort(delay);
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectMapService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -57,7 +59,7 @@ public class EffectMapService {
             msg.writer().writeShort(delay);
             Service.gI().sendMessAllPlayerInMap(zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectMapService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -77,7 +79,7 @@ public class EffectMapService {
             msg.writer().writeShort(delay);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(EffectMapService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

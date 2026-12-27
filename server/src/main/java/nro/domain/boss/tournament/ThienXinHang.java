@@ -1,6 +1,8 @@
 package nro.domain.boss.tournament;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
@@ -26,7 +28,7 @@ public class ThienXinHang extends The23rdMartialArtCongress {
                 phanThan();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(ThienXinHang.class).error("Unhandled exception", ex);
         }
         super.attack();
     }
@@ -38,7 +40,7 @@ public class ThienXinHang extends The23rdMartialArtCongress {
             new ThienXinHangClone(BossID.THIEN_XIN_HANG_CLONE2, playerAtt);
             new ThienXinHangClone(BossID.THIEN_XIN_HANG_CLONE3, playerAtt);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ThienXinHang.class).error("Unhandled exception", e);
         }
     }
 }

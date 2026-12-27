@@ -1,5 +1,7 @@
 package nro.domain.event.shenron;
 
+
+import org.slf4j.LoggerFactory;
 import nro.network.Message;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
@@ -81,7 +83,7 @@ public class Shenron_Event {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Shenron_Event.class).error("Unhandled exception", e);
         }
     }
 

@@ -1,6 +1,8 @@
 package nro.domain.boss.tournament;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
 import nro.consts.BossStatus;
@@ -53,7 +55,7 @@ public class ThienXinHangClone extends The23rdMartialArtCongress {
                 this.leaveMap();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(ThienXinHangClone.class).error("Unhandled exception", ex);
         }
     }
 
@@ -95,7 +97,7 @@ public class ThienXinHangClone extends The23rdMartialArtCongress {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ThienXinHangClone.class).error("Unhandled exception", e);
         }
     }
 }

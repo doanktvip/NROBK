@@ -1,6 +1,8 @@
 package nro.domain.boss.world;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossesData;
@@ -111,7 +113,7 @@ public class Cooler extends Boss {
     public void joinMap() {
         super.joinMap();
         st = System.currentTimeMillis();
-//        System.out.println("Cooler join map" + this.zone.map.mapId + " Zone: " + this.zone.zoneId);
+//        LoggerFactory.getLogger(Cooler.class).info("{}", (Object) ("Cooler join map" + this.zone.map.mapId + " Zone: " + this.zone.zoneId));
     }
 
     @Override

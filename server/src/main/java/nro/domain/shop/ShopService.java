@@ -1,5 +1,7 @@
 package nro.domain.shop;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstAchievement;
 import nro.domain.item.Item;
 import nro.domain.player.Inventory;
@@ -89,7 +91,7 @@ public class ShopService {
                     break;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", ex);
             Service.gI().sendThongBao(player, ex.getMessage());
         }
     }
@@ -403,7 +405,7 @@ public class ShopService {
             }
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -448,7 +450,7 @@ public class ShopService {
             }
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1050,7 +1052,7 @@ public class ShopService {
                 msg.writer().writeUTF(text);
                 pl.sendMessage(msg);
             } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", e);
             } finally {
                 if (msg != null) {
                     msg.cleanup();

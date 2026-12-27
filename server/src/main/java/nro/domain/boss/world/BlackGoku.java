@@ -1,5 +1,7 @@
 package nro.domain.boss.world;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
@@ -166,7 +168,7 @@ public class BlackGoku extends Boss {
                     checkPlayerDie(pl);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(BlackGoku.class).error("Unhandled exception", ex);
             }
         }
     }

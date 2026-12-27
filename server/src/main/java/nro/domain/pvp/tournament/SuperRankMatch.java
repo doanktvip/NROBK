@@ -1,6 +1,8 @@
 package nro.domain.pvp.tournament;
 
-import nro.db.SuperRankDAO;
+
+import org.slf4j.LoggerFactory;
+import nro.db.repository.server.SuperRankRepository;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
 import nro.consts.BossStatus;
@@ -78,7 +80,7 @@ public final class SuperRankMatch implements Runnable {
                 update();
             } catch (Exception e) {
                 if (error++ < 5) {
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(SuperRankMatch.class).error("Unhandled exception", e);
                 }
             }
             Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - start), 10));
@@ -140,7 +142,7 @@ public final class SuperRankMatch implements Runnable {
             finishCombat();
             updateResults(true);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SuperRankMatch.class).error("Unhandled exception", e);
         } finally {
             dispose();
         }
@@ -151,7 +153,7 @@ public final class SuperRankMatch implements Runnable {
             finishCombat();
             updateResults(false);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SuperRankMatch.class).error("Unhandled exception", e);
         } finally {
             dispose();
         }
@@ -192,8 +194,8 @@ public final class SuperRankMatch implements Runnable {
         winner.superRank.history("Hạ " + loser.name + "[" + rankLose + "]", System.currentTimeMillis());
         loser.superRank.history("Thua " + winner.name + "[" + rankWin + "]", System.currentTimeMillis());
 
-        SuperRankDAO.updatePlayer(winner);
-        SuperRankDAO.updatePlayer(loser);
+        SuperRankRepository.updatePlayer(winner);
+        SuperRankRepository.updatePlayer(loser);
 
         if (playerWon) {
             if (rankWin <= 10) {

@@ -1,4 +1,12 @@
-package nro.db;
+package nro.db.codec;
+
+
+import org.slf4j.LoggerFactory;
+import nro.db.LocalManager;
+import nro.db.LocalResultSet;
+import nro.db.codec.JsonCodec.JsonList;
+import nro.db.codec.JsonCodec.JsonMap;
+import nro.db.repository.server.SuperRankRepository;
 
 import com.google.gson.Gson;
 import nro.domain.player.radar.OptionCard;
@@ -43,9 +51,6 @@ import java.util.List;
 import java.util.logging.Level;
 import nro.domain.player.system.Template.AchievementQuest;
 import nro.utils.Util;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.JSONValue;
 import nro.domain.player.badges.BadgesData;
 import nro.domain.player.PlayerService;
 import nro.domain.task.BadgesTask;
@@ -54,7 +59,7 @@ import nro.domain.world.npc.DuaHauEgg;
 import nro.domain.player.KOLProgressData;
 import nro.utils.PasswordUtil;
 
-public class MrBlue {
+public class PlayerLoader {
 
     public static Player login(MySession session, AntiLogin al) {
         Player player = null;
@@ -113,7 +118,7 @@ public class MrBlue {
                         Service.gI().sendWaitToLogin(session, Manager.SECOND_WAIT_LOGIN - secondsPass);
                     } else {
                         rs.dispose();
-                        rs = LocalManager.executeServerQuery("SELECT * FROM player WHERE account_id = ? LIMIT 1", session.userId);
+                        rs = LocalManager.executeServerQuery("SELECT id, account_id, name, head, gender, clan_id, create_time, firstTimeLogin, power_updated_at, total_power, task_id, sub_task, task_time, data_location, data_point, data_inventory, items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, data_black_ball, data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, giftcode, notify, have_tennis_space_ship FROM player WHERE account_id = ? LIMIT 1", session.userId);
                         if (!rs.first()) {
                             //-28 -4 version data game
                             DataGame.sendVersionGame(session);
@@ -154,7 +159,7 @@ public class MrBlue {
                 player.dispose();
                 player = null;
             }
-            Logger.logException(MrBlue.class, e);
+            Logger.logException(PlayerLoader.class, e);
         } finally {
             if (rs != null) {
                 rs.dispose();
@@ -167,7 +172,7 @@ public class MrBlue {
         Player player = null;
         LocalResultSet rs = null;
         try {
-            rs = LocalManager.executeServerQuery("SELECT * FROM player WHERE id = ? LIMIT 1", id);
+            rs = LocalManager.executeServerQuery("SELECT id, account_id, name, head, gender, clan_id, create_time, firstTimeLogin, power_updated_at, total_power, task_id, sub_task, task_time, data_location, data_point, data_inventory, items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, data_black_ball, data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, giftcode, notify, have_tennis_space_ship FROM player WHERE id = ? LIMIT 1", id);
             if (rs.first() && (player = loadPlayer(rs, true)) != null) {
                 player.isOffline = true;
                 player.idMark.setLoadedAllDataPlayer(true);
@@ -177,7 +182,7 @@ public class MrBlue {
                 player.dispose();
                 player = null;
             }
-            Logger.logException(MrBlue.class, e);
+            Logger.logException(PlayerLoader.class, e);
         } finally {
             if (rs != null) {
                 rs.dispose();
@@ -191,7 +196,7 @@ public class MrBlue {
         try {
             long plHp;
             long plMp;
-            JSONArray dataArray;
+            JsonList dataArray;
 
             player = new Player();
 
@@ -338,8 +343,8 @@ public class MrBlue {
             int maxBalls = Math.min(dataArray.size(), player.rewardBlackBall.timeOutOfDateReward.length);
             for (int i = 0; i < maxBalls; i++) {
                 Object entry = dataArray.get(i);
-                Object parsedEntry = entry instanceof String ? JSONValue.parse((String) entry) : entry;
-                if (parsedEntry instanceof JSONArray dataBlackBall && dataBlackBall.size() >= 2) {
+                Object parsedEntry = entry instanceof String ? JsonCodec.parseDynamic((String) entry) : entry;
+                if (parsedEntry instanceof JsonList dataBlackBall && dataBlackBall.size() >= 2) {
                     player.rewardBlackBall.timeOutOfDateReward[i] = getLong(dataBlackBall, 0, 0L);
                     player.rewardBlackBall.lastTimeGetReward[i] = getLong(dataBlackBall, 1, 0L);
                     int defaultQty = player.rewardBlackBall.timeOutOfDateReward[i] != 0 ? 1 : 0;
@@ -357,13 +362,13 @@ public class MrBlue {
             dataArray = parseArray(rs.getString("items_body"));
             for (int i = 0; i < dataArray.size(); i++) {
                 Item item;
-                JSONArray dataItem = parseNestedArray(dataArray.get(i));
+                JsonList dataItem = parseNestedArray(dataArray.get(i));
                 short tempId = (short) getInt(dataItem, 0, -1);
                 if (tempId != -1) {
                     item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
-                    JSONArray options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                    JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
                     for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = parseNestedArray(options.get(j));
+                        JsonList opt = parseNestedArray(options.get(j));
                         if (opt.size() >= 2) {
                             item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
                         }
@@ -386,13 +391,13 @@ public class MrBlue {
             dataArray = parseArray(rs.getString("items_bag"));
             for (int i = 0; i < dataArray.size(); i++) {
                 Item item;
-                JSONArray dataItem = parseNestedArray(dataArray.get(i));
+                JsonList dataItem = parseNestedArray(dataArray.get(i));
                 short tempId = (short) getInt(dataItem, 0, -1);
                 if (tempId != -1) {
                     item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
-                    JSONArray options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                    JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
                     for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = parseNestedArray(options.get(j));
+                        JsonList opt = parseNestedArray(options.get(j));
                         if (opt.size() >= 2) {
                             item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
                         }
@@ -412,13 +417,13 @@ public class MrBlue {
             dataArray = parseArray(rs.getString("items_box"));
             for (int i = 0; i < dataArray.size(); i++) {
                 Item item;
-                JSONArray dataItem = parseNestedArray(dataArray.get(i));
+                JsonList dataItem = parseNestedArray(dataArray.get(i));
                 short tempId = (short) getInt(dataItem, 0, -1);
                 if (tempId != -1) {
                     item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
-                    JSONArray options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                    JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
                     for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = parseNestedArray(options.get(j));
+                        JsonList opt = parseNestedArray(options.get(j));
                         if (opt.size() >= 2) {
                             item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
                         }
@@ -431,11 +436,11 @@ public class MrBlue {
                             Date startDate = formatter.parse("15/03/2024");
                             Date endDate = formatter.parse("28/03/2024");
                             if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
-                                System.out.println("Thu hồi cải trang rồng lộn bug.");
+                                LoggerFactory.getLogger(PlayerLoader.class).info("{}", (Object) ("Thu hồi cải trang rồng lộn bug."));
                                 item = ItemService.gI().createItemNull();
                             }
                         } catch (ParseException e) {
-                            Logger.logException(MrBlue.class, e);
+                            Logger.logException(PlayerLoader.class, e);
                         }
                     }
                     if (ItemService.gI().isOutOfDateTime(item)) {
@@ -451,13 +456,13 @@ public class MrBlue {
             //data box lucky round
             dataArray = parseArray(rs.getString("items_box_lucky_round"));
             for (int i = 0; i < dataArray.size(); i++) {
-                JSONArray dataItem = parseNestedArray(dataArray.get(i));
+                JsonList dataItem = parseNestedArray(dataArray.get(i));
                 short tempId = (short) getInt(dataItem, 0, -1);
                 if (tempId != -1) {
                     Item item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
-                    JSONArray options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                    JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
                     for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = parseNestedArray(options.get(j));
+                        JsonList opt = parseNestedArray(options.get(j));
                         if (opt.size() >= 2) {
                             item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
                         }
@@ -470,13 +475,13 @@ public class MrBlue {
             //data item da ban
             dataArray = parseArray(rs.getString("items_daban"));
             for (int i = 0; i < dataArray.size() && i < 20; i++) {
-                JSONArray dataItem = parseNestedArray(dataArray.get(i));
+                JsonList dataItem = parseNestedArray(dataArray.get(i));
                 short tempId = (short) getInt(dataItem, 0, -1);
                 if (tempId != -1) {
                     Item item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
-                    JSONArray options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                    JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
                     for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = parseNestedArray(options.get(j));
+                        JsonList opt = parseNestedArray(options.get(j));
                         if (opt.size() >= 2) {
                             item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
                         }
@@ -489,11 +494,11 @@ public class MrBlue {
                             Date startDate = formatter.parse("06/02/2025");
                             Date endDate = formatter.parse("28/06/2025");
                             if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
-                                System.out.println("Thu hồi đệ tử dám mặc ván bay.");
+                                LoggerFactory.getLogger(PlayerLoader.class).info("{}", (Object) ("Thu hồi đệ tử dám mặc ván bay."));
                                 item = ItemService.gI().createItemNull();
                             }
                         } catch (ParseException e) {
-                            Logger.logException(MrBlue.class, e);
+                            Logger.logException(PlayerLoader.class, e);
                         }
                     }
                     if (!ItemService.gI().isOutOfDateTime(item)) {
@@ -506,7 +511,7 @@ public class MrBlue {
             //data friends
             dataArray = parseArray(rs.getString("friends"));
             for (int i = 0; i < dataArray.size(); i++) {
-                JSONArray dataFE = parseNestedArray(dataArray.get(i));
+                JsonList dataFE = parseNestedArray(dataArray.get(i));
                 if (dataFE.size() >= 7) {
                     Friend friend = new Friend();
                     friend.id = getInt(dataFE, 0, 0);
@@ -524,7 +529,7 @@ public class MrBlue {
             //data enemies
             dataArray = parseArray(rs.getString("enemies"));
             for (int i = 0; i < dataArray.size(); i++) {
-                JSONArray dataFE = parseNestedArray(dataArray.get(i));
+                JsonList dataFE = parseNestedArray(dataArray.get(i));
                 if (dataFE.size() >= 7) {
                     Enemy enemy = new Enemy();
                     enemy.id = getInt(dataFE, 0, 0);
@@ -716,7 +721,7 @@ public class MrBlue {
             //data skill
             dataArray = parseArray(rs.getString("skills"));
             for (int i = 0; i < dataArray.size(); i++) {
-                JSONArray dataSkill = parseNestedArray(dataArray.get(i));
+                JsonList dataSkill = parseNestedArray(dataArray.get(i));
                 if (dataSkill.size() < 2) {
                     continue;
                 }
@@ -758,7 +763,7 @@ public class MrBlue {
             //notify
             player.notify = rs.getString("notify");
             // data pet
-            JSONArray petData = parseArray(rs.getString("pet"));
+            JsonList petData = parseArray(rs.getString("pet"));
             if (petData.size() >= 4) {
                 dataArray = parseNestedArray(petData.get(0));
                 Pet pet = new Pet(player);
@@ -791,13 +796,13 @@ public class MrBlue {
                 dataArray = parseNestedArray(petData.get(2));
                 for (int i = 0; i < dataArray.size(); i++) {
                     Item item;
-                    JSONArray dataItem = parseNestedArray(dataArray.get(i));
+                    JsonList dataItem = parseNestedArray(dataArray.get(i));
                     short tempId = (short) getInt(dataItem, 0, -1);
                     if (tempId != -1) {
                         item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
-                        JSONArray options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                        JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
                         for (int j = 0; j < options.size(); j++) {
-                            JSONArray opt = parseNestedArray(options.get(j));
+                            JsonList opt = parseNestedArray(options.get(j));
                             if (opt.size() >= 2) {
                                 item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
                             }
@@ -810,11 +815,11 @@ public class MrBlue {
                                 Date startDate = formatter.parse("15/03/2024");
                                 Date endDate = formatter.parse("28/03/2024");
                                 if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
-                                    System.out.println("Thu hồi cải trang rồng lộn bug.");
+                                    LoggerFactory.getLogger(PlayerLoader.class).info("{}", (Object) ("Thu hồi cải trang rồng lộn bug."));
                                     item = ItemService.gI().createItemNull();
                                 }
                             } catch (ParseException e) {
-                                Logger.logException(MrBlue.class, e);
+                                Logger.logException(PlayerLoader.class, e);
                             }
                         }
                         if (ItemService.gI().isOutOfDateTime(item)) {
@@ -842,7 +847,7 @@ public class MrBlue {
                 // data skills
                 dataArray = parseNestedArray(petData.get(3));
                 for (int i = 0; i < dataArray.size(); i++) {
-                    JSONArray skillTemp = parseNestedArray(dataArray.get(i));
+                    JsonList skillTemp = parseNestedArray(dataArray.get(i));
                     if (skillTemp.size() < 2) {
                         continue;
                     }
@@ -892,17 +897,17 @@ public class MrBlue {
             // data rada card
             dataArray = parseArray(rs.getString("data_card"));
             for (int i = 0; i < dataArray.size(); i++) {
-                if (dataArray.get(i) instanceof JSONObject obj) {
+                if (dataArray.get(i) instanceof JsonMap obj) {
                     try {
                         short cardId = Short.parseShort(String.valueOf(obj.get("id")));
                         byte amount = Byte.parseByte(String.valueOf(obj.get("amount")));
                         byte max = Byte.parseByte(String.valueOf(obj.get("max")));
                         byte cardLevel = Byte.parseByte(String.valueOf(obj.get("level")));
-                        JSONArray optArr = parseNestedArray(obj.get("option"));
+                        JsonList optArr = parseNestedArray(obj.get("option"));
                         byte used = Byte.parseByte(String.valueOf(obj.get("used")));
                         player.Cards.add(new Card(cardId, amount, max, cardLevel, loadOptionCard(optArr), used));
                     } catch (Exception e) {
-                        Logger.logException(MrBlue.class, e);
+                        Logger.logException(PlayerLoader.class, e);
                     }
                 }
             }
@@ -1009,7 +1014,7 @@ public class MrBlue {
             player.vipPurchaseCount = 0;
 
             //data super rank
-            SuperRankDAO.loadData(player);
+            SuperRankRepository.loadData(player);
 
             if (Util.isAfterMidnight(player.superRank.lastPKTime)) {
                 if (player.superRank.ticket < 3) {
@@ -1023,7 +1028,7 @@ public class MrBlue {
             for (int i = 0; i < Manager.ACHIEVEMENT_TEMPLATE.size(); i++) {
                 AchievementQuest aq;
                 if (i < dataArray.size()) {
-                    JSONArray data = parseNestedArray(dataArray.get(i));
+                    JsonList data = parseNestedArray(dataArray.get(i));
                     aq = new AchievementQuest(getLong(data, 0, 0L), getBool(data, 1, false));
                 } else {
                     aq = new AchievementQuest(0, false);
@@ -1054,7 +1059,7 @@ public class MrBlue {
             dataArray = parseArray(rs.getString("dataTaskBadges"));
             if (!dataArray.isEmpty()) {
                 for (int i = 0; i < dataArray.size(); i++) {
-                    if (dataArray.get(i) instanceof JSONObject obj) {
+                    if (dataArray.get(i) instanceof JsonMap obj) {
                         try {
                             BadgesTask data = new BadgesTask();
                             data.id = Integer.parseInt(String.valueOf(obj.get("id")));
@@ -1063,7 +1068,7 @@ public class MrBlue {
                             data.idBadgesReward = Integer.parseInt(String.valueOf(obj.get("idBadgesReward")));
                             player.dataTaskBadges.add(data);
                         } catch (Exception e) {
-                            Logger.logException(MrBlue.class, e);
+                            Logger.logException(PlayerLoader.class, e);
                         }
                     }
                 }
@@ -1089,7 +1094,7 @@ public class MrBlue {
                     }
                 }
             } catch (Exception e) {
-                Logger.logException(MrBlue.class, e);
+                Logger.logException(PlayerLoader.class, e);
                 player.kolQuestStage = 1;
                 player.kolVIPQuestStage = 1;
                 player.destronGas70CompletionCount = 0;
@@ -1112,57 +1117,57 @@ public class MrBlue {
                 player.dispose();
                 player = null;
             }
-            Logger.logException(MrBlue.class, e);
+            Logger.logException(PlayerLoader.class, e);
         }
         return player;
     }
 
-    public static List<OptionCard> loadOptionCard(JSONArray json) {
+    public static List<OptionCard> loadOptionCard(JsonList json) {
         List<OptionCard> ops = new ArrayList<>();
         if (json == null) {
             return ops;
         }
         for (Object o : json) {
-            if (o instanceof JSONObject ob) {
+            if (o instanceof JsonMap ob) {
                 try {
                     int id = Integer.parseInt(String.valueOf(ob.get("id")));
                     int param = Integer.parseInt(String.valueOf(ob.get("param")));
                     byte active = Byte.parseByte(String.valueOf(ob.get("active")));
                     ops.add(new OptionCard(id, param, active));
                 } catch (Exception e) {
-                    Logger.logException(MrBlue.class, e);
+                    Logger.logException(PlayerLoader.class, e);
                 }
             }
         }
         return ops;
     }
 
-    private static JSONArray parseArray(String raw) {
+    private static JsonList parseArray(String raw) {
         if (raw == null || raw.isBlank()) {
-            return new JSONArray();
+            return new JsonList();
         }
         try {
-            Object parsed = JSONValue.parse(raw);
-            if (parsed instanceof JSONArray arr) {
+            Object parsed = JsonCodec.parseDynamic(raw);
+            if (parsed instanceof JsonList arr) {
                 return arr;
             }
         } catch (Exception e) {
-            Logger.logException(MrBlue.class, e);
+            Logger.logException(PlayerLoader.class, e);
         }
-        return new JSONArray();
+        return new JsonList();
     }
 
-    private static JSONArray parseNestedArray(Object entry) {
+    private static JsonList parseNestedArray(Object entry) {
         if (entry == null) {
-            return new JSONArray();
+            return new JsonList();
         }
-        if (entry instanceof JSONArray arr) {
+        if (entry instanceof JsonList arr) {
             return arr;
         }
         return parseArray(String.valueOf(entry));
     }
 
-    private static int getInt(JSONArray arr, int idx, int def) {
+    private static int getInt(JsonList arr, int idx, int def) {
         if (arr == null || idx < 0 || idx >= arr.size()) {
             return def;
         }
@@ -1180,7 +1185,7 @@ public class MrBlue {
         }
     }
 
-    private static long getLong(JSONArray arr, int idx, long def) {
+    private static long getLong(JsonList arr, int idx, long def) {
         if (arr == null || idx < 0 || idx >= arr.size()) {
             return def;
         }
@@ -1198,7 +1203,7 @@ public class MrBlue {
         }
     }
 
-    private static String getString(JSONArray arr, int idx, String def) {
+    private static String getString(JsonList arr, int idx, String def) {
         if (arr == null || idx < 0 || idx >= arr.size()) {
             return def;
         }
@@ -1206,7 +1211,7 @@ public class MrBlue {
         return val != null ? String.valueOf(val) : def;
     }
 
-    private static boolean getBool(JSONArray arr, int idx, boolean def) {
+    private static boolean getBool(JsonList arr, int idx, boolean def) {
         if (arr == null || idx < 0 || idx >= arr.size()) {
             return def;
         }

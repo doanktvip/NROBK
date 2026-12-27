@@ -1,6 +1,8 @@
 package nro.domain.skill;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
@@ -333,7 +335,7 @@ public class EffectSkillService {
                         }
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(EffectSkillService.class).error("Unhandled exception", e);
                 }
             }
             for (Mob mobMap : player.newSkill.mobsTaget) {

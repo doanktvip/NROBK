@@ -1,6 +1,8 @@
 package nro.domain.skill;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.AchievementService;
 import nro.domain.player.PlayerService;
@@ -254,7 +256,7 @@ public class SkillService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SkillService.class).error("Unhandled exception", e);
         }
     }
 
@@ -332,7 +334,7 @@ public class SkillService {
             }
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SkillService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -350,7 +352,7 @@ public class SkillService {
             player.sendMessage(message);
             message.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SkillService.class).error("Unhandled exception", e);
         } finally {
             if (message != null) {
                 message.cleanup();
@@ -834,7 +836,7 @@ public class SkillService {
                         }
                         Service.gI().Send_Info_NV(pl);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        LoggerFactory.getLogger(SkillService.class).error("Unhandled exception", e);
                     } finally {
                         if (msg != null) {
                             msg.cleanup();
@@ -1016,7 +1018,7 @@ public class SkillService {
             msg.writer().writeShort(affterMiliseconds);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SkillService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1034,7 +1036,7 @@ public class SkillService {
             msg.writer().writeShort(affterMiliseconds);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SkillService.class).error("Unhandled exception", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

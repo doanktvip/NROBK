@@ -1,5 +1,7 @@
 package nro.domain.world.map;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstTask;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
@@ -164,7 +166,7 @@ public class Zone {
                             item.update();
                         } else {
                             items.remove(i);
-                            System.err.println("Remove item " + i);
+                            LoggerFactory.getLogger(Zone.class).error("{}", (Object) ("Remove item " + i));
                         }
                     }
                 } catch (Exception e) {
@@ -583,7 +585,7 @@ public class Zone {
             plReceive.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Zone.class).error("Unhandled exception", e);
         }
         Service.gI().sendFlagPlayerToMe(plReceive, plInfo);
         try {

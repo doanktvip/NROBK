@@ -1,5 +1,7 @@
 package nro.utils;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.item.Item;
 import nro.domain.boss.manager.BossManager;
 import java.text.NumberFormat;
@@ -531,7 +533,7 @@ public class Util {
             Date date2 = Util.dateFormatDay.parse(Util.dateFormatDay.format(when));
             return !date1.equals(date2) && !date1.before(date2);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Util.class).error("Unhandled exception", e);
             return false;
         }
     }
@@ -546,7 +548,7 @@ public class Util {
             String a = Util.dateFormat.format(date);
             return a;
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Util.class).error("Unhandled exception", e);
             Date now = new Date();
             return dateFormat.format(now);
         }

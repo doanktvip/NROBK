@@ -1,5 +1,7 @@
 package nro.app;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.concurrent.Executors;
 import nro.domain.common.Service;
 import nro.utils.Logger;
@@ -59,7 +61,7 @@ public class Maintenance extends Thread {
                 Thread.sleep(1000);
                 timeInSeconds--;
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(Maintenance.class).error("Unhandled exception", e);
             }
         }
 

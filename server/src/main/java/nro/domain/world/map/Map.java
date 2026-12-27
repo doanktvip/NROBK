@@ -1,5 +1,7 @@
 package nro.domain.world.map;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstMap;
 import nro.domain.player.system.Template;
 import nro.domain.boss.Boss;
@@ -391,7 +393,7 @@ public class Map implements Runnable {
             }
             return rY;
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Map.class).error("Unhandled exception", e);
             return y;
         }
     }
@@ -420,7 +422,7 @@ public class Map implements Runnable {
         try {
             return (types[y / 24 * tmw + x / 24] & type) == type;
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(Map.class).error("Unhandled exception", e);
             return false;
         }
     }

@@ -1,5 +1,7 @@
 package nro.app;
 
+
+import org.slf4j.LoggerFactory;
 import java.time.LocalTime;
 import nro.domain.common.Service;
 import nro.utils.Logger;
@@ -87,7 +89,7 @@ public class AutoMaintenance extends Thread {
 
                 Thread.sleep(1000); // Check mỗi giây
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                LoggerFactory.getLogger(AutoMaintenance.class).error("Unhandled exception", e);
             }
         }
     }

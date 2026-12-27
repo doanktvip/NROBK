@@ -1,5 +1,7 @@
 package nro.domain.event.shenron;
 
+
+import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.utils.Util;
 import java.util.ArrayList;
@@ -37,7 +39,7 @@ public class ShenronEventManager implements Runnable {
                 long timeUpdate = System.currentTimeMillis() - start;
                 Functions.sleep(Math.max(1000 - timeUpdate, 10));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(ShenronEventManager.class).error("Unhandled exception", ex);
             }
         }
     }
@@ -50,7 +52,7 @@ public class ShenronEventManager implements Runnable {
                 try {
                     se.update();
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    LoggerFactory.getLogger(ShenronEventManager.class).error("Unhandled exception", e);
                 }
             }
             listCopy.clear();

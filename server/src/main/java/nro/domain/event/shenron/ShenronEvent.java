@@ -1,5 +1,7 @@
 package nro.domain.event.shenron;
 
+
+import org.slf4j.LoggerFactory;
 import nro.consts.ConstNpc;
 import nro.domain.item.Item;
 import lombok.Getter;
@@ -72,7 +74,7 @@ public class ShenronEvent {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ShenronEvent.class).error("Unhandled exception", e);
         }
     }
 
@@ -118,7 +120,7 @@ public class ShenronEvent {
             }
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(ShenronEvent.class).error("Unhandled exception", e);
         }
     }
 

@@ -1,4 +1,11 @@
-package nro.db;
+package nro.db.codec;
+
+
+import org.slf4j.LoggerFactory;
+import nro.db.LocalManager;
+import nro.db.codec.JsonCodec.JsonList;
+import nro.db.codec.JsonCodec.JsonMap;
+import nro.db.repository.server.SuperRankRepository;
 
 import nro.domain.item.Item;
 import nro.domain.item.ItemTime;
@@ -19,8 +26,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import nro.domain.player.Player;
 import nro.domain.player.system.Template;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONValue;
 import nro.app.Manager;
 import nro.domain.world.map.ChangeMapService;
 import nro.domain.player.KOLProgressData;
@@ -28,7 +33,7 @@ import nro.utils.TimeUtil;
 import nro.utils.Util;
 import com.google.gson.Gson;
 
-public class PlayerDAO {
+public class PlayerSaver {
 
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
@@ -36,7 +41,7 @@ public class PlayerDAO {
 
     public static boolean createNewPlayer(int userId, String name, byte gender, int hair) {
         try {
-            JSONArray dataArray = new JSONArray();
+            JsonList dataArray = new JsonList();
             int greenGem = (Manager.TEST) ? 1000000000 : 10000;
             dataArray.add(2000); //vàng
             dataArray.add(greenGem); //ngọc xanh
@@ -88,9 +93,9 @@ public class PlayerDAO {
             int def = gender == 2 ? 3 : 2;
             int hp = gender == 0 ? 30 : 20;
 
-            JSONArray item = new JSONArray();
-            JSONArray options = new JSONArray();
-            JSONArray opt = new JSONArray();
+            JsonList item = new JsonList();
+            JsonList options = new JsonList();
+            JsonList opt = new JsonList();
             for (int i = 0; i < 11; i++) {
                 switch (i) {
                     case 0:
@@ -256,7 +261,7 @@ public class PlayerDAO {
                     : new int[]{4, 5, 8, 13, 14, 21, 23, 19};
             //[{"temp_id":"4","point":0,"last_time_use":0},]
 
-            JSONArray skill = new JSONArray();
+            JsonList skill = new JsonList();
             for (int i = 0; i < skillsArr.length; i++) {
                 skill.add(skillsArr[i]); //id skill
                 if (i == 0) {
@@ -286,7 +291,7 @@ public class PlayerDAO {
 
             String petData = dataArray.toJSONString();
 
-            JSONArray blackBall = new JSONArray();
+            JsonList blackBall = new JsonList();
             for (int i = 1; i <= 7; i++) {
                 blackBall.add(0);
                 blackBall.add(0);
@@ -353,7 +358,7 @@ public class PlayerDAO {
             Logger.success(Logger.PURPLE + "Tạo player mới thành công!\n");
             return true;
         } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e, "Lỗi tạo player mới");
+            Logger.logException(PlayerSaver.class, e, "Lỗi tạo player mới");
             return false;
         }
     }
@@ -362,7 +367,7 @@ public class PlayerDAO {
         if (player != null && player.idMark.isLoadedAllDataPlayer()) {
             long st = System.currentTimeMillis();
             try {
-                JSONArray dataArray = new JSONArray();
+                JsonList dataArray = new JsonList();
 
                 //data kim lượng
                 dataArray.add(player.inventory.gold > Inventory.LIMIT_GOLD
@@ -427,13 +432,13 @@ public class PlayerDAO {
                 dataArray.clear();
 
                 //data body
-                JSONArray dataItem = new JSONArray();
+                JsonList dataItem = new JsonList();
                 for (Item item : player.inventory.itemsBody) {
-                    JSONArray opt = new JSONArray();
+                    JsonList opt = new JsonList();
                     if (item.isNotNullItem()) {
                         dataItem.add(item.template.id);
                         dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
+                        JsonList options = new JsonList();
                         for (Item.ItemOption io : item.itemOptions) {
                             opt.add(io.optionTemplate.id);
                             opt.add(io.param);
@@ -455,11 +460,11 @@ public class PlayerDAO {
 
                 //data bag
                 for (Item item : player.inventory.itemsBag) {
-                    JSONArray opt = new JSONArray();
+                    JsonList opt = new JsonList();
                     if (item.isNotNullItem()) {
                         dataItem.add(item.template.id);
                         dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
+                        JsonList options = new JsonList();
                         for (Item.ItemOption io : item.itemOptions) {
                             opt.add(io.optionTemplate.id);
                             opt.add(io.param);
@@ -481,11 +486,11 @@ public class PlayerDAO {
 
                 //data box
                 for (Item item : player.inventory.itemsBox) {
-                    JSONArray opt = new JSONArray();
+                    JsonList opt = new JsonList();
                     if (item.isNotNullItem()) {
                         dataItem.add(item.template.id);
                         dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
+                        JsonList options = new JsonList();
                         for (Item.ItemOption io : item.itemOptions) {
                             opt.add(io.optionTemplate.id);
                             opt.add(io.param);
@@ -507,11 +512,11 @@ public class PlayerDAO {
 
                 //data box crack ball
                 for (Item item : player.inventory.itemsBoxCrackBall) {
-                    JSONArray opt = new JSONArray();
+                    JsonList opt = new JsonList();
                     if (item.isNotNullItem()) {
                         dataItem.add(item.template.id);
                         dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
+                        JsonList options = new JsonList();
                         for (Item.ItemOption io : item.itemOptions) {
                             opt.add(io.optionTemplate.id);
                             opt.add(io.param);
@@ -533,11 +538,11 @@ public class PlayerDAO {
 
                 //data item da ban
                 for (Item item : player.inventory.itemsDaBan) {
-                    JSONArray opt = new JSONArray();
+                    JsonList opt = new JsonList();
                     if (item.isNotNullItem()) {
                         dataItem.add(item.template.id);
                         dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
+                        JsonList options = new JsonList();
                         for (Item.ItemOption io : item.itemOptions) {
                             opt.add(io.optionTemplate.id);
                             opt.add(io.param);
@@ -558,7 +563,7 @@ public class PlayerDAO {
                 dataArray.clear();
 
                 //data bạn bè
-                JSONArray dataFE = new JSONArray();
+                JsonList dataFE = new JsonList();
                 for (Friend f : player.friends) {
                     dataFE.add(f.id);
                     dataFE.add(f.name);
@@ -694,7 +699,7 @@ public class PlayerDAO {
                 dataArray.clear();
 
                 //data skill
-                JSONArray dataSkill = new JSONArray();
+                JsonList dataSkill = new JsonList();
                 for (Skill skill : player.playerSkill.skills) {
                     dataSkill.add(skill.template.id);
                     dataSkill.add(skill.point);
@@ -747,9 +752,9 @@ public class PlayerDAO {
                     petPoint = dataArray.toJSONString();
                     dataArray.clear();
 
-                    JSONArray items = new JSONArray();
-                    JSONArray options = new JSONArray();
-                    JSONArray opt = new JSONArray();
+                    JsonList items = new JsonList();
+                    JsonList options = new JsonList();
+                    JsonList opt = new JsonList();
                     for (Item item : player.pet.inventory.itemsBody) {
                         if (item.isNotNullItem()) {
                             dataItem.add(item.template.id);
@@ -775,9 +780,9 @@ public class PlayerDAO {
                     }
                     petBody = items.toJSONString();
 
-                    JSONArray petSkills = new JSONArray();
+                    JsonList petSkills = new JsonList();
                     for (Skill s : player.pet.playerSkill.skills) {
-                        JSONArray pskill = new JSONArray();
+                        JsonList pskill = new JsonList();
                         if (s.skillId != -1) {
                             pskill.add(s.template.id);
                             pskill.add(s.point);
@@ -804,7 +809,7 @@ public class PlayerDAO {
 
                 //data thưởng ngọc rồng đen
                 for (int i = 0; i < player.rewardBlackBall.timeOutOfDateReward.length; i++) {
-                    JSONArray dataBlackBall = new JSONArray();
+                    JsonList dataBlackBall = new JsonList();
                     dataBlackBall.add(player.rewardBlackBall.timeOutOfDateReward[i]);
                     dataBlackBall.add(player.rewardBlackBall.lastTimeGetReward[i]);
                     dataBlackBall.add(player.rewardBlackBall.quantilyBlackBall[i]);
@@ -822,7 +827,7 @@ public class PlayerDAO {
                 dataArray.clear();
 
                 //Card
-                String dataCard = JSONValue.toJSONString(player.Cards);
+                String dataCard = JsonCodec.toJson(player.Cards);
 
                 //BDKB
                 dataArray.add(player.timesPerDayBDKB);
@@ -942,7 +947,7 @@ public class PlayerDAO {
                 //data achievement
                 if (player.achievement != null) {
                     for (Template.AchievementQuest aq : player.achievement.getAchievementList()) {
-                        JSONArray a = new JSONArray();
+                        JsonList a = new JsonList();
                         a.add(aq.completed);
                         a.add(aq.isRecieve);
                         dataArray.add(a.toJSONString());
@@ -979,7 +984,7 @@ public class PlayerDAO {
                 String dataEvent = dataArray.toJSONString();
                 dataArray.clear();
 
-                String dataTaskBadges = JSONValue.toJSONString(player.dataTaskBadges);
+                String dataTaskBadges = JsonCodec.toJson(player.dataTaskBadges);
                 int taskId = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.id : 0;
                 int subTask = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.index : 0;
                 long taskTime = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.lastTime : System.currentTimeMillis();
@@ -1046,7 +1051,7 @@ public class PlayerDAO {
                         dataKol,
                         firstLoginStr,
                         player.id);
-                SuperRankDAO.updateData(player);
+                SuperRankRepository.updateData(player);
                 if (player.isOffline) {
                     Logger.log(Logger.PURPLE, TimeUtil.getCurrHour() + "h" + TimeUtil.getCurrMin() + "m: Player " + player.name + " updated successfully! " + (System.currentTimeMillis() - st) + "ms\n");
                     player.dispose();
@@ -1054,7 +1059,7 @@ public class PlayerDAO {
                     Logger.success(Logger.PURPLE + TimeUtil.getCurrHour() + "h" + TimeUtil.getCurrMin() + "m: Player " + player.name + " save successfully! " + (System.currentTimeMillis() - st) + "ms\n");
                 }
             } catch (Exception e) {
-                Logger.logException(PlayerDAO.class, e, "Lỗi save player " + player.name);
+                Logger.logException(PlayerSaver.class, e, "Lỗi save player " + player.name);
             }
 
         }
@@ -1076,7 +1081,7 @@ public class PlayerDAO {
                 }
             }
         } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e);
+            Logger.logException(PlayerSaver.class, e);
             return false;
         }
         return lastTimeLogout > lastTimeLogin;
@@ -1093,7 +1098,7 @@ public class PlayerDAO {
             ps.executeUpdate();
             player.getSession().vnd -= num;
         } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e, "Lỗi update vnd " + player.name);
+            Logger.logException(PlayerSaver.class, e, "Lỗi update vnd " + player.name);
             return false;
         }
         return true;
@@ -1111,13 +1116,13 @@ public class PlayerDAO {
             ps.executeUpdate();
             player.getSession().vnd -= num;
         } catch (Exception e) {
-            Logger.logException(PlayerDAO.class, e, "Lỗi update mua thành viên " + player.name);
+            Logger.logException(PlayerSaver.class, e, "Lỗi update mua thành viên " + player.name);
             return false;
         }
         return true;
     }
 
     public static void LogAddPoint(String name, int id, int point, String type) {
-        System.out.println(name + " - " + id + " - " + point + " - " + type);
+        LoggerFactory.getLogger(PlayerSaver.class).info("{}", (Object) (name + " - " + id + " - " + point + " - " + type));
     }
 }

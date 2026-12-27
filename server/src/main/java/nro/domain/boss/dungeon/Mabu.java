@@ -1,6 +1,8 @@
 package nro.domain.boss.dungeon;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
@@ -149,7 +151,7 @@ public class Mabu extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(Mabu.class).error("Unhandled exception", ex);
             }
         }
     }

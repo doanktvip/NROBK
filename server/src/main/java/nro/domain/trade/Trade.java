@@ -1,6 +1,6 @@
 package nro.domain.trade;
 
-import nro.db.HistoryTransactionDAO;
+import nro.db.repository.server.HistoryTransactionRepository;
 import nro.domain.item.Item;
 import nro.domain.player.Inventory;
 import nro.domain.player.Player;
@@ -392,7 +392,7 @@ public class Trade {
                     PlayerService.gI().sendInfoHpMpMoney(player1);
                     PlayerService.gI().sendInfoHpMpMoney(player2);
 
-                    HistoryTransactionDAO.insert(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
+                    HistoryTransactionRepository.insert(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
                             bag1Before, bag2Before, this.player1.inventory.itemsBag, this.player2.inventory.itemsBag,
                             gold1Before, gold2Before, this.player1.inventory.gold, this.player2.inventory.gold);
                 }

@@ -1,5 +1,7 @@
 package nro.domain.boss.mini;
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
@@ -192,7 +194,7 @@ public class SoiHecQuyn extends Boss {
             Service.gI().sendThongBao(plKill, "+5 Point");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(SoiHecQuyn.class).error("Unhandled exception", e);
         }
     }
 

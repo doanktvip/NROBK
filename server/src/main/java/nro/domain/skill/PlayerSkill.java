@@ -1,5 +1,7 @@
 package nro.domain.skill;
 
+
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import nro.domain.player.Player;
@@ -50,7 +52,7 @@ public class PlayerSkill {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            LoggerFactory.getLogger(PlayerSkill.class).error("Unhandled exception", e);
         }
     }
 

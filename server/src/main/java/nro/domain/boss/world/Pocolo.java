@@ -1,6 +1,8 @@
 package nro.domain.boss.world;
 
 
+
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
@@ -261,7 +263,7 @@ public class Pocolo extends Boss {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LoggerFactory.getLogger(Pocolo.class).error("Unhandled exception", ex);
             }
         }
     }
