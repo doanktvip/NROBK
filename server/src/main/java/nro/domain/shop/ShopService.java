@@ -128,9 +128,19 @@ public class ShopService {
     private Shop resolveShopBua(Player player, Shop s) {
         for (TabShop tabShop : s.tabShops) {
             for (ItemShop item : tabShop.itemShops) {
-                long min = CharmService.gI().getRemainingMinutes(player, item.temp.id);
+                item.options.clear();
+                if (item.temp != null && item.temp.itemOptions != null) {
+                    for (Item.ItemOption opt : item.temp.itemOptions) {
+                        if (opt != null && opt.optionTemplate != null
+                                && opt.optionTemplate.id != ConstOption.EMPTY_OPTION) {
+                            item.options.add(new Item.ItemOption(opt.optionTemplate.id, opt.param));
+                        }
+                    }
+                }
+                long min = item.temp != null
+                        ? CharmService.gI().getRemainingMinutes(player, item.temp.id)
+                        : 0L;
                 if (min > 0) {
-                    item.options.clear();
                     if (min >= 1440) {
                         item.options.add(new Item.ItemOption(ConstOption.REMAINING_DAYS, (int) (min / 1440)));
                     } else if (min >= 60) {
@@ -138,6 +148,8 @@ public class ShopService {
                     } else {
                         item.options.add(new Item.ItemOption(ConstOption.REMAINING_MINUTES, (int) min));
                     }
+                } else {
+                    item.options.add(new Item.ItemOption(ConstOption.EMPTY_OPTION, 0));
                 }
             }
         }

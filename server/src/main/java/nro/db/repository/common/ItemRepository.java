@@ -11,6 +11,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -283,18 +285,37 @@ public final class ItemRepository {
             offset += batchSize;
         }
 
+        loadItemTemplateOptions(commonCon, outMap, optionMap);
+        return list;
+    }
+
+    /**
+     * Nạp lại bảng {@code item_template_option} vào danh sách {@code itemOptions} của từng {@link ItemTemplate}
+     * hiện có (thay thế nguyên danh sách để an toàn với các luồng đọc đồng thời khi hot-reload).
+     */
+    public static int loadItemTemplateOptions(Connection commonCon,
+                                              Map<Integer, ItemTemplate> itemTemplateMap,
+                                              Map<Integer, ItemOptionTemplate> optionMap) throws SQLException {
+        Map<Integer, List<ItemOption>> grouped = new HashMap<>();
+        int count = 0;
         try (PreparedStatement ps = commonCon.prepareStatement(SELECT_ITEM_TEMPLATE_OPTIONS);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 int itemId = rs.getShort("item_id");
                 int optionId = rs.getInt("option_id");
-                ItemTemplate itemTemp = outMap.get(itemId);
-                if (itemTemp != null && optionMap.containsKey(optionId)) {
-                    itemTemp.itemOptions.add(new ItemOption(optionId, rs.getInt("param")));
+                ItemOptionTemplate optTpl = optionMap.get(optionId);
+                if (optTpl != null && itemTemplateMap.containsKey(itemId)) {
+                    grouped.computeIfAbsent(itemId, k -> new ArrayList<>())
+                            .add(new ItemOption(optTpl, rs.getInt("param")));
+                    count++;
                 }
             }
         }
-        return list;
+        for (ItemTemplate tpl : itemTemplateMap.values()) {
+            List<ItemOption> next = grouped.getOrDefault((int) tpl.id, Collections.emptyList());
+            tpl.itemOptions = new ArrayList<>(next);
+        }
+        return count;
     }
 
     public static Map<String, Byte> loadImagesByName(Connection commonCon) throws SQLException {

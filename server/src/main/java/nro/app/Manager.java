@@ -635,7 +635,9 @@ public final class Manager {
             ITEM_OPTION_TEMPLATES.addAll(freshList);
             ITEM_OPTION_TEMPLATE_MAP.clear();
             ITEM_OPTION_TEMPLATE_MAP.putAll(freshMap);
-            Logger.success("Hot-reloaded item_option_template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
+            int templateOptionCount = ItemRepository.loadItemTemplateOptions(con, ITEM_TEMPLATE_MAP, ITEM_OPTION_TEMPLATE_MAP);
+            Logger.success("Hot-reloaded item_option_template (" + ITEM_OPTION_TEMPLATES.size()
+                    + "), item_template_option (" + templateOptionCount + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading item_option_template");
         }

@@ -2,9 +2,13 @@ package nro;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import nro.app.Manager;
+import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
 import nro.domain.charm.CharmEffectService;
 import nro.domain.charm.CharmHolder;
@@ -12,8 +16,10 @@ import nro.domain.charm.CharmScope;
 import nro.domain.charm.CharmService;
 import nro.domain.charm.CharmType;
 import nro.domain.clan.Clan;
+import nro.domain.item.Item.ItemOption;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
+import nro.domain.player.system.Template.ItemOptionTemplate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +36,14 @@ class CharmSystemTest {
     @AfterEach
     void restoreRate() {
         Manager.RATE_EXP_SERVER = savedRateExpServer;
+        CharmEffectService.resetOptionProvider();
+    }
+
+    private static ItemOption opt(int optionId, int param) {
+        ItemOptionTemplate tpl = new ItemOptionTemplate();
+        tpl.id = optionId;
+        tpl.name = "Option_" + optionId + "_#";
+        return new ItemOption(tpl, param);
     }
 
     @Test
@@ -227,11 +241,11 @@ class CharmSystemTest {
         assertTrue(CharmEffectService.hasUnlimitedStamina(pet));
         assertTrue(CharmEffectService.canPetAutoAttackWhenMasterIdle(player));
 
-        // Bùa Mạnh Mẽ (+150% đánh quái) & Da Trâu (-50% sát thương từ quái)
+        // Bùa Mạnh Mẽ (+150% đánh quái) & Da Trâu (-25% sát thương từ quái theo DB mặc định)
         player.charms.addMinutes(CharmType.MANH_ME, 60);
         player.charms.addMinutes(CharmType.DA_TRAU, 60);
         assertEquals(2_500L, CharmEffectService.applyMobAttackBonus(player, 1_000L));
-        assertEquals(500L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+        assertEquals(750L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
 
         // Bùa Bất Tử: giữ tối thiểu 1 HP khi bị quái đánh, không chặn PvP
         player.charms.addMinutes(CharmType.BAT_TU, 60);
@@ -313,5 +327,41 @@ class CharmSystemTest {
         assertEquals(5_000L, player.nPoint.mpMax);
         assertEquals(1_000L, player.nPoint.dame);
         assertEquals(10, player.nPoint.crit);
+    }
+
+    @Test
+    void charmEffectServiceReadsOptionsDynamicallyAndCapsMobDamageReduction() {
+        Player player = new Player();
+        Clan clan = new Clan();
+        player.clan = clan;
+
+        Map<Integer, List<ItemOption>> dynamicDb = new HashMap<>();
+        dynamicDb.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 25)));
+        dynamicDb.put(CharmType.OAI_HUNG.itemId, List.of(opt(ConstOption.HP_PERCENT, 15)));
+        dynamicDb.put(CharmType.CLAN_SINH_LUC.itemId, List.of(opt(ConstOption.HP_PERCENT, 10)));
+        CharmEffectService.setOptionProvider(dynamicDb::get);
+
+        // 1. Bùa Da Trâu (215) đọc động 25% -> 1000 giảm còn 750
+        player.charms.addMinutes(CharmType.DA_TRAU, 60);
+        assertEquals(750L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+
+        // Giả lập admin sửa param trong DB từ 25% -> 40% rồi reload -> cập nhật tức thì
+        dynamicDb.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 40)));
+        assertEquals(600L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+
+        // 2. Gắn thêm HP_PERCENT = 15% cho bùa cơ chế đặc biệt (Oai Hùng 216) đang active
+        player.charms.addMinutes(CharmType.OAI_HUNG, 60);
+        assertEquals(11_500L, CharmEffectService.applyHpBonus(player, 10_000L));
+        // Cộng dồn với Bùa Sinh Lực Bang Hội (+10%) -> tổng +25% HP
+        clan.clanCharms.addMinutes(CharmType.CLAN_SINH_LUC, 60);
+        assertEquals(12_500L, CharmEffectService.applyHpBonus(player, 10_000L));
+
+        // 3. Giới hạn trần 90% cho giảm sát thương từ quái và giữ tối thiểu 1 sát thương khi dame > 0
+        dynamicDb.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 60)));
+        dynamicDb.put(CharmType.OAI_HUNG.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 60)));
+        assertEquals(120, CharmEffectService.sumActiveCharmOption(player, ConstOption.REDUCE_MOB_DAMAGE_PERCENT));
+        assertEquals(100L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+        assertEquals(1L, CharmEffectService.applyMobIncomingDamageReduction(player, 5L));
+        assertEquals(0L, CharmEffectService.applyMobIncomingDamageReduction(player, 0L));
     }
 }
