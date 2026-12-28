@@ -1,6 +1,8 @@
 package nro.domain.item;
 
 import nro.consts.ConstOption;
+import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmType;
 
 
 import nro.domain.player.PlayerService;
@@ -717,25 +719,15 @@ public class InventoryService {
     }
 
     private boolean addItemSpecial(Player player, Item item) {
-        //bùa
-        if (item.template.type == 13) {
-            int min = 0;
-            try {
-                if (player.idMark != null && player.idMark.getShopOpen() != null
-                        && player.idMark.getShopOpen().tagName != null) {
-                    String tagShopBua = player.idMark.getShopOpen().tagName;
-                    if (tagShopBua.equals("BUA_1H")) {
-                        min = 60;
-                    } else if (tagShopBua.equals("BUA_8H")) {
-                        min = 60 * 8;
-                    } else if (tagShopBua.equals("BUA_1M")) {
-                        min = 60 * 24 * 30;
-                    }
-                }
-            } catch (Exception e) {
-                Logger.logException(InventoryService.class, e, "addItemSpecial charm duration error");
+        // Bùa (type = 20)
+        if (item != null && item.template != null && item.template.type == 20
+                && CharmType.fromItemId(item.template.id).isPresent()) {
+            long min = 60L;
+            if (player.idMark != null && player.idMark.getShopOpen() != null
+                    && player.idMark.getShopOpen().tagName != null) {
+                min = CharmService.gI().resolveShopCharmMinutes(player.idMark.getShopOpen().tagName);
             }
-            player.charms.addTimeCharms(item.template.id, min);
+            CharmService.gI().activateCharm(player, item.template.id, min);
             return true;
         }
 

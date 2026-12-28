@@ -21,25 +21,28 @@ public final class ClanRepository {
 
     private static final String SELECT_ALL_CLANS =
             "SELECT id, NAME, NAME_2, slogan, img_id, power_point, LEVEL, max_member, "
-            + "capsule_clan, create_time, thongTinLeader, members, dungeon_data FROM clan";
+            + "capsule_clan, create_time, thongTinLeader, members, dungeon_data, data_charm FROM clan";
 
     private static final String SELECT_MAX_CLAN_ID =
             "SELECT id FROM clan ORDER BY id DESC LIMIT 1";
 
     private static final String INSERT_CLAN =
             "INSERT INTO clan (id, NAME, NAME_2, slogan, img_id, power_point, LEVEL, max_member, "
-            + "capsule_clan, thongTinLeader, members, dungeon_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            + "capsule_clan, thongTinLeader, members, dungeon_data, data_charm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private static final String UPDATE_CLAN =
             "UPDATE clan SET slogan = ?, img_id = ?, power_point = ?, max_member = ?, capsule_clan = ?, "
-            + "LEVEL = ?, members = ?, NAME_2 = ?, thongTinLeader = ?, dungeon_data = ? WHERE id = ? LIMIT 1";
+            + "LEVEL = ?, members = ?, NAME_2 = ?, thongTinLeader = ?, dungeon_data = ?, data_charm = ? WHERE id = ? LIMIT 1";
 
     private static final String UPDATE_CLAN_CLOSE =
             "UPDATE clan SET slogan = ?, img_id = ?, power_point = ?, max_member = ?, capsule_clan = ?, "
-            + "LEVEL = ?, members = ?, NAME_2 = ?, thongTinLeader = ?, dungeon_data = ? WHERE id = ? LIMIT 1";
+            + "LEVEL = ?, members = ?, NAME_2 = ?, thongTinLeader = ?, dungeon_data = ?, data_charm = ? WHERE id = ? LIMIT 1";
 
     private static final String UPDATE_DUNGEON_DATA =
             "UPDATE clan SET dungeon_data = ? WHERE id = ? LIMIT 1";
+
+    private static final String UPDATE_CHARM_DATA =
+            "UPDATE clan SET data_charm = ? WHERE id = ? LIMIT 1";
 
     private static final String UPDATE_LEADER_INFO =
             "UPDATE clan SET thongTinLeader = ? WHERE id = ? LIMIT 1";
@@ -72,6 +75,7 @@ public final class ClanRepository {
                 JsonCodec.decodeClanLeaderInfo(clan, rs.getString("thongTinLeader"));
                 JsonCodec.decodeClanMembers(clan, rs.getString("members"));
                 JsonCodec.decodeClanDungeonData(clan, rs.getString("dungeon_data"));
+                clan.clanCharms.loadFromJson(rs.getString("data_charm"));
                 clans.add(clan);
             }
         }
@@ -99,6 +103,7 @@ public final class ClanRepository {
             ps.setString(10, encodeLeaderInfo(clan));
             ps.setString(11, encodeMembers(clan));
             ps.setString(12, encodeDungeonData(clan));
+            ps.setString(13, clan.clanCharms.toJson());
             ps.executeUpdate();
         } catch (Exception e) {
             Logger.logException(ClanRepository.class, e, "Có lỗi khi insert clan vào db");
@@ -118,7 +123,8 @@ public final class ClanRepository {
             ps.setString(8, clan.name2);
             ps.setString(9, encodeLeaderInfo(clan));
             ps.setString(10, encodeDungeonData(clan));
-            ps.setInt(11, clan.id);
+            ps.setString(11, clan.clanCharms.toJson());
+            ps.setInt(12, clan.id);
             ps.executeUpdate();
         } catch (Exception e) {
             Logger.logException(ClanRepository.class, e, "Có lỗi khi update clan vào db");
@@ -139,7 +145,8 @@ public final class ClanRepository {
                 ps.setString(8, clan.name2);
                 ps.setString(9, encodeLeaderInfo(clan));
                 ps.setString(10, encodeDungeonData(clan));
-                ps.setInt(11, clan.id);
+                ps.setString(11, clan.clanCharms.toJson());
+                ps.setInt(12, clan.id);
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -156,6 +163,20 @@ public final class ClanRepository {
             ps.executeUpdate();
         } catch (Exception e) {
             Logger.logException(ClanRepository.class, e, "Có lỗi khi update dungeon_data clan");
+        }
+    }
+
+    public static void updateCharmData(Clan clan) {
+        if (clan == null) {
+            return;
+        }
+        try (Connection con = ServerDataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(UPDATE_CHARM_DATA)) {
+            ps.setString(1, clan.clanCharms.toJson());
+            ps.setInt(2, clan.id);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            Logger.logException(ClanRepository.class, e, "Có lỗi khi update data_charm clan");
         }
     }
 

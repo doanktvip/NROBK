@@ -757,18 +757,7 @@ public class PlayerLoader {
             player.dataLinhThuEgg = (linhThuEggRaw != null && !linhThuEggRaw.isBlank()) ? linhThuEggRaw : "[]";
 
             //data bùa
-            dataArray = parseArray(rs.getString("data_charm"));
-            player.charms.tdTriTue = getLong(dataArray, 0, 0L);
-            player.charms.tdManhMe = getLong(dataArray, 1, 0L);
-            player.charms.tdDaTrau = getLong(dataArray, 2, 0L);
-            player.charms.tdOaiHung = getLong(dataArray, 3, 0L);
-            player.charms.tdBatTu = getLong(dataArray, 4, 0L);
-            player.charms.tdDeoDai = getLong(dataArray, 5, 0L);
-            player.charms.tdThuHut = getLong(dataArray, 6, 0L);
-            player.charms.tdDeTu = getLong(dataArray, 7, 0L);
-            player.charms.tdTriTue3 = getLong(dataArray, 8, 0L);
-            player.charms.tdTriTue4 = getLong(dataArray, 9, 0L);
-            dataArray.clear();
+            player.charms.loadFromJson(rs.getString("data_charm"));
 
             //data skill
             dataArray = parseArray(rs.getString("skills"));

@@ -5,6 +5,8 @@ package nro.domain.skill;
 
 import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
+import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmType;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.AchievementService;
 import nro.domain.player.PlayerService;
@@ -379,7 +381,7 @@ public class SkillService {
             if (player.isPet) {
                 if (player.nPoint.stamina > 0) {
                     player.nPoint.numAttack++;
-                    boolean haveCharmPet = ((Pet) player).master.charms != null && ((Pet) player).master.charms.tdDeTu > System.currentTimeMillis();
+                    boolean haveCharmPet = CharmService.gI().hasPetCharm(((Pet) player).master);
                     if (haveCharmPet ? player.nPoint.numAttack >= 5 : player.nPoint.numAttack >= 2) {
                         player.nPoint.numAttack = 0;
                         player.nPoint.stamina--;
@@ -390,7 +392,7 @@ public class SkillService {
                 }
             } else {
                 if (player.nPoint.stamina > 0) {
-                    if (player.charms.tdDeoDai < System.currentTimeMillis()) {
+                    if (!CharmService.gI().hasPersonalCharm(player, CharmType.DEO_DAI)) {
                         player.nPoint.numAttack++;
                         if (player.nPoint.numAttack == 500) {
                             player.nPoint.numAttack = 0;
@@ -990,7 +992,7 @@ public class SkillService {
             plAtt.effectSkin.isXDame = false;
         }
 
-        if (plAtt.charms != null && plAtt.charms.tdBatTu > System.currentTimeMillis() && plAtt.nPoint.hp <= 1) {
+        if (CharmService.gI().hasPersonalCharm(plAtt, CharmType.BAT_TU) && plAtt.nPoint.hp <= 1) {
             if (plAtt.nPoint.hp < 1) {
                 plAtt.nPoint.hp = 1;
             }
@@ -1000,13 +1002,13 @@ public class SkillService {
             }
         }
 
-        if (plAtt.charms != null && plAtt.charms.tdManhMe > System.currentTimeMillis()) {
+        if (CharmService.gI().hasPersonalCharm(plAtt, CharmType.MANH_ME)) {
             dameHit += (dameHit * 150 / 100);
         }
 
         if (plAtt.isPet) {
             Pet pet = (Pet) plAtt;
-            if (pet.master != null && pet.master.charms != null && pet.master.charms.tdDeTu > System.currentTimeMillis()) {
+            if (pet.master != null && CharmService.gI().hasPetCharm(pet.master)) {
                 dameHit *= 2;
             }
         }

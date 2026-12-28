@@ -340,6 +340,7 @@ public class ClanService {
                     clan.addMemberOnline(player);
                     player.clan = clan;
 
+                    refreshClanCharmStats(player);
                     clan.sendMyClanForAllMember();
                     this.sendClanId(player);
                     Service.gI().sendFlagBag(player);
@@ -397,6 +398,7 @@ public class ClanService {
                             clan.addMemberOnline(pl);
                             pl.clan = player.clan;
 
+                            refreshClanCharmStats(pl);
                             cmg.text = "Chấp nhận " + pl.name + " vào bang.";
 
                             this.sendClanId(pl);
@@ -583,6 +585,7 @@ public class ClanService {
                 clan.addMemberOnline(player);
                 clan.insert();
 
+                refreshClanCharmStats(player);
                 Service.gI().sendFlagBag(player);
                 sendMyClan(player);
                 Service.gI().sendThongBao(player, "Chúc mừng bạn đã tạo bang thành công.");
@@ -796,6 +799,13 @@ public class ClanService {
         }
     }
 
+    private void refreshClanCharmStats(Player target) {
+        if (target != null && !target.isOffline && target.nPoint != null) {
+            target.nPoint.calPoint();
+            Service.gI().point(target);
+        }
+    }
+
     //Rời khỏi bang
     public void leaveClan(Player player) {
         Clan clan = player.clan;
@@ -820,6 +830,7 @@ public class ClanService {
                 cm = null;
                 player.clan = null;
                 player.clanMember = null;
+                refreshClanCharmStats(player);
                 ClanService.gI().sendMyClan(player);
                 ClanService.gI().sendClanId(player);
                 Service.gI().sendFlagBag(player);
@@ -881,6 +892,7 @@ public class ClanService {
             if (plKicked != null) {
                 plKicked.clan = null;
                 plKicked.clanMember = null;
+                refreshClanCharmStats(plKicked);
                 ClanService.gI().sendMyClan(plKicked);
                 ClanService.gI().sendClanId(plKicked);
                 Service.gI().sendFlagBag(plKicked);

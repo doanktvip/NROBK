@@ -7,6 +7,8 @@ import nro.db.codec.JsonCodec.JsonList;
 import nro.db.codec.JsonCodec.JsonMap;
 import nro.db.repository.server.SuperRankRepository;
 
+import nro.domain.charm.CharmHolder;
+import nro.domain.charm.CharmScope;
 import nro.domain.item.Item;
 import nro.domain.item.ItemTime;
 import nro.domain.player.Friend;
@@ -241,17 +243,7 @@ public class PlayerSaver {
             String mabuEgg = dataArray.toJSONString();
             String DuaHauEgg = dataArray.toJSONString();
 
-            dataArray.add(System.currentTimeMillis()); //bùa trí tuệ
-            dataArray.add(System.currentTimeMillis()); //bùa mạnh mẽ
-            dataArray.add(System.currentTimeMillis()); //bùa da trâu
-            dataArray.add(System.currentTimeMillis()); //bùa oai hùng
-            dataArray.add(System.currentTimeMillis()); //bùa bất tử
-            dataArray.add(System.currentTimeMillis()); //bùa dẻo dai
-            dataArray.add(System.currentTimeMillis()); //bùa thu hút
-            dataArray.add(System.currentTimeMillis()); //bùa đệ tử
-            dataArray.add(System.currentTimeMillis()); //bùa trí tuệ x3
-            dataArray.add(System.currentTimeMillis()); //bùa trí tuệ x4
-            String charms = dataArray.toJSONString();
+            String charms = new CharmHolder(CharmScope.PERSONAL).toJson();
             dataArray.clear();
 
             int[] skillsArr = gender == 0 ? new int[]{0, 1, 6, 9, 10, 20, 22, 19}
@@ -691,18 +683,7 @@ public class PlayerSaver {
                 dataArray.clear();
 
                 //data bùa
-                dataArray.add(player.charms.tdTriTue);
-                dataArray.add(player.charms.tdManhMe);
-                dataArray.add(player.charms.tdDaTrau);
-                dataArray.add(player.charms.tdOaiHung);
-                dataArray.add(player.charms.tdBatTu);
-                dataArray.add(player.charms.tdDeoDai);
-                dataArray.add(player.charms.tdThuHut);
-                dataArray.add(player.charms.tdDeTu);
-                dataArray.add(player.charms.tdTriTue3);
-                dataArray.add(player.charms.tdTriTue4);
-                String charm = dataArray.toJSONString();
-                dataArray.clear();
+                String charm = player.charms != null ? player.charms.toJson() : "{}";
 
                 //data skill
                 JsonList dataSkill = new JsonList();

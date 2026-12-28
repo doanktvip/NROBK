@@ -1,6 +1,10 @@
 package nro.domain.player;
 
 import nro.consts.ConstOption;
+import nro.domain.charm.CharmHolder;
+import nro.domain.charm.CharmScope;
+import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmType;
 
 
 import org.slf4j.LoggerFactory;
@@ -109,7 +113,7 @@ public class Player implements Runnable {
     public LearnSkill LearnSkill;                           // [DB: data_learn_skill]
     public List<Integer> BoughtSkill = new ArrayList<>();   // [DB: data_learn_skill]
     public IntrinsicPlayer playerIntrinsic;                 // [DB: data_intrinsic]
-    public Charms charms;                                   // [DB: data_charm]
+    public CharmHolder charms;                              // [DB: data_charm]
     public ItemTime itemTime;                               // [DB: data_item_time]
 
     // --- 5. Đệ tử, trứng & cây đậu ---
@@ -261,7 +265,7 @@ public class Player implements Runnable {
         friends = new ArrayList<>();
         enemies = new ArrayList<>();
         itemTime = new ItemTime(this);
-        charms = new Charms(this);
+        charms = new CharmHolder(CharmScope.PERSONAL);
         effectSkin = new EffectSkin(this);
         newSkill = new NewSkill(this);
         satellite = new Satellite();
@@ -1109,7 +1113,7 @@ public class Player implements Runnable {
                     damage = 10;
                 }
             }
-            if (isMobAttack && this.charms.tdBatTu > System.currentTimeMillis() && damage >= this.nPoint.hp) {
+            if (isMobAttack && CharmService.gI().hasPersonalCharm(this, CharmType.BAT_TU) && damage >= this.nPoint.hp) {
                 damage = this.nPoint.hp - 1;
             }
 

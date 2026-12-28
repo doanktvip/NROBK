@@ -6,6 +6,8 @@ import nro.app.Manager;
 import nro.db.repository.common.ItemRepository;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
+import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmType;
 import nro.domain.player.intrinsic.Intrinsic;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -525,7 +527,8 @@ public class NPoint {
             for (Integer tl : this.tlDameAttMob) {
                 dameAttack += (dameAttack * tl / 100);
             }
-            if (this.player.isPet && ((Pet) this.player).master.charms.tdDeTu > System.currentTimeMillis()) {
+            if (this.player.isPet && ((Pet) this.player).master != null
+                    && CharmService.gI().hasPetCharm(((Pet) this.player).master)) {
                 dameAttack *= 2;
             }
         }
@@ -600,32 +603,44 @@ public class NPoint {
                 tiemNang += (tiemNang * gotenPct / 100L);
             }
             long tn = tiemNang;
-            if (this.player.charms.tdTriTue > System.currentTimeMillis()) {
-                tiemNang += tn;
-            }
-            if (this.player.charms.tdTriTue3 > System.currentTimeMillis()) {
-                tiemNang += tn * 3;
-            }
-            if (this.player.charms.tdTriTue4 > System.currentTimeMillis()) {
-                tiemNang += tn * 4;
-            }
-            if (this.player.charms.tdTriTue4 > System.currentTimeMillis()) {
-                tiemNang += tn * 4;
+            if (!this.player.isPet) {
+                if (CharmService.gI().hasPersonalCharm(this.player, CharmType.TRI_TUE)) {
+                    tiemNang += tn;
+                }
+                if (CharmService.gI().hasPersonalCharm(this.player, CharmType.TRI_TUE_X2)) {
+                    tiemNang += tn * 2;
+                }
+                if (CharmService.gI().hasClanCharm(this.player, CharmType.CLAN_TRI_TUE)) {
+                    tiemNang += (tn * 50 / 100);
+                }
+            } else {
+                Player master = ((Pet) this.player).master;
+                if (CharmService.gI().hasPersonalCharm(master, CharmType.DE_TU)) {
+                    tiemNang += tn;
+                }
+                if (CharmService.gI().hasPersonalCharm(master, CharmType.DE_TU_X2)) {
+                    tiemNang += tn * 2;
+                }
+                if (CharmService.gI().hasClanCharm(master, CharmType.CLAN_DE_TU)) {
+                    tiemNang += (tn * 50 / 100);
+                }
             }
             if (this.player.timevip > System.currentTimeMillis()) {
                 tiemNang += tn * 3;
             }
-            if (this.player.effectSkill.isChibi && this.player.typeChibi == 2) {
+            if (this.player.effectSkill != null && this.player.effectSkill.isChibi && this.player.typeChibi == 2) {
                 tiemNang += tn * 2;
             }
             if (this.player.getSession() != null && this.player.getSession().vip > 0 || this.player.isPet
-                    && ((Pet) this.player).master.getSession() != null && ((Pet) this.player).master.getSession().vip > 0) {
+                    && ((Pet) this.player).master != null && ((Pet) this.player).master.getSession() != null
+                    && ((Pet) this.player).master.getSession().vip > 0) {
                 tiemNang += tn * 3;
             }
             if (this.player.itemTime != null && this.player.itemTime.isUseDK) {
                 tiemNang += tn * 2;
             }
-            if (player.zone.map.mapId >= 135 && player.zone.map.mapId <= 138) {
+            if (player.zone != null && player.zone.map != null
+                    && player.zone.map.mapId >= 135 && player.zone.map.mapId <= 138) {
                 if (this.player.itemTime != null && this.player.itemTime.isUseKhoBauX2) {
                     tiemNang += tn * 2;
                 }
@@ -639,22 +654,24 @@ public class NPoint {
             if (this.power >= 60_000_000_000L) {
                 tiemNang -= ((long) tiemNang * 80 / 100);
             }
-            if (this.player.isPet) {
-                if (((Pet) this.player).master.itemTime.isUseBuaSanta) {
+            if (this.player.isPet && ((Pet) this.player).master != null) {
+                if (((Pet) this.player).master.itemTime != null && ((Pet) this.player).master.itemTime.isUseBuaSanta) {
                     tiemNang += tn * 2;
                 }
                 if (((Pet) this.player).master.nPoint != null && ((Pet) this.player).master.nPoint.tlTNSMPet > 0) {
                     tiemNang += tn / 100 * (((Pet) this.player).master.nPoint.tlTNSMPet + 100);
                 }
             }
-            if (MapService.gI().isMapNguHanhSon(this.player.zone.map.mapId)) {
-                tiemNang *= 1;
-            }
-            if (MapService.gI().AllMap(this.player.zone.map.mapId)) {
-                //  tiemNang *= 10; //x x3 tiềm năng toàn server
-            }
-            if (MapService.gI().isMapBanDoKhoBau(this.player.zone.map.mapId)) {
-                tiemNang *= 1.5;
+            if (this.player.zone != null && this.player.zone.map != null) {
+                if (MapService.gI().isMapNguHanhSon(this.player.zone.map.mapId)) {
+                    tiemNang *= 1;
+                }
+                if (MapService.gI().AllMap(this.player.zone.map.mapId)) {
+                    //  tiemNang *= 10; //x x3 tiềm năng toàn server
+                }
+                if (MapService.gI().isMapBanDoKhoBau(this.player.zone.map.mapId)) {
+                    tiemNang *= 1.5;
+                }
             }
             if (this.player.cFlag != 0) {
                 if (this.player.cFlag == 8) {

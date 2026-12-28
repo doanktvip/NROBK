@@ -4,6 +4,8 @@ package nro.domain.clan;
 import org.slf4j.LoggerFactory;
 import nro.db.repository.server.ClanRepository;
 import nro.db.repository.server.PlayerRepository;
+import nro.domain.charm.CharmHolder;
+import nro.domain.charm.CharmScope;
 
 import nro.domain.dungeon.RedRibbonHQ;
 import java.util.ArrayList;
@@ -52,6 +54,7 @@ public class Clan {
 
     public final List<ClanMember> members;
     public final List<Player> membersInGame;
+    public final CharmHolder clanCharms = new CharmHolder(CharmScope.CLAN);
 
     public int leaderId;
     public String leaderName;

@@ -1,6 +1,7 @@
 package nro.domain.bot;
 
 import java.util.Random;
+import nro.domain.charm.CharmType;
 import nro.domain.player.system.Template;
 import nro.domain.player.system.Template.ItemTemplate;
 import nro.app.Manager;
@@ -102,7 +103,7 @@ public class NewBot {
             b.nPoint.critg = 10;
             b.nPoint.defg = 10;
             b.gender = (byte) Gender;
-            b.charms.tdThuHut = System.currentTimeMillis() + (30L * 24 * 60 * 60 * 1000);
+            b.charms.setExpireAt(CharmType.THU_HUT, System.currentTimeMillis() + (30L * 24 * 60 * 60 * 1000L));
 
             b.leakSkill();
             b.joinMap();

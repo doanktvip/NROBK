@@ -1,6 +1,10 @@
 package nro.domain.shop;
 
+import java.util.Optional;
 import nro.consts.ConstOption;
+import nro.domain.charm.CharmScope;
+import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmType;
 
 
 import org.slf4j.LoggerFactory;
@@ -107,8 +111,15 @@ public class ShopService {
         throw new Exception("Shop " + tagName + " không tồn tại!");
     }
 
+    private boolean isCharmShopTag(String tagName) {
+        return tagName != null && (tagName.equals("BUA_1H")
+                || tagName.equals("BUA_8H")
+                || tagName.equals("BUA_1M")
+                || tagName.equals("SHOP_BUA_BANG"));
+    }
+
     private Shop resolveShop(Player player, Shop shop, boolean allGender) {
-        if (shop.tagName != null && (shop.tagName.equals("BUA_1H") || shop.tagName.equals("BUA_8H") || shop.tagName.equals("BUA_1M"))) {
+        if (isCharmShopTag(shop.tagName)) {
             return this.resolveShopBua(player, new Shop(shop));
         }
         return allGender ? new Shop(shop) : new Shop(shop, player);
@@ -117,50 +128,15 @@ public class ShopService {
     private Shop resolveShopBua(Player player, Shop s) {
         for (TabShop tabShop : s.tabShops) {
             for (ItemShop item : tabShop.itemShops) {
-                long min = 0;
-                switch (item.temp.id) {
-                    case 213:
-                        long timeTriTue = player.charms.tdTriTue;
-                        long current = System.currentTimeMillis();
-                        min = (timeTriTue - current) / 60000;
-
-                        break;
-                    case 214:
-                        min = (player.charms.tdManhMe - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 215:
-                        min = (player.charms.tdDaTrau - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 216:
-                        min = (player.charms.tdOaiHung - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 217:
-                        min = (player.charms.tdBatTu - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 218:
-                        min = (player.charms.tdDeoDai - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 219:
-                        min = (player.charms.tdThuHut - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 522:
-                        min = (player.charms.tdDeTu - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 671:
-                        min = (player.charms.tdTriTue3 - System.currentTimeMillis()) / 60000;
-                        break;
-                    case 672:
-                        min = (player.charms.tdTriTue4 - System.currentTimeMillis()) / 60000;
-                        break;
-                }
+                long min = CharmService.gI().getRemainingMinutes(player, item.temp.id);
                 if (min > 0) {
                     item.options.clear();
                     if (min >= 1440) {
-                        item.options.add(new Item.ItemOption(63, (int) min / 1440));
+                        item.options.add(new Item.ItemOption(ConstOption.REMAINING_DAYS, (int) (min / 1440)));
                     } else if (min >= 60) {
-                        item.options.add(new Item.ItemOption(64, (int) min / 60));
+                        item.options.add(new Item.ItemOption(ConstOption.REMAINING_HOURS, (int) (min / 60)));
                     } else {
-                        item.options.add(new Item.ItemOption(65, (int) min));
+                        item.options.add(new Item.ItemOption(ConstOption.REMAINING_MINUTES, (int) min));
                     }
                 }
             }
@@ -486,7 +462,7 @@ public class ShopService {
                 Service.gI().sendThongBao(player, "Không thể thực hiện");
                 return;
             }
-            if (tagName.equals("BUA_1H") || tagName.equals("BUA_8H") || tagName.equals("BUA_1M")) {
+            if (isCharmShopTag(tagName)) {
                 buyItemBua(player, tempId);
             } else if (tagName.equals("SANTA_HEAD")) {
                 Item itS = ItemService.gI().createNewItem((short) tempId);
@@ -588,16 +564,33 @@ public class ShopService {
      */
     private void buyItemBua(Player player, int itemTempId) {
         Shop shop = player.idMark.getShopOpen();
+        if (shop == null) {
+            Service.gI().sendThongBao(player, "Không thể thực hiện");
+            return;
+        }
         ItemShop is = shop.getItemShop(itemTempId);
         if (is == null) {
             Service.gI().sendThongBao(player, "Không thể thực hiện");
             return;
         }
+        Optional<CharmType> optType = CharmType.fromItemId(itemTempId);
+        if (optType.isEmpty()) {
+            Service.gI().sendThongBao(player, "Loại bùa không hợp lệ");
+            return;
+        }
+        CharmType charmType = optType.get();
+        if (charmType.scope == CharmScope.CLAN && player.clan == null) {
+            Service.gI().sendThongBao(player, "Bạn cần gia nhập bang hội mới có thể mua bùa bang hội!");
+            return;
+        }
         if (!subMoneyByItemShop(player, is)) {
             return;
         }
-        InventoryService.gI().addItemBag(player, ItemService.gI().createItemFromItemShop(is));
-        InventoryService.gI().sendItemBags(player);
+        long minutes = CharmService.gI().resolveShopCharmMinutes(shop.tagName);
+        boolean activated = CharmService.gI().activateCharm(player, itemTempId, minutes);
+        if (activated && charmType.scope == CharmScope.PERSONAL) {
+            Service.gI().sendThongBao(player, "Bạn đã mua " + is.temp.name + " thành công!");
+        }
         opendShop(player, shop.tagName, true);
     }
 

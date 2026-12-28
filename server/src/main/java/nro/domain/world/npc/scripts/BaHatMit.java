@@ -1,6 +1,7 @@
 package nro.domain.world.npc.scripts;
 
 import nro.consts.ConstNpc;
+import nro.domain.charm.CharmService;
 import nro.domain.item.Item;
 import nro.domain.pvp.tournament.DeathOrAliveArena;
 import nro.domain.pvp.tournament.DeathOrAliveArenaManager;
@@ -329,7 +330,7 @@ public class BaHatMit extends Npc {
                             case 0:
                                 if (DailyGiftService.checkDailyGift(player, ConstDailyGift.NHAN_BUA_MIEN_PHI)) {
                                     int idItem = Util.nextInt(213, 219);
-                                    player.charms.addTimeCharms(idItem, 60);
+                                    CharmService.gI().activateCharm(player, idItem, 60);
                                     Item bua = ItemService.gI().createNewItem((short) idItem);
                                     Service.gI().sendThongBao(player, "Bạn vừa nhận thưởng " + bua.template.name);
                                     DailyGiftService.updateDailyGift(player, ConstDailyGift.NHAN_BUA_MIEN_PHI);
