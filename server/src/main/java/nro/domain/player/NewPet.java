@@ -21,7 +21,6 @@ public class NewPet extends Player {
     public NewPet(Player master, short h, short b, short l) {
         this.master = master;
         this.isNewPet = true;
-        this.isNewPet1 = true;
         this.id = idb;
         idb--;
         this.head = h;

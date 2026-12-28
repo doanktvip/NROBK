@@ -38,7 +38,6 @@ public class IDMark {
 
     private int mbv;
 
-    private String captcha;
     private long recaptcha;
 
     private long lastTimeBan;

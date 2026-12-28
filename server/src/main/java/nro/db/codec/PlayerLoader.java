@@ -149,7 +149,6 @@ public class PlayerLoader {
                                 Client.gI().kickSession(plInGame.getSession());
                             }
                             if ((player = loadPlayer(rs, false)) != null) {
-                                player.isPlayer = true;
                                 player.deltaTime = deltaTime;
                                 player.point_sukien = 0;
                                 player.point_sukien1 = 0;
@@ -955,8 +954,6 @@ public class PlayerLoader {
             player.talkToThanMeo = false;
             player.doesNotAttack = false;
             player.lastTimePlayerNotAttack = System.currentTimeMillis();
-            player.danhanthoivang = false;
-            player.lastRewardGoldBarTime = 0L;
 
             //data Rương gỗ
             dataArray = parseArray(rs.getString("ruonggo"));
@@ -1037,9 +1034,6 @@ public class PlayerLoader {
             // Legacy columns `data_vip`, `data_event`, `LearnSkill` removed from nrobakhi_sv1.player
             player.timesPerDayCuuSat = 0;
             player.lastTimeCuuSat = 0L;
-            player.nhanDeTuNangVIP = false;
-            player.nhanVangNangVIP = false;
-            player.nhanSKHVIP = false;
             player.vip = 0;
             player.timevip = 0L;
             player.kolTask.vipPurchaseCount = 0;

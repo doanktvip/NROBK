@@ -843,12 +843,6 @@ public class PlayerSaver {
                 String dataCDRD = dataArray.toJSONString();
                 dataArray.clear();
 
-                //Nhận Thỏi Vàng
-                dataArray.add(player.danhanthoivang);
-                dataArray.add(player.lastRewardGoldBarTime);
-                String dataNhanThoiVang = dataArray.toJSONString();
-                dataArray.clear();
-
                 //Rương Gỗ
                 dataArray.add(player.woodChest.levelWoodChest);
                 dataArray.add(player.woodChest.goldChallenge);
@@ -926,18 +920,6 @@ public class PlayerSaver {
                 String dataKol = gson.toJson(kolData);
                 dataArray.clear();
 
-                // data vip
-                dataArray.add(player.timesPerDayCuuSat);
-                dataArray.add(player.lastTimeCuuSat);
-                dataArray.add(player.nhanDeTuNangVIP);
-                dataArray.add(player.nhanVangNangVIP);
-                dataArray.add(player.nhanSKHVIP);
-                dataArray.add(player.vip);
-                dataArray.add(player.timevip);
-                dataArray.add(player.kolTask.vipPurchaseCount);
-                String dataVip = dataArray.toJSONString();
-                dataArray.clear();
-
                 dataArray.add(player.LearnSkill.Time);
                 dataArray.add(player.LearnSkill.ItemTemplateSkillId);
                 dataArray.add(player.LearnSkill.Potential);
@@ -968,20 +950,6 @@ public class PlayerSaver {
                     dataArray.add(idSkill);
                 }
                 String BoughtSkill = dataArray.toJSONString();
-                dataArray.clear();
-
-                // data event
-                dataArray.add(player.eventPointType1);
-                dataArray.add(player.eventPointType2);
-                dataArray.add(player.eventPointType3);
-                dataArray.add(player.eventPointType4);
-                dataArray.add(player.eventPointType5);
-                dataArray.add(player.eventPointType6);
-                dataArray.add(player.checkDailyReward);
-                dataArray.add(player.checkTopReward1);
-                dataArray.add(player.checkTopReward2);
-                dataArray.add(player.checkTopReward3);
-                String dataEvent = dataArray.toJSONString();
                 dataArray.clear();
 
                 String dataTaskBadges = JsonCodec.toJson(player.dataTaskBadges);

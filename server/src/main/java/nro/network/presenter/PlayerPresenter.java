@@ -245,8 +245,8 @@ public class PlayerPresenter {
                 msg.writer().writeShort(pl.getBody());
                 msg.writer().writeShort(pl.getLeg());
                 msg.writer().writeUTF(pl.nameClan);
-                msg.writer().writeUTF("Lv: " + pl.levelBDKBDone + " (" + Util.convertSecondsToTime(pl.lastTimeUpdateTopBDKB) + ")");
-                msg.writer().writeUTF("Bang chủ " + pl.name + "\n[" + Util.convertMilliseconds(pl.timeBDKBDone) + "]");
+                msg.writer().writeUTF("Lv: 0 (" + Util.convertSecondsToTime(0L) + ")");
+                msg.writer().writeUTF("Bang chủ " + pl.name + "\n[" + Util.convertMilliseconds(0L) + "]");
             }
             player.sendMessage(msg);
             msg.cleanup();
@@ -274,8 +274,8 @@ public class PlayerPresenter {
                 msg.writer().writeShort(pl.getBody());
                 msg.writer().writeShort(pl.getLeg());
                 msg.writer().writeUTF(pl.nameClan);
-                msg.writer().writeUTF("Lv: " + pl.levelBDKBDone + " (" + Util.convertSecondsToTime(pl.lastTimeUpdateTopBDKB) + ")");
-                msg.writer().writeUTF("Bang chủ: " + pl.name + "\n[" + Util.convertMilliseconds(pl.timeBDKBDone) + "]");
+                msg.writer().writeUTF("Lv: 0 (" + Util.convertSecondsToTime(0L) + ")");
+                msg.writer().writeUTF("Bang chủ: " + pl.name + "\n[" + Util.convertMilliseconds(0L) + "]");
             }
             player.sendMessage(msg);
             msg.cleanup();
@@ -303,8 +303,8 @@ public class PlayerPresenter {
                 msg.writer().writeShort(pl.getBody());
                 msg.writer().writeShort(pl.getLeg());
                 msg.writer().writeUTF(pl.nameClan);
-                msg.writer().writeUTF("Lv: " + pl.levelKhiGasDone + " (" + Util.convertSecondsToTime(pl.lastTimeUpdateTopKhiGas) + ")");
-                msg.writer().writeUTF("Bang chủ " + pl.name + "\n[" + Util.convertMilliseconds(pl.timeKhiGasDone) + "]");
+                msg.writer().writeUTF("Lv: 0 (" + Util.convertSecondsToTime(0L) + ")");
+                msg.writer().writeUTF("Bang chủ " + pl.name + "\n[" + Util.convertMilliseconds(0L) + "]");
             }
             player.sendMessage(msg);
             msg.cleanup();
@@ -332,8 +332,8 @@ public class PlayerPresenter {
                 msg.writer().writeShort(pl.getBody());
                 msg.writer().writeShort(pl.getLeg());
                 msg.writer().writeUTF(pl.nameClan);
-                msg.writer().writeUTF("Lv: " + pl.levelCDRDDone + " (" + Util.convertSecondsToTime(pl.lastTimeUpdateTopCDRD) + ")");
-                msg.writer().writeUTF("Bang chủ " + pl.name + "\n[" + Util.convertMilliseconds(pl.timeCDRDDone) + "]");
+                msg.writer().writeUTF("Lv: 0 (" + Util.convertSecondsToTime(0L) + ")");
+                msg.writer().writeUTF("Bang chủ " + pl.name + "\n[" + Util.convertMilliseconds(0L) + "]");
             }
             player.sendMessage(msg);
             msg.cleanup();

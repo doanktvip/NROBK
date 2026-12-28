@@ -73,9 +73,6 @@ public class TransactionService implements Runnable {
                     playerId = msg.reader().readInt();
                     plMap = pl.zone.getPlayerInMap(playerId);
                     if (plMap != null && plMap.isPl()) {
-                        if (plMap.tradeWVP) {
-                            return;
-                        }
                         trade = PLAYER_TRADE.get(pl);
                         if (trade == null) {
                             trade = PLAYER_TRADE.get(plMap);

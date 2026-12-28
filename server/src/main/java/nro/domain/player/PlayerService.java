@@ -292,7 +292,6 @@ public class PlayerService {
                 if (canHs) {
                     Service.gI().sendMoney(player);
                     Service.gI().hsChar(player, player.nPoint.hpMax, player.nPoint.mpMax);
-                    player.powerReduced = false;
                 }
             }
         }

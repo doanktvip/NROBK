@@ -57,9 +57,7 @@ import nro.app.Maintenance;
 import nro.domain.event.shenron.Shenron_Event;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.concurrent.Executors;
 import nro.domain.event.minigame.ChonAiDay_Gem;
 import nro.domain.event.minigame.ChonAiDay_Gold;
@@ -143,9 +141,7 @@ public class Player implements Runnable {
     public transient boolean isBot;
     public transient boolean isPet;
     public transient boolean isNewPet;
-    public transient boolean isNewPet1;
     public transient boolean isBoss;
-    public transient boolean isPlayer;
     public transient boolean isCopy;
     public transient boolean isOffline = false;
     public transient boolean isNewMember;
@@ -170,7 +166,6 @@ public class Player implements Runnable {
     public transient String textThongBaoChangeMap;
     public transient boolean thongBaoThua;
     public transient String textThongBaoThua;
-    public transient String captcha = "";
     public transient Player menuPlayer;
     public transient String nameClan;
     public transient NewPet newPet;
@@ -201,14 +196,11 @@ public class Player implements Runnable {
     public transient long lastTimePlayerNotAttack;
     public transient int timeNotAttack = 1800000;
     public transient List<Player> temporaryEnemies = new ArrayList<>();
-    public transient Map<Integer, Long> activeEffects = new HashMap<>();
     public transient long totalDamageTaken;
-    public transient boolean powerReduced = false;
     public transient boolean hasReducedPower = false;
     public transient long originalPower = -1;
     public transient int timesPerDayCuuSat;
     public transient long lastTimeCuuSat;
-    public transient boolean tradeWVP;
     public transient List<Integer> BoughtSkill = new ArrayList<>();
     public transient LearnSkill LearnSkill;
     private transient DropItem dropItem;
@@ -221,15 +213,6 @@ public class Player implements Runnable {
     public transient boolean talkToThuongDe;
     public transient boolean talkToThanMeo;
     public transient long lastTimeJoinDT;
-    public transient int levelBDKBDone;
-    public transient long timeBDKBDone;
-    public transient long lastTimeUpdateTopBDKB;
-    public transient int levelKhiGasDone;
-    public transient long timeKhiGasDone;
-    public transient long lastTimeUpdateTopKhiGas;
-    public transient int levelCDRDDone;
-    public transient long timeCDRDDone;
-    public transient long lastTimeUpdateTopCDRD;
     public transient boolean callBossPocolo;
     public transient Zone zoneSieuThanhThuy;
     public transient boolean winSTT;
@@ -262,23 +245,8 @@ public class Player implements Runnable {
     public transient int DuaHau;
     public transient int point_maydam;
     public transient long total_damage_maydam;
-    public transient int eventPointType1;
-    public transient int eventPointType2;
-    public transient int eventPointType3;
-    public transient int eventPointType4;
-    public transient int eventPointType5;
-    public transient int eventPointType6;
-    public transient boolean checkDailyReward;
-    public transient boolean checkTopReward1;
-    public transient boolean checkTopReward2;
-    public transient boolean checkTopReward3;
     public transient byte vip;
     public transient long timevip;
-    public transient boolean nhanVangNangVIP;
-    public transient boolean nhanDeTuNangVIP;
-    public transient boolean nhanSKHVIP;
-    public transient boolean danhanthoivang;
-    public transient long lastRewardGoldBarTime;
     public transient long lastTimeShenronAppeared;
     public transient boolean isShenronAppear;
     public transient Shenron_Event shenronEvent;
@@ -353,7 +321,7 @@ public class Player implements Runnable {
     }
 
     public boolean isPl() {
-        return isPlayer && !isBot && !isPet && !isBoss && !isNewPet && !isNewPet1 && !(this instanceof NonInteractiveNPC);
+        return !isOffline && !isBot && !isPet && !isBoss && !isNewPet && !(this instanceof NonInteractiveNPC);
     }
 
     @Override
@@ -379,10 +347,6 @@ public class Player implements Runnable {
                     }
                     if (magicTree != null) {
                         magicTree.update();
-                    }
-                    if (this.zone != null && hasEffect(this, 7143)) {
-                        activeEffects.entrySet().removeIf(entry -> System.currentTimeMillis() >= entry.getValue());
-                        this.spreadEffectToNearbyPlayers();
                     }
                     if (this.isPl() && this.zone != null && this.zone.map.mapId == this.gender + 21
                             && (TaskService.gI().isAtTask(this, "MAIN_00_FIRST", 0)
@@ -1142,7 +1106,7 @@ public class Player implements Runnable {
                 this.totalDamageTaken += damage;
             }
             this.nPoint.subHP(damage);
-            if ((plAtt != null || isMobAttack) && isDie() && !isBoss && !isNewPet && !isNewPet1) {
+            if ((plAtt != null || isMobAttack) && isDie() && !isBoss && !isNewPet) {
                 if (plAtt != null && this.isPl()) {
                     //TaskService.gI().checkDoneTaskPK(plAtt);
                     if (this.idMark != null && this.idMark.isHoldBlackBall()) {
@@ -1235,7 +1199,7 @@ public class Player implements Runnable {
             this.mobMe = null;
         }
         Service.gI().charDie(this);
-        if (!this.isPet && !this.isBot && !this.isNewPet && !this.isNewPet1 && !this.isBoss && plAtt != null && !plAtt.isPet && !plAtt.isNewPet && !plAtt.isNewPet1 && !plAtt.isBoss) {
+        if (!this.isPet && !this.isBot && !this.isNewPet && !this.isBoss && plAtt != null && !plAtt.isPet && !plAtt.isNewPet && !plAtt.isBoss) {
             if (!plAtt.itemTime.isUseAnDanh) {
                 FriendAndEnemyService.gI().addEnemy(this, plAtt);
             }
@@ -1764,36 +1728,6 @@ public class Player implements Runnable {
 
     public void setLastChatMessage(String message) {
         this.lastChatMessage = message;  // Cập nhật tin nhắn cuối cùng
-    }
-
-    public boolean hasEffect(Player player, int effectId) {
-        Long effectEndTime = player.activeEffects.get(effectId);
-        return effectEndTime != null && System.currentTimeMillis() < effectEndTime;
-    }
-
-    public void spreadEffectToNearbyPlayers() {
-        if (hasEffect(this, 7143)) {
-            try {
-                List<Player> playersMap = this.zone.getNotBosses();
-                for (Player targetPlayer : playersMap) {
-                    if (targetPlayer != null && !targetPlayer.isDie() && targetPlayer != this
-                            && !hasEffect(targetPlayer, 7143) && Util.getDistance(this, targetPlayer) <= 200) {
-
-                        long effectDuration = 10000; // Hiệu ứng kéo dài 10 giây
-                        long effectEndTime = System.currentTimeMillis() + effectDuration;
-                        targetPlayer.activeEffects.put(7143, effectEndTime);
-                        ItemTimeService.gI().sendItemTime(targetPlayer, 7143, (int) (effectDuration / 1000));
-                        Service.gI().chat(targetPlayer, "Bạn đã bị lây hiệu ứng từ " + this.name + "!");
-
-                        LoggerFactory.getLogger(Player.class).info("{}", (Object) ("[DEBUG] Hiệu ứng lan sang: " + targetPlayer.name));
-                    }
-                }
-            } catch (Exception e) {
-                LoggerFactory.getLogger(Player.class).error("Unhandled exception", e);
-            }
-        } else {
-            LoggerFactory.getLogger(Player.class).info("{}", (Object) ("[DEBUG] Không có hiệu ứng 7143, không lan ra cho người chơi khác."));
-        }
     }
 
     public void sendTextTimeDaiLyGift() {
