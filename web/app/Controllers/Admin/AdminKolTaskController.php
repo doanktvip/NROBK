@@ -19,6 +19,7 @@ class AdminKolTaskController extends Controller
     {
         $tasks = AdminKolTaskRepository::listAll();
         $badgeTask = AdminKolTaskRepository::getKolBadgeTask();
+        $monthlyBoxes = AdminKolTaskRepository::getMonthlyBoxes();
         $currentMonth = (int) date('n');
         $currentSeason = date('Y-m');
 
@@ -27,7 +28,7 @@ class AdminKolTaskController extends Controller
             AdminKolTaskRepository::VIP_TICKET_ITEM_ID,
             AdminKolTaskRepository::KOL_BADGE_ITEM_ID,
         ];
-        foreach (AdminKolTaskRepository::MONTHLY_BOXES as $pair) {
+        foreach ($monthlyBoxes as $pair) {
             $itemIds[] = $pair['normal'];
             $itemIds[] = $pair['vip'];
         }
@@ -53,7 +54,7 @@ class AdminKolTaskController extends Controller
             'itemsMap'       => $itemsMap,
             'objectiveTypes' => AdminKolTaskRepository::OBJECTIVE_TYPES,
             'rewardTokens'   => AdminKolTaskRepository::REWARD_TOKENS,
-            'monthlyBoxes'   => AdminKolTaskRepository::MONTHLY_BOXES,
+            'monthlyBoxes'   => $monthlyBoxes,
             'currentMonth'   => $currentMonth,
             'currentSeason'  => $currentSeason,
             'nextSortOrder'  => count($tasks) + 1,
@@ -156,6 +157,66 @@ class AdminKolTaskController extends Controller
         AdminAuditService::record('kol_badge.update', 'task_badge', AdminKolTaskRepository::KOL_BADGE_TASK_ID, ['name' => $name, 'maxCount' => $maxCount]);
         $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
         Flash::success("Đã cập nhật Nhiệm vụ Danh hiệu KOL ({$name}, mục tiêu {$maxCount}). (" . $sync['message'] . ')');
+        $this->redirect('/admin/kol-tasks');
+    }
+
+    public function updateMonthlyBox(): void
+    {
+        $monthRaw = trim((string) Request::post('month', ''));
+        $normalRaw = trim((string) Request::post('normal_box_item_id', ''));
+        $vipRaw = trim((string) Request::post('vip_box_item_id', ''));
+
+        if ($monthRaw === '' || !ctype_digit($monthRaw)) {
+            Flash::error('Tháng không hợp lệ (chỉ nhận từ 1 đến 12).');
+            $this->redirect('/admin/kol-tasks');
+            return;
+        }
+        $month = (int) $monthRaw;
+        if ($month < 1 || $month > 12) {
+            Flash::error('Tháng phải nằm trong khoảng từ 1 đến 12.');
+            $this->redirect('/admin/kol-tasks');
+            return;
+        }
+
+        if ($normalRaw === '' || !ctype_digit($normalRaw) || (int) $normalRaw <= 0) {
+            Flash::error('Item ID Hộp quà Thường phải là số nguyên dương.');
+            $this->redirect('/admin/kol-tasks');
+            return;
+        }
+        if ($vipRaw === '' || !ctype_digit($vipRaw) || (int) $vipRaw <= 0) {
+            Flash::error('Item ID Hộp quà VIP phải là số nguyên dương.');
+            $this->redirect('/admin/kol-tasks');
+            return;
+        }
+
+        $normalId = (int) $normalRaw;
+        $vipId = (int) $vipRaw;
+
+        if (!AdminKolTaskRepository::itemExists($normalId)) {
+            Flash::error("Không tìm thấy vật phẩm #{$normalId} (Hộp quà Thường) trong item_template.");
+            $this->redirect('/admin/kol-tasks');
+            return;
+        }
+        if (!AdminKolTaskRepository::itemExists($vipId)) {
+            Flash::error("Không tìm thấy vật phẩm #{$vipId} (Hộp quà VIP) trong item_template.");
+            $this->redirect('/admin/kol-tasks');
+            return;
+        }
+
+        AdminKolTaskRepository::upsertMonthlyBox($month, $normalId, $vipId);
+        Logger::info('Admin cập nhật Hộp quà tháng KOL', [
+            'month'              => $month,
+            'normal_box_item_id' => $normalId,
+            'vip_box_item_id'    => $vipId,
+            'admin'              => auth()['username'] ?? '',
+        ]);
+        AdminAuditService::record('kol_monthly_box.update', 'kol_monthly_box', $month, [
+            'month'              => $month,
+            'normal_box_item_id' => $normalId,
+            'vip_box_item_id'    => $vipId,
+        ]);
+        $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''), [], ['month' => $month]);
+        Flash::success("Đã cập nhật Hộp quà KOL tháng {$month} (Thường #{$normalId}, VIP #{$vipId}). (" . $sync['message'] . ')');
         $this->redirect('/admin/kol-tasks');
     }
 

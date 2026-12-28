@@ -18,6 +18,7 @@ import nro.domain.world.map.MapService;
 import nro.domain.world.npc.NpcService;
 import nro.utils.Functions;
 import nro.db.repository.common.AccountRepository;
+import nro.db.repository.common.ItemRepository.CaptionTemplate;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.utils.FileIO;
@@ -284,34 +285,50 @@ public class Service {
     }
 
     public List<String> ListCaption(int gender) {
-        List<String> Captions = new ArrayList<>();
-        Captions.add("Tân thủ");
-        Captions.add("Tập sự sơ cấp");
-        Captions.add("Tập sự trung cấp");
-        Captions.add("Tập sự cao cấp");
-        Captions.add("Tân binh");
-        Captions.add("Chiến binh");
-        Captions.add("Chiến binh cao cấp");
-        Captions.add("Vệ binh");
-        Captions.add("Vệ binh hoàng gia");
-        Captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 1");
-        Captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 2");
-        Captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 3");
-        Captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 4");
-        Captions.add("Thần " + get_HanhTinh(gender) + " cấp 1");
-        Captions.add("Thần " + get_HanhTinh(gender) + " cấp 2");
-        Captions.add("Thần " + get_HanhTinh(gender) + " cấp 3");
-        Captions.add("Giới Vương Thần cấp 1");
-        Captions.add("Giới Vương Thần cấp 2");
-        Captions.add("Giới Vương Thần cấp 3");
-        Captions.add("Thiên đạo");
-        Captions.add("kẻ hũy diệt vũ trụ");
-        Captions.add("vô địch đa giới");
-        return Captions;
+        List<String> captions = new ArrayList<>();
+        if (!Manager.CAPTIONS.isEmpty()) {
+            for (CaptionTemplate tpl : Manager.CAPTIONS) {
+                String label = switch (gender) {
+                    case ConstPlayer.NAMEC -> tpl.namek();
+                    case ConstPlayer.XAYDA -> tpl.saiya();
+                    default -> tpl.earth();
+                };
+                captions.add(label != null ? label : "");
+            }
+            return captions;
+        }
+        captions.add("Tân thủ");
+        captions.add("Tập sự sơ cấp");
+        captions.add("Tập sự trung cấp");
+        captions.add("Tập sự cao cấp");
+        captions.add("Tân binh");
+        captions.add("Chiến binh");
+        captions.add("Chiến binh cao cấp");
+        captions.add("Vệ binh");
+        captions.add("Vệ binh hoàng gia");
+        captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 1");
+        captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 2");
+        captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 3");
+        captions.add("Siêu " + (gender == 0 ? "nhân" : get_HanhTinh(gender)) + " cấp 4");
+        captions.add("Thần " + get_HanhTinh(gender) + " cấp 1");
+        captions.add("Thần " + get_HanhTinh(gender) + " cấp 2");
+        captions.add("Thần " + get_HanhTinh(gender) + " cấp 3");
+        captions.add("Giới Vương Thần cấp 1");
+        captions.add("Giới Vương Thần cấp 2");
+        captions.add("Giới Vương Thần cấp 3");
+        captions.add("Thiên đạo");
+        captions.add("kẻ hũy diệt vũ trụ");
+        captions.add("vô địch đa giới");
+        return captions;
     }
 
     public String getCurrStrLevel(Player pl) {
-        return ListCaption(pl.gender).get(getCurrLevel(pl));
+        List<String> captions = ListCaption(pl.gender);
+        if (captions.isEmpty()) {
+            return "";
+        }
+        int level = Math.min(Math.max(0, getCurrLevel(pl)), captions.size() - 1);
+        return captions.get(level);
     }
 
     public int getCurrLevel(Player pl) {

@@ -1,6 +1,7 @@
 package nro.domain.dungeon;
 
 
+import java.util.Map;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
@@ -112,6 +113,10 @@ public class BanDoKhoBau implements Runnable {
                             Player pl = players.get(i);
                             if (pl != null) {
                                 MainTaskService.gI().checkDoneTaskClearDungeon(pl, "BAN_DO_KHO_BAU", this.level);
+                                if (pl.kolTask != null) {
+                                    pl.kolTask.onObjectiveProgress("CLEAR_DUNGEON",
+                                            Map.of("dungeon", "BDKB", "level", (int) this.level, "win", true), 1);
+                                }
                             }
                         }
                     }

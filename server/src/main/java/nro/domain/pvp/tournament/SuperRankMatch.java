@@ -177,7 +177,9 @@ public final class SuperRankMatch implements Runnable {
         Player loser = SuperRankService.gI().loadPlayer(playerWon ? rivalId : playerId);
 
         winner.superRank.win++;
+        winner.superRank.winStreak++;
         loser.superRank.lose++;
+        loser.superRank.winStreak = 0;
 
         if (!playerWon && loser.superRank.ticket > 0) {
             loser.superRank.ticket--;

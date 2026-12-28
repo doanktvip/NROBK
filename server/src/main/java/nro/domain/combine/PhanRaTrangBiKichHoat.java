@@ -18,8 +18,10 @@ public class PhanRaTrangBiKichHoat {
 
     public class PhanRaTrangBi {
 
-        private static final int GOLD_PHAN_RA = 2_000_000_000;  // Lượng vàng cần thiết
-        private static final int RATIO_PHAN_RA = 100;  // Tỉ lệ thành công
+        private static final String RECIPE_CODE = "phan_ra_trang_bi_kich_hoat";
+        private static final long GOLD_PHAN_RA = 2_000_000_000L;  // Lượng vàng cần thiết
+        private static final float RATIO_PHAN_RA = 100f;  // Tỉ lệ thành công
+        private static final int ITEM_KHOANG_TAI_CHE_ID = 1656;
         private static final int[][] optionIds = {
             {128, 129, 127, 233, 245, 130, 131, 132, 233, 237, 133, 135, 134, 233, 241}};
 
@@ -36,18 +38,21 @@ public class PhanRaTrangBiKichHoat {
                 return;
             }
 
-            player.combineNew.goldCombine = GOLD_PHAN_RA;
-            player.combineNew.ratioCombine = RATIO_PHAN_RA;
+            long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, GOLD_PHAN_RA);
+            float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, 1, RATIO_PHAN_RA);
 
-            String npcSay = "|2|Tỉ lệ thành công: " + RATIO_PHAN_RA + "%\n"
-                    + "|2|Cần: " + Util.numberToMoney(GOLD_PHAN_RA) + " vàng\n";
+            player.combineNew.goldCombine = (int) Math.min(goldCost, Integer.MAX_VALUE);
+            player.combineNew.ratioCombine = ratio;
 
-            if (player.inventory.gold < GOLD_PHAN_RA) {
-                npcSay += "|7|Còn thiếu " + Util.powerToString(GOLD_PHAN_RA - player.inventory.gold) + " vàng\n";
+            String npcSay = "|2|Tỉ lệ thành công: " + (int) ratio + "%\n"
+                    + "|2|Cần: " + Util.numberToMoney(goldCost) + " vàng\n";
+
+            if (player.inventory.gold < goldCost) {
+                npcSay += "|7|Còn thiếu " + Util.powerToString(goldCost - player.inventory.gold) + " vàng\n";
                 CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
             } else {
                 CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, npcSay,
-                        "Phân rã\n" + Util.numberToMoney(GOLD_PHAN_RA) + " vàng", "Từ chối");
+                        "Phân rã\n" + Util.numberToMoney(goldCost) + " vàng", "Từ chối");
             }
         }
 
@@ -64,7 +69,11 @@ public class PhanRaTrangBiKichHoat {
                 return;
             }
 
-            if (player.inventory.gold < GOLD_PHAN_RA) {
+            long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, GOLD_PHAN_RA);
+            float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, 1, RATIO_PHAN_RA);
+            int resultQty = Math.max(1, CombineRecipeResolver.resultQty(RECIPE_CODE, 1, ITEM_KHOANG_TAI_CHE_ID, 1));
+
+            if (player.inventory.gold < goldCost) {
                 Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện!");
                 return;
             }
@@ -73,17 +82,16 @@ public class PhanRaTrangBiKichHoat {
                 Service.gI().sendThongBao(player, "Không đủ vật phẩm để thực hiện!");
                 return;
             }
-            player.inventory.gold -= GOLD_PHAN_RA;
+            player.inventory.gold -= goldCost;
             InventoryService.gI().subQuantityItemsBag(player, item1, 1);
-            if (Util.isTrue(RATIO_PHAN_RA, 100)) {
-                int itemId = 1656;
-                Item existingItem = InventoryService.gI().findItemBag(player, itemId);
+            if (Util.isTrue(ratio, 100)) {
+                Item existingItem = InventoryService.gI().findItemBag(player, ITEM_KHOANG_TAI_CHE_ID);
                 if (existingItem != null) {
-                    existingItem.quantity += 1;
+                    existingItem.quantity += resultQty;
                 } else {
                     Item newItem = new Item();
-                    newItem.template = ItemService.gI().getTemplate(itemId);
-                    newItem.quantity = 1;
+                    newItem.template = ItemService.gI().getTemplate(ITEM_KHOANG_TAI_CHE_ID);
+                    newItem.quantity = resultQty;
                     InventoryService.gI().addItemBag(player, newItem);
                 }
                 CombineService.gI().sendEffectSuccessCombine(player);

@@ -150,12 +150,40 @@ public final class JsonCodec {
         }
     }
 
+    public static void decodeClanLeaderInfo(Clan clan, String leaderJson) {
+        if (clan == null || leaderJson == null || leaderJson.isBlank()) {
+            return;
+        }
+        JsonArray arr = parseArray(leaderJson);
+        if (arr.size() >= 5) {
+            clan.leaderId = getInt(arr.get(0), 0);
+            clan.leaderName = getString(arr.get(1), "");
+            clan.leaderHead = (short) getInt(arr.get(2), 102);
+            clan.leaderBody = (short) getInt(arr.get(3), 103);
+            clan.leaderLeg = (short) getInt(arr.get(4), 104);
+        }
+    }
+
     public static void decodeClanDungeonData(Clan clan, String dungeonJson) {
         JsonObject root = parseObject(dungeonJson);
+        if (root.has("doanhtrai") && root.get("doanhtrai").isJsonObject()) {
+            JsonObject dt = root.getAsJsonObject("doanhtrai");
+            clan.lastTimeOpenDoanhTrai = getLong(dt.get("last_time_open"), 0L);
+        }
         if (root.has("bdkb") && root.get("bdkb").isJsonObject()) {
             JsonObject bdkb = root.getAsJsonObject("bdkb");
             clan.levelDoneBanDoKhoBau = getInt(bdkb.get("level_done"), 0);
             clan.thoiGianHoanThanhBDKB = getLong(bdkb.get("time_done"), 0L);
+        }
+        if (root.has("khigas") && root.get("khigas").isJsonObject()) {
+            JsonObject khigas = root.getAsJsonObject("khigas");
+            clan.levelDoneKhiGas = getInt(khigas.get("level_done"), 0);
+            clan.thoiGianHoanThanhKhiGas = getLong(khigas.get("time_done"), 0L);
+        }
+        if (root.has("cdrd") && root.get("cdrd").isJsonObject()) {
+            JsonObject cdrd = root.getAsJsonObject("cdrd");
+            clan.levelDoneCDRD = getInt(cdrd.get("level_done"), 0);
+            clan.thoiGianHoanThanhCDRD = getLong(cdrd.get("time_done"), 0L);
         }
     }
 

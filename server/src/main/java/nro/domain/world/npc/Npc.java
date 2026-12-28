@@ -9,6 +9,8 @@ import nro.app.Manager;
 import nro.network.Message;
 import nro.domain.world.map.MapService;
 import nro.domain.common.Service;
+import nro.domain.event.EventManager;
+import nro.domain.player.system.Template;
 import nro.utils.Logger;
 import nro.utils.Util;
 
@@ -27,6 +29,8 @@ public abstract class Npc implements IAtionNpc {
 
     public int avartar;
 
+    public String eventCode;
+
     public BaseMenu baseMenu;
 
     public int indexChat;
@@ -44,6 +48,19 @@ public abstract class Npc implements IAtionNpc {
         this.tempId = tempId;
         this.avartar = avartar;
         Manager.NPCS.add(this);
+    }
+
+    public boolean isActiveForEvent() {
+        String code = this.eventCode;
+        if (code == null || code.isBlank()) {
+            for (Template.NpcTemplate tpl : Manager.NPC_TEMPLATES) {
+                if (tpl != null && tpl.id == this.tempId) {
+                    code = tpl.eventCode;
+                    break;
+                }
+            }
+        }
+        return code == null || code.isBlank() || EventManager.isEventActive(code);
     }
 
     public void initBaseMenu(String text) {

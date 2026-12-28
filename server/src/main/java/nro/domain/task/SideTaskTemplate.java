@@ -9,6 +9,7 @@ package nro.domain.task;
 public class SideTaskTemplate {
 
     public int id;
+    public String objectiveType;
     public String name;
     public int[][] count;
 

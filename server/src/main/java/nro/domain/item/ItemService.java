@@ -52,7 +52,7 @@ public class ItemService {
     public Item createItemFromItemShop(ItemShop itemShop) {
         Item item = new Item();
         item.template = itemShop.temp;
-        item.quantity = 1;
+        item.quantity = Math.max(1, itemShop.quantity);
         item.content = item.getContent();
         item.info = item.getInfo();
         for (Item.ItemOption io : itemShop.options) {

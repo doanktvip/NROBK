@@ -204,6 +204,53 @@ class AdminKolTaskRepository
         return $stmt->execute([$name, $maxCount, self::KOL_BADGE_TASK_ID, self::KOL_BADGE_ITEM_ID]);
     }
 
+    /**
+     * Đọc danh sách 12 cặp hộp quà tháng từ bảng {@code kol_monthly_boxes},
+     * tự bù giá trị mặc định cho tháng chưa có bản ghi.
+     *
+     * @return array<int, array{normal: int, vip: int}>
+     */
+    public static function getMonthlyBoxes(): array
+    {
+        $boxes = self::MONTHLY_BOXES;
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query(
+            'SELECT month, normal_box_item_id, vip_box_item_id
+             FROM kol_monthly_boxes
+             ORDER BY month ASC'
+        );
+        if ($stmt !== false) {
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+                $month = (int) $row['month'];
+                if ($month >= 1 && $month <= 12) {
+                    $boxes[$month] = [
+                        'normal' => (int) $row['normal_box_item_id'],
+                        'vip'    => (int) $row['vip_box_item_id'],
+                    ];
+                }
+            }
+        }
+        ksort($boxes);
+        return $boxes;
+    }
+
+    public static function upsertMonthlyBox(int $month, int $normalBoxItemId, int $vipBoxItemId): void
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'INSERT INTO kol_monthly_boxes (month, normal_box_item_id, vip_box_item_id)
+             VALUES (:month, :normal_box_item_id, :vip_box_item_id)
+             ON DUPLICATE KEY UPDATE
+                 normal_box_item_id = VALUES(normal_box_item_id),
+                 vip_box_item_id = VALUES(vip_box_item_id)'
+        );
+        $stmt->execute([
+            'month'              => $month,
+            'normal_box_item_id' => $normalBoxItemId,
+            'vip_box_item_id'    => $vipBoxItemId,
+        ]);
+    }
+
     public static function itemExists(int $itemId): bool
     {
         if ($itemId <= 0) {

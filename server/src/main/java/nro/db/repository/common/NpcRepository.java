@@ -14,7 +14,8 @@ import nro.domain.player.system.Template.NpcTemplate;
 public final class NpcRepository {
 
     private static final String SELECT_NPC_TEMPLATES =
-            "SELECT id, name, head, body, leg, avatar FROM npc_template ORDER BY id";
+            "SELECT id, name, head, body, leg, layer_mode, avatar, icon_ids_json, render_type, spawn_scope, event_code "
+            + "FROM npc_template ORDER BY id";
 
     private NpcRepository() {
     }
@@ -30,7 +31,14 @@ public final class NpcRepository {
                 npcTemp.head = rs.getShort("head");
                 npcTemp.body = rs.getShort("body");
                 npcTemp.leg = rs.getShort("leg");
+                npcTemp.layerMode = rs.getByte("layer_mode");
                 npcTemp.avatar = rs.getInt("avatar");
+                npcTemp.iconIdsJson = rs.getString("icon_ids_json");
+                String renderType = rs.getString("render_type");
+                npcTemp.renderType = renderType != null ? renderType : "character";
+                String spawnScope = rs.getString("spawn_scope");
+                npcTemp.spawnScope = spawnScope != null ? spawnScope : "global";
+                npcTemp.eventCode = rs.getString("event_code");
                 list.add(npcTemp);
             }
         }

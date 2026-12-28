@@ -131,6 +131,7 @@ public class ToriBot extends Npc {
         if (vipLevel > pl.vip) {
             pl.vip = (byte) vipLevel;
         }
+        pl.kolTask.unlockVip();
         pl.kolTask.vipPurchaseCount++;
         switch (vipLevel) {
             case 1 ->

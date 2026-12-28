@@ -20,6 +20,7 @@ public class SuperRank {
     public int rank;
     public int win;
     public int lose;
+    public int winStreak;
     public List<String> history;
     public List<Long> lastTime;
     public long lastPKTime;
@@ -60,6 +61,7 @@ public class SuperRank {
         lastTime.clear();
         win = -1;
         lose = -1;
+        winStreak = 0;
         lastPKTime = -1;
         player = null;
     }

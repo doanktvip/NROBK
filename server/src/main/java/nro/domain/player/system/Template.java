@@ -104,7 +104,12 @@ public class Template {
         public int head;
         public int body;
         public int leg;
+        public byte layerMode = 1;
         public int avatar;
+        public String iconIdsJson;
+        public String renderType = "character";
+        public String spawnScope = "global";
+        public String eventCode;
     }
 
     public static class MapTemplate {
@@ -117,6 +122,8 @@ public class Template {
         public byte bgType;
         public byte tileId;
         public byte bgId;
+        public byte genderType = 3;
+        public String eventCode;
 
         public byte zones;
         public byte maxPlayerPerZone;
@@ -125,12 +132,19 @@ public class Template {
         public byte[] mobTemp;
         public byte[] mobLevel;
         public long[] mobHp;
+        public long[] mobDame;
+        public int[] mobDef;
+        public int[] mobDodge;
+        public String[] mobDamageMode;
+        public double[] mobDamageCapValue;
+        public int[] mobRespawnMs;
         public short[] mobX;
         public short[] mobY;
 
         public byte[] npcId;
         public short[] npcX;
         public short[] npcY;
+        public String[] npcEventCode;
 
         public MapTemplate() {
             this.wayPoints = new ArrayList<>();

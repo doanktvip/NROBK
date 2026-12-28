@@ -93,6 +93,19 @@ class LocalAdminApiTest {
     }
 
     @Test
+    void clanFlagsAndPowerLimitsReloadEndpointsAreRegistered() throws Exception {
+        for (String path : new String[]{"/api/admin/reload/clan-flags", "/api/admin/reload/power-limits"}) {
+            HttpRequest getReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + path))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .GET()
+                    .build();
+            HttpResponse<String> res = http.send(getReq, HttpResponse.BodyHandlers.ofString());
+            assertEquals(405, res.statusCode(), "Expected 405 Method Not Allowed on GET " + path);
+        }
+    }
+
+    @Test
     void syncAccountDeduplicatesByIdempotencyKey() throws Exception {
         String payload = "{\"account_id\":999999,\"vnd_delta\":50000,\"idempotency_key\":\"topup-tx-42\"}";
         HttpRequest req = HttpRequest.newBuilder()

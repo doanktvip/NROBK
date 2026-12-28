@@ -1,5 +1,6 @@
 package nro.domain.task;
 
+import java.util.Map;
 import nro.app.Client;
 import nro.app.Manager;
 import nro.consts.ConstNpc;
@@ -70,6 +71,13 @@ public final class ClanTaskService {
                     capsuleClan = (int) Math.min(dbCapsule, Integer.MAX_VALUE);
                 }
                 player.playerTask.clanTask.leftTask--;
+                if (player.kolTask != null) {
+                    player.kolTask.onObjectiveProgress(
+                            "COMPLETE_TASK",
+                            Map.of("task_kind", "CLAN", "level", difficulty),
+                            1
+                    );
+                }
                 player.playerTask.clanTask.reset();
                 Service.gI().sendThongBao(player, "Bạn vừa nhận được "
                         + Util.numberToMoney(capsuleClan) + " capsule bang.");
@@ -97,7 +105,11 @@ public final class ClanTaskService {
 
     public void checkDoneClanTaskKillMob(Player player, Mob mob) {
         if (player.playerTask != null && player.playerTask.clanTask.template != null) {
-            if (SideTaskService.matchesDailyKillMobTemplate(player.playerTask.clanTask.template.id, mob.tempId)) {
+            ClanTaskTemplate tpl = player.playerTask.clanTask.template;
+            boolean matched = (tpl.objectiveType != null && !tpl.objectiveType.isBlank())
+                    ? "KILL_MOB".equalsIgnoreCase(tpl.objectiveType)
+                    : SideTaskService.matchesDailyKillMobTemplate(tpl.id, mob.tempId);
+            if (matched) {
                 player.playerTask.clanTask.count++;
                 notifyProcessClanTask(player);
             }
@@ -107,8 +119,34 @@ public final class ClanTaskService {
     public void checkDoneClanTaskPickItem(Player player, ItemMap item) {
         if (player.playerTask != null && player.playerTask.clanTask != null
                 && player.playerTask.clanTask.template != null && item != null && item.itemTemplate != null) {
-            if (player.playerTask.clanTask.template.id == 58 && item.itemTemplate.type == 9) {
+            ClanTaskTemplate tpl = player.playerTask.clanTask.template;
+            boolean matched = (tpl.objectiveType != null && !tpl.objectiveType.isBlank())
+                    ? ("PICK_GOLD".equalsIgnoreCase(tpl.objectiveType) && item.itemTemplate.type == 9)
+                    : (tpl.id == 58 && item.itemTemplate.type == 9);
+            if (matched) {
                 player.playerTask.clanTask.count += item.quantity;
+                notifyProcessClanTask(player);
+            }
+        }
+    }
+
+    public void checkDoneClanTaskKillBoss(Player player) {
+        if (player != null && player.playerTask != null && player.playerTask.clanTask != null
+                && player.playerTask.clanTask.template != null) {
+            ClanTaskTemplate tpl = player.playerTask.clanTask.template;
+            if (tpl.objectiveType != null && "KILL_BOSS".equalsIgnoreCase(tpl.objectiveType)) {
+                player.playerTask.clanTask.count++;
+                notifyProcessClanTask(player);
+            }
+        }
+    }
+
+    public void checkDoneClanTaskDonatePea(Player player) {
+        if (player != null && player.playerTask != null && player.playerTask.clanTask != null
+                && player.playerTask.clanTask.template != null) {
+            ClanTaskTemplate tpl = player.playerTask.clanTask.template;
+            if (tpl.objectiveType != null && "DONATE_PEA".equalsIgnoreCase(tpl.objectiveType)) {
+                player.playerTask.clanTask.count++;
                 notifyProcessClanTask(player);
             }
         }

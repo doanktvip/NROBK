@@ -25,7 +25,7 @@ public final class ShopRepository {
             "SELECT id, NAME FROM tab_shop WHERE shop_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC";
 
     private static final String SELECT_ITEMS =
-            "SELECT id, temp_id, is_new, cost, icon_spec, type_sell, options_json "
+            "SELECT id, temp_id, is_new, cost, quantity, icon_spec, type_sell, options_json "
             + "FROM item_shop WHERE is_sell = 1 AND tab_id = ? ORDER BY sort_order ASC, id ASC";
 
     private ShopRepository() {
@@ -89,6 +89,7 @@ public final class ShopRepository {
                     itemShop.temp = ItemService.gI().getTemplate(rs.getShort("temp_id"));
                     itemShop.isNew = rs.getBoolean("is_new");
                     itemShop.cost = rs.getInt("cost");
+                    itemShop.quantity = Math.max(1, rs.getInt("quantity"));
                     itemShop.iconSpec = rs.getInt("icon_spec");
                     itemShop.typeSell = rs.getByte("type_sell");
                     itemShop.options.addAll(JsonCodec.parseItemOptions(rs.getString("options_json")));

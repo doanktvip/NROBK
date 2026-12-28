@@ -63,6 +63,9 @@ public class Mob {
 
     public long lastTimeAttackPlayer;
     public long timeAttack = 2000;
+    public String damageMode = "normal";
+    public double damageCapValue = 0.0;
+    public int respawnMs = 0;
     public long lastTimePhucHoi = System.currentTimeMillis();
     public long lastTimeSendEffect = System.currentTimeMillis();
 
@@ -75,6 +78,12 @@ public class Mob {
         this.level = mob.level;
         this.point.setHpFull(mob.point.getHpFull());
         this.point.sethp(this.point.getHpFull());
+        this.point.dame = mob.point.dame;
+        this.point.def = mob.point.def;
+        this.point.dodge = mob.point.dodge;
+        this.damageMode = mob.damageMode;
+        this.damageCapValue = mob.damageCapValue;
+        this.respawnMs = mob.respawnMs;
         this.location.x = mob.location.x;
         this.location.y = mob.location.y;
         this.pDame = mob.pDame;
@@ -120,6 +129,25 @@ public class Mob {
 
     public void injured(Player plAtt, long damage, boolean dieWhenHpFull) {
         if (!this.isDie()) {
+            if (!dieWhenHpFull && this.point.dodge > 0 && Util.isTrue(Math.min(this.point.dodge, 80), 100)) {
+                damage = 0;
+            }
+            if (damage > 0 && this.point.def > 0) {
+                damage = Math.max(1, damage - this.point.def);
+            }
+            if (!dieWhenHpFull && damage > 0 && this.damageCapValue > 0) {
+                if ("max_hp_percent".equalsIgnoreCase(this.damageMode)) {
+                    long cap = Math.max(1L, (long) (this.point.maxHp * (this.damageCapValue / 100.0)));
+                    if (damage > cap) {
+                        damage = cap;
+                    }
+                } else if ("fixed_hit".equalsIgnoreCase(this.damageMode)) {
+                    long cap = Math.max(1L, (long) this.damageCapValue);
+                    if (damage > cap) {
+                        damage = cap;
+                    }
+                }
+            }
             if (damage >= this.point.hp) {
                 damage = this.point.hp;
             }
@@ -289,7 +317,8 @@ public class Mob {
                 if (this.zone.isGoldenFriezaAlive && TimeUtil.is21H()) {
                     return;
                 }
-                if (Util.canDoWithTime(lastTimeDie, 3000)) {
+                int respawnDelay = this.respawnMs > 0 ? this.respawnMs : 3000;
+                if (Util.canDoWithTime(lastTimeDie, respawnDelay)) {
                     this.hoiSinh();
                     this.sendMobHoiSinh();
                 }
@@ -677,7 +706,7 @@ public class Mob {
         }
         if (MapService.gI().AllMap(mapid)) {
             if (player != null) {
-                player.kolTask.monsterKillCountAutoTrain++;
+                player.kolTask.onObjectiveProgress("KILL_MOB", Map.of("mob_id", (int) this.tempId, "map_id", mapid), 1);
             }
 
             if (player.event.luotNhanNgocMienPhi == 1) {

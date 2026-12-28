@@ -53,6 +53,8 @@ public final class ItemRepository {
             "SELECT id, power, hp, mp, damage, defense, critical FROM power_limit ORDER BY id ASC";
     private static final String SELECT_REWARD_BLACK_BALL =
             "SELECT id, star, name, reward, param FROM reward_black_ball ORDER BY star ASC, id ASC";
+    private static final String SELECT_CAPTIONS =
+            "SELECT id, power, earth, saiya, namek FROM caption ORDER BY id ASC";
 
     private static final String SELECT_ITEM_BOX_DROPS =
             "SELECT id, box_item_id, group_code, reward_type, item_id, gender, quantity_min, quantity_max, "
@@ -79,6 +81,15 @@ public final class ItemRepository {
             String name,
             int optionId,
             int param
+    ) {
+    }
+
+    public record CaptionTemplate(
+            int id,
+            long power,
+            String earth,
+            String saiya,
+            String namek
     ) {
     }
 
@@ -377,6 +388,26 @@ public final class ItemRepository {
                         rs.getString("name"),
                         rs.getInt("reward"),
                         rs.getInt("param")
+                ));
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Load {@code caption} table ordered by {@code id ASC}.
+     */
+    public static List<CaptionTemplate> loadCaptions(Connection commonCon) throws SQLException {
+        List<CaptionTemplate> list = new ArrayList<>();
+        try (PreparedStatement ps = commonCon.prepareStatement(SELECT_CAPTIONS);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new CaptionTemplate(
+                        rs.getInt("id"),
+                        rs.getLong("power"),
+                        rs.getString("earth"),
+                        rs.getString("saiya"),
+                        rs.getString("namek")
                 ));
             }
         }

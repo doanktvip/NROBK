@@ -1,5 +1,6 @@
 package nro.domain.task;
 
+import java.util.Map;
 import nro.app.Manager;
 import nro.consts.ConstMob;
 import nro.consts.ConstTask;
@@ -129,6 +130,13 @@ public final class SideTaskService {
                     Service.gI().sendMoney(player);
                     Service.gI().sendThongBao(player, "Bạn nhận được "
                             + Util.numberToMoney(goldReward) + " vàng");
+                    if (player.kolTask != null) {
+                        player.kolTask.onObjectiveProgress(
+                                "COMPLETE_TASK",
+                                Map.of("task_kind", "SIDE", "level", player.playerTask.sideTask.level + 1),
+                                1
+                        );
+                    }
                     player.playerTask.sideTask.reset();
                 } else {
                     Service.gI().sendThongBao(player, "Hành trang không đủ chỗ trống.");
@@ -141,7 +149,11 @@ public final class SideTaskService {
 
     public void checkDoneSideTaskKillMob(Player player, Mob mob) {
         if (player.playerTask != null && player.playerTask.sideTask.template != null) {
-            if (matchesDailyKillMobTemplate(player.playerTask.sideTask.template.id, mob.tempId)) {
+            SideTaskTemplate tpl = player.playerTask.sideTask.template;
+            boolean matched = (tpl.objectiveType != null && !tpl.objectiveType.isBlank())
+                    ? "KILL_MOB".equalsIgnoreCase(tpl.objectiveType)
+                    : matchesDailyKillMobTemplate(tpl.id, mob.tempId);
+            if (matched) {
                 player.playerTask.sideTask.count++;
                 notifyProcessSideTask(player);
             }
@@ -149,9 +161,36 @@ public final class SideTaskService {
     }
 
     public void checkDoneSideTaskPickItem(Player player, ItemMap item) {
-        if (player.playerTask != null && player.playerTask.sideTask != null && player.playerTask.sideTask.template != null) {
-            if (player.playerTask.sideTask.template.id == 58 && item.itemTemplate.type == 9) {
+        if (player.playerTask != null && player.playerTask.sideTask != null
+                && player.playerTask.sideTask.template != null && item != null && item.itemTemplate != null) {
+            SideTaskTemplate tpl = player.playerTask.sideTask.template;
+            boolean matched = (tpl.objectiveType != null && !tpl.objectiveType.isBlank())
+                    ? ("PICK_GOLD".equalsIgnoreCase(tpl.objectiveType) && item.itemTemplate.type == 9)
+                    : (tpl.id == 58 && item.itemTemplate.type == 9);
+            if (matched) {
                 player.playerTask.sideTask.count += item.quantity;
+                notifyProcessSideTask(player);
+            }
+        }
+    }
+
+    public void checkDoneSideTaskKillBoss(Player player) {
+        if (player != null && player.playerTask != null && player.playerTask.sideTask != null
+                && player.playerTask.sideTask.template != null) {
+            SideTaskTemplate tpl = player.playerTask.sideTask.template;
+            if (tpl.objectiveType != null && "KILL_BOSS".equalsIgnoreCase(tpl.objectiveType)) {
+                player.playerTask.sideTask.count++;
+                notifyProcessSideTask(player);
+            }
+        }
+    }
+
+    public void checkDoneSideTaskKillPlayer(Player player) {
+        if (player != null && player.playerTask != null && player.playerTask.sideTask != null
+                && player.playerTask.sideTask.template != null) {
+            SideTaskTemplate tpl = player.playerTask.sideTask.template;
+            if (tpl.objectiveType != null && "KILL_PLAYER".equalsIgnoreCase(tpl.objectiveType)) {
+                player.playerTask.sideTask.count++;
                 notifyProcessSideTask(player);
             }
         }

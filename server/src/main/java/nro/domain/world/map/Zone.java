@@ -629,7 +629,12 @@ public class Zone {
 
             // waypoint
             try {
-                List<WayPoint> wayPoints = this.map.wayPoints;
+                List<WayPoint> wayPoints = new ArrayList<>();
+                for (WayPoint wp : this.map.wayPoints) {
+                    if (wp != null && wp.isActiveForEvent()) {
+                        wayPoints.add(wp);
+                    }
+                }
                 msg.writer().writeByte(wayPoints.size());
                 for (WayPoint wp : wayPoints) {
                     msg.writer().writeShort(wp.minX);

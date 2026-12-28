@@ -479,6 +479,32 @@ public class PlayerLoader {
             }
             dataArray.clear();
 
+            //data box caitrang (tủ cải trang)
+            dataArray = parseArray(rs.getString("items_box_caitrang"));
+            for (int i = 0; i < dataArray.size(); i++) {
+                Item item;
+                JsonList dataItem = parseNestedArray(dataArray.get(i));
+                short tempId = (short) getInt(dataItem, 0, -1);
+                if (tempId != -1) {
+                    item = ItemService.gI().createNewItem(tempId, getInt(dataItem, 1, 1));
+                    JsonList options = parseArray(getString(dataItem, 2, "[]").replaceAll("\"", ""));
+                    for (int j = 0; j < options.size(); j++) {
+                        JsonList opt = parseNestedArray(options.get(j));
+                        if (opt.size() >= 2) {
+                            item.itemOptions.add(new Item.ItemOption(getInt(opt, 0, 0), getInt(opt, 1, 0)));
+                        }
+                    }
+                    item.createTime = getLong(dataItem, 3, System.currentTimeMillis());
+                    if (ItemService.gI().isOutOfDateTime(item)) {
+                        item = ItemService.gI().createItemNull();
+                    }
+                } else {
+                    item = ItemService.gI().createItemNull();
+                }
+                player.inventory.itemsBoxCaiTrang.add(item);
+            }
+            dataArray.clear();
+
             //data box lucky round
             dataArray = parseArray(rs.getString("items_box_lucky_round"));
             for (int i = 0; i < dataArray.size(); i++) {
@@ -1102,14 +1128,11 @@ public class PlayerLoader {
                 if (kolJson != null && !kolJson.isBlank() && kolJson.trim().startsWith("{")) {
                     KOLProgressData kolData = new Gson().fromJson(kolJson, KOLProgressData.class);
                     if (kolData != null) {
-                        player.kolTask.kolQuestStage = kolData.kolQuestStage;
-                        player.kolTask.kolVIPQuestStage = kolData.kolVIPQuestStage;
-                        player.kolTask.destronGas70CompletionCount = kolData.destronGas70CompletionCount;
-                        player.kolTask.martialArtsTournamentWins = kolData.martialArtsTournamentWins;
-                        player.kolTask.dailySuperHardQuestCompletionCount = kolData.dailySuperHardQuestCompletionCount;
-                        player.kolTask.bossBabyDefeatParticipationCount = kolData.bossBabyDefeatParticipationCount;
-                        player.kolTask.monsterKillCountAutoTrain = (int) kolData.monsterKillCountAutoTrain;
+                        kolData.ensureCurrentMonth();
+                        player.kolTask.copyFrom(kolData);
                     }
+                } else {
+                    player.kolTask.ensureCurrentMonth();
                 }
             } catch (Exception e) {
                 Logger.logException(PlayerLoader.class, e);

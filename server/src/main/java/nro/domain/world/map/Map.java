@@ -69,6 +69,8 @@ public class Map implements Runnable {
     public byte bgId;
     public byte bgType;
     public byte type;
+    public byte genderType = 3;
+    public String eventCode;
 
     public int[][] tileMap;
     public int[] tileTop;
@@ -167,8 +169,16 @@ public class Map implements Runnable {
     }
 
     public void initNpc(byte[] npcId, short[] npcX, short[] npcY) {
+        initNpc(npcId, npcX, npcY, null);
+    }
+
+    public void initNpc(byte[] npcId, short[] npcX, short[] npcY, String[] npcEventCode) {
         for (int i = 0; i < npcId.length; i++) {
-            this.npcs.add(NpcFactory.createNPC(this.mapId, 1, npcX[i], npcY[i], npcId[i]));
+            Npc npc = NpcFactory.createNPC(this.mapId, 1, npcX[i], npcY[i], npcId[i]);
+            if (npc != null && npcEventCode != null && i < npcEventCode.length) {
+                npc.eventCode = npcEventCode[i];
+            }
+            this.npcs.add(npc);
         }
     }
 
@@ -189,6 +199,21 @@ public class Map implements Runnable {
     }
 
     public void initMob(byte[] mobTemp, byte[] mobLevel, long[] mobHp, short[] mobX, short[] mobY) {
+        initMob(mobTemp, mobLevel, mobHp, null, null, null, null, null, null, mobX, mobY);
+    }
+
+    public void initMob(
+            byte[] mobTemp,
+            byte[] mobLevel,
+            long[] mobHp,
+            long[] mobDame,
+            int[] mobDef,
+            int[] mobDodge,
+            String[] mobDamageMode,
+            double[] mobDamageCapValue,
+            int[] mobRespawnMs,
+            short[] mobX,
+            short[] mobY) {
         for (int i = 0; i < mobTemp.length; i++) {
             int mobTempId = mobTemp[i];
             Template.MobTemplate temp = Manager.getMobTemplateByTemp(mobTempId);
@@ -198,6 +223,24 @@ public class Map implements Runnable {
                 mob.tempId = mobTemp[i];
                 mob.level = mobLevel[i];
                 mob.point.setHpFull(mobHp[i]);
+                if (mobDame != null && i < mobDame.length && mobDame[i] > 0) {
+                    mob.point.dame = mobDame[i];
+                }
+                if (mobDef != null && i < mobDef.length && mobDef[i] > 0) {
+                    mob.point.def = mobDef[i];
+                }
+                if (mobDodge != null && i < mobDodge.length && mobDodge[i] > 0) {
+                    mob.point.dodge = Math.min(mobDodge[i], 80);
+                }
+                if (mobDamageMode != null && i < mobDamageMode.length && mobDamageMode[i] != null) {
+                    mob.damageMode = mobDamageMode[i];
+                }
+                if (mobDamageCapValue != null && i < mobDamageCapValue.length && mobDamageCapValue[i] > 0) {
+                    mob.damageCapValue = mobDamageCapValue[i];
+                }
+                if (mobRespawnMs != null && i < mobRespawnMs.length && mobRespawnMs[i] > 0) {
+                    mob.respawnMs = mobRespawnMs[i];
+                }
                 mob.location.x = mobX[i];
                 mob.location.y = mobY[i];
                 mob.point.sethp(mob.point.getHpFull());

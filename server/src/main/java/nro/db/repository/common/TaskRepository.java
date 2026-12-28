@@ -40,14 +40,14 @@ public final class TaskRepository {
             "SELECT task_main_id, reward_type, amount FROM task_reward ORDER BY task_main_id, id";
 
     private static final String SELECT_SIDE_TASKS =
-            "SELECT id, name, max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5 "
+            "SELECT id, objective_type, name, max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5 "
             + "FROM side_task_template WHERE is_active = 1 ORDER BY id";
 
     private static final String SELECT_BADGES_TASKS =
             "SELECT id, name, maxCount, id_item FROM task_badges_template ORDER BY id";
 
     private static final String SELECT_CLAN_TASKS =
-            "SELECT id, name, max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5 "
+            "SELECT id, objective_type, name, max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5 "
             + "FROM clan_task_template WHERE is_active = 1 ORDER BY id";
 
     private static final String SELECT_ACHIEVEMENTS =
@@ -159,6 +159,7 @@ public final class TaskRepository {
             while (rs.next()) {
                 SideTaskTemplate sideTask = new SideTaskTemplate();
                 sideTask.id = rs.getInt("id");
+                sideTask.objectiveType = rs.getString("objective_type");
                 sideTask.name = rs.getString("name");
                 fillRange(sideTask.count[0], rs.getString("max_count_lv1"));
                 fillRange(sideTask.count[1], rs.getString("max_count_lv2"));
@@ -194,6 +195,7 @@ public final class TaskRepository {
             while (rs.next()) {
                 ClanTaskTemplate clanTask = new ClanTaskTemplate();
                 clanTask.id = rs.getInt("id");
+                clanTask.objectiveType = rs.getString("objective_type");
                 clanTask.name = rs.getString("name");
                 fillRange(clanTask.count[0], rs.getString("max_count_lv1"));
                 fillRange(clanTask.count[1], rs.getString("max_count_lv2"));

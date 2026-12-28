@@ -30,6 +30,8 @@ public class ItemShop {
 
     public int cost;
 
+    public int quantity = 1;
+
     public ItemShop() {
         this.options = new ArrayList<>();
     }
@@ -43,6 +45,7 @@ public class ItemShop {
         this.typeSell = itemShop.typeSell;
         this.iconSpec = itemShop.iconSpec;
         this.cost = itemShop.cost;
+        this.quantity = itemShop.quantity;
         for (Item.ItemOption io : itemShop.options) {
             this.options.add(new Item.ItemOption(io));
         }

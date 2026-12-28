@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 27, 2026 lúc 09:46 PM
+-- Thời gian đã tạo: Th12 28, 2026 lúc 04:42 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,9 +58,9 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-27 20:27:18', 0, 1, '2026-12-27 20:27:08', '2026-12-27 20:27:18', '127.0.0.1', 1, 278100, 0, 6500000, 10000000, '0bbb330643029df42899b11cfd98e8113315f2aa2e3d226933a975a553751a01|1799005890', 'aba8d82620ed74323bd01f2f4bc61d0f2fa491f5d76b3f8f64e8bbb72924544f', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-28 02:27:44', 0, 1, '2026-12-27 20:27:08', '2026-12-27 20:27:18', '::1', 1, 278100, 0, 6500000, 10000000, '55690faec18d97a5c6990201d080450c1326d2bd5f77400ee03d123376a0bf70|1799029664', 'ec6287bc7ced22015e6a19d20452841c9f389a323fb4a4555912d09de5bb0abc', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-27 20:38:09', 0, 0, '2026-12-27 20:36:04', '2026-12-27 20:38:09', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
-(3, 'doankt', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-27 15:53:04', 0, 0, '2026-12-27 15:52:02', '2026-12-27 15:53:04', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
+(3, 'doankt', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-27 20:53:12', 0, 0, '2026-12-27 20:49:40', '2026-12-27 20:53:12', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -1764,7 +1764,16 @@ INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`
 (43, 'pha_le_hoa_linh_thu', 'linh_thu', 'tiered', 'Pha lê hóa Linh Thú (Đục lỗ tối đa 5 sao)', 'Đục lỗ sao pha lê cho Linh Thú tại Bà Hạt Mít ở Vách núi Aru, Moori, Kakarot và Siêu thị, tối đa 5 ô sao. Thất bại chỉ mất vàng, không hỏng Linh Thú và không rớt số lỗ đã đục.', '[21]', '[42,43,44,84]', -1, NULL, 52, 1, '2026-12-23 13:55:09'),
 (44, 'ep_sao_linh_thu', 'linh_thu', 'tiered', 'Ép Tinh Thạch vào Linh Thú (1 đến 5 sao)', 'Ép 1 trong 8 viên Tinh Thạch Linh Thú vào ô sao trống của Linh Thú tại Bà Hạt Mít ở Vách núi Aru, Moori, Kakarot và Siêu thị với tỉ lệ thành công 100%.', '[21]', '[42,43,44,84]', -1, NULL, 53, 1, '2026-12-23 13:48:21'),
 (49, 'nhap_ngoc_rong_den', 'ngoc_rong', 'tiered', 'Nhập Ngọc Rồng Đen (7 sao → Siêu Cấp)', 'Nhập 7 viên Ngọc Đen cùng loại (từ 7 sao đến 2 sao) lên bậc cao hơn với tỉ lệ 100%. Ghép 7 viên Ngọc Đen 1 sao với 1 Lọ nước phép để tạo Ngọc Rồng Siêu Cấp (tỉ lệ 50%, thất bại mất 1 viên Ngọc Đen 1 sao và 1 Lọ nước phép).', '[21]', '[42,43,44,84]', -1, NULL, 40, 1, '2026-12-23 14:41:17'),
-(50, 'nang_cap_giap_tap_luyen', 'trang_bi', 'tiered', 'Nâng cấp Giáp tập luyện (Cấp 1 → Cấp 5)', 'Nâng cấp Giáp tập luyện từ Cấp 1 lên Cấp 5 tại Bà Hạt Mít bằng Tinh Cầu Trọng Lực. Tỉ lệ thành công tính tuyến tính theo số phút tập luyện của giáp (đạt mốc tối thiểu được 10%, tối đa 9.999 phút).', '[21]', '[42,43,44,84]', -1, NULL, 20, 1, '2026-12-26 04:44:03');
+(50, 'nang_cap_giap_tap_luyen', 'trang_bi', 'tiered', 'Nâng cấp Giáp tập luyện (Cấp 1 → Cấp 5)', 'Nâng cấp Giáp tập luyện từ Cấp 1 lên Cấp 5 tại Bà Hạt Mít bằng Tinh Cầu Trọng Lực. Tỉ lệ thành công tính tuyến tính theo số phút tập luyện của giáp (đạt mốc tối thiểu được 10%, tối đa 9.999 phút).', '[21]', '[42,43,44,84]', -1, NULL, 20, 1, '2026-12-26 04:44:03'),
+(53, 'che_tao_dui_duc', 'sao_pha_le', 'single', 'Chế tạo Dùi đục', 'Ghép 5 Đá Hematite và 50.000.000 vàng để tạo 1 Dùi đục.', '[21]', '[5,42,43,44,84]', -1, NULL, 16, 1, '2026-12-28 03:41:47'),
+(54, 'tao_da_hematite', 'sao_pha_le', 'single', 'Tạo Đá Hematite', 'Ghép 5 Sao Pha Lê cùng loại (441-447) và 50.000.000 vàng để tạo 1 Đá Hematite.', '[21]', '[5,42,43,44,84]', -1, NULL, 17, 1, '2026-12-28 03:41:47'),
+(55, 'tao_da_mai', 'sao_pha_le', 'single', 'Tạo Đá mài', 'Ghép 5 Dùi đục và 50.000.000 vàng để tạo 1 Đá mài.', '[21]', '[5,42,43,44,84]', -1, NULL, 18, 1, '2026-12-28 03:41:47'),
+(56, 'chuyen_hoa_trang_bi_vang', 'trang_bi', 'single', 'Chuyển hóa trang bị (Vàng)', 'Chuyển cấp (+4 trở lên) và sao pha lê từ trang bị gốc sang trang bị Thần cùng loại/hành tinh bằng 2 tỷ vàng.', '[21]', '[42,43,44,84]', -1, '{\"min_level\":4}', 22, 1, '2026-12-28 03:41:47'),
+(57, 'chuyen_hoa_trang_bi_ngoc', 'trang_bi', 'single', 'Chuyển hóa trang bị (Ngọc)', 'Chuyển cấp (+4 trở lên) và sao pha lê từ trang bị gốc sang trang bị Thần cùng loại/hành tinh bằng 5.000 ngọc.', '[21]', '[42,43,44,84]', -1, '{\"min_level\":4}', 23, 1, '2026-12-28 03:41:47'),
+(58, 'hoc_tuyet_ky', 'sach_tuyet_ky', 'tiered', 'Học Tuyệt kỹ (Cấp 1 → 7)', 'Học hoặc nâng cấp tuyệt kỹ (Super Kame / Ma Phong Ba / Liên Hoàn Chưởng) tại Whis bằng Bí kíp tuyệt kỹ.', '[56]', '[154]', -1, '{\"max_level\":7,\"skill_book_item_id\":1229}', 39, 1, '2026-12-28 03:41:47'),
+(59, 'phan_ra_sach', 'sach_tuyet_ky', 'decompose', 'Phân rã Sách Tuyệt Kỹ', 'Phân rã 1 Sách Tuyệt Kỹ (C1/C2) với phí 10.000.000 vàng để nhận lại 5 Cuốn sách cũ.', '[21]', '[42,43,44,84]', -1, NULL, 39, 1, '2026-12-28 03:41:47'),
+(60, 'phan_ra_trang_bi_kich_hoat', 'trang_bi', 'decompose', 'Phân rã Trang bị Kích Hoạt', 'Phân rã 1 Trang bị Kích Hoạt với phí 2 tỷ vàng để nhận 1 Khoáng tái chế.', '[21]', '[42,43,44,84]', -1, NULL, 26, 1, '2026-12-28 03:41:47'),
+(61, 'tai_tao_capsule_kich_hoat', 'trang_bi', 'single', 'Tái tạo Capsule Kích Hoạt', 'Ghép 3 Khoáng tái chế, 1 Capsule Vỡ và 2 tỷ vàng để tạo 1 Capsule Kích Hoạt.', '[21]', '[42,43,44,84]', -1, NULL, 27, 1, '2026-12-28 03:41:47');
 
 -- --------------------------------------------------------
 
@@ -1898,7 +1907,22 @@ INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_co
 (481, 50, 2, 'Cấp 2 → Cấp 3', 200000000, 0, 20, 10.00, '[{\"item_id\":530,\"qty\":1,\"fail_qty\":0,\"note\":\"Giáp tập luyện cấp 2 (tối thiểu 2.000 phút tập luyện)\"},{\"item_id\":1842,\"qty\":20,\"fail_qty\":20,\"note\":\"Tinh Cầu Trọng Lực\"}]', '[{\"item_id\":531,\"qty\":1,\"rate\":100,\"label\":\"Giáp tập luyện cấp 3\"}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại giữ nguyên Giáp tập luyện, số phút tập luyện và toàn bộ sao pha lê; chỉ mất 20 Tinh Cầu Trọng Lực, vàng và hồng ngọc.\"}', '{\"required_option_id\":92,\"required_option_min\":2000,\"option_92_max\":9999,\"rate_scaling\":\"proportional_to_option\",\"reset_option_92_on_success\":true,\"preserve_star_sockets\":true,\"apply_base_options_from_template\":true}');
 INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_cost`, `gem_cost`, `ruby_cost`, `success_rate`, `materials_json`, `results_json`, `fail_penalty_json`, `extra_json`) VALUES
 (482, 50, 3, 'Cấp 3 → Cấp 4', 300000000, 0, 30, 10.00, '[{\"item_id\":531,\"qty\":1,\"fail_qty\":0,\"note\":\"Giáp tập luyện cấp 3 (tối thiểu 3.000 phút tập luyện)\"},{\"item_id\":1842,\"qty\":30,\"fail_qty\":30,\"note\":\"Tinh Cầu Trọng Lực\"}]', '[{\"item_id\":1716,\"qty\":1,\"rate\":100,\"label\":\"Giáp tập luyện cấp 4\"}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại giữ nguyên Giáp tập luyện, số phút tập luyện và toàn bộ sao pha lê; chỉ mất 30 Tinh Cầu Trọng Lực, vàng và hồng ngọc.\"}', '{\"required_option_id\":92,\"required_option_min\":3000,\"option_92_max\":9999,\"rate_scaling\":\"proportional_to_option\",\"reset_option_92_on_success\":true,\"preserve_star_sockets\":true,\"apply_base_options_from_template\":true}'),
-(483, 50, 4, 'Cấp 4 → Cấp 5', 400000000, 0, 40, 10.00, '[{\"item_id\":1716,\"qty\":1,\"fail_qty\":0,\"note\":\"Giáp tập luyện cấp 4 (tối thiểu 4.000 phút tập luyện)\"},{\"item_id\":1842,\"qty\":40,\"fail_qty\":40,\"note\":\"Tinh Cầu Trọng Lực\"}]', '[{\"item_id\":1869,\"qty\":1,\"rate\":100,\"label\":\"Giáp tập luyện cấp 5\"}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại giữ nguyên Giáp tập luyện, số phút tập luyện và toàn bộ sao pha lê; chỉ mất 40 Tinh Cầu Trọng Lực, vàng và hồng ngọc.\"}', '{\"required_option_id\":92,\"required_option_min\":4000,\"option_92_max\":9999,\"rate_scaling\":\"proportional_to_option\",\"reset_option_92_on_success\":true,\"preserve_star_sockets\":true,\"apply_base_options_from_template\":true}');
+(483, 50, 4, 'Cấp 4 → Cấp 5', 400000000, 0, 40, 10.00, '[{\"item_id\":1716,\"qty\":1,\"fail_qty\":0,\"note\":\"Giáp tập luyện cấp 4 (tối thiểu 4.000 phút tập luyện)\"},{\"item_id\":1842,\"qty\":40,\"fail_qty\":40,\"note\":\"Tinh Cầu Trọng Lực\"}]', '[{\"item_id\":1869,\"qty\":1,\"rate\":100,\"label\":\"Giáp tập luyện cấp 5\"}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại giữ nguyên Giáp tập luyện, số phút tập luyện và toàn bộ sao pha lê; chỉ mất 40 Tinh Cầu Trọng Lực, vàng và hồng ngọc.\"}', '{\"required_option_id\":92,\"required_option_min\":4000,\"option_92_max\":9999,\"rate_scaling\":\"proportional_to_option\",\"reset_option_92_on_success\":true,\"preserve_star_sockets\":true,\"apply_base_options_from_template\":true}'),
+(484, 53, 1, 'Chế tạo Dùi đục', 50000000, 0, 0, 100.00, '[{\"item_id\":1423,\"qty\":5,\"fail_qty\":5,\"note\":\"Đá Hematite\"}]', '[{\"item_id\":1438,\"qty\":1,\"rate\":100,\"label\":\"Dùi đục\"}]', '{\"keep_base_item\":false,\"downgrade_to\":null,\"note\":\"Thất bại mất 5 Đá Hematite và vàng\"}', NULL),
+(485, 54, 1, 'Tạo Đá Hematite', 50000000, 0, 0, 100.00, '[{\"group\":\"sao_pha_le_c1\",\"label\":\"Sao pha lê (441-447)\",\"qty\":5,\"fail_qty\":5,\"note\":\"5 sao pha lê cùng loại\"}]', '[{\"item_id\":1423,\"qty\":1,\"rate\":100,\"label\":\"Đá Hematite\"}]', '{\"keep_base_item\":false,\"downgrade_to\":null,\"note\":\"Thất bại mất 5 Sao pha lê và vàng\"}', NULL),
+(486, 55, 1, 'Tạo Đá mài', 50000000, 0, 0, 100.00, '[{\"item_id\":1438,\"qty\":5,\"fail_qty\":5,\"note\":\"Dùi đục\"}]', '[{\"item_id\":1439,\"qty\":1,\"rate\":100,\"label\":\"Đá mài\"}]', '{\"keep_base_item\":false,\"downgrade_to\":null,\"note\":\"Thất bại mất 5 Dùi đục và vàng\"}', NULL),
+(487, 56, 1, 'Chuyển hóa bằng Vàng', 2000000000, 0, 0, 100.00, '[{\"group\":\"trang_bi_goc\",\"label\":\"Trang bị gốc (+4 trở lên)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"trang_bi_than\",\"label\":\"Trang bị Thần chưa nâng cấp\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(488, 57, 1, 'Chuyển hóa bằng Ngọc', 0, 5000, 0, 100.00, '[{\"group\":\"trang_bi_goc\",\"label\":\"Trang bị gốc (+4 trở lên)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"trang_bi_than\",\"label\":\"Trang bị Thần chưa nâng cấp\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(489, 58, 1, 'Cấp 1', 10000000, 99, 0, 100.00, '[{\"item_id\":1229,\"qty\":9999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(490, 58, 2, 'Cấp 2', 10000000, 0, 0, 100.00, '[{\"item_id\":1229,\"qty\":999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(491, 58, 3, 'Cấp 3', 10000000, 0, 0, 100.00, '[{\"item_id\":1229,\"qty\":999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(492, 58, 4, 'Cấp 4', 10000000, 0, 0, 100.00, '[{\"item_id\":1229,\"qty\":999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(493, 58, 5, 'Cấp 5', 10000000, 0, 0, 100.00, '[{\"item_id\":1229,\"qty\":999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(494, 58, 6, 'Cấp 6', 10000000, 0, 0, 100.00, '[{\"item_id\":1229,\"qty\":999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(495, 58, 7, 'Cấp 7', 10000000, 0, 0, 100.00, '[{\"item_id\":1229,\"qty\":999,\"fail_qty\":0,\"note\":\"Bí kíp tuyệt kỹ\"}]', '[]', NULL, NULL),
+(496, 59, 1, 'Phân rã Sách', 10000000, 0, 0, 100.00, '[{\"group\":\"sach_tuyet_ky\",\"label\":\"Sách Tuyệt Kỹ C1/C2\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[{\"item_id\":1283,\"qty\":5,\"rate\":100,\"label\":\"Cuốn sách cũ\"}]', NULL, NULL),
+(497, 60, 1, 'Phân rã Trang bị Kích Hoạt', 2000000000, 0, 0, 100.00, '[{\"group\":\"trang_bi_kich_hoat\",\"label\":\"Trang bị Kích Hoạt\",\"qty\":1,\"fail_qty\":1,\"note\":\"\"}]', '[{\"item_id\":1656,\"qty\":1,\"rate\":100,\"label\":\"Khoáng tái chế\"}]', '{\"keep_base_item\":false,\"downgrade_to\":null,\"note\":\"Thất bại mất trang bị và vàng\"}', NULL),
+(498, 61, 1, 'Tái tạo Capsule Kích Hoạt', 2000000000, 0, 0, 100.00, '[{\"item_id\":1656,\"qty\":3,\"fail_qty\":3,\"note\":\"Khoáng tái chế\"},{\"item_id\":1634,\"qty\":1,\"fail_qty\":1,\"note\":\"Capsule Vỡ\"}]', '[{\"item_id\":1655,\"qty\":1,\"rate\":100,\"label\":\"Capsule Kích Hoạt\"}]', '{\"keep_base_item\":false,\"downgrade_to\":null,\"note\":\"Thất bại mất nguyên liệu và vàng\"}', NULL);
 
 -- --------------------------------------------------------
 
@@ -14090,13 +14114,13 @@ ALTER TABLE `caption`
 -- AUTO_INCREMENT cho bảng `combine_recipes`
 --
 ALTER TABLE `combine_recipes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=62;
 
 --
 -- AUTO_INCREMENT cho bảng `combine_recipe_tiers`
 --
 ALTER TABLE `combine_recipe_tiers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=484;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=499;
 
 --
 -- AUTO_INCREMENT cho bảng `comments`

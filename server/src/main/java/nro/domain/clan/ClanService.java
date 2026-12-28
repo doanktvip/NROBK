@@ -200,6 +200,7 @@ public class ClanService {
                                 cmg.receiveDonate++;
                                 clan.sendMessageClan(cmg);
                                 AchievementService.gI().checkDoneTask(plGive, ConstAchievement.HO_TRO_DONG_DOI);
+                                TaskService.gI().checkDoneClanTaskDonatePea(plGive);
 
                                 //Cho đậu player offline
                                 if (plReceive.isOffline) {

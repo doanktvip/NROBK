@@ -9,6 +9,7 @@ import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.ClanFlagRepository;
 import nro.db.repository.common.CombineRepository;
 import nro.db.repository.common.EventRepository;
+import nro.domain.event.EventManager;
 import nro.db.repository.common.GiftCodeRepository;
 import nro.db.repository.common.ItemRepository;
 import nro.db.repository.common.MapRepository;
@@ -123,6 +124,7 @@ public final class Manager {
     public static final List<ClanFlagRepository.ClanFlagTemplate> CLAN_FLAGS = new ArrayList<>();
     public static final List<ItemRepository.PowerLimitTemplate> POWER_LIMITS = new ArrayList<>();
     public static final List<ItemRepository.BlackBallRewardTemplate> REWARD_BLACK_BALLS = new ArrayList<>();
+    public static final List<ItemRepository.CaptionTemplate> CAPTIONS = new ArrayList<>();
     public static final Map<Byte, Map<String, String>> PLANET_TERMS = new HashMap<>();
     public static final List<TaskRepository.DailyTaskRewardTemplate> DAILY_TASK_REWARDS = new ArrayList<>();
     public static final List<TaskRepository.KolTaskTemplate> KOL_TASKS_TEMPLATE = new ArrayList<>();
@@ -222,9 +224,16 @@ public final class Manager {
                     mapTemp.bgId, mapTemp.bgType, mapTemp.type, tileMap, tileTop,
                     mapTemp.zones, mapTemp.maxPlayerPerZone, mapTemp.wayPoints
             );
+            map.genderType = mapTemp.genderType;
+            map.eventCode = mapTemp.eventCode;
             MAPS.add(map);
-            map.initMob(mapTemp.mobTemp, mapTemp.mobLevel, mapTemp.mobHp, mapTemp.mobX, mapTemp.mobY);
-            map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY);
+            map.initMob(
+                    mapTemp.mobTemp, mapTemp.mobLevel, mapTemp.mobHp,
+                    mapTemp.mobDame, mapTemp.mobDef, mapTemp.mobDodge,
+                    mapTemp.mobDamageMode, mapTemp.mobDamageCapValue, mapTemp.mobRespawnMs,
+                    mapTemp.mobX, mapTemp.mobY
+            );
+            map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY, mapTemp.npcEventCode);
         }
         new NonInteractiveNPC().initNonInteractiveNPC();
 
@@ -350,9 +359,13 @@ public final class Manager {
             SHOPS = ShopRepository.loadShops(commonCon);
             Logger.success(Logger.RED + "Successfully loaded shop (" + SHOPS.size() + ")\n");
 
-            // 17. Load notify
+            // 17. Load notify & event states
             NOTIFY.addAll(EventRepository.loadNotifications(commonCon));
             Logger.success(Logger.PURPLE + "Successfully loaded notify (" + NOTIFY.size() + ")\n");
+
+            List<EventRepository.EventTemplate> events = EventRepository.loadEvents(commonCon);
+            EventManager.syncFromDb(events);
+            Logger.success(Logger.PURPLE + "Successfully loaded events (" + events.size() + ")\n");
 
             // 18. Load img_by_name
             IMAGES_BY_NAME.putAll(ItemRepository.loadImagesByName(commonCon));
@@ -393,11 +406,13 @@ public final class Manager {
             GiftCodeManager.gI().listGiftCode.addAll(GiftCodeRepository.loadAll(commonCon));
             Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
 
-            // 27. Load Group A common templates: power_limit & reward_black_ball
+            // 27. Load Group A common templates: power_limit, reward_black_ball & caption
             POWER_LIMITS.addAll(ItemRepository.loadPowerLimits(commonCon));
             REWARD_BLACK_BALLS.addAll(ItemRepository.loadBlackBallRewards(commonCon));
+            CAPTIONS.addAll(ItemRepository.loadCaptions(commonCon));
             Logger.success(Logger.PURPLE + "Successfully loaded power_limit (" + POWER_LIMITS.size()
-                    + "), reward_black_ball (" + REWARD_BLACK_BALLS.size() + ")\n");
+                    + "), reward_black_ball (" + REWARD_BLACK_BALLS.size()
+                    + "), caption (" + CAPTIONS.size() + ")\n");
 
             // 28. Load Group B common templates: planet_terms, daily_task_reward, task_kol_template, kol_monthly_boxes
             PLANET_TERMS.putAll(TaskRepository.loadPlanetTerms(commonCon));
@@ -730,9 +745,10 @@ public final class Manager {
     }
 
     public static synchronized void reloadEvents() {
-        try {
-            EventRepository.loadInternationalWomensDayEvent();
-            Logger.success("Hot-reloaded events\n");
+        try (Connection con = CommonDataSource.getConnection()) {
+            List<EventRepository.EventTemplate> fresh = EventRepository.loadEvents(con);
+            EventManager.syncFromDb(fresh);
+            Logger.success("Hot-reloaded events (" + fresh.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading events");
         }
@@ -793,11 +809,16 @@ public final class Manager {
         try (Connection con = CommonDataSource.getConnection()) {
             List<ItemRepository.PowerLimitTemplate> freshLimits = ItemRepository.loadPowerLimits(con);
             List<ItemRepository.BlackBallRewardTemplate> freshBb = ItemRepository.loadBlackBallRewards(con);
+            List<ItemRepository.CaptionTemplate> freshCaptions = ItemRepository.loadCaptions(con);
             POWER_LIMITS.clear();
             POWER_LIMITS.addAll(freshLimits);
             REWARD_BLACK_BALLS.clear();
             REWARD_BLACK_BALLS.addAll(freshBb);
-            Logger.success("Hot-reloaded power_limit (" + POWER_LIMITS.size() + "), reward_black_ball (" + REWARD_BLACK_BALLS.size() + ")\n");
+            CAPTIONS.clear();
+            CAPTIONS.addAll(freshCaptions);
+            Logger.success("Hot-reloaded power_limit (" + POWER_LIMITS.size()
+                    + "), reward_black_ball (" + REWARD_BLACK_BALLS.size()
+                    + "), caption (" + CAPTIONS.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading power_limit");
         }

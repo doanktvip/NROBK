@@ -877,7 +877,7 @@ public class ShopService {
         Item item = ItemService.gI().createItemFromItemShop(is);
         item = buyMagicPean(player, listDauThan, item);
         if (item.template.id == 1523 || item.template.id == 1524) {
-            item = ItemService.gI().createNewItem((short) 521);
+            item = ItemService.gI().createNewItem((short) 521, Math.max(1, is.quantity));
             item.itemOptions.addAll(is.options);
         }
         InventoryService.gI().addItemBag(player, item);

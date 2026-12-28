@@ -2,6 +2,7 @@ package nro.domain.pvp.tournament;
 
 
 
+import java.util.Map;
 import nro.app.GameScheduler;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
@@ -201,7 +202,9 @@ public final class WorldMartialArtsTournament implements Runnable {
                 } else {
                     WorldMartialArtsTournamentManager.gI().listWait.add(plWin.id);
                 }
-                plWin.kolTask.martialArtsTournamentWins++;
+                if (plWin.kolTask != null) {
+                    plWin.kolTask.onObjectiveProgress("PVP_WIN", Map.of("mode", "DHVT", "win", true), 1);
+                }
                 MainTaskService.gI().checkDoneTaskWinTournament(plWin);
             }
             if (plWin != null && plWin.zone != null) {

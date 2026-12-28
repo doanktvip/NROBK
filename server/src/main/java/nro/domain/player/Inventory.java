@@ -25,6 +25,7 @@ public class Inventory {
     public List<Item> itemsBody;
     public List<Item> itemsBag;
     public List<Item> itemsBox;
+    public List<Item> itemsBoxCaiTrang;
 
     public List<Item> itemsBoxCrackBall;
     public List<Item> itemsDaBan;
@@ -40,6 +41,7 @@ public class Inventory {
         itemsBody = new ArrayList<>();
         itemsBag = new ArrayList<>();
         itemsBox = new ArrayList<>();
+        itemsBoxCaiTrang = new ArrayList<>();
         itemsBoxCrackBall = new ArrayList<>();
         itemsDaBan = new ArrayList<>();
         giftCode = new ArrayList<>();
@@ -104,6 +106,12 @@ public class Inventory {
             }
             this.itemsBox.clear();
         }
+        if (this.itemsBoxCaiTrang != null) {
+            for (Item it : this.itemsBoxCaiTrang) {
+                it.dispose();
+            }
+            this.itemsBoxCaiTrang.clear();
+        }
         if (this.itemsBoxCrackBall != null) {
             for (Item it : this.itemsBoxCrackBall) {
                 it.dispose();
@@ -119,6 +127,7 @@ public class Inventory {
         this.itemsBody = null;
         this.itemsBag = null;
         this.itemsBox = null;
+        this.itemsBoxCaiTrang = null;
         this.itemsBoxCrackBall = null;
         this.itemsDaBan = null;
     }

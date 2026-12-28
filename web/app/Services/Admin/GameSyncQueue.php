@@ -88,6 +88,24 @@ class GameSyncQueue
             'payload'     => [],
             'description' => 'mob_drop_template và cấu hình quái trên bản đồ',
         ],
+        'box_drops' => [
+            'label'       => 'Drop Hộp quà (Box Drops)',
+            'endpoint'    => '/api/admin/reload/items',
+            'payload'     => ['bump_vs_item' => false],
+            'description' => 'item_box_drop_template (nạp lại tỉ lệ rơi hộp quà, không tăng vs_item)',
+        ],
+        'clan_flags' => [
+            'label'       => 'Cờ Bang hội (Clan Flags)',
+            'endpoint'    => '/api/admin/reload/clan-flags',
+            'payload'     => [],
+            'description' => 'flag_bag và clan_flag',
+        ],
+        'power_limits' => [
+            'label'       => 'Giới hạn Sức mạnh & Danh hiệu',
+            'endpoint'    => '/api/admin/reload/power-limits',
+            'payload'     => [],
+            'description' => 'power_limit, reward_black_ball và caption',
+        ],
     ];
 
     private ?FileCache $cache;

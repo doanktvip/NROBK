@@ -8,6 +8,8 @@ public class MobPoint {
     public long hp;
     public long maxHp;
     public long dame;
+    public int def;
+    public int dodge;
 
     public MobPoint(Mob mob) {
         this.mob = mob;

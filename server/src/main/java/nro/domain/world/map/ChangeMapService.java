@@ -11,6 +11,7 @@ import nro.domain.world.mob.Mob;
 import nro.domain.player.Player;
 import nro.domain.pvp.TYPE_LOSE_PVP;
 import nro.domain.common.Service;
+import nro.domain.event.EventManager;
 import nro.domain.trade.TransactionService;
 import nro.domain.item.UseItem;
 import nro.utils.Util;
@@ -880,6 +881,10 @@ public class ChangeMapService {
         }
         if (player.isPet || player.isBoss || player.getSession() != null && player.isAdmin()) {
             return zoneJoin;
+        }
+        if (zoneJoin.map.eventCode != null && !zoneJoin.map.eventCode.isBlank()
+                && !EventManager.isEventActive(zoneJoin.map.eventCode)) {
+            return null;
         }
 
         if (zoneJoin != null) {

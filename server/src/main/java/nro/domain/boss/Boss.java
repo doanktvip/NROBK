@@ -1,6 +1,7 @@
 package nro.domain.boss;
 
 
+import java.util.Map;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.manager.BrolyManager;
 import nro.domain.boss.manager.LunarNewYearEventManager;
@@ -681,12 +682,59 @@ public class Boss extends Player implements IBoss {
             return;
         }
         TaskService.gI().checkDoneTaskKillBoss(plKill, this);
+        TaskService.gI().checkDoneSideTaskKillBoss(plKill);
+        TaskService.gI().checkDoneClanTaskKillBoss(plKill);
+        recordKolKillBoss(plKill);
         boolean handledByDb = dropFromDbTemplates(plKill);
         if (handledByDb) {
             onBossKilled(plKill);
         } else {
             reward(plKill);
         }
+    }
+
+    protected void recordKolKillBoss(Player plKill) {
+        if (plKill == null || plKill.kolTask == null) {
+            return;
+        }
+        plKill.kolTask.onObjectiveProgress(
+                "KILL_BOSS",
+                Map.of("boss_group", resolveKolBossGroup(), "boss_id", (int) this.id),
+                1
+        );
+    }
+
+    protected String resolveKolBossGroup() {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        if (meta != null && meta.bossGroup() != null && !meta.bossGroup().isBlank()) {
+            return meta.bossGroup();
+        }
+        String pkg = this.getClass().getPackageName().toLowerCase();
+        if (pkg.contains("event")) {
+            return "EVENT";
+        }
+        if (pkg.contains("training")) {
+            return "THAP_KARIN";
+        }
+        if (pkg.contains("yardart")) {
+            return "YARDART";
+        }
+        if (pkg.contains("dhvt") || pkg.contains("tournament") || pkg.contains("sieu_hang")) {
+            return "DHVT";
+        }
+        if (pkg.contains("doanh_trai") || pkg.contains("red_ribbon")) {
+            return "DOANH_TRAI";
+        }
+        if (pkg.contains("bdkb") || pkg.contains("treasure")) {
+            return "BDKB";
+        }
+        if (pkg.contains("cdrd") || pkg.contains("snake")) {
+            return "CON_DUONG_RAN_DOC";
+        }
+        if (pkg.contains("gas") || pkg.contains("khi_gas")) {
+            return "KHI_GAS";
+        }
+        return "WORLD";
     }
 
     /**

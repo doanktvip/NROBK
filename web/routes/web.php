@@ -162,6 +162,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/kol-tasks/items/search', [AdminKolTaskController::class, 'searchItems']);
     Router::post('/kol-tasks', [AdminKolTaskController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/kol-tasks/badge', [AdminKolTaskController::class, 'updateBadge'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/kol-tasks/monthly-boxes', [AdminKolTaskController::class, 'updateMonthlyBox'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/kol-tasks/{id}/update', [AdminKolTaskController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/kol-tasks/{id}/toggle', [AdminKolTaskController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/kol-tasks/{id}/delete', [AdminKolTaskController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);

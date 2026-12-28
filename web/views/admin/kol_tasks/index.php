@@ -284,14 +284,18 @@ $renderRewardChips = static function (array $rewards) use ($itemsMap, $rewardTok
 </div>
 
 <div class="card">
-    <h3 class="card__title" style="margin: 0 0 8px;">Bảng quy đổi 12 cặp Hộp quà tháng (<code>MONTHLY_BOX_NORMAL</code> / <code>MONTHLY_BOX_VIP</code>)</h3>
+    <h3 class="card__title" style="margin: 0 0 4px;">Bảng quy đổi 12 cặp Hộp quà tháng (<code>kol_monthly_boxes</code>)</h3>
+    <p class="u-muted u-text-sm" style="margin: 0 0 10px;">
+        Chỉnh sửa trực tiếp Item ID của <code>MONTHLY_BOX_NORMAL</code> và <code>MONTHLY_BOX_VIP</code> cho từng tháng (1–12). Lưu xong sẽ tự đưa <code>tasks</code> vào hàng đợi Đồng bộ Game.
+    </p>
     <div class="table-wrap">
         <table class="table">
             <thead>
                 <tr>
-                    <th style="width: 90px;">Tháng</th>
+                    <th style="width: 120px;">Tháng</th>
                     <th>Hộp quà Thường (<code>MONTHLY_BOX_NORMAL</code>)</th>
                     <th>Hộp quà VIP (<code>MONTHLY_BOX_VIP</code>)</th>
+                    <th class="u-text-right" style="width: 90px;">Lưu</th>
                 </tr>
             </thead>
             <tbody>
@@ -300,27 +304,57 @@ $renderRewardChips = static function (array $rewards) use ($itemsMap, $rewardTok
                     $isCurr = $monthNum === $currentMonth;
                     $nMeta = $itemsMap[$pair['normal']] ?? ['name' => 'Item #' . $pair['normal'], 'icon_id' => 0];
                     $vMeta = $itemsMap[$pair['vip']] ?? ['name' => 'Item #' . $pair['vip'], 'icon_id' => 0];
+                    $formId = 'kol-monthly-box-form-' . $monthNum;
                     ?>
                     <tr<?= $isCurr ? ' style="background:rgba(234,88,12,.12);"' : '' ?>>
                         <td class="tabular">
                             <strong>Tháng <?= $monthNum ?></strong>
                             <?php if ($isCurr): ?><span class="badge badge--orange" style="margin-left: 4px;">Hiện tại</span><?php endif; ?>
+                            <form id="<?= e($formId) ?>" method="POST" action="<?= e(url('/admin/kol-tasks/monthly-boxes')) ?>">
+                                <?= \App\Core\Csrf::field() ?>
+                                <input type="hidden" name="month" value="<?= $monthNum ?>">
+                            </form>
                         </td>
                         <td>
-                            <div class="u-flex u-items-center u-gap-xs">
+                            <div class="u-flex u-items-center u-gap-xs u-flex-wrap">
                                 <?php if ((int) $nMeta['icon_id'] > 0): ?>
                                     <?= \App\Services\InlineIconSheet::render((int) $nMeta['icon_id'], (string) $nMeta['name'], 24) ?>
                                 <?php endif; ?>
-                                <span><code>#<?= $pair['normal'] ?></code> <?= e((string) $nMeta['name']) ?></span>
+                                <input
+                                    form="<?= e($formId) ?>"
+                                    class="form-input tabular"
+                                    style="width: 96px; padding: 4px 8px;"
+                                    type="number"
+                                    name="normal_box_item_id"
+                                    min="1"
+                                    required
+                                    value="<?= (int) $pair['normal'] ?>"
+                                    aria-label="Hộp quà Thường tháng <?= $monthNum ?>"
+                                >
+                                <span class="u-text-sm"><?= e((string) $nMeta['name']) ?></span>
                             </div>
                         </td>
                         <td>
-                            <div class="u-flex u-items-center u-gap-xs">
+                            <div class="u-flex u-items-center u-gap-xs u-flex-wrap">
                                 <?php if ((int) $vMeta['icon_id'] > 0): ?>
                                     <?= \App\Services\InlineIconSheet::render((int) $vMeta['icon_id'], (string) $vMeta['name'], 24) ?>
                                 <?php endif; ?>
-                                <span><code>#<?= $pair['vip'] ?></code> <?= e((string) $vMeta['name']) ?></span>
+                                <input
+                                    form="<?= e($formId) ?>"
+                                    class="form-input tabular"
+                                    style="width: 96px; padding: 4px 8px;"
+                                    type="number"
+                                    name="vip_box_item_id"
+                                    min="1"
+                                    required
+                                    value="<?= (int) $pair['vip'] ?>"
+                                    aria-label="Hộp quà VIP tháng <?= $monthNum ?>"
+                                >
+                                <span class="u-text-sm"><?= e((string) $vMeta['name']) ?></span>
                             </div>
+                        </td>
+                        <td class="u-text-right">
+                            <button type="submit" form="<?= e($formId) ?>" class="btn btn--primary btn--xs">Lưu</button>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -19,8 +19,12 @@ import nro.utils.Util;
 
 public class HocTuyetKy {
 
+    private static final String RECIPE_CODE = "hoc_tuyet_ky";
+    private static final int ITEM_BI_KIP_ID = 1229;
+    private static final long DEFAULT_GOLD = 10_000_000L;
+
     public static void showInfoCombine(Player player) {
-        Item biKipTuyetKy = InventoryService.gI().findItem(player.inventory.itemsBag, 1229);
+        Item biKipTuyetKy = InventoryService.gI().findItem(player.inventory.itemsBag, ITEM_BI_KIP_ID);
         int quantityBiKipTuyetKy = (biKipTuyetKy != null) ? biKipTuyetKy.quantity : 0;
         int gem = player.inventory.getGem();
         long gold = player.inventory.gold;
@@ -42,9 +46,11 @@ public class HocTuyetKy {
             .append(nextPoint)
             .append("\n");
 
-        int requiredBiKip = (nextPoint == 1) ? 9999 : 999;
-        int requiredGem = (nextPoint == 1) ? 99 : 0;
-        int requiredGold = 10_000_000;
+        int defaultBiKip = (nextPoint == 1) ? 9999 : 999;
+        int defaultGem = (nextPoint == 1) ? 99 : 0;
+        int requiredBiKip = CombineRecipeResolver.materialQty(RECIPE_CODE, nextPoint, ITEM_BI_KIP_ID, defaultBiKip);
+        int requiredGem = CombineRecipeResolver.gemCost(RECIPE_CODE, nextPoint, defaultGem);
+        long requiredGold = CombineRecipeResolver.goldCost(RECIPE_CODE, nextPoint, DEFAULT_GOLD);
 
         appendRequirement(text, "Bí kíp tuyệt kỹ", quantityBiKipTuyetKy, requiredBiKip);
         appendRequirement(text, "Giá vàng", gold, requiredGold);
@@ -61,7 +67,7 @@ public class HocTuyetKy {
     }
 
     public static void hocTuyetKy(Player player) {
-        Item biKipTuyetKy = InventoryService.gI().findItem(player.inventory.itemsBag, 1229);
+        Item biKipTuyetKy = InventoryService.gI().findItem(player.inventory.itemsBag, ITEM_BI_KIP_ID);
         int quantityBiKipTuyetKy = (biKipTuyetKy != null) ? biKipTuyetKy.quantity : 0;
         int gem = player.inventory.getGem();
         long gold = player.inventory.gold;
@@ -73,9 +79,11 @@ public class HocTuyetKy {
             return;
         }
 
-        int requiredBiKip = (nextPoint == 1) ? 9999 : 999;
-        int requiredGem = (nextPoint == 1) ? 99 : 0;
-        int requiredGold = 10_000_000;
+        int defaultBiKip = (nextPoint == 1) ? 9999 : 999;
+        int defaultGem = (nextPoint == 1) ? 99 : 0;
+        int requiredBiKip = CombineRecipeResolver.materialQty(RECIPE_CODE, nextPoint, ITEM_BI_KIP_ID, defaultBiKip);
+        int requiredGem = CombineRecipeResolver.gemCost(RECIPE_CODE, nextPoint, defaultGem);
+        long requiredGold = CombineRecipeResolver.goldCost(RECIPE_CODE, nextPoint, DEFAULT_GOLD);
 
         if (quantityBiKipTuyetKy < requiredBiKip || gold < requiredGold || gem < requiredGem) {
             return;
@@ -85,12 +93,15 @@ public class HocTuyetKy {
         Skill nextSkill = SkillUtil.createSkill(skillTemplate.id, nextPoint);
         SkillUtil.setSkill(player, nextSkill);
 
-        player.inventory.subGem(requiredGem);
+        if (requiredGem > 0) {
+            player.inventory.subGem(requiredGem);
+        }
         player.inventory.gold -= requiredGold;
         InventoryService.gI().subQuantityItemsBag(player, biKipTuyetKy, requiredBiKip);
 
         CombineService.gI().whis.npcChat(player, "Bư cô lô, ba cô la, bư ra bư zô...");
         CombineService.gI().sendEffSuccessVip(player, skillTemplate.iconId);
+        Service.gI().sendMoney(player);
         InventoryService.gI().sendItemBags(player);
     }
 

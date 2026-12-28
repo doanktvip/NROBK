@@ -67,6 +67,8 @@ public class TaskService {
     public void paySideTask(Player player) { SideTaskService.gI().paySideTask(player); }
     public void checkDoneSideTaskKillMob(Player player, Mob mob) { SideTaskService.gI().checkDoneSideTaskKillMob(player, mob); }
     public void checkDoneSideTaskPickItem(Player player, ItemMap item) { SideTaskService.gI().checkDoneSideTaskPickItem(player, item); }
+    public void checkDoneSideTaskKillBoss(Player player) { SideTaskService.gI().checkDoneSideTaskKillBoss(player); }
+    public void checkDoneSideTaskKillPlayer(Player player) { SideTaskService.gI().checkDoneSideTaskKillPlayer(player); }
 
     //======================== CLAN TASK ========================
     public ClanTaskTemplate getClanTaskTemplateById(int id) { return ClanTaskService.gI().getClanTaskTemplateById(id); }
@@ -75,4 +77,6 @@ public class TaskService {
     public void payClanTask(Player player) { ClanTaskService.gI().payClanTask(player); }
     public void checkDoneClanTaskKillMob(Player player, Mob mob) { ClanTaskService.gI().checkDoneClanTaskKillMob(player, mob); }
     public void checkDoneClanTaskPickItem(Player player, ItemMap item) { ClanTaskService.gI().checkDoneClanTaskPickItem(player, item); }
+    public void checkDoneClanTaskKillBoss(Player player) { ClanTaskService.gI().checkDoneClanTaskKillBoss(player); }
+    public void checkDoneClanTaskDonatePea(Player player) { ClanTaskService.gI().checkDoneClanTaskDonatePea(player); }
 }

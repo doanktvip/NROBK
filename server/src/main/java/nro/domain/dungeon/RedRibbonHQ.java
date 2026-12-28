@@ -1,5 +1,6 @@
 package nro.domain.dungeon;
 
+import java.util.Map;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
@@ -246,6 +247,10 @@ public class RedRibbonHQ implements Runnable {
                         if (pl != null) {
                             Service.gI().sendThongBao(pl, "Mau đi tìm Độc Nhãn");
                             MainTaskService.gI().checkDoneTaskClearDungeon(pl, "DOANH_TRAI", 0);
+                            if (pl.kolTask != null) {
+                                pl.kolTask.onObjectiveProgress("CLEAR_DUNGEON",
+                                        Map.of("dungeon", "DOANH_TRAI", "level", 0, "win", true), 1);
+                            }
                         }
                     }
                 }

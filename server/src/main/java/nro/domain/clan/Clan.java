@@ -53,6 +53,12 @@ public class Clan {
     public final List<ClanMember> members;
     public final List<Player> membersInGame;
 
+    public int leaderId;
+    public String leaderName;
+    public short leaderHead = 102;
+    public short leaderBody = 103;
+    public short leaderLeg = 104;
+
     public BanDoKhoBau BanDoKhoBau;
     public long lastTimeOpenBanDoKhoBau;
     public Player playerOpenBanDoKhoBau;
@@ -104,7 +110,12 @@ public class Clan {
             }
         }
         ClanMember cm = new ClanMember();
-        cm.name = "Bang chủ";
+        cm.id = this.leaderId;
+        cm.name = (this.leaderName != null && !this.leaderName.isBlank()) ? this.leaderName : "Bang chủ";
+        cm.head = this.leaderHead;
+        cm.body = this.leaderBody;
+        cm.leg = this.leaderLeg;
+        cm.role = LEADER;
         return cm;
     }
 

@@ -12,6 +12,7 @@ use App\Core\Request;
 use App\Repositories\Admin\AdminBoxDropRepository;
 use App\Services\Admin\AdminAuditService;
 use App\Services\Admin\BoxDropInputParser;
+use App\Services\Admin\GameSyncQueue;
 
 class AdminBoxDropController extends Controller
 {
@@ -127,7 +128,8 @@ class AdminBoxDropController extends Controller
         $newId = AdminBoxDropRepository::createDrop($data);
         Logger::info('Admin thêm dòng drop hộp quà', ['box_item_id' => $bid, 'drop_id' => $newId, 'admin' => auth()['username'] ?? '']);
         AdminAuditService::record('box_drop.create', 'item_box_drop', $newId, ['box_item_id' => $bid]);
-        Flash::success("Đã thêm dòng drop #{$newId} cho hộp quà #{$bid}.");
+        $sync = GameSyncQueue::syncOrQueue('box_drops', (string) (auth()['username'] ?? ''), [], ['box_item_id' => $bid]);
+        Flash::success("Đã thêm dòng drop #{$newId} cho hộp quà #{$bid}. (" . $sync['message'] . ')');
         $this->redirect("/admin/box-drops/{$bid}/edit");
     }
 
@@ -153,7 +155,8 @@ class AdminBoxDropController extends Controller
         AdminBoxDropRepository::updateDrop($did, $parsed['data']);
         Logger::info('Admin cập nhật dòng drop hộp quà', ['box_item_id' => $bid, 'drop_id' => $did, 'admin' => auth()['username'] ?? '']);
         AdminAuditService::record('box_drop.update', 'item_box_drop', $did, ['box_item_id' => $bid]);
-        Flash::success("Đã cập nhật dòng drop #{$did}.");
+        $sync = GameSyncQueue::syncOrQueue('box_drops', (string) (auth()['username'] ?? ''), [], ['box_item_id' => $bid]);
+        Flash::success("Đã cập nhật dòng drop #{$did}. (" . $sync['message'] . ')');
         $this->redirect("/admin/box-drops/{$bid}/edit");
     }
 
@@ -170,7 +173,8 @@ class AdminBoxDropController extends Controller
         $bid = (int) $existing['box_item_id'];
         AdminBoxDropRepository::toggleDrop($did);
         $nextLabel = (int) $existing['is_active'] === 1 ? 'tắt' : 'bật';
-        Flash::success("Đã {$nextLabel} dòng drop #{$did}.");
+        $sync = GameSyncQueue::syncOrQueue('box_drops', (string) (auth()['username'] ?? ''), [], ['box_item_id' => $bid]);
+        Flash::success("Đã {$nextLabel} dòng drop #{$did}. (" . $sync['message'] . ')');
         $this->redirect("/admin/box-drops/{$bid}/edit");
     }
 
@@ -188,7 +192,8 @@ class AdminBoxDropController extends Controller
         AdminBoxDropRepository::deleteDrop($did);
         Logger::info('Admin xóa dòng drop hộp quà', ['box_item_id' => $bid, 'drop_id' => $did, 'admin' => auth()['username'] ?? '']);
         AdminAuditService::record('box_drop.delete', 'item_box_drop', $did, ['box_item_id' => $bid]);
-        Flash::success("Đã xóa dòng drop #{$did}.");
+        $sync = GameSyncQueue::syncOrQueue('box_drops', (string) (auth()['username'] ?? ''), [], ['box_item_id' => $bid]);
+        Flash::success("Đã xóa dòng drop #{$did}. (" . $sync['message'] . ')');
         $this->redirect("/admin/box-drops/{$bid}/edit");
     }
 
@@ -230,7 +235,8 @@ class AdminBoxDropController extends Controller
             'copied'        => $copied,
         ]);
         $modeLabel = $replaceExisting ? 'ghi đè' : 'nối thêm';
-        Flash::success("Đã sao chép ({$modeLabel}) {$copied} dòng drop từ hộp #{$sourceBoxId} sang hộp #{$targetBoxId}.");
+        $sync = GameSyncQueue::syncOrQueue('box_drops', (string) (auth()['username'] ?? ''), [], ['box_item_id' => $targetBoxId]);
+        Flash::success("Đã sao chép ({$modeLabel}) {$copied} dòng drop từ hộp #{$sourceBoxId} sang hộp #{$targetBoxId}. (" . $sync['message'] . ')');
         $this->redirect("/admin/box-drops/{$targetBoxId}/edit");
     }
 

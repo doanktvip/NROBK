@@ -36,6 +36,9 @@ public class NpcManager {
     List<Npc> list = new ArrayList<>();
     if (player.zone != null) {
         for (Npc npc : player.zone.map.npcs) {
+            if (npc == null || !npc.isActiveForEvent()) {
+                continue;
+            }
             // Điều kiện loại trừ NPC QUẢ TRỨNG
             if (npc.tempId == ConstNpc.QUA_TRUNG && player.mabuEgg == null && player.zone.map.mapId == (21 + player.gender)) {
                 continue;

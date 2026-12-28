@@ -21,7 +21,7 @@ public final class ClanRepository {
 
     private static final String SELECT_ALL_CLANS =
             "SELECT id, NAME, NAME_2, slogan, img_id, power_point, LEVEL, max_member, "
-            + "capsule_clan, create_time, members, dungeon_data FROM clan";
+            + "capsule_clan, create_time, thongTinLeader, members, dungeon_data FROM clan";
 
     private static final String SELECT_MAX_CLAN_ID =
             "SELECT id FROM clan ORDER BY id DESC LIMIT 1";
@@ -36,7 +36,7 @@ public final class ClanRepository {
 
     private static final String UPDATE_CLAN_CLOSE =
             "UPDATE clan SET slogan = ?, img_id = ?, power_point = ?, max_member = ?, capsule_clan = ?, "
-            + "LEVEL = ?, members = ?, NAME_2 = ? WHERE id = ? LIMIT 1";
+            + "LEVEL = ?, members = ?, NAME_2 = ?, thongTinLeader = ?, dungeon_data = ? WHERE id = ? LIMIT 1";
 
     private static final String UPDATE_DUNGEON_DATA =
             "UPDATE clan SET dungeon_data = ? WHERE id = ? LIMIT 1";
@@ -69,6 +69,7 @@ public final class ClanRepository {
                     clan.level = 1;
                 }
                 clan.createTime = (int) (rs.getTimestamp("create_time").getTime() / 1000);
+                JsonCodec.decodeClanLeaderInfo(clan, rs.getString("thongTinLeader"));
                 JsonCodec.decodeClanMembers(clan, rs.getString("members"));
                 JsonCodec.decodeClanDungeonData(clan, rs.getString("dungeon_data"));
                 clans.add(clan);
@@ -136,7 +137,9 @@ public final class ClanRepository {
                 ps.setInt(6, clan.level);
                 ps.setString(7, encodeMembers(clan));
                 ps.setString(8, clan.name2);
-                ps.setInt(9, clan.id);
+                ps.setString(9, encodeLeaderInfo(clan));
+                ps.setString(10, encodeDungeonData(clan));
+                ps.setInt(11, clan.id);
                 ps.addBatch();
             }
             ps.executeBatch();

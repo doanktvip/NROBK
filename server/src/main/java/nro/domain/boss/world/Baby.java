@@ -1,6 +1,7 @@
 package nro.domain.boss.world;
 
 import java.util.List;
+import java.util.Map;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossesData;
@@ -21,8 +22,18 @@ public class Baby extends Boss {
     }
 
     @Override
+    protected void recordKolKillBoss(Player plKill) {
+        if (plKill != null && plKill.kolTask != null) {
+            plKill.kolTask.onObjectiveProgress(
+                    "KILL_BOSS",
+                    Map.of("boss_group", "WORLD", "boss_id", (int) this.id, "boss_code", "BABY"),
+                    1
+            );
+        }
+    }
+
+    @Override
     protected void onBossKilled(Player plKill) {
-        plKill.kolTask.bossBabyDefeatParticipationCount++;
     }
 
     @Override
@@ -38,7 +49,6 @@ public class Baby extends Boss {
                 Service.gI().dropItemMap(zone, it);
             }
         }
-        plKill.kolTask.bossBabyDefeatParticipationCount++;
         if (Util.isTrue(1, 100)) {
             int[] costumes = {1785, 1786, 1788};
             int costumeId = costumes[Util.nextInt(costumes.length)];

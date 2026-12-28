@@ -16,7 +16,7 @@ import nro.utils.PasswordUtil;
 public final class AccountRepository {
 
     private static final String SELECT_ACCOUNT_BY_USERNAME =
-            "SELECT id, username, password, is_admin, ban, active, cash, vnd, danap, last_time_login, last_time_logout "
+            "SELECT id, username, password, is_admin, ban, active, hong_ngoc, vnd, tongnap, last_time_login, last_time_logout "
             + "FROM account WHERE username = ? LIMIT 1";
 
     private static final String SELECT_PASSWORD_BY_ID =
@@ -43,9 +43,9 @@ public final class AccountRepository {
             boolean isAdmin,
             boolean banned,
             boolean active,
-            int cash,
+            int hongNgoc,
             int vnd,
-            int danap
+            int tongnap
     ) {
     }
 
@@ -63,9 +63,9 @@ public final class AccountRepository {
                         rs.getBoolean("is_admin"),
                         rs.getBoolean("ban"),
                         rs.getBoolean("active"),
-                        rs.getInt("cash"),
+                        rs.getInt("hong_ngoc"),
                         rs.getInt("vnd"),
-                        rs.getInt("danap")
+                        rs.getInt("tongnap")
                 );
             }
         }

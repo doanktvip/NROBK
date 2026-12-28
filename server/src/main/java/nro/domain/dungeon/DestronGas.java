@@ -1,6 +1,7 @@
 package nro.domain.dungeon;
 
 
+import java.util.Map;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
@@ -163,8 +164,9 @@ public class DestronGas implements Runnable {
             }
         }
 
-        if (levelDoneKhiGas >= 70) {
-            pl.kolTask.destronGas70CompletionCount++;
+        if (pl.kolTask != null) {
+            pl.kolTask.onObjectiveProgress("CLEAR_DUNGEON",
+                    Map.of("dungeon", "KHI_GAS", "level", levelDoneKhiGas, "win", true), 1);
         }
 
         pl.clan.updatethanhTichKhiGasForLeader();

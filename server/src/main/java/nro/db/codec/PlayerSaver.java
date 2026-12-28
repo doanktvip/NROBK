@@ -325,14 +325,7 @@ public class PlayerSaver {
 
             //data KOL
             Player player = new Player();
-            KOLProgressData kolData = new KOLProgressData();
-            kolData.kolQuestStage = player.kolTask.kolQuestStage;
-            kolData.kolVIPQuestStage = player.kolTask.kolVIPQuestStage;
-            kolData.destronGas70CompletionCount = (int) player.kolTask.destronGas70CompletionCount;
-            kolData.martialArtsTournamentWins = (int) player.kolTask.martialArtsTournamentWins;
-            kolData.dailySuperHardQuestCompletionCount = (int) player.kolTask.dailySuperHardQuestCompletionCount;
-            kolData.bossBabyDefeatParticipationCount = (int) player.kolTask.bossBabyDefeatParticipationCount;
-            kolData.monsterKillCountAutoTrain = player.kolTask.monsterKillCountAutoTrain;
+            KOLProgressData kolData = player.kolTask.snapshot();
 
             Gson gson = new Gson();
             String dataKol = gson.toJson(kolData);
@@ -509,6 +502,34 @@ public class PlayerSaver {
                     dataItem.clear();
                 }
                 String itemsBox = dataArray.toJSONString();
+                dataArray.clear();
+
+                //data box caitrang (tủ cải trang)
+                if (player.inventory.itemsBoxCaiTrang != null) {
+                    for (Item item : player.inventory.itemsBoxCaiTrang) {
+                        JsonList opt = new JsonList();
+                        if (item != null && item.isNotNullItem()) {
+                            dataItem.add(item.template.id);
+                            dataItem.add(item.quantity);
+                            JsonList options = new JsonList();
+                            for (Item.ItemOption io : item.itemOptions) {
+                                opt.add(io.optionTemplate.id);
+                                opt.add(io.param);
+                                options.add(opt.toJSONString());
+                                opt.clear();
+                            }
+                            dataItem.add(options.toJSONString());
+                        } else {
+                            dataItem.add(-1);
+                            dataItem.add(0);
+                            dataItem.add(opt.toJSONString());
+                        }
+                        dataItem.add(item != null ? item.createTime : System.currentTimeMillis());
+                        dataArray.add(dataItem.toJSONString());
+                        dataItem.clear();
+                    }
+                }
+                String itemsBoxCaiTrang = dataArray.toJSONString();
                 dataArray.clear();
 
                 //data box crack ball
@@ -889,14 +910,7 @@ public class PlayerSaver {
                 dataArray.clear();
 
                 // Tạo dữ liệu KOL
-                KOLProgressData kolData = new KOLProgressData();
-                kolData.kolQuestStage = player.kolTask.kolQuestStage;
-                kolData.kolVIPQuestStage = player.kolTask.kolVIPQuestStage;
-                kolData.destronGas70CompletionCount = (int) player.kolTask.destronGas70CompletionCount;
-                kolData.martialArtsTournamentWins = (int) player.kolTask.martialArtsTournamentWins;
-                kolData.dailySuperHardQuestCompletionCount = (int) player.kolTask.dailySuperHardQuestCompletionCount;
-                kolData.bossBabyDefeatParticipationCount = (int) player.kolTask.bossBabyDefeatParticipationCount;
-                kolData.monsterKillCountAutoTrain = player.kolTask.monsterKillCountAutoTrain;
+                KOLProgressData kolData = player.kolTask.snapshot();
 
                 Gson gson = new Gson();
                 String dataKol = gson.toJson(kolData);
@@ -971,7 +985,7 @@ public class PlayerSaver {
                 String query = "UPDATE player SET head = ?, have_tennis_space_ship = ?, vip = ?, time_vip = ?, clan_id = ?, "
                         + "total_power = ?, power_updated_at = ?, task_id = ?, sub_task = ?, task_time = ?, "
                         + "data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
-                        + "items_body = ?, items_bag = ?, items_box = ?, items_box_lucky_round = ?, items_daban = ?, "
+                        + "items_body = ?, items_bag = ?, items_box = ?, items_box_caitrang = ?, items_box_lucky_round = ?, items_daban = ?, "
                         + "friends = ?, enemies = ?, data_intrinsic = ?, data_item_time = ?, "
                         + "data_mabu_egg = ?, data_duahau_egg = ?, data_linh_thu_egg = ?, pet = ?, data_black_ball = ?, "
                         + "data_side_task = ?, data_clan_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, data_learn_skill = ?, "
@@ -996,6 +1010,7 @@ public class PlayerSaver {
                         itemsBody,
                         itemsBag,
                         itemsBox,
+                        itemsBoxCaiTrang,
                         itemsBoxLuckyRound,
                         itemsDaBan,
                         friend,

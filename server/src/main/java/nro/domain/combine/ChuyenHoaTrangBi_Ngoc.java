@@ -7,12 +7,17 @@ import nro.domain.player.Player;
 import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
 import nro.domain.common.Service;
+import nro.utils.Util;
 
 /**
  *
  * @author By Mr Blue
  */
 public class ChuyenHoaTrangBi_Ngoc {
+
+    private static final String RECIPE_CODE = "chuyen_hoa_trang_bi_ngoc";
+    private static final long DEFAULT_GOLD_COST = 0L;
+    private static final int DEFAULT_GEM_COST = 5_000;
 
     public static void chuyenHoaTrangBiNgoc(Player player) {
         if (player.combineNew.itemsCombine.size() != 2) {
@@ -22,7 +27,8 @@ public class ChuyenHoaTrangBi_Ngoc {
 
         Item trangBiGoc = player.combineNew.itemsCombine.get(0);
         Item trangBiCanChuyenHoa = player.combineNew.itemsCombine.get(1);
-        int goldChuyenHoa = 2_000_000_000;
+        long goldChuyenHoa = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, DEFAULT_GOLD_COST);
+        int gemChuyenHoa = CombineRecipeResolver.gemCost(RECIPE_CODE, 1, DEFAULT_GEM_COST);
 
         int levelTrangBi = 0;
         int soLanRotCap = 0;
@@ -89,16 +95,44 @@ public class ChuyenHoaTrangBi_Ngoc {
         }
 
         npcSay.append("Chuyển qua tất cả sao pha lê\n");
-        npcSay.append("|2|Cần 5000 ngọc");
+        if (gemChuyenHoa > 0) {
+            npcSay.append("|2|Cần ").append(Util.numberToMoney(gemChuyenHoa)).append(" ngọc\n");
+        }
+        if (goldChuyenHoa > 0) {
+            npcSay.append("|2|Cần ").append(Util.numberToMoney(goldChuyenHoa)).append(" vàng\n");
+        }
+
+        if (player.inventory.gem < gemChuyenHoa || player.inventory.gold < goldChuyenHoa) {
+            if (player.inventory.gem < gemChuyenHoa) {
+                npcSay.append("|7|Còn thiếu ").append(gemChuyenHoa - player.inventory.gem).append(" ngọc\n");
+            }
+            if (player.inventory.gold < goldChuyenHoa) {
+                npcSay.append("|7|Còn thiếu ").append(Util.numberToMoney(goldChuyenHoa - player.inventory.gold)).append(" vàng\n");
+            }
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay.toString(), "Đóng");
+            return;
+        }
 
         CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE,
                 npcSay.toString(), "Chuyển hóa", "Từ chối");
     }
 
     public static void thucHienChuyenHoa(Player player) {
+        if (player.combineNew.itemsCombine.size() != 2) {
+            return;
+        }
         Item trangBiGoc = player.combineNew.itemsCombine.get(0);
         Item trangBiCanChuyenHoa = player.combineNew.itemsCombine.get(1);
-        int goldChuyenHoa = 2_000_000_000;
+        long goldChuyenHoa = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, DEFAULT_GOLD_COST);
+        int gemChuyenHoa = CombineRecipeResolver.gemCost(RECIPE_CODE, 1, DEFAULT_GEM_COST);
+        if (player.inventory.gem < gemChuyenHoa) {
+            Service.gI().sendThongBao(player, "Không đủ ngọc để thực hiện");
+            return;
+        }
+        if (player.inventory.gold < goldChuyenHoa) {
+            Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện");
+            return;
+        }
 
         int levelTrangBi = 0;
         int soLanRotCap = 0;
@@ -133,7 +167,12 @@ public class ChuyenHoaTrangBi_Ngoc {
             }
         }
 
-        player.inventory.gold -= goldChuyenHoa;
+        if (gemChuyenHoa > 0) {
+            player.inventory.subGem(gemChuyenHoa);
+        }
+        if (goldChuyenHoa > 0) {
+            player.inventory.gold -= goldChuyenHoa;
+        }
         Service.gI().sendMoney(player);
         InventoryService.gI().addItemBag(player, newItem);
         InventoryService.gI().subQuantityItemsBag(player, trangBiGoc, 1);

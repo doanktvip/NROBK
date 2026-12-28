@@ -9,6 +9,7 @@ package nro.domain.task;
 public class ClanTaskTemplate {
 
     public int id;
+    public String objectiveType;
     public String name;
     public int[][] count;
 

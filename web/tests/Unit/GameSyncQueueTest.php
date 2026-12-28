@@ -112,4 +112,22 @@ final class GameSyncQueueTest extends TestCase
         $afterClear = array_column(GameSyncQueue::getPending(new FileCache($this->tempDir)), 'module');
         $this->assertSame(['items', 'npcs'], $afterClear);
     }
+
+    public function testBoxDropsClanFlagsAndPowerLimitsAreRegistered(): void
+    {
+        $this->assertArrayHasKey('box_drops', GameSyncQueue::MODULES);
+        $this->assertSame('/api/admin/reload/items', GameSyncQueue::MODULES['box_drops']['endpoint']);
+        $this->assertSame(['bump_vs_item' => false], GameSyncQueue::MODULES['box_drops']['payload']);
+
+        $this->assertArrayHasKey('clan_flags', GameSyncQueue::MODULES);
+        $this->assertSame('/api/admin/reload/clan-flags', GameSyncQueue::MODULES['clan_flags']['endpoint']);
+
+        $this->assertArrayHasKey('power_limits', GameSyncQueue::MODULES);
+        $this->assertSame('/api/admin/reload/power-limits', GameSyncQueue::MODULES['power_limits']['endpoint']);
+
+        GameSyncQueue::markDirty('clan_flags', 'admin', [], $this->cache);
+        GameSyncQueue::markDirty('box_drops', 'admin', ['box_item_id' => 1723], $this->cache);
+        $pending = GameSyncQueue::getPending($this->cache);
+        $this->assertSame(['box_drops', 'clan_flags'], array_column($pending, 'module'));
+    }
 }

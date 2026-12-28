@@ -173,6 +173,55 @@ public final class CombineRecipeResolver {
         return fallback;
     }
 
+    public static int materialGroupQty(String code, int tierNumber, String group, int fallback) {
+        return materialGroupField(resolveTier(code, tierNumber), group, "qty", fallback);
+    }
+
+    public static int materialGroupFailQty(String code, int tierNumber, String group, int fallback) {
+        return materialGroupField(resolveTier(code, tierNumber), group, "fail_qty", fallback);
+    }
+
+    public static int materialGroupField(
+            CombineRepository.CombineRecipeTier tier,
+            String group,
+            String field,
+            int fallback
+    ) {
+        if (tier == null || group == null || tier.materialsJson() == null || tier.materialsJson().isBlank()) {
+            return fallback;
+        }
+        JsonArray arr = JsonCodec.parseArray(tier.materialsJson());
+        for (JsonElement el : arr) {
+            if (!el.isJsonObject()) {
+                continue;
+            }
+            JsonObject obj = el.getAsJsonObject();
+            String g = JsonCodec.getString(obj.get("group"), "");
+            if (group.equalsIgnoreCase(g)) {
+                return JsonCodec.getInt(obj.get(field), fallback);
+            }
+        }
+        return fallback;
+    }
+
+    public static int resultQty(String code, int tierNumber, int itemId, int fallback) {
+        CombineRepository.CombineRecipeTier tier = resolveTier(code, tierNumber);
+        if (tier == null || tier.resultsJson() == null || tier.resultsJson().isBlank()) {
+            return fallback;
+        }
+        JsonArray arr = JsonCodec.parseArray(tier.resultsJson());
+        for (JsonElement el : arr) {
+            if (!el.isJsonObject()) {
+                continue;
+            }
+            JsonObject obj = el.getAsJsonObject();
+            if (JsonCodec.getInt(obj.get("item_id"), -1) == itemId) {
+                return JsonCodec.getInt(obj.get("qty"), fallback);
+            }
+        }
+        return fallback;
+    }
+
     public static boolean rollSuccess(CombineRepository.CombineRecipeTier tier, double unitRoll) {
         if (tier == null) {
             return false;

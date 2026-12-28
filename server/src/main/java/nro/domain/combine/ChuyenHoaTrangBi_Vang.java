@@ -7,12 +7,16 @@ import nro.domain.player.Player;
 import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
 import nro.domain.common.Service;
+import nro.utils.Util;
 
 /**
  *
  * @author By Mr Blue
  */
 public class ChuyenHoaTrangBi_Vang {
+
+    private static final String RECIPE_CODE = "chuyen_hoa_trang_bi_vang";
+    private static final long DEFAULT_GOLD_COST = 2_000_000_000L;
 
     public static void chuyenHoaTrangBiVang(Player player) {
         if (player.combineNew.itemsCombine.size() != 2) {
@@ -22,7 +26,7 @@ public class ChuyenHoaTrangBi_Vang {
 
         Item trangBiGoc = player.combineNew.itemsCombine.get(0);
         Item trangBiCanChuyenHoa = player.combineNew.itemsCombine.get(1);
-        int goldChuyenHoa = 2_000_000_000;
+        long goldChuyenHoa = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, DEFAULT_GOLD_COST);
 
         int levelTrangBi = 0;
         int soLanRotCap = 0;
@@ -89,16 +93,29 @@ public class ChuyenHoaTrangBi_Vang {
         }
 
         npcSay.append("Chuyển qua tất cả sao pha lê\n");
-        npcSay.append("|2|Cần 2 tỷ vàng");
+        npcSay.append("|2|Cần ").append(Util.numberToMoney(goldChuyenHoa)).append(" vàng");
+
+        if (player.inventory.gold < goldChuyenHoa) {
+            npcSay.append("\n|7|Còn thiếu ").append(Util.numberToMoney(goldChuyenHoa - player.inventory.gold)).append(" vàng");
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay.toString(), "Đóng");
+            return;
+        }
 
         CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE,
                 npcSay.toString(), "Chuyển hóa", "Từ chối");
     }
 
     public static void thucHienChuyenHoa(Player player) {
+        if (player.combineNew.itemsCombine.size() != 2) {
+            return;
+        }
         Item trangBiGoc = player.combineNew.itemsCombine.get(0);
         Item trangBiCanChuyenHoa = player.combineNew.itemsCombine.get(1);
-        int goldChuyenHoa = 2_000_000_000;
+        long goldChuyenHoa = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, DEFAULT_GOLD_COST);
+        if (player.inventory.gold < goldChuyenHoa) {
+            Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện");
+            return;
+        }
 
         int levelTrangBi = 0;
         int soLanRotCap = 0;

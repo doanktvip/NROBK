@@ -1,6 +1,12 @@
 package nro.domain.world.npc.scripts;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import nro.app.Manager;
 import nro.consts.ConstNpc;
+import nro.db.codec.JsonCodec;
+import nro.db.repository.common.TaskRepository;
 import nro.domain.item.Item;
 import nro.domain.dungeon.BanDoKhoBau;
 import nro.domain.dungeon.TreasureUnderSeaService;
@@ -354,18 +360,41 @@ public class QuyLaoKame extends Npc {
     }
 
     private void handleKOLQuest(Player player, boolean isVIP) {
+        int menuType = isVIP ? ConstNpc.KOL_VIP_REWARD_MENU : ConstNpc.KOL_QUEST_MENU;
+
+        if (!Manager.KOL_TASKS_TEMPLATE.isEmpty()) {
+            TaskRepository.KolTaskTemplate tpl = player.kolTask.getCurrentTemplate(isVIP);
+            if (tpl == null) {
+                this.createOtherMenu(player, menuType,
+                        "Con đã hoàn thành tất cả nhiệm vụ " + (isVIP ? "KOL VIP" : "KOL") + " tháng này rồi! Chúc mừng con!",
+                        "Đóng");
+                return;
+            }
+            long currentProgress = player.kolTask.getProgress(tpl.id());
+            int maxCount = Math.max(1, tpl.maxCount());
+            int percent = (int) Math.min(100, (currentProgress * 100.0) / maxCount);
+            List<RewardItem> rewards = parseKolRewards(player, isVIP ? tpl.vipRewardsJson() : tpl.normalRewardsJson());
+            String rewardDetails = formatRewardDetails(rewards);
+            String npcText = "Mốc " + tpl.sortOrder() + ": " + tpl.info()
+                    + "\nPhần thưởng: " + rewardDetails
+                    + "\nHoàn thành: " + currentProgress + "/" + maxCount + " (" + percent + "%)";
+            if (currentProgress >= maxCount) {
+                this.createOtherMenu(player, menuType, npcText, "Nhận thưởng", "Đóng");
+            } else {
+                this.createOtherMenu(player, menuType, npcText, "Đóng");
+            }
+            return;
+        }
+
         int currentStage;
         Map<Integer, KOLQuestData> questsMap;
-        int menuType;
 
         if (isVIP) {
             currentStage = player.kolTask.kolVIPQuestStage;
             questsMap = KOL_VIP_QUESTS;
-            menuType = ConstNpc.KOL_VIP_REWARD_MENU;
         } else {
             currentStage = player.kolTask.kolQuestStage;
             questsMap = KOL_QUESTS;
-            menuType = ConstNpc.KOL_QUEST_MENU;
         }
 
         if (currentStage < 1) {
@@ -429,6 +458,49 @@ public class QuyLaoKame extends Npc {
 
     private void handleKOLQuestRewardConfirm(Player player, int select, boolean isVIP) {
         if (select == 0) {
+            if (!Manager.KOL_TASKS_TEMPLATE.isEmpty()) {
+                if (isVIP && !player.kolTask.vipUnlocked) {
+                    Item vipTicket = InventoryService.gI().findItemBag(player, 1825);
+                    if (vipTicket == null || vipTicket.quantity < 1) {
+                        Service.gI().sendThongBao(player, "Bạn cần mở khóa VIP hoặc có Vé Nhiệm Vụ VIP để nhận thưởng KOL VIP.");
+                        openBaseMenu(player);
+                        return;
+                    }
+                    player.kolTask.unlockVip();
+                }
+                TaskRepository.KolTaskTemplate tpl = player.kolTask.getCurrentTemplate(isVIP);
+                if (tpl == null) {
+                    Service.gI().sendThongBao(player, "Bạn đã nhận hết phần thưởng KOL tháng này.");
+                    return;
+                }
+                long currentProgress = player.kolTask.getProgress(tpl.id());
+                if (currentProgress < Math.max(1, tpl.maxCount())) {
+                    Service.gI().sendThongBao(player, "Bạn không đủ điều kiện hoàn thành nhiệm vụ!");
+                    openBaseMenu(player);
+                    return;
+                }
+                List<RewardItem> rewards = parseKolRewards(player, isVIP ? tpl.vipRewardsJson() : tpl.normalRewardsJson());
+                if (InventoryService.gI().getCountEmptyBag(player) < rewards.size()) {
+                    Service.gI().sendThongBao(player, "Hành trang không đủ chỗ trống.");
+                    return;
+                }
+                for (RewardItem rewardData : rewards) {
+                    Item rewardItem = ItemService.gI().createNewItem((short) rewardData.itemId);
+                    rewardItem.quantity = rewardData.quantity;
+                    List<Item.ItemOption> options = getPetBackpackOptions(rewardData.itemId);
+                    if (options != null) {
+                        rewardItem.itemOptions.addAll(options);
+                    }
+                    InventoryService.gI().addItemBag(player, rewardItem);
+                }
+                InventoryService.gI().sendItemBags(player);
+                player.kolTask.markClaimed(tpl.id(), isVIP);
+                Service.gI().sendThongBao(player, "Bạn đã nhận phần thưởng nhiệm vụ "
+                        + (isVIP ? "KOL VIP" : "KOL") + " mốc " + tpl.sortOrder() + "!");
+                openBaseMenu(player);
+                return;
+            }
+
             int currentStage;
             Map<Integer, KOLQuestData> questsMap;
 
@@ -561,11 +633,38 @@ public class QuyLaoKame extends Npc {
         return options;
     }
 
+    private List<RewardItem> parseKolRewards(Player player, String rewardsJson) {
+        List<RewardItem> result = new ArrayList<>();
+        if (rewardsJson == null || rewardsJson.isBlank()) {
+            return result;
+        }
+        JsonArray arr = JsonCodec.parseArray(rewardsJson);
+        for (JsonElement el : arr) {
+            if (!el.isJsonObject()) {
+                continue;
+            }
+            JsonObject obj = el.getAsJsonObject();
+            int qty = Math.max(1, JsonCodec.getInt(obj.get("qty"), 1));
+            int itemId = JsonCodec.getInt(obj.get("item_id"), -1);
+            String token = JsonCodec.getString(obj.get("token"), "");
+            if ("MONTHLY_BOX_NORMAL".equalsIgnoreCase(token)) {
+                itemId = player.kolTask.getCurrentMonthBoxItemId(false);
+            } else if ("MONTHLY_BOX_VIP".equalsIgnoreCase(token)) {
+                itemId = player.kolTask.getCurrentMonthBoxItemId(true);
+            }
+            if (itemId >= 0) {
+                result.add(new RewardItem(itemId, qty));
+            }
+        }
+        return result;
+    }
+
     private String formatRewardDetails(List<RewardItem> rewards) {
         StringBuilder details = new StringBuilder();
         for (int i = 0; i < rewards.size(); i++) {
             RewardItem rewardData = rewards.get(i);
-            String rewardName = ItemService.gI().getTemplate(rewardData.itemId).name;
+            var tpl = ItemService.gI().getTemplate(rewardData.itemId);
+            String rewardName = tpl != null ? tpl.name : ("Item #" + rewardData.itemId);
             details.append(rewardData.quantity).append(" ").append(rewardName);
             if (i < rewards.size() - 1) {
                 details.append(", ");

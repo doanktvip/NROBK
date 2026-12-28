@@ -28,7 +28,9 @@ public class MapService {
 
     public WayPoint getWaypointPlayerIn(Player player) {
         for (WayPoint wp : player.zone.map.wayPoints) {
-            if (player.location.x >= wp.minX && player.location.x <= wp.maxX && player.location.y >= wp.minY && player.location.y <= wp.maxY) {
+            if (wp != null && wp.isActiveForEvent()
+                    && player.location.x >= wp.minX && player.location.x <= wp.maxX
+                    && player.location.y >= wp.minY && player.location.y <= wp.maxY) {
                 return wp;
             }
         }

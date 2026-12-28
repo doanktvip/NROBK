@@ -16,6 +16,11 @@ import nro.utils.Util;
 
 public class PhanRaSach {
 
+    private static final String RECIPE_CODE = "phan_ra_sach";
+    private static final long DEFAULT_GOLD_COST = 10_000_000L;
+    private static final int ITEM_CUON_SACH_CU_ID = 1283;
+    private static final int DEFAULT_RESULT_QTY = 5;
+
     public static void showInfoCombine(Player player) {
         if (player.combineNew.itemsCombine.size() != 1) {
             Service.gI().sendDialogMessage(player, "Không tìm thấy vật phẩm");
@@ -31,13 +36,17 @@ public class PhanRaSach {
             Service.gI().sendDialogMessage(player, "Không tìm thấy vật phẩm");
             return;
         }
+        long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, DEFAULT_GOLD_COST);
+        int resultQty = CombineRecipeResolver.resultQty(RECIPE_CODE, 1, ITEM_CUON_SACH_CU_ID, DEFAULT_RESULT_QTY);
+
         StringBuilder text = new StringBuilder();
         text.append(ConstFont.BOLD_BLUE).append("Phân rã sách\n");
-        text.append(ConstFont.BOLD_BLUE).append("Nhận lại 5 cuốn sách cũ\n");
-        text.append(player.inventory.gold >= 10_000_000 ? ConstFont.BOLD_BLUE : ConstFont.BOLD_RED).append("Phí rã 10 triệu vàng");
-        if (player.inventory.gold < 10_000_000) {
+        text.append(ConstFont.BOLD_BLUE).append("Nhận lại ").append(resultQty).append(" cuốn sách cũ\n");
+        text.append(player.inventory.gold >= goldCost ? ConstFont.BOLD_BLUE : ConstFont.BOLD_RED)
+                .append("Phí rã ").append(Util.numberToMoney(goldCost)).append(" vàng");
+        if (player.inventory.gold < goldCost) {
             CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, text.toString(),
-                    "Còn thiếu\n" + Util.numberToMoney(10_000_000 - player.inventory.gold) + " vàng");
+                    "Còn thiếu\n" + Util.numberToMoney(goldCost - player.inventory.gold) + " vàng");
             return;
         }
         CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, text.toString(),
@@ -54,11 +63,14 @@ public class PhanRaSach {
                 sachTuyetKy = item;
             }
         }
-        if (sachTuyetKy == null || player.inventory.gold < 10_000_000) {
+        long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, 1, DEFAULT_GOLD_COST);
+        int resultQty = CombineRecipeResolver.resultQty(RECIPE_CODE, 1, ITEM_CUON_SACH_CU_ID, DEFAULT_RESULT_QTY);
+        if (sachTuyetKy == null || player.inventory.gold < goldCost) {
             return;
         }
+        player.inventory.gold -= goldCost;
         InventoryService.gI().subQuantityItemsBag(player, sachTuyetKy, 1);
-        Item cuonSachCu = ItemService.gI().createNewItem((short) 1283, 5);
+        Item cuonSachCu = ItemService.gI().createNewItem((short) ITEM_CUON_SACH_CU_ID, Math.max(1, resultQty));
         cuonSachCu.itemOptions.add(new Item.ItemOption(30, 0));
         InventoryService.gI().addItemBag(player, cuonSachCu);
         CombineService.gI().sendEffectSuccessCombine(player);

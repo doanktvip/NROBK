@@ -16,6 +16,7 @@ import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.data.DataGame;
 import nro.db.repository.common.AccountRepository;
+import nro.db.repository.common.ItemRepository.CaptionTemplate;
 import nro.db.repository.server.PlayerRepository;
 import nro.domain.boss.BossData;
 import nro.domain.boss.training.NhanBan;
@@ -636,6 +637,18 @@ public class PlayerPresenter {
             return 0;
         }
         long sucmanh = pl.nPoint.power;
+        List<CaptionTemplate> captions = Manager.CAPTIONS;
+        if (!captions.isEmpty()) {
+            int level = 0;
+            for (int i = 1; i < captions.size(); i++) {
+                if (sucmanh >= captions.get(i).power()) {
+                    level = i;
+                } else {
+                    break;
+                }
+            }
+            return level;
+        }
         if (sucmanh < 3000) {
             return 0;
         } else if (sucmanh < 15000) {

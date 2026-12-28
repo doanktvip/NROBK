@@ -46,12 +46,12 @@ public final class SuperRankRepository {
             "SELECT rank FROM super_rank ORDER BY rank DESC LIMIT 1";
 
     private static final String INSERT_SUPER_RANK =
-            "INSERT INTO super_rank (player_id, rank, name, info, last_pk_time, last_reward_time, ticket, win, lose, history) "
-            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            "INSERT INTO super_rank (player_id, rank, name, info, last_pk_time, last_reward_time, ticket, win_streak, win, lose, history) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private static final String UPDATE_SUPER_RANK =
             "UPDATE super_rank SET rank = ?, name = ?, info = ?, last_pk_time = ?, last_reward_time = ?, "
-            + "ticket = ?, win = ?, lose = ?, history = ? WHERE player_id = ?";
+            + "ticket = ?, win_streak = ?, win = ?, lose = ?, history = ? WHERE player_id = ?";
 
     private static final String UPDATE_PLAYER_INVENTORY =
             "UPDATE player SET data_inventory = ? WHERE id = ?";
@@ -193,6 +193,7 @@ public final class SuperRankRepository {
                 player.superRank.lastPKTime = rs.getLong("last_pk_time");
                 player.superRank.lastRewardTime = rs.getLong("last_reward_time");
                 player.superRank.ticket = rs.getInt("ticket");
+                player.superRank.winStreak = rs.getInt("win_streak");
                 player.superRank.win = rs.getInt("win");
                 player.superRank.lose = rs.getInt("lose");
 
@@ -259,6 +260,7 @@ public final class SuperRankRepository {
                     player.superRank.lastPKTime,
                     player.superRank.lastRewardTime,
                     player.superRank.ticket,
+                    player.superRank.winStreak,
                     player.superRank.win,
                     player.superRank.lose,
                     historyList.toString());
@@ -286,6 +288,7 @@ public final class SuperRankRepository {
                     player.superRank.lastPKTime,
                     player.superRank.lastRewardTime,
                     player.superRank.ticket,
+                    player.superRank.winStreak,
                     player.superRank.win,
                     player.superRank.lose,
                     historyList.toString(),
