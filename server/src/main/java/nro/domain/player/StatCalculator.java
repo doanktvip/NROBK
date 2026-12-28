@@ -7,8 +7,7 @@ import nro.db.repository.common.ItemRepository;
 import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
-import nro.domain.charm.CharmService;
-import nro.domain.charm.CharmType;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.player.intrinsic.Intrinsic;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -531,9 +530,7 @@ public class StatCalculator {
         }
 
         // Bùa Sinh Lực Bang Hội (799): +10% HP cho toàn bộ thành viên
-        if (CharmService.gI().hasClanCharm(np.player, CharmType.CLAN_SINH_LUC)) {
-            hpMax += (hpMax * 10L / 100L);
-        }
+        hpMax = CharmEffectService.applyHpBonus(np.player, hpMax);
 
         // Xử lý set nappa
         if (np.player.setClothes != null && np.player.setClothes.nappa == 5) {
@@ -685,9 +682,7 @@ public class StatCalculator {
             }
         }
         // Bùa Nội Lực Bang Hội (1691): +10% KI cho toàn bộ thành viên
-        if (CharmService.gI().hasClanCharm(np.player, CharmType.CLAN_NOI_LUC)) {
-            mpMax += (mpMax * 10L / 100L);
-        }
+        mpMax = CharmEffectService.applyKiBonus(np.player, mpMax);
 
         // Xử lý set Picolo (ConstOption 76/77)
         if (np.player.setClothes != null && np.player.setClothes.picolo == 5) {
@@ -795,9 +790,7 @@ public class StatCalculator {
             }
         }
         // Bùa Sức Đánh Bang Hội (798): +10% sức đánh cho toàn bộ thành viên
-        if (CharmService.gI().hasClanCharm(np.player, CharmType.CLAN_SUC_DANH)) {
-            dame += (dame * 10L / 100L);
-        }
+        dame = CharmEffectService.applyDameBonus(np.player, dame);
 
         // Xử lý pet pic
         if (np.player.isPet && ((Pet) np.player).typePet == 3 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
@@ -943,9 +936,7 @@ public class StatCalculator {
         np.crit += np.critAdd;
         np.crit += np.critdragon;
         // Bùa Chí Mạng Bang Hội (1692): +5% chí mạng cho toàn bộ thành viên
-        if (CharmService.gI().hasClanCharm(np.player, CharmType.CLAN_CHI_MANG)) {
-            np.crit += 5;
-        }
+        np.crit += CharmEffectService.getCritBonus(np.player);
         //biến khỉ
         if (np.player.effectSkill != null && np.player.effectSkill.isMonkey) {
             np.crit = 110;

@@ -5,7 +5,7 @@ package nro.domain.player;
 import nro.app.GameScheduler;
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstPlayer;
-import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.item.Item;
 import lombok.Getter;
 import nro.domain.world.map.MapService;
@@ -1123,7 +1123,8 @@ public class Pet extends Player {
     public long lastTimeAskAttack;
 
     public boolean canAttack() {
-        if (this.master.isPl() && this.master.doesNotAttack && !CharmService.gI().hasPetCharm(this.master)) {
+        if (this.master.isPl() && this.master.doesNotAttack
+                && !CharmEffectService.canPetAutoAttackWhenMasterIdle(this.master)) {
             if (Util.canDoWithTime(lastTimeAskAttack, 10000)) {
                 Service.gI().chatJustForMe(master, this, this.typePet == 4 ? "Sao ngươi không đánh đi?" : "Sao sư phụ không đánh đi?");
                 lastTimeAskAttack = System.currentTimeMillis();

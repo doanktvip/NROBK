@@ -6,8 +6,7 @@ import nro.app.Manager;
 import nro.db.repository.common.ItemRepository;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
-import nro.domain.charm.CharmService;
-import nro.domain.charm.CharmType;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.player.intrinsic.Intrinsic;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -527,10 +526,7 @@ public class NPoint {
             for (Integer tl : this.tlDameAttMob) {
                 dameAttack += (dameAttack * tl / 100);
             }
-            if (this.player.isPet && ((Pet) this.player).master != null
-                    && CharmService.gI().hasPetCharm(((Pet) this.player).master)) {
-                dameAttack *= 2;
-            }
+            dameAttack = CharmEffectService.applyPetBaseDameBonus(this.player, dameAttack);
         }
 
         dameAfter = 0;
@@ -603,28 +599,7 @@ public class NPoint {
                 tiemNang += (tiemNang * gotenPct / 100L);
             }
             long tn = tiemNang;
-            if (!this.player.isPet) {
-                if (CharmService.gI().hasPersonalCharm(this.player, CharmType.TRI_TUE)) {
-                    tiemNang += tn;
-                }
-                if (CharmService.gI().hasPersonalCharm(this.player, CharmType.TRI_TUE_X2)) {
-                    tiemNang += tn * 2;
-                }
-                if (CharmService.gI().hasClanCharm(this.player, CharmType.CLAN_TRI_TUE)) {
-                    tiemNang += (tn * 50 / 100);
-                }
-            } else {
-                Player master = ((Pet) this.player).master;
-                if (CharmService.gI().hasPersonalCharm(master, CharmType.DE_TU)) {
-                    tiemNang += tn;
-                }
-                if (CharmService.gI().hasPersonalCharm(master, CharmType.DE_TU_X2)) {
-                    tiemNang += tn * 2;
-                }
-                if (CharmService.gI().hasClanCharm(master, CharmType.CLAN_DE_TU)) {
-                    tiemNang += (tn * 50 / 100);
-                }
-            }
+            tiemNang = CharmEffectService.applyPowerBonus(this.player, tn);
             if (this.player.timevip > System.currentTimeMillis()) {
                 tiemNang += tn * 3;
             }

@@ -1,10 +1,9 @@
 package nro.domain.player;
 
 import nro.consts.ConstOption;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.charm.CharmHolder;
 import nro.domain.charm.CharmScope;
-import nro.domain.charm.CharmService;
-import nro.domain.charm.CharmType;
 
 
 import org.slf4j.LoggerFactory;
@@ -1113,9 +1112,7 @@ public class Player implements Runnable {
                     damage = 10;
                 }
             }
-            if (isMobAttack && CharmService.gI().hasPersonalCharm(this, CharmType.BAT_TU) && damage >= this.nPoint.hp) {
-                damage = this.nPoint.hp - 1;
-            }
+            damage = CharmEffectService.applyImmortalClamp(this, isMobAttack, damage);
 
             if (this.zone.map.mapId == 129) {
                 if (damage >= this.nPoint.hp) {

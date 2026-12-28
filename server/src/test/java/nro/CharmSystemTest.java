@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 import nro.app.Manager;
 import nro.consts.ConstPlayer;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.charm.CharmHolder;
 import nro.domain.charm.CharmScope;
 import nro.domain.charm.CharmService;
@@ -39,7 +40,6 @@ class CharmSystemTest {
         int personalCount = 0;
         int clanCount = 0;
         Set<Integer> itemIds = new HashSet<>();
-        Set<Integer> legacyIndices = new HashSet<>();
 
         for (CharmType type : all) {
             assertTrue(itemIds.add(type.itemId), "Trùng itemId: " + type.itemId);
@@ -48,13 +48,8 @@ class CharmSystemTest {
 
             if (type.scope == CharmScope.PERSONAL) {
                 personalCount++;
-                assertTrue(type.legacyIndex >= 0 && type.legacyIndex <= 9,
-                        "Legacy index của bùa PERSONAL phải nằm trong 0..9: " + type);
-                assertTrue(legacyIndices.add(type.legacyIndex), "Trùng legacyIndex: " + type.legacyIndex);
-                assertEquals(type, CharmType.fromLegacyIndex(type.legacyIndex));
             } else {
                 clanCount++;
-                assertEquals(-1, type.legacyIndex, "Bùa CLAN phải có legacyIndex = -1: " + type);
             }
         }
 
@@ -127,73 +122,133 @@ class CharmSystemTest {
     }
 
     @Test
-    void charmHolderLoadsLegacyArrayAndObjectJsonWithLosslessRoundTrip() {
-        long t0 = 1_800_000_000_000L;
-        long t1 = 1_800_000_060_000L;
+    void charmHolderRejectsLegacyArrayAndRoundTripsJsonObject() {
+        long t1 = 1_800_000_000_000L;
         long t2 = 1_800_000_120_000L;
-        long t3 = 1_800_000_180_000L;
-        long t4 = 1_800_000_240_000L;
-        long t5 = 1_800_000_300_000L;
-        long t6 = 1_800_000_360_000L;
-        long t7 = 1_800_000_420_000L;
-        long t8 = 1_800_000_480_000L;
-        long t9 = 1_800_000_540_000L;
+        long t3 = 1_800_000_240_000L;
 
-        // 1. Nạp mảng JSON legacy 10 phần tử
-        String legacyArray = "[" + t0 + "," + t1 + "," + t2 + "," + t3 + "," + t4 + ","
-                + t5 + "," + t6 + "," + t7 + "," + t8 + "," + t9 + "]";
+        // Mảng JSON cũ [...] hoặc chuỗi lỗi phải bị bỏ qua an toàn, giữ holder rỗng
         CharmHolder personal = new CharmHolder(CharmScope.PERSONAL);
-        personal.loadFromJson(legacyArray);
+        personal.loadFromJson("[100,200]");
+        assertEquals("{}", personal.toJson());
+        assertEquals(0L, personal.getExpireAt(CharmType.TRI_TUE));
 
-        assertEquals(t0, personal.getExpireAt(CharmType.TRI_TUE));
-        assertEquals(t1, personal.getExpireAt(CharmType.MANH_ME));
-        assertEquals(t2, personal.getExpireAt(CharmType.DA_TRAU));
-        assertEquals(t3, personal.getExpireAt(CharmType.OAI_HUNG));
-        assertEquals(t4, personal.getExpireAt(CharmType.BAT_TU));
-        assertEquals(t5, personal.getExpireAt(CharmType.DEO_DAI));
-        assertEquals(t6, personal.getExpireAt(CharmType.THU_HUT));
-        assertEquals(t7, personal.getExpireAt(CharmType.DE_TU));
-        assertEquals(t8, personal.getExpireAt(CharmType.DE_TU_X2));
-        assertEquals(t9, personal.getExpireAt(CharmType.TRI_TUE_X2));
+        personal.loadFromJson("[]");
+        assertEquals("{}", personal.toJson());
 
-        // 2. Round-trip sang JSON object mới và nạp lại
+        personal.loadFromJson("not-json");
+        assertEquals("{}", personal.toJson());
+
+        // Định dạng JSON object chuẩn cho PERSONAL
+        personal.loadFromJson("{\"213\":" + t1 + ",\"671\":" + t2 + ",\"672\":" + t3 + "}");
+        assertEquals(t1, personal.getExpireAt(CharmType.TRI_TUE));
+        assertEquals(t2, personal.getExpireAt(CharmType.DE_TU_X2));
+        assertEquals(t3, personal.getExpireAt(CharmType.TRI_TUE_X2));
+
         String serializedPersonal = personal.toJson();
         assertTrue(serializedPersonal.startsWith("{") && serializedPersonal.endsWith("}"));
-        assertTrue(serializedPersonal.contains("\"213\":" + t0));
-        assertTrue(serializedPersonal.contains("\"671\":" + t8));
-        assertTrue(serializedPersonal.contains("\"672\":" + t9));
-
         CharmHolder reloadedPersonal = new CharmHolder(CharmScope.PERSONAL);
         reloadedPersonal.loadFromJson(serializedPersonal);
-        for (CharmType type : CharmType.values()) {
-            if (type.scope == CharmScope.PERSONAL) {
-                assertEquals(personal.getExpireAt(type), reloadedPersonal.getExpireAt(type),
-                        "Sai lệch giá trị sau round-trip cho " + type);
-            }
-        }
+        assertEquals(t1, reloadedPersonal.getExpireAt(CharmType.TRI_TUE));
+        assertEquals(t2, reloadedPersonal.getExpireAt(CharmType.DE_TU_X2));
+        assertEquals(t3, reloadedPersonal.getExpireAt(CharmType.TRI_TUE_X2));
 
-        // 3. Round-trip JSON object cho CLAN (và bỏ qua mảng legacy nếu có)
+        // Định dạng JSON object chuẩn cho CLAN (và bỏ qua mảng cũ)
         CharmHolder clan = new CharmHolder(CharmScope.CLAN);
-        clan.loadFromJson(legacyArray);
+        clan.loadFromJson("[100,200]");
         assertEquals("{}", clan.toJson());
 
-        String clanJson = "{\"797\":" + t0 + ",\"798\":" + t1 + ",\"799\":" + t2
-                + ",\"1522\":" + t3 + ",\"1691\":" + t4 + ",\"1692\":" + t5 + "}";
-        clan.loadFromJson(clanJson);
-        assertEquals(t0, clan.getExpireAt(CharmType.CLAN_TRI_TUE));
-        assertEquals(t1, clan.getExpireAt(CharmType.CLAN_SUC_DANH));
-        assertEquals(t2, clan.getExpireAt(CharmType.CLAN_SINH_LUC));
-        assertEquals(t3, clan.getExpireAt(CharmType.CLAN_DE_TU));
-        assertEquals(t4, clan.getExpireAt(CharmType.CLAN_NOI_LUC));
-        assertEquals(t5, clan.getExpireAt(CharmType.CLAN_CHI_MANG));
-
+        clan.loadFromJson("{\"797\":" + t1 + ",\"798\":" + t2 + ",\"799\":" + t3
+                + ",\"1522\":" + t1 + ",\"1691\":" + t2 + ",\"1692\":" + t3 + "}");
         CharmHolder reloadedClan = new CharmHolder(CharmScope.CLAN);
         reloadedClan.loadFromJson(clan.toJson());
-        for (CharmType type : CharmType.values()) {
-            if (type.scope == CharmScope.CLAN) {
-                assertEquals(clan.getExpireAt(type), reloadedClan.getExpireAt(type));
-            }
-        }
+        assertEquals(t1, reloadedClan.getExpireAt(CharmType.CLAN_TRI_TUE));
+        assertEquals(t2, reloadedClan.getExpireAt(CharmType.CLAN_SUC_DANH));
+        assertEquals(t3, reloadedClan.getExpireAt(CharmType.CLAN_SINH_LUC));
+        assertEquals(t1, reloadedClan.getExpireAt(CharmType.CLAN_DE_TU));
+        assertEquals(t2, reloadedClan.getExpireAt(CharmType.CLAN_NOI_LUC));
+        assertEquals(t3, reloadedClan.getExpireAt(CharmType.CLAN_CHI_MANG));
+    }
+
+    @Test
+    void charmEffectServiceAppliesAll16CharmEffectsAccurately() {
+        Player player = new Player();
+        player.nPoint.hp = 1_000L;
+        Clan clan = new Clan();
+        player.clan = clan;
+        Pet pet = new Pet(player);
+
+        // Mặc định khi chưa bật bùa
+        assertEquals(10_000L, CharmEffectService.applyHpBonus(player, 10_000L));
+        assertEquals(5_000L, CharmEffectService.applyKiBonus(player, 5_000L));
+        assertEquals(1_000L, CharmEffectService.applyDameBonus(player, 1_000L));
+        assertEquals(0, CharmEffectService.getCritBonus(player));
+        assertEquals(1_000L, CharmEffectService.applyPowerBonus(player, 1_000L));
+        assertEquals(1_000L, CharmEffectService.applyPowerBonus(pet, 1_000L));
+        assertEquals(1_000L, CharmEffectService.applyPetBaseDameBonus(pet, 1_000L));
+        assertEquals(1_000L, CharmEffectService.applyMobAttackBonus(player, 1_000L));
+        assertEquals(1_000L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+        assertEquals(1_500L, CharmEffectService.applyImmortalClamp(player, true, 1_500L));
+        assertFalse(CharmEffectService.isImmortalAtOneHp(player));
+        assertFalse(CharmEffectService.hasUnlimitedStamina(player));
+        assertFalse(CharmEffectService.hasUnlimitedStamina(pet));
+        assertFalse(CharmEffectService.isLeaderMobFeared(player));
+        assertFalse(CharmEffectService.canAutoLoot(player));
+        assertFalse(CharmEffectService.canAutoLoot(pet));
+        assertFalse(CharmEffectService.canPetAutoAttackWhenMasterIdle(player));
+
+        // Bật đủ 6 bùa bang hội
+        clan.clanCharms.addMinutes(CharmType.CLAN_SINH_LUC, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_NOI_LUC, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_SUC_DANH, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_CHI_MANG, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_TRI_TUE, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_DE_TU, 60);
+
+        assertEquals(11_000L, CharmEffectService.applyHpBonus(player, 10_000L));
+        assertEquals(5_500L, CharmEffectService.applyKiBonus(player, 5_000L));
+        assertEquals(1_100L, CharmEffectService.applyDameBonus(player, 1_000L));
+        assertEquals(5, CharmEffectService.getCritBonus(player));
+        assertEquals(1_500L, CharmEffectService.applyPowerBonus(player, 1_000L));
+        assertEquals(1_500L, CharmEffectService.applyPowerBonus(pet, 1_000L));
+
+        // Cộng dồn TNSM cá nhân + bang hội
+        player.charms.addMinutes(CharmType.TRI_TUE, 60);
+        player.charms.addMinutes(CharmType.TRI_TUE_X2, 60);
+        assertEquals(4_500L, CharmEffectService.applyPowerBonus(player, 1_000L));
+
+        // Cộng dồn TNSM đệ tử + bang hội & hiệu ứng Bùa Đệ Tử
+        player.charms.addMinutes(CharmType.DE_TU, 60);
+        player.charms.addMinutes(CharmType.DE_TU_X2, 60);
+        assertEquals(4_500L, CharmEffectService.applyPowerBonus(pet, 1_000L));
+        assertEquals(2_000L, CharmEffectService.applyPetBaseDameBonus(pet, 1_000L));
+        assertEquals(2_000L, CharmEffectService.applyMobAttackBonus(pet, 1_000L));
+        assertEquals(500L, CharmEffectService.applyMobIncomingDamageReduction(pet, 1_000L));
+        assertTrue(CharmEffectService.hasUnlimitedStamina(pet));
+        assertTrue(CharmEffectService.canPetAutoAttackWhenMasterIdle(player));
+
+        // Bùa Mạnh Mẽ (+150% đánh quái) & Da Trâu (-50% sát thương từ quái)
+        player.charms.addMinutes(CharmType.MANH_ME, 60);
+        player.charms.addMinutes(CharmType.DA_TRAU, 60);
+        assertEquals(2_500L, CharmEffectService.applyMobAttackBonus(player, 1_000L));
+        assertEquals(500L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+
+        // Bùa Bất Tử: giữ tối thiểu 1 HP khi bị quái đánh, không chặn PvP
+        player.charms.addMinutes(CharmType.BAT_TU, 60);
+        assertEquals(999L, CharmEffectService.applyImmortalClamp(player, true, 1_500L));
+        assertEquals(1_500L, CharmEffectService.applyImmortalClamp(player, false, 1_500L));
+        player.nPoint.hp = 1L;
+        assertEquals(0L, CharmEffectService.applyImmortalClamp(player, true, 500L));
+        assertTrue(CharmEffectService.isImmortalAtOneHp(player));
+
+        // Bùa Dẻo Dai, Oai Hùng, Thu Hút (cả player & pet qua master)
+        player.charms.addMinutes(CharmType.DEO_DAI, 60);
+        player.charms.addMinutes(CharmType.OAI_HUNG, 60);
+        player.charms.addMinutes(CharmType.THU_HUT, 60);
+        assertTrue(CharmEffectService.hasUnlimitedStamina(player));
+        assertTrue(CharmEffectService.isLeaderMobFeared(player));
+        assertTrue(CharmEffectService.canAutoLoot(player));
+        assertTrue(CharmEffectService.canAutoLoot(pet));
     }
 
     @Test
@@ -236,10 +291,8 @@ class CharmSystemTest {
 
         // Kiểm tra TNSM bản thân: 1000 gốc + 50% CLAN_TRI_TUE = 1500
         assertEquals(1_500L, player.nPoint.calSucManhTiemNang(1_000L));
-        // Bật thêm TRI_TUE (+100%) -> 1000 + 1000 + 500 = 2500
         player.charms.addMinutes(CharmType.TRI_TUE, 60);
         assertEquals(2_500L, player.nPoint.calSucManhTiemNang(1_000L));
-        // Bật thêm TRI_TUE_X2 (+200%) -> 1000 + 1000 + 2000 + 500 = 4500
         player.charms.addMinutes(CharmType.TRI_TUE_X2, 60);
         assertEquals(4_500L, player.nPoint.calSucManhTiemNang(1_000L));
 
@@ -247,11 +300,11 @@ class CharmSystemTest {
         Pet pet = new Pet(player);
         pet.nPoint.power = 1_000L;
         pet.nPoint.limitPower = 1;
-        assertEquals(1_500L, pet.nPoint.calSucManhTiemNang(1_000L)); // CLAN_DE_TU (+50%)
+        assertEquals(1_500L, pet.nPoint.calSucManhTiemNang(1_000L));
         player.charms.addMinutes(CharmType.DE_TU, 60);
-        assertEquals(2_500L, pet.nPoint.calSucManhTiemNang(1_000L)); // + DE_TU (+100%)
+        assertEquals(2_500L, pet.nPoint.calSucManhTiemNang(1_000L));
         player.charms.addMinutes(CharmType.DE_TU_X2, 60);
-        assertEquals(4_500L, pet.nPoint.calSucManhTiemNang(1_000L)); // + DE_TU_X2 (+200%)
+        assertEquals(4_500L, pet.nPoint.calSucManhTiemNang(1_000L));
 
         // Rời bang -> mất toàn bộ bùa bang hội
         player.clan = null;

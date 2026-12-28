@@ -7,8 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
-import nro.domain.charm.CharmService;
-import nro.domain.charm.CharmType;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.ItemMapService;
 import nro.domain.world.mob.Mob;
@@ -157,7 +156,7 @@ public class BotPemQuai {
             return;
         }
 
-        if (CharmService.gI().hasPersonalCharm(this.bot, CharmType.THU_HUT)) {
+        if (CharmEffectService.canAutoLoot(this.bot)) {
             List<ItemMap> itemsToPick = new ArrayList<>();
 
             for (ItemMap item : new ArrayList<>(this.bot.zone.items)) {

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 28, 2026 lúc 03:26 PM
+-- Thời gian đã tạo: Th12 28, 2026 lúc 04:34 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-28 13:32:32', 0, 1, '2026-12-28 10:17:40', '2026-12-28 10:17:36', '::1', 1, 278100, 1, 6500000, 10000000, 'd03d69c7819e8b8a19ab92c6208b5059592c13216c4c414d74fddec7c0d97181|1799069552', 'c498302561ffae5a7c7ecd3dc37c2c696b2b1004bf7ff2ca950e5fd431e341c0', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-28 15:32:32', 0, 1, '2026-12-28 14:28:22', '2026-12-28 14:29:23', '::1', 1, 278100, 0, 6500000, 10000000, '933e9abcdabe2ea278ba35e7b93250d8f0482d0e7ae813cd8f3d344574d42d0c|1799076752', '46b174e33fc6abca19af54be19c7d6453d1f98019d0909cb4f6372fdf91a8ee7', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-28 10:00:48', 0, 0, '2026-12-28 09:56:44', '2026-12-28 10:00:48', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
 (3, 'doankt', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-27 20:53:12', 0, 0, '2026-12-27 20:49:40', '2026-12-27 20:53:12', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
@@ -219,7 +219,8 @@ INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `t
 (90, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:09:12'),
 (91, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:10:47'),
 (92, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:12:16'),
-(93, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":1,\"total\":1}', '::1', '2026-12-28 10:16:51');
+(93, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":1,\"total\":1}', '::1', '2026-12-28 10:16:51'),
+(94, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"npcs,mob_drops,map_mobs\",\"ok\":3,\"total\":3}', '::1', '2026-12-28 14:28:48');
 
 -- --------------------------------------------------------
 
@@ -4928,9 +4929,9 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (210, 8, 3, 'Cú đêm', 'VPSK', 1, 16137, 122, 0, -1, -1, -1),
 (211, 2, 0, 'Găng Thần Thiên Sứ', 'Giúp bạn tăng sức đánh', 16, 10173, -1, 0, -1, -1, -1),
 (212, 2, 2, 'Găng Thần Thiên Sứ', 'Giúp bạn tăng sức đánh', 16, 10183, -1, 0, -1, -1, -1),
-(213, 20, 3, 'Bùa Trí Tuệ', 'Tăng 100% TNSM cho bản thân', 0, 1403, -1, 1, -1, -1, -1),
-(214, 20, 3, 'Bùa Mạnh Mẽ', 'Tăng 150% sức đánh khi đánh quái', 0, 1404, -1, 1, -1, -1, -1),
-(215, 20, 3, 'Bùa Da Trâu', 'Giảm 50% sát thương nhận vào khi bị quái đánh', 0, 1405, -1, 1, -1, -1, -1),
+(213, 20, 3, 'Bùa Trí Tuệ', 'Tăng tiềm năng, sức mạnh cho bản thân', 0, 1403, -1, 1, -1, -1, -1),
+(214, 20, 3, 'Bùa Mạnh Mẽ', 'Tăng sức đánh khi đánh quái', 0, 1404, -1, 1, -1, -1, -1),
+(215, 20, 3, 'Bùa Da Trâu', 'Giảm sát thương nhận vào khi bị quái đánh', 0, 1405, -1, 1, -1, -1, -1),
 (216, 20, 3, 'Bùa Oai Hùng', 'Quái Thủ Lĩnh sợ bạn và đánh yếu như quái thường', 0, 1406, -1, 1, -1, -1, -1),
 (217, 20, 3, 'Bùa Bất Tử', 'Không thể bị quái đánh chết, giữ lại tối thiểu 1 HP', 0, 1407, -1, 1, -1, -1, -1),
 (218, 20, 3, 'Bùa Dẻo Dai', 'Thể lực không bao giờ giảm khi bùa có tác dụng', 0, 1408, -1, 1, -1, -1, -1),
@@ -5237,7 +5238,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (519, 30, 3, 'Cờ Kaiô', '', 1, 4386, -1, 0, -1, -1, -1),
 (520, 30, 3, 'Cờ Mabư', '', 1, 4385, -1, 0, -1, -1, -1),
 (521, 15, 3, 'Chân thiên tử tân binh', 'Giúp tăng sức mạnh thiên tử và có thêm vòng chân thiên tử dưới chân cho bản thân', 1, 20008, 1020, 0, -1, -1, -1),
-(522, 20, 3, 'Bùa Đệ Tử', 'Tăng 100% TNSM cho đệ tử', 0, 1403, -1, 1, -1, -1, -1),
+(522, 20, 3, 'Bùa Đệ Tử', 'Tăng tiềm năng, sức mạnh cho đệ tử', 0, 1403, -1, 1, -1, -1, -1),
 (523, 17, 3, 'Đậu thần cấp 9', 'Thức ăn phục hồi HP và KI', 0, 241, -1, 1, -1, -1, -1),
 (524, 5, 3, 'Cải trang', 'Cải trang thành Android 19', 1, 2560, -1, 0, 249, 250, 251),
 (525, 5, 3, 'Cải trang', 'Cải trang thành Android 20', 1, 2622, -1, 0, 255, 256, 257),
@@ -5387,8 +5388,8 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (668, 8, 3, 'Bông tuyết 2', 'VPSK', 1, 16404, 165, 0, -1, -1, -1),
 (669, 25, 3, 'Dưa Hấu', '', 0, 1040, -1, 1, -1, -1, -1),
 (670, 21, 3, 'Đá Thời Gian', 'Bỏ kèm khi nâng cấp Giày để chắc chắn 100% lên cấp', 0, 16828, -1, 1, -1, -1, -1),
-(671, 20, 3, 'Bùa Đệ Tử x2', 'Tăng 200% TNSM cho đệ tử', 0, 1406, -1, 1, -1, -1, -1),
-(672, 20, 3, 'Bùa Trí Tuệ x2', 'Tăng 200% TNSM cho bản thân', 0, 1407, -1, 1, -1, -1, -1),
+(671, 20, 3, 'Bùa Đệ Tử x2', 'Tăng tiềm năng, sức mạnh cho đệ tử', 0, 1406, -1, 1, -1, -1, -1),
+(672, 20, 3, 'Bùa Trí Tuệ x2', 'Tăng tiềm năng, sức mạnh cho bản thân', 0, 1407, -1, 1, -1, -1, -1),
 (673, 13, 3, 'Mùa đông không lạnh', 'Danh hiệu', 1, 14633, 255, 0, -1, -1, -1),
 (674, 27, 3, 'Đá ngũ sắc', 'Loại đá quý hiếm nhất trong thế giới Ngọc Rồng. Dùng để đục lỗ để gắn Sao P', 0, 6467, -1, 1, -1, -1, -1),
 (675, 5, 3, 'Cải trang', 'Cải trang thành Sarahs Mother', 1, 6473, -1, 0, 696, 697, 698),
@@ -5513,9 +5514,9 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (794, 8, 3, 'Gậy phép', 'Vật phẩm bang hội', 1, 1084, 29, 0, -1, -1, -1),
 (795, 9, 3, 'Ghế bay', 'Bay không tốn KI', 1, 7221, 7, 0, -1, -1, -1),
 (796, 18, 3, 'Hộp Capsule', 'Vật phẩm nhiệm vụ', 1, 7222, -1, 1, -1, -1, -1),
-(797, 20, 3, 'Bùa Trí Tuệ Bang Hội', 'Tăng 50% TNSM cho toàn bộ thành viên', 0, 1403, -1, 1, -1, -1, -1),
-(798, 20, 3, 'Bùa Sức Đánh Bang Hội', 'Tăng 10% sức đánh cho toàn bộ thành viên', 0, 1404, -1, 1, -1, -1, -1),
-(799, 20, 3, 'Bùa Sinh Lực Bang Hội', 'Tăng 10% HP cho toàn bộ thành viên', 0, 1405, -1, 1, -1, -1, -1),
+(797, 20, 3, 'Bùa Trí Tuệ Bang Hội', 'Tăng tiềm năng, sức mạnh cho toàn bộ thành viên', 0, 1403, -1, 1, -1, -1, -1),
+(798, 20, 3, 'Bùa Sức Đánh Bang Hội', 'Tăng sức đánh cho toàn bộ thành viên', 0, 1404, -1, 1, -1, -1, -1),
+(799, 20, 3, 'Bùa Sinh Lực Bang Hội', 'Tăng HP cho toàn bộ thành viên', 0, 1405, -1, 1, -1, -1, -1),
 (800, 8, 3, 'Lồng đèn Cô Vy', 'VPSK', 1, 7226, 40, 0, -1, -1, -1),
 (801, 8, 3, 'Lồng đèn Con tàu', 'VPSK', 1, 7227, 41, 0, -1, -1, -1),
 (802, 8, 3, 'Lồng đèn Con gà', 'VPSK', 1, 7230, 42, 0, -1, -1, -1),
@@ -6239,7 +6240,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1519, 8, 3, 'Bong bóng thiên thần', 'VPSK', 1, 12783, 109, 0, -1, -1, -1),
 (1520, 8, 3, 'Bong bóng hoa hồng', 'VPSK', 1, 12784, 110, 0, -1, -1, -1),
 (1521, 29, 3, 'Thiệp mừng 8-3', 'VPSK', 0, 11805, -1, 0, -1, -1, -1),
-(1522, 20, 3, 'Bùa Đệ Tử Bang Hội', 'Tăng 50% TNSM cho đệ tử của toàn bộ thành viên', 0, 1403, -1, 1, -1, -1, -1),
+(1522, 20, 3, 'Bùa Đệ Tử Bang Hội', 'Tăng tiềm năng, sức mạnh cho đệ tử của toàn bộ thành viên', 0, 1403, -1, 1, -1, -1, -1),
 (1523, 29, 3, 'Tự động luyện tập 2', 'Tự động luyện tập, ăn đậu, thu hoạch đậu, và sử dụ...', 0, 4387, -1, 0, -1, -1, -1),
 (1524, 29, 3, 'Tự động luyện tập 3', 'Tự động luyện tập, ăn đậu, thu hoạch đậu, và sử dụ...', 0, 4387, -1, 0, -1, -1, -1),
 (1525, 29, 3, 'Túi hạt giống Hoa Hồng', 'VPSK', 0, 12764, -1, 0, -1, -1, -1),
@@ -6408,8 +6409,8 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1688, 8, 3, 'Cờ Hắc Vô Thường', 'VPSK', 1, 13052, 139, 0, -1, -1, -1),
 (1689, 8, 3, 'Cờ Bạch Vô Thường', 'VPSK', 1, 13049, 140, 0, -1, -1, -1),
 (1690, 29, 3, 'Phiếu đổi Cápsule', 'Sưu tầm 99 phiếu để đổi Cápsule kích hoạt 1 món', 0, 13948, -1, 0, -1, -1, -1),
-(1691, 20, 3, 'Bùa Nội Lực Bang Hội', 'Tăng 10% KI cho toàn bộ thành viên', 0, 1409, -1, 1, -1, -1, -1),
-(1692, 20, 3, 'Bùa Chí Mạng Bang Hội', 'Tăng 5% chí mạng cho toàn bộ thành viên', 0, 1407, -1, 1, -1, -1, -1),
+(1691, 20, 3, 'Bùa Nội Lực Bang Hội', 'Tăng KI cho toàn bộ thành viên', 0, 1409, -1, 1, -1, -1, -1),
+(1692, 20, 3, 'Bùa Chí Mạng Bang Hội', 'Tăng chí mạng cho toàn bộ thành viên', 0, 1407, -1, 1, -1, -1, -1),
 (1693, 5, 3, 'CT Cađíc SSJ4', 'Hợp thể với Goku SSJ4 biến thành Gogeta SSJ4 tăng ...', 1, 13992, -1, 0, 1575, 1576, 1577),
 (1694, 8, 3, 'Labubu', 'VPSK', 1, 13995, 141, 0, -1, -1, -1),
 (1695, 18, 3, 'Hộp quà tháng 9', 'VPSK', 0, 11006, -1, 1, -1, -1, -1),
@@ -7575,22 +7576,22 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (1922, 1716, 92, 0),
 (1924, 1869, 12, 20),
 (1925, 1869, 92, 0),
-(1927, 213, 102, 0),
-(1928, 214, 102, 0),
-(1929, 215, 102, 0),
+(1927, 213, 50, 100),
+(1928, 214, 6, 150),
+(1929, 215, 111, 25),
 (1930, 216, 102, 0),
 (1931, 217, 102, 0),
 (1932, 218, 102, 0),
 (1933, 219, 102, 0),
-(1934, 522, 102, 0),
-(1935, 671, 102, 0),
-(1936, 672, 102, 0),
-(1937, 797, 102, 0),
-(1938, 798, 102, 0),
-(1939, 799, 102, 0),
-(1940, 1522, 102, 0),
-(1941, 1691, 102, 0),
-(1942, 1692, 102, 0),
+(1934, 522, 51, 100),
+(1935, 671, 51, 200),
+(1936, 672, 50, 200),
+(1937, 797, 50, 50),
+(1938, 798, 1, 10),
+(1939, 799, 8, 10),
+(1940, 1522, 51, 50),
+(1941, 1691, 10, 10),
+(1942, 1692, 2, 5),
 (1947, 441, 8, 5),
 (1948, 442, 10, 5),
 (1949, 445, 1, 3),
@@ -7727,7 +7728,19 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (2092, 1321, 3, 12),
 (2093, 1874, 110, 18),
 (2094, 1874, 14, 8),
-(2095, 1874, 26, 5);
+(2095, 1874, 26, 5),
+(2096, 213, 102, 0),
+(2097, 214, 102, 0),
+(2098, 215, 102, 0),
+(2099, 522, 102, 0),
+(2100, 671, 102, 0),
+(2101, 672, 102, 0),
+(2102, 797, 102, 0),
+(2103, 798, 102, 0),
+(2104, 799, 102, 0),
+(2105, 1522, 102, 0),
+(2106, 1691, 102, 0),
+(2107, 1692, 102, 0);
 
 -- --------------------------------------------------------
 
@@ -9152,10 +9165,10 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (1741, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 804, 408, NULL, 1, 1),
 (1742, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 900, 408, NULL, 1, 2),
 (1743, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 996, 408, NULL, 1, 3),
-(1744, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 780, 432, NULL, 1, 0),
-(1745, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 900, 432, NULL, 1, 1),
-(1746, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 1020, 432, NULL, 1, 2),
-(1747, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 660, 432, NULL, 1, 3);
+(1748, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 780, 432, NULL, 1, 0),
+(1749, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 900, 432, NULL, 1, 1),
+(1750, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 1020, 432, NULL, 1, 2),
+(1751, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 660, 432, NULL, 1, 3);
 
 -- --------------------------------------------------------
 
@@ -9347,10 +9360,10 @@ INSERT INTO `map_npcs` (`id`, `map_id`, `npc_id`, `x`, `y`, `is_active`, `event_
 (202, 7, 83, 850, 432, 1, NULL, 2),
 (203, 14, 9, 396, 408, 1, NULL, 0),
 (204, 14, 75, 630, 408, 1, NULL, 1),
-(205, 0, 7, 228, 432, 1, NULL, 0),
-(206, 0, 76, 1090, 432, 1, NULL, 1),
-(207, 0, 75, 482, 432, 1, NULL, 2),
-(208, 0, 67, 612, 432, 1, NULL, 3);
+(209, 0, 7, 228, 432, 1, NULL, 0),
+(210, 0, 76, 1090, 432, 1, NULL, 1),
+(211, 0, 75, 482, 432, 1, NULL, 2),
+(212, 0, 67, 612, 432, 1, NULL, 3);
 
 -- --------------------------------------------------------
 
@@ -9995,9 +10008,9 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (449, 14, 'Đồi hoang', 1224, 384, 1248, 408, 0, 0, 15, 60, 408, 1, NULL, 0),
 (450, 14, 'Nhà Broly', 504, 384, 576, 408, 1, 1, 23, 475, 336, 1, NULL, 1),
 (451, 14, 'Vách núi Kakarot', 0, 384, 24, 408, 0, 0, 44, 1380, 432, 1, NULL, 2),
-(452, 0, 'Đồi hoa cúc', 1224, 408, 1248, 432, 0, 0, 1, 60, 384, 1, NULL, 0),
-(453, 0, 'Nhà Gôhan', 288, 408, 360, 432, 1, 1, 21, 489, 336, 1, NULL, 1),
-(454, 0, 'Vách núi Aru', 0, 408, 24, 432, 0, 0, 42, 1380, 432, 1, NULL, 2);
+(455, 0, 'Đồi hoa cúc', 1224, 408, 1248, 432, 0, 0, 1, 60, 384, 1, NULL, 0),
+(456, 0, 'Nhà Gôhan', 288, 408, 360, 432, 1, 1, 21, 489, 336, 1, NULL, 1),
+(457, 0, 'Vách núi Aru', 0, 408, 24, 432, 0, 0, 42, 1380, 432, 1, NULL, 2);
 
 -- --------------------------------------------------------
 
@@ -14093,7 +14106,7 @@ ALTER TABLE `account`
 -- AUTO_INCREMENT cho bảng `admin_audit_logs`
 --
 ALTER TABLE `admin_audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=95;
 
 --
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`
@@ -14195,25 +14208,25 @@ ALTER TABLE `item_shop`
 -- AUTO_INCREMENT cho bảng `item_template_option`
 --
 ALTER TABLE `item_template_option`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2096;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2108;
 
 --
 -- AUTO_INCREMENT cho bảng `map_mobs`
 --
 ALTER TABLE `map_mobs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1748;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1752;
 
 --
 -- AUTO_INCREMENT cho bảng `map_npcs`
 --
 ALTER TABLE `map_npcs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=209;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=213;
 
 --
 -- AUTO_INCREMENT cho bảng `map_waypoints`
 --
 ALTER TABLE `map_waypoints`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=455;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=458;
 
 --
 -- AUTO_INCREMENT cho bảng `mob_drop_template`

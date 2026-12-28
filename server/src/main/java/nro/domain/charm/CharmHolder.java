@@ -1,6 +1,5 @@
 package nro.domain.charm;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -11,8 +10,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Lưu trữ và đọc/ghi JSON thời hạn bùa cho một {@link CharmScope} duy nhất ({@code PERSONAL} hoặc {@code CLAN}).
- * Thread-safe và tương thích ngược với định dạng mảng JSON cũ {@code [t0..t9]} của {@code player.data_charm}.
+ * Lưu trữ và đọc/ghi JSON object {@code {"itemId": expireAtMillis}} cho một {@link CharmScope}
+ * duy nhất ({@code PERSONAL} hoặc {@code CLAN}). Thread-safe.
  */
 public class CharmHolder {
 
@@ -111,11 +110,8 @@ public class CharmHolder {
     }
 
     /**
-     * Nạp dữ liệu bùa từ JSON:
-     * <ul>
-     *   <li>Tương thích ngược mảng cũ {@code [t0..t9]} khi {@code scope == PERSONAL}.</li>
-     *   <li>JSON object mới {@code {"213":1735400000000}} lọc đúng {@link CharmScope}.</li>
-     * </ul>
+     * Nạp dữ liệu bùa từ định dạng JSON object chuẩn {@code {"itemId": expireAtMillis}}.
+     * Nếu chuỗi không bắt đầu bằng {@code '{'} hoặc lỗi cú pháp thì ghi cảnh báo và giữ holder rỗng.
      */
     public synchronized void loadFromJson(String raw) {
         expirations.clear();
@@ -123,52 +119,36 @@ public class CharmHolder {
             return;
         }
         String trimmed = raw.trim();
+        if (!trimmed.startsWith("{")) {
+            LOG.warn("Ignoring non-object charm JSON for scope {}: {}", this.scope, trimmed);
+            return;
+        }
         try {
-            if (trimmed.startsWith("[")) {
-                if (this.scope != CharmScope.PERSONAL) {
-                    return;
+            JsonElement parsed = JsonParser.parseString(trimmed);
+            if (!parsed.isJsonObject()) {
+                LOG.warn("Ignoring non-object charm JSON for scope {}: {}", this.scope, trimmed);
+                return;
+            }
+            JsonObject obj = parsed.getAsJsonObject();
+            for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+                int itemId;
+                try {
+                    itemId = Integer.parseInt(entry.getKey().trim());
+                } catch (NumberFormatException ex) {
+                    LOG.warn("Ignoring non-numeric charm key '{}' in scope {}", entry.getKey(), this.scope);
+                    continue;
                 }
-                JsonElement parsed = JsonParser.parseString(trimmed);
-                if (!parsed.isJsonArray()) {
-                    return;
+                Optional<CharmType> optType = CharmType.fromItemId(itemId);
+                if (optType.isEmpty()) {
+                    continue;
                 }
-                JsonArray arr = parsed.getAsJsonArray();
-                for (int i = 0; i < arr.size(); i++) {
-                    CharmType type = CharmType.fromLegacyIndex(i);
-                    if (type == null || type.scope != CharmScope.PERSONAL) {
-                        continue;
-                    }
-                    long expireAt = parseLongSafe(arr.get(i));
-                    if (expireAt > 0L) {
-                        expirations.put(type, expireAt);
-                    }
+                CharmType type = optType.get();
+                if (type.scope != this.scope) {
+                    continue;
                 }
-            } else if (trimmed.startsWith("{")) {
-                JsonElement parsed = JsonParser.parseString(trimmed);
-                if (!parsed.isJsonObject()) {
-                    return;
-                }
-                JsonObject obj = parsed.getAsJsonObject();
-                for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
-                    int itemId;
-                    try {
-                        itemId = Integer.parseInt(entry.getKey().trim());
-                    } catch (NumberFormatException ex) {
-                        LOG.warn("Ignoring non-numeric charm key '{}' in scope {}", entry.getKey(), this.scope);
-                        continue;
-                    }
-                    Optional<CharmType> optType = CharmType.fromItemId(itemId);
-                    if (optType.isEmpty()) {
-                        continue;
-                    }
-                    CharmType type = optType.get();
-                    if (type.scope != this.scope) {
-                        continue;
-                    }
-                    long expireAt = parseLongSafe(entry.getValue());
-                    if (expireAt > 0L) {
-                        expirations.put(type, expireAt);
-                    }
+                long expireAt = parseLongSafe(entry.getValue());
+                if (expireAt > 0L) {
+                    expirations.put(type, expireAt);
                 }
             }
         } catch (Exception e) {

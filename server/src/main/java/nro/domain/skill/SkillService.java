@@ -5,8 +5,7 @@ package nro.domain.skill;
 
 import nro.utils.Functions;
 import org.slf4j.LoggerFactory;
-import nro.domain.charm.CharmService;
-import nro.domain.charm.CharmType;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.item.ItemTimeService;
 import nro.domain.player.AchievementService;
 import nro.domain.player.PlayerService;
@@ -381,7 +380,7 @@ public class SkillService {
             if (player.isPet) {
                 if (player.nPoint.stamina > 0) {
                     player.nPoint.numAttack++;
-                    boolean haveCharmPet = CharmService.gI().hasPetCharm(((Pet) player).master);
+                    boolean haveCharmPet = CharmEffectService.hasUnlimitedStamina(player);
                     if (haveCharmPet ? player.nPoint.numAttack >= 5 : player.nPoint.numAttack >= 2) {
                         player.nPoint.numAttack = 0;
                         player.nPoint.stamina--;
@@ -392,7 +391,7 @@ public class SkillService {
                 }
             } else {
                 if (player.nPoint.stamina > 0) {
-                    if (!CharmService.gI().hasPersonalCharm(player, CharmType.DEO_DAI)) {
+                    if (!CharmEffectService.hasUnlimitedStamina(player)) {
                         player.nPoint.numAttack++;
                         if (player.nPoint.numAttack == 500) {
                             player.nPoint.numAttack = 0;
@@ -992,7 +991,7 @@ public class SkillService {
             plAtt.effectSkin.isXDame = false;
         }
 
-        if (CharmService.gI().hasPersonalCharm(plAtt, CharmType.BAT_TU) && plAtt.nPoint.hp <= 1) {
+        if (CharmEffectService.isImmortalAtOneHp(plAtt)) {
             if (plAtt.nPoint.hp < 1) {
                 plAtt.nPoint.hp = 1;
             }
@@ -1002,16 +1001,7 @@ public class SkillService {
             }
         }
 
-        if (CharmService.gI().hasPersonalCharm(plAtt, CharmType.MANH_ME)) {
-            dameHit += (dameHit * 150 / 100);
-        }
-
-        if (plAtt.isPet) {
-            Pet pet = (Pet) plAtt;
-            if (pet.master != null && CharmService.gI().hasPetCharm(pet.master)) {
-                dameHit *= 2;
-            }
-        }
+        dameHit = CharmEffectService.applyMobAttackBonus(plAtt, dameHit);
 
         if (miss) {
             dameHit = 0;

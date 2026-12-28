@@ -2,8 +2,7 @@ package nro.domain.world.mob;
 
 
 import org.slf4j.LoggerFactory;
-import nro.domain.charm.CharmService;
-import nro.domain.charm.CharmType;
+import nro.domain.charm.CharmEffectService;
 import nro.domain.item.InventoryService;
 import nro.domain.common.Service;
 import nro.domain.task.TaskService;
@@ -183,7 +182,7 @@ public class Mob {
             }
             if (!dieWhenHpFull && !isBigBoss() && (!hasMap || !MapService.gI().isMapPhoBan(currentMapId))
                     && this.lvMob > 0 && plAtt != null
-                    && !CharmService.gI().hasPersonalCharm(plAtt, CharmType.OAI_HUNG)) {
+                    && !CharmEffectService.isLeaderMobFeared(plAtt)) {
                 damage = (int) ((this.point.maxHp <= 20_000_000 ? this.point.maxHp * 1 : 2) * (10.0 / 100));
                 this.mobAttackPlayer(plAtt);
             }
@@ -437,19 +436,10 @@ public class Mob {
 
         long dameMob = this.point.getDameAttack();
 
-        if (CharmService.gI().hasPersonalCharm(player, CharmType.DA_TRAU)) {
-            dameMob /= 2;
-        }
-
-        if (player.isPet) {
-            Pet pet = (Pet) player;
-            if (pet.master != null && CharmService.gI().hasPetCharm(pet.master)) {
-                dameMob /= 2;
-            }
-        }
+        dameMob = CharmEffectService.applyMobIncomingDamageReduction(player, dameMob);
 
         if (this.lvMob > 0 && !MapService.gI().isMapPhoBan(this.zone.map.mapId)
-                && !CharmService.gI().hasPersonalCharm(player, CharmType.OAI_HUNG)) {
+                && !CharmEffectService.isLeaderMobFeared(player)) {
             dameMob = (int) (player.nPoint.hpMax * 0.1);
         }
 
@@ -594,19 +584,19 @@ public class Mob {
         BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.ONG_THAN_VE_CHAI, 1);
 
         if (!player.isPet && !player.isBot && !player.isNewPet) {
-            if (CharmService.gI().hasPersonalCharm(player, CharmType.THU_HUT)) {
+            if (CharmEffectService.canAutoLoot(player)) {
                 for (ItemMap item : items) {
                     ItemMapService.gI().pickItem(player, item.itemMapId, true);
                 }
             }
         } else if (player.isPet) {
-            if (CharmService.gI().hasPersonalCharm(((Pet) player).master, CharmType.THU_HUT)) {
+            if (CharmEffectService.canAutoLoot(player) && ((Pet) player).master != null) {
                 for (ItemMap item : items) {
                     ItemMapService.gI().pickItem(((Pet) player).master, item.itemMapId, true);
                 }
             }
         } else if (player.isBot) {
-            if (CharmService.gI().hasPersonalCharm(player, CharmType.THU_HUT)) {
+            if (CharmEffectService.canAutoLoot(player)) {
                 for (ItemMap item : items) {
                     ItemMapService.gI().pickItem(player, item.itemMapId, true);
                 }
