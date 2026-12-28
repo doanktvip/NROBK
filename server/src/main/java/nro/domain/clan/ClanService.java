@@ -169,6 +169,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e, "clanMessage error");
         }
 
     }
@@ -216,6 +217,7 @@ public class ClanService {
                     }
                 }
             } catch (Exception e) {
+                Logger.logException(ClanService.class, e, "clanDonate error");
             }
         }
 
@@ -234,6 +236,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e, "joinClan error");
         }
 
     }
@@ -258,6 +261,7 @@ public class ClanService {
             }
 
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e, "clanRemote error");
         }
     }
 
@@ -273,6 +277,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e, "clanInvite error");
         }
 
     }
@@ -307,6 +312,7 @@ public class ClanService {
                     pl.sendMessage(msg);
                     msg.cleanup();
                 } catch (Exception e) {
+                    Logger.logException(ClanService.class, e, "sendInviteClan packet error");
                 }
             } else {
                 Service.gI().sendThongBao(player, "Bang đã đủ thành viên, không thể mời thêm.");
@@ -605,7 +611,7 @@ public class ClanService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-
+            Logger.logException(ClanService.class, e, "sendListClan error");
         }
     }
 
@@ -725,6 +731,7 @@ public class ClanService {
             Service.gI().sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e, "sendClanId error");
         }
     }
 

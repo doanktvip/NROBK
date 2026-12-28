@@ -28,6 +28,8 @@ public class Trade {
     public static final int QUANLITY_MAX = 2_000_000_000;
     public static final int MAX_GOLD_TRADE_PER_TIME = 10_000_000;
 
+    private final Object tradeLock = new Object();
+
     private Player player1;
     private Player player2;
 
@@ -45,6 +47,9 @@ public class Trade {
     private int goldTrade2;
 
     public byte accept;
+    private boolean player1Accepted = false;
+    private boolean player2Accepted = false;
+    private boolean completed = false;
 
     private long lastTimeStart;
     private boolean start;
@@ -80,7 +85,8 @@ public class Trade {
             msg.writer().writeByte(1);
             msg.writer().writeInt((int) player2.id);
             player1.sendMessage(msg);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -89,79 +95,88 @@ public class Trade {
     }
 
     public void addItemTrade(Player pl, byte index, int quantity) {
-        if (pl.getSession().actived) {
-            if (index == -1) { // Giao dịch vàng
-                if (quantity > MAX_GOLD_TRADE_PER_TIME || quantity < 0) {
-                    Service.gI().sendThongBao(pl, "Số vàng giao dịch không được vượt quá " + MAX_GOLD_TRADE_PER_TIME + " vàng.");
-                    sendUpdateGoldTrade(pl); // Cập nhật lại số vàng hiển thị về 0 hoặc giá trị hợp lệ
-                    return;
-                }
-                if (pl.equals(this.player1)) {
-                    goldTrade1 = quantity;
-                } else {
-                    goldTrade2 = quantity;
-                }
-            } else { // Giao dịch vật phẩm
-                Item item = null;
-                if (pl.equals(this.player1)) {
-                    item = itemsBag1.get(index);
-                } else {
-                    item = itemsBag2.get(index);
-                }
-                if (item.template.id == 570) {
-                    Service.gI().sendThongBao(pl, "Không thể giao dịch Rương Gỗ");
-                }
-                if (quantity > item.quantity || quantity < 0) {
-                    return;
-                }
-                if (isItemCannotTran(item)) {
-                    removeItemTrade(pl, index);
-                } else {
-                    if (quantity > 99) {
-                        int n = quantity / 99;
-                        int left = quantity % 99;
-                        for (int i = 0; i < n; i++) {
-                            Item itemTrade = ItemService.gI().copyItem(item);
-                            itemTrade.quantity = 99;
-                            itemTrade.quantityGD = itemTrade.quantity;
-                            if (pl.equals(this.player1)) {
-                                InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
-                                itemsTrade1.add(itemTrade);
-                            } else {
-                                InventoryService.gI().subQuantityItem(itemsBag2, item, itemTrade.quantity);
-                                itemsTrade2.add(itemTrade);
-                            }
-                        }
-                        if (left > 0) {
-                            Item itemTrade = ItemService.gI().copyItem(item);
-                            itemTrade.quantity = left;
-                            itemTrade.quantityGD = itemTrade.quantity;
-                            if (pl.equals(this.player1)) {
-                                InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
-                                itemsTrade1.add(itemTrade);
-                            } else {
-                                InventoryService.gI().subQuantityItem(itemsBag2, item, itemTrade.quantity);
-                                itemsTrade2.add(itemTrade);
-                            }
-                        }
+        synchronized (tradeLock) {
+            if (completed || pl == null || player1 == null || player2 == null) {
+                return;
+            }
+            if (pl.getSession() != null && pl.getSession().actived) {
+                if (index == -1) { // Giao dịch vàng
+                    if (quantity > MAX_GOLD_TRADE_PER_TIME || quantity < 0) {
+                        Service.gI().sendThongBao(pl, "Số vàng giao dịch không được vượt quá " + MAX_GOLD_TRADE_PER_TIME + " vàng.");
+                        sendUpdateGoldTrade(pl);
+                        return;
+                    }
+                    if (pl.equals(this.player1)) {
+                        goldTrade1 = quantity;
+                    } else if (pl.equals(this.player2)) {
+                        goldTrade2 = quantity;
+                    }
+                } else { // Giao dịch vật phẩm
+                    List<Item> bag = pl.equals(this.player1) ? itemsBag1 : itemsBag2;
+                    if (bag == null || index < 0 || index >= bag.size()) {
+                        return;
+                    }
+                    Item item = bag.get(index);
+                    if (item == null || !item.isNotNullItem()) {
+                        return;
+                    }
+                    if (item.template.id == 570) {
+                        Service.gI().sendThongBao(pl, "Không thể giao dịch Rương Gỗ");
+                        removeItemTrade(pl, index);
+                        return;
+                    }
+                    if (quantity > item.quantity || quantity < 0) {
+                        return;
+                    }
+                    if (isItemCannotTran(item)) {
+                        removeItemTrade(pl, index);
                     } else {
-                        Item itemTrade = ItemService.gI().copyItem(item);
-                        itemTrade.quantity = quantity != 0 ? quantity : 1;
-                        itemTrade.quantityGD = itemTrade.quantity;
-                        if (pl.equals(this.player1)) {
-                            InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
-                            itemsTrade1.add(itemTrade);
+                        if (quantity > 99) {
+                            int n = quantity / 99;
+                            int left = quantity % 99;
+                            for (int i = 0; i < n; i++) {
+                                Item itemTrade = ItemService.gI().copyItem(item);
+                                itemTrade.quantity = 99;
+                                itemTrade.quantityGD = itemTrade.quantity;
+                                if (pl.equals(this.player1)) {
+                                    InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
+                                    itemsTrade1.add(itemTrade);
+                                } else {
+                                    InventoryService.gI().subQuantityItem(itemsBag2, item, itemTrade.quantity);
+                                    itemsTrade2.add(itemTrade);
+                                }
+                            }
+                            if (left > 0) {
+                                Item itemTrade = ItemService.gI().copyItem(item);
+                                itemTrade.quantity = left;
+                                itemTrade.quantityGD = itemTrade.quantity;
+                                if (pl.equals(this.player1)) {
+                                    InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
+                                    itemsTrade1.add(itemTrade);
+                                } else {
+                                    InventoryService.gI().subQuantityItem(itemsBag2, item, itemTrade.quantity);
+                                    itemsTrade2.add(itemTrade);
+                                }
+                            }
                         } else {
-                            InventoryService.gI().subQuantityItem(itemsBag2, item, itemTrade.quantity);
-                            itemsTrade2.add(itemTrade);
+                            Item itemTrade = ItemService.gI().copyItem(item);
+                            itemTrade.quantity = quantity != 0 ? quantity : 1;
+                            itemTrade.quantityGD = itemTrade.quantity;
+                            if (pl.equals(this.player1)) {
+                                InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
+                                itemsTrade1.add(itemTrade);
+                            } else {
+                                InventoryService.gI().subQuantityItem(itemsBag2, item, itemTrade.quantity);
+                                itemsTrade2.add(itemTrade);
+                            }
                         }
                     }
                 }
+            } else {
+                Service.gI().sendThongBaoFromAdmin(pl,
+                        "|5|VUI LÒNG KÍCH HOẠT TÀI KHOẢN TẠI\n|7|Liên Hệ Admin\n|5 ĐỂ MỞ GIAO DỊCH");
+                removeItemTrade(pl, index);
             }
-        } else {
-            Service.gI().sendThongBaoFromAdmin(pl,
-                    "|5|VUI LÒNG KÍCH HOẠT TÀI KHOẢN TẠI\n|7|Liên Hệ Admin\n|5 ĐỂ MỞ GIAO DỊCH");
-            removeItemTrade(pl, index);
         }
     }
 
@@ -185,7 +200,6 @@ public class Trade {
         }
     }
     
-    // Các phương thức khác giữ nguyên
     private void removeItemTrade(Player pl, byte index) {
         Message msg = null;
         try {
@@ -195,6 +209,7 @@ public class Trade {
             pl.sendMessage(msg);
             Service.gI().sendThongBao(pl, "Không thể giao dịch vật phẩm này");
         } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -210,6 +225,7 @@ public class Trade {
             msg.writer().write(index);
             pl.sendMessage(msg);
         } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -254,11 +270,21 @@ public class Trade {
     }
 
     public void cancelTrade() {
-        String notifiText = "Giao dịch bị hủy bỏ";
-        Service.gI().sendThongBao(player1, notifiText);
-        Service.gI().sendThongBao(player2, notifiText);
-        closeTab();
-        dispose();
+        synchronized (tradeLock) {
+            if (completed) {
+                return;
+            }
+            completed = true;
+            String notifiText = "Giao dịch bị hủy bỏ";
+            if (player1 != null) {
+                Service.gI().sendThongBao(player1, notifiText);
+            }
+            if (player2 != null) {
+                Service.gI().sendThongBao(player2, notifiText);
+            }
+            closeTab();
+            dispose();
+        }
     }
 
     private void closeTab() {
@@ -266,9 +292,14 @@ public class Trade {
         try {
             msg = new Message(-86);
             msg.writer().writeByte(7);
-            player1.sendMessage(msg);
-            player2.sendMessage(msg);
+            if (player1 != null) {
+                player1.sendMessage(msg);
+            }
+            if (player2 != null) {
+                player2.sendMessage(msg);
+            }
         } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -277,16 +308,26 @@ public class Trade {
     }
 
     public void dispose() {
-        player1.idMark.setPlayerTradeId(-1);
-        player2.idMark.setPlayerTradeId(-1);
-        TransactionService.PLAYER_TRADE.remove(player1);
-        TransactionService.PLAYER_TRADE.remove(player2);
-        this.player1 = null;
-        this.player2 = null;
-        this.itemsBag1 = null;
-        this.itemsBag2 = null;
-        this.itemsTrade1 = null;
-        this.itemsTrade2 = null;
+        synchronized (tradeLock) {
+            if (player1 != null) {
+                if (player1.idMark != null) {
+                    player1.idMark.setPlayerTradeId(-1);
+                }
+                TransactionService.PLAYER_TRADE.remove(player1);
+            }
+            if (player2 != null) {
+                if (player2.idMark != null) {
+                    player2.idMark.setPlayerTradeId(-1);
+                }
+                TransactionService.PLAYER_TRADE.remove(player2);
+            }
+            this.player1 = null;
+            this.player2 = null;
+            this.itemsBag1 = null;
+            this.itemsBag2 = null;
+            this.itemsTrade1 = null;
+            this.itemsTrade2 = null;
+        }
     }
 
     public void lockTran(Player pl) {
@@ -343,25 +384,127 @@ public class Trade {
         }
     }
 
-    public void acceptTrade() {
-        this.accept++;
-        if (this.accept == 2) {
-            this.startTrade();
+    public boolean isCompleted() {
+        synchronized (tradeLock) {
+            return completed;
         }
     }
 
-    private void startTrade() {
-        byte tradeStatus = SUCCESS;
-        if (player1.inventory.gold + goldTrade2 > Inventory.LIMIT_GOLD) {
-            tradeStatus = FAIL_MAX_GOLD_PLAYER1;
-        } else if (player2.inventory.gold + goldTrade1 > Inventory.LIMIT_GOLD) {
-            tradeStatus = FAIL_MAX_GOLD_PLAYER2;
+    public boolean hasPlayer1Accepted() {
+        synchronized (tradeLock) {
+            return player1Accepted;
         }
-        if (tradeStatus != SUCCESS) {
-            sendNotifyTrade(tradeStatus);
+    }
+
+    public boolean hasPlayer2Accepted() {
+        synchronized (tradeLock) {
+            return player2Accepted;
+        }
+    }
+
+    public void setGoldTrade(Player pl, int amount) {
+        synchronized (tradeLock) {
+            if (completed || pl == null || amount < 0) {
+                return;
+            }
+            if (pl.equals(this.player1)) {
+                this.goldTrade1 = amount;
+            } else if (pl.equals(this.player2)) {
+                this.goldTrade2 = amount;
+            }
+        }
+    }
+
+    public void acceptTrade(Player pl) {
+        synchronized (tradeLock) {
+            if (completed || pl == null || player1 == null || player2 == null) {
+                return;
+            }
+            if (pl.equals(player1)) {
+                if (player1Accepted) {
+                    return;
+                }
+                player1Accepted = true;
+            } else if (pl.equals(player2)) {
+                if (player2Accepted) {
+                    return;
+                }
+                player2Accepted = true;
+            } else {
+                return;
+            }
+            this.accept = (byte) ((player1Accepted ? 1 : 0) + (player2Accepted ? 1 : 0));
+            if (player1Accepted && player2Accepted) {
+                this.startTrade();
+            }
+        }
+    }
+
+    private void withOrderedLocks(Player p1, Player p2, Runnable action) {
+        Object lock1;
+        Object lock2;
+        if (p1.id < p2.id) {
+            lock1 = p1.inventory;
+            lock2 = p2.inventory;
+        } else if (p2.id < p1.id) {
+            lock1 = p2.inventory;
+            lock2 = p1.inventory;
         } else {
+            lock1 = System.identityHashCode(p1.inventory) <= System.identityHashCode(p2.inventory)
+                    ? p1.inventory : p2.inventory;
+            lock2 = (lock1 == p1.inventory) ? p2.inventory : p1.inventory;
+        }
+        synchronized (lock1) {
+            if (lock1 == lock2) {
+                action.run();
+            } else {
+                synchronized (lock2) {
+                    action.run();
+                }
+            }
+        }
+    }
+
+    private static boolean isPlayerTradeReady(Player p) {
+        if (p == null || p.inventory == null || p.inventory.itemsBag == null) {
+            return false;
+        }
+        if (!p.isBot && p.getSession() != null && !p.getSession().isConnected()) {
+            return false;
+        }
+        return true;
+    }
+
+    private void startTrade() {
+        if (completed) {
+            return;
+        }
+        completed = true;
+        final Player p1 = this.player1;
+        final Player p2 = this.player2;
+        if (!isPlayerTradeReady(p1) || !isPlayerTradeReady(p2)) {
+            return;
+        }
+        withOrderedLocks(p1, p2, () -> {
+            if (!isPlayerTradeReady(p1) || !isPlayerTradeReady(p2)) {
+                return;
+            }
+            byte tradeStatus = SUCCESS;
+            if (goldTrade1 < 0 || goldTrade2 < 0
+                    || p1.inventory.gold < goldTrade1
+                    || p2.inventory.gold < goldTrade2) {
+                tradeStatus = FAIL_INVALID_GOLD;
+            } else if (!p1.inventory.canAddGold(goldTrade2)) {
+                tradeStatus = FAIL_MAX_GOLD_PLAYER1;
+            } else if (!p2.inventory.canAddGold(goldTrade1)) {
+                tradeStatus = FAIL_MAX_GOLD_PLAYER2;
+            }
+            if (tradeStatus != SUCCESS) {
+                sendNotifyTrade(tradeStatus);
+                return;
+            }
             for (Item item : itemsTrade1) {
-                if (!player2.isBot) {
+                if (!p2.isBot) {
                     if (!InventoryService.gI().addItemList(itemsBag2, item)) {
                         tradeStatus = FAIL_NOT_ENOUGH_BAG_P1;
                         break;
@@ -370,36 +513,39 @@ public class Trade {
             }
             if (tradeStatus != SUCCESS) {
                 sendNotifyTrade(tradeStatus);
-            } else {
-                for (Item item : itemsTrade2) {
-                    if (!player2.isBot) {
-                        if (!InventoryService.gI().addItemList(itemsBag1, item)) {
-                            tradeStatus = FAIL_NOT_ENOUGH_BAG_P2;
-                            break;
-                        }
+                return;
+            }
+            for (Item item : itemsTrade2) {
+                if (!p2.isBot) {
+                    if (!InventoryService.gI().addItemList(itemsBag1, item)) {
+                        tradeStatus = FAIL_NOT_ENOUGH_BAG_P2;
+                        break;
                     }
                 }
-                if (tradeStatus == SUCCESS) {
-                    player1.inventory.gold += goldTrade2;
-                    player2.inventory.gold += goldTrade1;
-                    player1.inventory.gold -= goldTrade1;
-                    player2.inventory.gold -= goldTrade2;
-                    player1.inventory.itemsBag = itemsBag1;
-                    player2.inventory.itemsBag = itemsBag2;
-
-                    InventoryService.gI().sendItemBags(player1);
-                    InventoryService.gI().sendItemBags(player2);
-                    PlayerService.gI().sendInfoHpMpMoney(player1);
-                    PlayerService.gI().sendInfoHpMpMoney(player2);
-
-                    HistoryTransactionRepository.insert(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
-                            bag1Before, bag2Before, this.player1.inventory.itemsBag, this.player2.inventory.itemsBag,
-                            gold1Before, gold2Before, this.player1.inventory.gold, this.player2.inventory.gold);
-                }
-                sendNotifyTrade(tradeStatus);
             }
-        }
+            if (tradeStatus == SUCCESS) {
+                p1.inventory.gold = p1.inventory.gold - goldTrade1 + goldTrade2;
+                p2.inventory.gold = p2.inventory.gold - goldTrade2 + goldTrade1;
+                p1.inventory.itemsBag = itemsBag1;
+                p2.inventory.itemsBag = itemsBag2;
 
+                if (p1.getSession() != null) {
+                    InventoryService.gI().sendItemBags(p1);
+                    PlayerService.gI().sendInfoHpMpMoney(p1);
+                }
+                if (p2.getSession() != null) {
+                    InventoryService.gI().sendItemBags(p2);
+                    PlayerService.gI().sendInfoHpMpMoney(p2);
+                }
+
+                if (p1.getSession() != null || p2.getSession() != null) {
+                    HistoryTransactionRepository.insert(p1, p2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
+                            bag1Before, bag2Before, p1.inventory.itemsBag, p2.inventory.itemsBag,
+                            gold1Before, gold2Before, p1.inventory.gold, p2.inventory.gold);
+                }
+            }
+            sendNotifyTrade(tradeStatus);
+        });
     }
 
     private static final byte SUCCESS = 0;
@@ -408,10 +554,18 @@ public class Trade {
     private static final byte FAIL_NOT_ENOUGH_BAG_P1 = 3;
     private static final byte FAIL_NOT_ENOUGH_BAG_P2 = 4;
     private static final byte FAIL_ACTVIE = 5;
+    private static final byte FAIL_INVALID_GOLD = 6;
 
     private void sendNotifyTrade(byte status) {
-        player1.idMark.setLastTimeTrade(System.currentTimeMillis());
-        player2.idMark.setLastTimeTrade(System.currentTimeMillis());
+        if (player1 == null || player2 == null) {
+            return;
+        }
+        if (player1.idMark != null) {
+            player1.idMark.setLastTimeTrade(System.currentTimeMillis());
+        }
+        if (player2.idMark != null) {
+            player2.idMark.setLastTimeTrade(System.currentTimeMillis());
+        }
         switch (status) {
             case SUCCESS:
                 Service.gI().sendThongBao(player1, "Giao dịch thành công");
@@ -438,6 +592,10 @@ public class Trade {
                         "Truy Cập: " + ServerManager.DOMAIN + "\n Để Mở Thành Viên");
                 Service.gI().sendThongBao(player2,
                         "Truy Cập: " + ServerManager.DOMAIN + "\n Để Mở Thành Viên");
+                break;
+            case FAIL_INVALID_GOLD:
+                Service.gI().sendThongBao(player1, "Giao dịch thất bại do số vàng không hợp lệ");
+                Service.gI().sendThongBao(player2, "Giao dịch thất bại do số vàng không hợp lệ");
                 break;
         }
     }

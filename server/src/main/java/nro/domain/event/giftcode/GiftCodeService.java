@@ -7,6 +7,7 @@ import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
 import nro.domain.player.system.GiftCode;
 import nro.domain.item.Item;
+import java.util.ArrayList;
 import java.util.Set;
 import nro.domain.player.Player;
 import nro.domain.world.npc.NpcService;
@@ -31,38 +32,41 @@ public class GiftCodeService {
     }
 
     public void giftCode(Player player, String code) {
+        if (player == null || player.inventory == null) {
+            return;
+        }
+        GiftCode raw = GiftCodeManager.gI().findByCode(code);
+        if (raw == null) {
+            Service.gI().sendThongBao(player, "Code không chính xác!");
+            return;
+        }
+        if (raw.timeCode()) {
+            Service.gI().sendThongBao(player, "Code đã hết hạn");
+            return;
+        }
         GiftCode giftcode = GiftCodeManager.gI().checkUseGiftCode(player, code);
         if (giftcode == null) {
-//            int itemId = 190;
-//            Item item = ItemService.gI().createNewItem(((short) itemId));
-//            ItemShop it = new Shop().getItemShop(itemId);
-//            if (it != null && !it.options.isEmpty()) {
-//                item.itemOptions.addAll(it.options);
-//            }
-//            InventoryService.gI().addItemBag(player, item);
-//            InventoryService.gI().sendItemBags(player);
-            Service.gI().sendThongBao(player, "Code không chính xác!");
-        } else if (giftcode.timeCode()) {
-            Service.gI().sendThongBao(player, "Code đã hết hạn");
-        } else {
+            return;
+        }
+        synchronized (player.inventory) {
             Set<Integer> keySet = giftcode.detail.keySet();
-            String textGift = "|0|Bạn vừa nhận được:\b";
+            StringBuilder textGift = new StringBuilder("|0|Bạn vừa nhận được:\b");
             for (Integer key : keySet) {
                 int idItem = key;
                 int quantity = giftcode.detail.get(key);
 
                 switch (idItem) {
                     case -1 -> {
-                        player.inventory.gold = Math.min(player.inventory.gold + (long) quantity, 2000000000L);
-                        textGift += "|2|" + quantity + " vàng\b";
+                        player.inventory.addGoldClamped(quantity);
+                        textGift.append("|2|").append(quantity).append(" vàng\b");
                     }
                     case -2 -> {
-                        player.inventory.gem = Math.min(player.inventory.gem + quantity, 200000000);
-                        textGift += "|3|" + quantity + " ngọc\b";
+                        player.inventory.gem = (int) Math.min((long) player.inventory.gem + quantity, 200_000_000L);
+                        textGift.append("|3|").append(quantity).append(" ngọc\b");
                     }
                     case -3 -> {
-                        player.inventory.ruby = Math.min(player.inventory.ruby + quantity, 200000000);
-                        textGift += "|4|" + quantity + " ngọc khóa\b";
+                        player.inventory.ruby = (int) Math.min((long) player.inventory.ruby + quantity, 200_000_000L);
+                        textGift.append("|4|").append(quantity).append(" ngọc khóa\b");
                     }
                     default -> {
                         Item itemGiftTemplate = ItemService.gI().createNewItem((short) idItem);
@@ -74,22 +78,27 @@ public class GiftCodeService {
                                 if (itemGift.template.id == 457) {
                                     itemGift.itemOptions.add(new Item.ItemOption(30, 0));
                                 } else {
-                                    itemGift.itemOptions = giftcode.option.get(key);
+                                    if (giftcode.option.get(key) != null) {
+                                        itemGift.itemOptions = new ArrayList<>(giftcode.option.get(key));
+                                    }
                                     itemGift.quantity = quantity;
                                     InventoryService.gI().addItemBag(player, itemGift);
                                 }
                             } else {
-                                itemGift.itemOptions = giftcode.option.get(key);
+                                if (giftcode.option.get(key) != null) {
+                                    itemGift.itemOptions = new ArrayList<>(giftcode.option.get(key));
+                                }
                                 itemGift.quantity = quantity;
                                 InventoryService.gI().addItemBag(player, itemGift);
                             }
-                            textGift += "|1|x" + quantity + " " + itemGift.template.name + "\b";
+                            textGift.append("|1|x").append(quantity).append(" ").append(itemGift.template.name).append("\b");
                         }
                     }
                 }
             }
+            Service.gI().sendMoney(player);
             InventoryService.gI().sendItemBags(player);
-            NpcService.gI().createTutorial(player, 1139, textGift);
+            NpcService.gI().createTutorial(player, 1139, textGift.toString());
         }
     }
 

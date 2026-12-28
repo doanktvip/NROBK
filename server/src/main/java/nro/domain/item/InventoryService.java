@@ -2,6 +2,7 @@ package nro.domain.item;
 
 
 import nro.domain.player.PlayerService;
+import nro.utils.Logger;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.world.npc.MabuEgg;
 import nro.domain.player.Inventory;
@@ -42,13 +43,17 @@ public class InventoryService {
     }
 
     public Item findItem(List<Item> list, int tempId) {
+        if (list == null) {
+            return null;
+        }
         try {
             for (Item item : list) {
-                if (item.isNotNullItem() && item.template.id == tempId) {
+                if (item != null && item.isNotNullItem() && item.template.id == tempId) {
                     return item;
                 }
             }
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e, "findItem error tempId=" + tempId);
         }
         return null;
     }
@@ -602,10 +607,14 @@ public class InventoryService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e, "sendItemBags error");
         }
     }
 
     public void sendItemBody(Player player) {
+        if (player == null || player.inventory == null || player.inventory.itemsBody == null) {
+            return;
+        }
         Message msg;
         try {
             msg = new Message(-37);
@@ -645,11 +654,15 @@ public class InventoryService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e, "sendItemBody error");
         }
         Service.gI().Send_Caitrang(player);
     }
 
     public void sendItemBox(Player player) {
+        if (player == null || player.inventory == null || player.inventory.itemsBox == null) {
+            return;
+        }
         Message msg;
         try {
             msg = new Message(-35);
@@ -685,11 +698,15 @@ public class InventoryService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e, "sendItemBox error");
         }
         this.openBox(player);
     }
 
     public void openBox(Player player) {
+        if (player == null) {
+            return;
+        }
         Message msg;
         try {
             msg = new Message(-35);
@@ -697,6 +714,7 @@ public class InventoryService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e, "openBox error");
         }
     }
 
@@ -709,15 +727,19 @@ public class InventoryService {
         if (item.template.type == 13) {
             int min = 0;
             try {
-                String tagShopBua = player.idMark.getShopOpen().tagName;
-                if (tagShopBua.equals("BUA_1H")) {
-                    min = 60;
-                } else if (tagShopBua.equals("BUA_8H")) {
-                    min = 60 * 8;
-                } else if (tagShopBua.equals("BUA_1M")) {
-                    min = 60 * 24 * 30;
+                if (player.idMark != null && player.idMark.getShopOpen() != null
+                        && player.idMark.getShopOpen().tagName != null) {
+                    String tagShopBua = player.idMark.getShopOpen().tagName;
+                    if (tagShopBua.equals("BUA_1H")) {
+                        min = 60;
+                    } else if (tagShopBua.equals("BUA_8H")) {
+                        min = 60 * 8;
+                    } else if (tagShopBua.equals("BUA_1M")) {
+                        min = 60 * 24 * 30;
+                    }
                 }
             } catch (Exception e) {
+                Logger.logException(InventoryService.class, e, "addItemSpecial charm duration error");
             }
             player.charms.addTimeCharms(item.template.id, min);
             return true;
@@ -752,11 +774,12 @@ public class InventoryService {
         //gold, gem, ruby
         switch (item.template.type) {
             case 9:
-                if (player.inventory.gold + item.quantity <= Inventory.LIMIT_GOLD) {
-                    if (player.effectSkill.isChibi && player.typeChibi == 0) {
-                        player.inventory.gold += item.quantity;
-                    }
-                    player.inventory.gold += item.quantity;
+                long goldAdd = item.quantity;
+                if (player.effectSkill != null && player.effectSkill.isChibi && player.typeChibi == 0) {
+                    goldAdd *= 2L;
+                }
+                if (player.inventory.canAddGold(goldAdd)) {
+                    player.inventory.addGoldClamped(goldAdd);
                     Service.gI().sendMoney(player);
                     return true;
                 } else {

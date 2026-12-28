@@ -149,6 +149,7 @@ public class ChangeMapService {
             }
             pl.sendMessage(msg);
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "openZoneUI error");
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -523,10 +524,14 @@ public class ChangeMapService {
     }
 
     public void finishLoadMap(Player player) {
+        if (player == null || player.zone == null) {
+            return;
+        }
         try {
             player.zone.load_Me_To_Another(player);
             player.zone.load_Another_To_Me(player);
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "finishLoadMap zone load error");
         }
         Service.gI().sendEffAllPlayerMapToMe(player);
         Service.gI().sendEffPlayer(player);
@@ -559,13 +564,16 @@ public class ChangeMapService {
             EffectSkillService.gI().removeBodyChangeTechnique(player);
         }
         try {
-            for (int i = player.zone.getPlayers().size() - 1; i >= 0; i--) {
-                Player pl = player.zone.getPlayers().get(i);
-                if (pl.isPl() && pl.effectSkill != null && pl.effectSkill.isBodyChangeTechnique) {
-                    Service.gI().playerInfoUpdate(pl, player, "!Tiểu đội trưởng", 180, 181, 182);
+            if (player.zone != null && player.zone.getPlayers() != null) {
+                for (int i = player.zone.getPlayers().size() - 1; i >= 0; i--) {
+                    Player pl = player.zone.getPlayers().get(i);
+                    if (pl != null && pl.isPl() && pl.effectSkill != null && pl.effectSkill.isBodyChangeTechnique) {
+                        Service.gI().playerInfoUpdate(pl, player, "!Tiểu đội trưởng", 180, 181, 182);
+                    }
                 }
             }
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "finishLoadMap bodyChange sync error");
         }
         if (player.zone != null && player.zone.map.mapId == 126) {
             player.zone.sendBigBoss(player);
@@ -614,6 +622,7 @@ public class ChangeMapService {
                 msg.cleanup();
             }
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "sendEffectMeToMap error");
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -656,6 +665,7 @@ public class ChangeMapService {
                 }
             }
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "sendEffectMapToMe mob effects error");
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -731,6 +741,7 @@ public class ChangeMapService {
                 }
             }
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "sendEffectMapToMe player effects error");
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -756,6 +767,7 @@ public class ChangeMapService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "spaceShipArrive error");
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -865,6 +877,7 @@ public class ChangeMapService {
             msg.writer().writeByte(type);
             player.sendMessage(msg);
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "effectChangeMap error");
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1125,10 +1138,11 @@ public class ChangeMapService {
         Map map = getMapById(mapId);
         Zone zoneJoin = null;
         try {
-            if (map != null) {
+            if (map != null && map.zones != null && zoneId >= 0 && zoneId < map.zones.size()) {
                 zoneJoin = map.zones.get(zoneId);
             }
         } catch (Exception e) {
+            Logger.logException(ChangeMapService.class, e, "getZoneJoinByMapIdAndZoneId mapId=" + mapId + ", zoneId=" + zoneId);
         }
         return zoneJoin;
     }

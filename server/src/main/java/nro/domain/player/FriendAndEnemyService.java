@@ -54,7 +54,7 @@ public class FriendAndEnemyService {
                     break;
             }
         } catch (IOException ex) {
-
+            Logger.logException(FriendAndEnemyService.class, ex, "controllerFriend error");
         }
     }
 
@@ -66,10 +66,6 @@ public class FriendAndEnemyService {
                     openListEnemy(player);
                     break;
                 case REVENGE:
-//                    if (true) {
-//                        Service.gI().sendThongBao(player, "Không thể thực hiện");
-//                        break;
-//                    }
                     int id = msg.reader().readInt();
                     boolean flag = false;
                     for (Enemy e : player.enemies) {
@@ -89,21 +85,30 @@ public class FriendAndEnemyService {
                     break;
             }
         } catch (IOException ex) {
-
+            Logger.logException(FriendAndEnemyService.class, ex, "controllerEnemy error");
         }
     }
 
     private void reloadFriend(Player player) {
+        if (player == null || player.friends == null) {
+            return;
+        }
         for (Friend f : player.friends) {
+            if (f == null) {
+                continue;
+            }
             Player pl = null;
             if ((pl = Client.gI().getPlayerByUser(f.id)) != null || (pl = Client.gI().getPlayer(f.name)) != null) {
                 try {
-                    f.power = pl.nPoint.power;
+                    if (pl.nPoint != null) {
+                        f.power = pl.nPoint.power;
+                    }
                     f.head = pl.getHead();
                     f.body = pl.getBody();
                     f.leg = pl.getLeg();
                     f.bag = (byte) pl.getFlagBag();
                 } catch (Exception e) {
+                    Logger.logException(FriendAndEnemyService.class, e, "reloadFriend error");
                 }
                 f.online = true;
             } else {
@@ -113,16 +118,25 @@ public class FriendAndEnemyService {
     }
 
     private void reloadEnemy(Player player) {
+        if (player == null || player.enemies == null) {
+            return;
+        }
         for (Enemy e : player.enemies) {
+            if (e == null) {
+                continue;
+            }
             Player pl = null;
             if ((pl = Client.gI().getPlayerByUser(e.id)) != null || (pl = Client.gI().getPlayer(e.name)) != null) {
                 try {
-                    e.power = pl.nPoint.power;
+                    if (pl.nPoint != null) {
+                        e.power = pl.nPoint.power;
+                    }
                     e.head = pl.getHead();
                     e.body = pl.getBody();
                     e.leg = pl.getLeg();
                     e.bag = (byte) pl.getFlagBag();
                 } catch (Exception ex) {
+                    Logger.logException(FriendAndEnemyService.class, ex, "reloadEnemy error");
                 }
                 e.online = true;
             } else {
@@ -217,6 +231,7 @@ public class FriendAndEnemyService {
                     player.sendMessage(msg);
                     msg.cleanup();
                 } catch (Exception e) {
+                    Logger.logException(FriendAndEnemyService.class, e, "removeFriend packet error");
                 }
                 player.friends.remove(i);
                 break;
@@ -245,6 +260,7 @@ public class FriendAndEnemyService {
                     Service.gI().chatPrivate(player, pl, text);
                 }
             } catch (Exception e) {
+                Logger.logException(FriendAndEnemyService.class, e, "chatPrivate error");
             }
         }
     }
@@ -289,7 +305,7 @@ public class FriendAndEnemyService {
                 }
             }
         } catch (IOException ex) {
-
+            Logger.logException(FriendAndEnemyService.class, ex, "goToPlayerWithYardrat error");
         }
     }
 

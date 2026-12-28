@@ -44,7 +44,7 @@ public final class DailyTaskRewardService {
                     if ("SIDE".equalsIgnoreCase(taskKind)) {
                         primaryAmount += amount;
                     } else {
-                        player.inventory.gold = Math.min(Inventory.LIMIT_GOLD, player.inventory.gold + amount);
+                        player.inventory.addGoldClamped(amount);
                         Service.gI().sendMoney(player);
                     }
                 }

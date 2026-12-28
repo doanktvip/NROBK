@@ -225,7 +225,7 @@ public class Input {
 
                             switch (idItemBuff) {
                                 case -1:
-                                    pBuffItem.inventory.gold = Math.min(pBuffItem.inventory.gold + (long) slItemBuff, Inventory.LIMIT_GOLD);
+                                    pBuffItem.inventory.addGoldClamped(slItemBuff);
                                     txtBuff += slItemBuff + " vàng\b";
                                     Service.gI().sendMoney(pBuffItem);
                                     ServerLog.logAdmin(pBuffItem.name, slItemBuff);
@@ -497,27 +497,34 @@ public class Input {
                 }
                 case BANSLL -> {
                     int sltv = Math.abs(Integer.parseInt(text[0]));
-                    long cost = (long) sltv * 37000000;
-                    Item ThoiVang = InventoryService.gI().findItemBag(player, 457);
-                    if (ThoiVang != null) {
-                        if (ThoiVang.quantity < sltv) {
-                            Service.gI().sendThongBao(player, "Bạn chỉ có " + ThoiVang.quantity + " Thỏi vàng");
-                        } else {
-                            if (player.inventory.gold + cost > Inventory.LIMIT_GOLD) {
-                                int slban = (int) ((Inventory.LIMIT_GOLD - player.inventory.gold) / 37000000);
-                                if (slban < 1) {
-                                    Service.gI().sendThongBao(player, "Vàng sau khi bán vượt quá giới hạn");
-                                } else if (slban < 2) {
-                                    Service.gI().sendThongBao(player, "Bạn chỉ có thể bán 1 Thỏi vàng");
-                                } else {
-                                    Service.gI().sendThongBao(player, "Số lượng trong khoảng 1 tới " + slban);
-                                }
+                    if (sltv <= 0) {
+                        Service.gI().sendThongBao(player, "Số lượng không hợp lệ");
+                        return;
+                    }
+                    long cost = (long) sltv * 37_000_000L;
+                    synchronized (player.inventory) {
+                        Item ThoiVang = InventoryService.gI().findItemBag(player, 457);
+                        if (ThoiVang != null) {
+                            if (ThoiVang.quantity < sltv) {
+                                Service.gI().sendThongBao(player, "Bạn chỉ có " + ThoiVang.quantity + " Thỏi vàng");
                             } else {
-                                InventoryService.gI().subQuantityItemsBag(player, ThoiVang, sltv);
-                                InventoryService.gI().sendItemBags(player);
-                                player.inventory.gold += cost;
-                                Service.gI().sendMoney(player);
-                                Service.gI().sendThongBao(player, "Đã bán " + sltv + " Thỏi vàng thu được " + Util.numberToMoney(cost) + " vàng");
+                                if (!player.inventory.canAddGold(cost)) {
+                                    long room = Math.max(0L, player.inventory.getLimitGold() - player.inventory.gold);
+                                    int slban = (int) (room / 37_000_000L);
+                                    if (slban < 1) {
+                                        Service.gI().sendThongBao(player, "Vàng sau khi bán vượt quá giới hạn");
+                                    } else if (slban < 2) {
+                                        Service.gI().sendThongBao(player, "Bạn chỉ có thể bán 1 Thỏi vàng");
+                                    } else {
+                                        Service.gI().sendThongBao(player, "Số lượng trong khoảng 1 tới " + slban);
+                                    }
+                                } else {
+                                    InventoryService.gI().subQuantityItemsBag(player, ThoiVang, sltv);
+                                    InventoryService.gI().sendItemBags(player);
+                                    player.inventory.addGoldClamped(cost);
+                                    Service.gI().sendMoney(player);
+                                    Service.gI().sendThongBao(player, "Đã bán " + sltv + " Thỏi vàng thu được " + Util.numberToMoney(cost) + " vàng");
+                                }
                             }
                         }
                     }

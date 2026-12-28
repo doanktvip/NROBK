@@ -154,6 +154,7 @@ public class RedRibbonHQ implements Runnable {
                             (int) bossMaxHealth
                     ));
                 } catch (Exception e) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to spawn TrungUyTrang in RedRibbonHQ", e);
                 }
             }
             if (zone.map.mapId == 62) {
@@ -166,6 +167,7 @@ public class RedRibbonHQ implements Runnable {
                             (int) bossMaxHealth
                     ));
                 } catch (Exception e) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to spawn TrungUyXanhLo in RedRibbonHQ", e);
                 }
             }
             if (zone.map.mapId == 55) {
@@ -178,6 +180,7 @@ public class RedRibbonHQ implements Runnable {
                             (int) bossMaxHealth
                     ));
                 } catch (Exception e) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to spawn TrungUyThep in RedRibbonHQ", e);
                 }
             }
             if (zone.map.mapId == 54) {
@@ -191,6 +194,7 @@ public class RedRibbonHQ implements Runnable {
                             (int) bossMaxHealth
                     ));
                 } catch (Exception e) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to spawn NinjaAoTim in RedRibbonHQ", e);
                 }
             }
 
@@ -207,6 +211,7 @@ public class RedRibbonHQ implements Runnable {
                         ));
                     }
                 } catch (Exception e) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to spawn RobotVeSi in RedRibbonHQ", e);
                 }
             }
         }
@@ -349,7 +354,7 @@ public class RedRibbonHQ implements Runnable {
         long dame = totalHp / 20;
         long hp = totalDame * 50;
         for (Boss boss : bosses) {
-            if (boss.isDie()) {
+            if (boss == null || boss.isDie() || boss.zone == null || boss.zone.map == null || boss.nPoint == null) {
                 continue;
             }
             if (boss.zone.map.mapId == 59) {
@@ -362,6 +367,7 @@ public class RedRibbonHQ implements Runnable {
                     boss.nPoint.dame = (int) bossDamage;
                     boss.nPoint.hp = boss.nPoint.hpMax;
                 } catch (Exception exception) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to scale boss stats in map 59", exception);
                 }
             }
             if (boss.zone.map.mapId == 62) {
@@ -374,6 +380,7 @@ public class RedRibbonHQ implements Runnable {
                     boss.nPoint.dame = (int) bossDamage;
                     boss.nPoint.hp = boss.nPoint.hpMax;
                 } catch (Exception exception) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to scale boss stats in map 62", exception);
                 }
             }
             if (boss.zone.map.mapId == 55) {
@@ -386,6 +393,7 @@ public class RedRibbonHQ implements Runnable {
                     boss.nPoint.dame = (int) bossDamage;
                     boss.nPoint.hp = boss.nPoint.hpMax;
                 } catch (Exception exception) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to scale boss stats in map 55", exception);
                 }
             }
             if (boss.zone.map.mapId == 54) {
@@ -402,6 +410,7 @@ public class RedRibbonHQ implements Runnable {
                     boss.nPoint.dame = (int) bossDamage;
                     boss.nPoint.hp = boss.nPoint.hpMax;
                 } catch (Exception exception) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to scale boss stats in map 54", exception);
                 }
             }
 
@@ -415,6 +424,7 @@ public class RedRibbonHQ implements Runnable {
                     boss.nPoint.dame = (int) bossDamage;
                     boss.nPoint.hp = boss.nPoint.hpMax;
                 } catch (Exception exception) {
+                    LoggerFactory.getLogger(RedRibbonHQ.class).warn("Failed to scale boss stats in map 57", exception);
                 }
             }
         }

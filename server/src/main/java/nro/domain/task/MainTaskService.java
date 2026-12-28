@@ -444,7 +444,7 @@ public final class MainTaskService {
                 case "POWER" -> Service.gI().addSMTN(player, (byte) 0, reward.amount, false);
                 case "POTENTIAL" -> Service.gI().addSMTN(player, (byte) 1, reward.amount, false);
                 case "GOLD" -> {
-                    player.inventory.gold = Math.min(Inventory.LIMIT_GOLD, player.inventory.gold + reward.amount);
+                    player.inventory.addGoldClamped(reward.amount);
                     moneyChanged = true;
                 }
                 case "GEM" -> {

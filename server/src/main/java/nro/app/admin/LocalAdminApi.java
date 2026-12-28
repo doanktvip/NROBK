@@ -391,7 +391,7 @@ public class LocalAdminApi {
             }
             synchronized (target) {
                 if (gold > 0) {
-                    target.inventory.gold = StatCalculator.addGoldCapped(target.inventory.gold, gold, Inventory.LIMIT_GOLD);
+                    target.inventory.addGoldClamped(gold);
                 }
                 if (gem > 0) {
                     target.inventory.gem += gem;

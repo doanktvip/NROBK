@@ -23,13 +23,37 @@ public class GiftCodeManager {
         return instance;
     }
 
-    public GiftCode checkUseGiftCode(Player player, String code) {
+    public GiftCode findByCode(String code) {
+        if (code == null || code.isEmpty()) {
+            return null;
+        }
         for (GiftCode giftCode : listGiftCode) {
-            if (giftCode.code.equals(code)) {
-                if (giftCode.countLeft <= 0) {
+            if (giftCode != null && code.equals(giftCode.code)) {
+                return giftCode;
+            }
+        }
+        return null;
+    }
+
+    public GiftCode checkUseGiftCode(Player player, String code) {
+        if (player == null || player.inventory == null || code == null) {
+            return null;
+        }
+        GiftCode giftCode = findByCode(code);
+        if (giftCode == null) {
+            return null;
+        }
+        synchronized (player.inventory) {
+            synchronized (giftCode) {
+                if (giftCode.timeCode()) {
+                    Service.gI().sendThongBaoOK(player, "Code đã hết hạn");
+                    return null;
+                }
+                if (giftCode.countLeft != -1 && giftCode.countLeft <= 0) {
                     Service.gI().sendThongBaoOK(player, "Giftcode đã hết");
                     return null;
-                } else if (giftCode.isUsedGiftCode(player)) {
+                }
+                if (giftCode.isUsedGiftCode(player)) {
                     Service.gI().sendThongBaoOK(player, "Tham lam!");
                     return null;
                 }
@@ -37,13 +61,24 @@ public class GiftCodeManager {
                     Service.gI().sendThongBaoOK(player, "Cần tối thiểu " + giftCode.detail.size() + " ô hành trang trống");
                     return null;
                 }
-                giftCode.countLeft -= 1;
+                if (giftCode.countLeft != -1) {
+                    try {
+                        if (!GiftCodeRepository.decrementCountLeftAtomic(giftCode.id)) {
+                            giftCode.countLeft = 0;
+                            Service.gI().sendThongBaoOK(player, "Giftcode đã hết");
+                            return null;
+                        }
+                        giftCode.countLeft = Math.max(0, giftCode.countLeft - 1);
+                    } catch (Exception e) {
+                        LoggerFactory.getLogger(GiftCodeManager.class).error("Atomic giftcode decrement failed for id=" + giftCode.id, e);
+                        Service.gI().sendThongBaoOK(player, "Không thể sử dụng Giftcode lúc này, vui lòng thử lại");
+                        return null;
+                    }
+                }
                 player.giftCode.add(code);
-                updateGiftCode(giftCode);
                 return giftCode;
             }
         }
-        return null;
     }
 
     public void updateGiftCode(GiftCode giftcode) {

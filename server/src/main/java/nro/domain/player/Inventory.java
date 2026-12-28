@@ -76,11 +76,39 @@ public class Inventory {
         this.gold -= num;
     }
 
-    public void addGold(int gold) {
-        this.gold += gold;
-        if (this.gold > LIMIT_GOLD) {
-            this.gold = LIMIT_GOLD;
+    public long getLimitGold() {
+        return LIMIT_GOLD;
+    }
+
+    public boolean canAddGold(long amount) {
+        if (amount < 0) {
+            return false;
         }
+        long limit = getLimitGold();
+        if (this.gold >= limit) {
+            return amount == 0;
+        }
+        return amount <= (limit - this.gold);
+    }
+
+    public long addGoldClamped(long amount) {
+        long limit = getLimitGold();
+        if (this.gold < 0) {
+            this.gold = 0;
+        }
+        if (amount <= 0) {
+            if (this.gold > limit) {
+                this.gold = limit;
+            }
+            return this.gold;
+        }
+        long room = Math.max(0L, limit - this.gold);
+        this.gold += Math.min(amount, room);
+        return this.gold;
+    }
+
+    public void addGold(int gold) {
+        addGoldClamped(gold);
     }
 
     public void dispose() {

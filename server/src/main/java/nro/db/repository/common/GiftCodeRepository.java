@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import nro.db.LocalManager;
 import nro.db.codec.JsonCodec;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.player.system.GiftCode;
@@ -24,6 +25,9 @@ public final class GiftCodeRepository {
     private static final String UPDATE_GIFTCODE_COUNT =
             "UPDATE giftcode SET count_left = ? WHERE id = ?";
 
+    public static final String DECREMENT_GIFTCODE_COUNT_ATOMIC =
+            "UPDATE giftcode SET count_left = count_left - 1 WHERE id = ? AND count_left > 0";
+
     private GiftCodeRepository() {
     }
 
@@ -36,9 +40,6 @@ public final class GiftCodeRepository {
                 giftcode.code = rs.getString("code");
                 giftcode.id = rs.getInt("id");
                 giftcode.countLeft = rs.getInt("count_left");
-                if (giftcode.countLeft == -1) {
-                    giftcode.countLeft = 999999999;
-                }
                 giftcode.datecreate = rs.getTimestamp("datecreate");
                 giftcode.dateexpired = rs.getTimestamp("expired");
                 JsonArray jar = JsonCodec.parseArray(rs.getString("detail"));
@@ -63,6 +64,10 @@ public final class GiftCodeRepository {
     }
 
     public static void updateCountLeft(int giftCodeId, int countLeft) throws Exception {
-        nro.db.LocalManager.executeCommonUpdate(UPDATE_GIFTCODE_COUNT, countLeft, giftCodeId);
+        LocalManager.executeCommonUpdate(UPDATE_GIFTCODE_COUNT, countLeft, giftCodeId);
+    }
+
+    public static boolean decrementCountLeftAtomic(int giftCodeId) throws Exception {
+        return LocalManager.executeCommonUpdate(DECREMENT_GIFTCODE_COUNT_ATOMIC, giftCodeId) > 0;
     }
 }

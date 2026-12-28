@@ -91,7 +91,7 @@ public class BoxAndGiftUseHandler {
                     }
                 }
                 case 1 -> {
-                    pl.inventory.gold = Math.min(Inventory.LIMIT_GOLD, pl.inventory.gold + drop.quantity());
+                    pl.inventory.addGoldClamped(drop.quantity());
                     Service.gI().sendMoney(pl);
                 }
                 case 2 -> {
@@ -345,10 +345,7 @@ public class BoxAndGiftUseHandler {
         int[][] gold = {{5000, 20000}};
         short[] icon = new short[2];
         icon[0] = item.template.iconID;
-        pl.inventory.gold += Util.nextInt(gold[0][0], gold[0][1]);
-        if (pl.inventory.gold > Inventory.LIMIT_GOLD) {
-            pl.inventory.gold = Inventory.LIMIT_GOLD;
-        }
+        pl.inventory.addGoldClamped(Util.nextInt(gold[0][0], gold[0][1]));
         Service.gI().LogicEffect(pl, 62, 1, -1, 1, 1, 15000);
         Service.gI().LogicEffect(pl, 63, 1, -1, 1, 1, 5000);
         Service.gI().LogicEffect(pl, 64, 1, -1, 1, 1, 5000); // eff này live
@@ -368,10 +365,7 @@ public class BoxAndGiftUseHandler {
         int[][] gold = {{500000, 2000000}};
         short[] icon = new short[2];
         icon[0] = item.template.iconID;
-        pl.inventory.gold += Util.nextInt(gold[0][0], gold[0][1]);
-        if (pl.inventory.gold > Inventory.LIMIT_GOLD) {
-            pl.inventory.gold = Inventory.LIMIT_GOLD;
-        }
+        pl.inventory.addGoldClamped(Util.nextInt(gold[0][0], gold[0][1]));
         Service.gI().LogicEffect(pl, 62, 1, -1, 1, 1, 15000);
         Service.gI().LogicEffect(pl, 63, 1, -1, 1, 1, 5000);
         Service.gI().LogicEffect(pl, 64, 1, -1, 1, 1, 5000); // eff này live
@@ -509,10 +503,7 @@ public class BoxAndGiftUseHandler {
             short[] icon = new short[2];
             icon[0] = item.template.iconID;
             if (index <= 3) {
-                pl.inventory.gold += Util.nextInt(gold[0][0], gold[0][1]);
-                if (pl.inventory.gold > Inventory.LIMIT_GOLD) {
-                    pl.inventory.gold = Inventory.LIMIT_GOLD;
-                }
+                pl.inventory.addGoldClamped(Util.nextInt(gold[0][0], gold[0][1]));
                 PlayerService.gI().sendInfoHpMpMoney(pl);
                 icon[1] = 930;
             } else {

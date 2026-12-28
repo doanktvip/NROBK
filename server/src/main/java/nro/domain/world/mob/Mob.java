@@ -414,6 +414,7 @@ public class Mob {
             }
             this.timeAttack = 1000;
         } catch (Exception e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error selecting player to attack for mobId={}", this.id, e);
         }
         return plAtt;
     }
@@ -1185,6 +1186,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in hoiSinhMobTayKarin mobId={}", this.id, e);
         }
     }
 
@@ -1197,6 +1199,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendSieuQuai mobId={}", this.id, e);
         }
     }
 
@@ -1209,6 +1212,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendDisable mobId={}", this.id, e);
         }
     }
 
@@ -1221,6 +1225,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendDoneMove mobId={}", this.id, e);
         }
     }
 
@@ -1233,6 +1238,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendFire mobId={}", this.id, e);
         }
     }
 
@@ -1245,6 +1251,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendIce mobId={}", this.id, e);
         }
     }
 
@@ -1257,6 +1264,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendWind mobId={}", this.id, e);
         }
     }
 
@@ -1269,14 +1277,12 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in sendMobMaxHp mobId={}", this.id, e);
         }
     }
 
     private void phanSatThuong(Player plTarget, long dame) {
-        if (plTarget.nPoint == null) {
-            return;
-        }
-        if (plTarget == null || plTarget.inventory == null) {
+        if (plTarget == null || plTarget.nPoint == null || plTarget.inventory == null) {
             return;
         }
         int percentPST = plTarget.nPoint.tlPST;
@@ -1299,6 +1305,7 @@ public class Mob {
                 Service.gI().sendMessAllPlayerInMap(this.zone, msg);
                 msg.cleanup();
             } catch (IOException e) {
+                LoggerFactory.getLogger(Mob.class).warn("Error in phanSatThuong mobId={}", this.id, e);
             }
         }
     }
@@ -1314,6 +1321,7 @@ public class Mob {
             Service.gI().sendMessAllPlayerInMap(this.zone, msg);
             msg.cleanup();
         } catch (IOException e) {
+            LoggerFactory.getLogger(Mob.class).warn("Error in startDie mobId={}", this.id, e);
         }
     }
 

@@ -364,8 +364,8 @@ public class PlayerSaver {
                 JsonList dataArray = new JsonList();
 
                 //data kim lượng
-                dataArray.add(player.inventory.gold > Inventory.LIMIT_GOLD
-                        ? Inventory.LIMIT_GOLD : player.inventory.gold);
+                long limitGold = player.inventory.getLimitGold();
+                dataArray.add(Math.max(0L, Math.min(player.inventory.gold, limitGold)));
                 dataArray.add(player.inventory.gem);
                 dataArray.add(player.inventory.ruby);
                 dataArray.add(player.inventory.coupon);

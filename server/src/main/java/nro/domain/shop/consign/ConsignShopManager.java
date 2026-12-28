@@ -20,6 +20,8 @@ public class ConsignShopManager {
         return instance;
     }
 
+    public final Object consignLock = new Object();
+
     public long lastTimeUpdate;
 
     public String[] tabName = {"Áo Quần", "Găng Tay", "Phụ Kiện", "Linh tinh", ""};
@@ -27,6 +29,8 @@ public class ConsignShopManager {
     public List<ConsignItem> listItem = new ArrayList<>();
 
     public void save() {
-        ConsignShopRepository.saveAll(this.listItem);
+        synchronized (consignLock) {
+            ConsignShopRepository.saveAll(new ArrayList<>(this.listItem));
+        }
     }
 }

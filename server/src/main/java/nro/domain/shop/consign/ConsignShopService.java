@@ -36,8 +36,14 @@ public class ConsignShopService {
         return instance;
     }
 
+    private List<ConsignItem> snapshotItems() {
+        synchronized (ConsignShopManager.gI().consignLock) {
+            return new ArrayList<>(ConsignShopManager.gI().listItem);
+        }
+    }
+
     private List<ConsignItem> getItemKyGui2(Player pl, byte tab, byte to, byte max) {
-        List<ConsignItem> filtered = ConsignShopManager.gI().listItem.stream()
+        List<ConsignItem> filtered = snapshotItems().stream()
                 .filter(it -> it != null && it.tab == tab && !it.isBuy)
                 .sorted(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed())
                 .collect(Collectors.toList());
@@ -50,7 +56,7 @@ public class ConsignShopService {
     }
 
     private List<ConsignItem> getItemKyGui(Player pl, byte tab, byte... max) {
-        List<ConsignItem> filtered = ConsignShopManager.gI().listItem.stream()
+        List<ConsignItem> filtered = snapshotItems().stream()
                 .filter(it -> it != null && it.tab == tab && !it.isBuy && it.player_sell != pl.id)
                 .sorted(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed())
                 .collect(Collectors.toList());
@@ -75,7 +81,7 @@ public class ConsignShopService {
     }
 
     private List<ConsignItem> getItemKyGui() {
-        return ConsignShopManager.gI().listItem.stream()
+        return snapshotItems().stream()
                 .filter(it -> it != null && !it.isBuy)
                 .sorted(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed())
                 .collect(Collectors.toList());
@@ -105,9 +111,12 @@ public class ConsignShopService {
     }
 
     private boolean SubThoiVang(Player pl, int quatity) {
+        if (pl == null || pl.inventory == null || pl.inventory.itemsBag == null || quatity <= 0) {
+            return false;
+        }
         for (Item item : pl.inventory.itemsBag) {
-            if (item.isNotNullItem() && item.template.id == 457 && item.quantity >= quatity) {
-                nro.domain.item.InventoryService.gI().subQuantityItemsBag(pl, item, quatity);
+            if (item != null && item.isNotNullItem() && item.template.id == 457 && item.quantity >= quatity) {
+                InventoryService.gI().subQuantityItemsBag(pl, item, quatity);
                 return true;
             }
         }
@@ -115,71 +124,95 @@ public class ConsignShopService {
     }
 
     public void buyItem(Player pl, int id) {
+        if (pl == null || pl.inventory == null || pl.nPoint == null) {
+            return;
+        }
         if (pl.nPoint.power < 17000000000L) {
             Service.gI().sendThongBao(pl, "Yêu cầu sức mạnh lớn hơn 17 tỷ");
             openShopKyGui(pl);
             return;
         }
-        ConsignItem it = getItemBuy(id);
-        if (it == null || it.isBuy) {
-            Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc đã được bán");
-            return;
-        }
-        if (it.player_sell == pl.id) {
-            Service.gI().sendThongBao(pl, "Không thể mua vật phẩm bản thân đăng bán");
-            openShopKyGui(pl);
-            return;
-        }
-        boolean isBuy = false;
-        if (it.goldSell > 0) {
-            if (pl.inventory.gold >= it.goldSell) {
-                pl.inventory.gold -= it.goldSell;
-                isBuy = true;
-            } else {
-                Service.gI().sendThongBao(pl, "Bạn không đủ vàng để mua vật phẩm");
-                isBuy = false;
-            }
-        } else if (it.gemSell > 0) {
-            if (pl.inventory.gem >= it.gemSell) {
-                pl.inventory.gem -= it.gemSell;
-                isBuy = true;
-            } else {
-                Service.gI().sendThongBao(pl, "Bạn không đủ Ngọc Xanh để mua vật phẩm này!");
-                isBuy = false;
-            }
-        }
-        Service.gI().sendMoney(pl);
-        if (isBuy) {
-            Item item = ItemService.gI().createNewItem(it.itemId);
-            item.quantity = it.quantity;
-            item.itemOptions.addAll(it.options);
-            it.isBuy = true;
-            if (it.isBuy) {
+        boolean bought = false;
+        String boughtItemName = null;
+        synchronized (ConsignShopManager.gI().consignLock) {
+            synchronized (pl.inventory) {
+                ConsignItem it = getItemBuyLocked(id);
+                if (it == null || it.isBuy) {
+                    Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc đã được bán");
+                    return;
+                }
+                if (it.player_sell == pl.id) {
+                    Service.gI().sendThongBao(pl, "Không thể mua vật phẩm bản thân đăng bán");
+                    openShopKyGui(pl);
+                    return;
+                }
+                if (InventoryService.gI().getCountEmptyBag(pl) < 1) {
+                    Service.gI().sendThongBao(pl, "Hành trang đã đầy");
+                    return;
+                }
+                if (it.goldSell > 0) {
+                    if (pl.inventory.gold < it.goldSell) {
+                        Service.gI().sendThongBao(pl, "Bạn không đủ vàng để mua vật phẩm");
+                        return;
+                    }
+                    pl.inventory.gold -= it.goldSell;
+                } else if (it.gemSell > 0) {
+                    if (pl.inventory.gem < it.gemSell) {
+                        Service.gI().sendThongBao(pl, "Bạn không đủ Ngọc Xanh để mua vật phẩm này!");
+                        return;
+                    }
+                    pl.inventory.gem -= it.gemSell;
+                } else {
+                    Service.gI().sendThongBao(pl, "Giá vật phẩm ký gửi không hợp lệ");
+                    return;
+                }
+
+                it.isBuy = true;
+                Item item = ItemService.gI().createNewItem(it.itemId);
+                item.quantity = it.quantity;
+                item.itemOptions.addAll(it.options);
                 InventoryService.gI().addItemBag(pl, item);
-                InventoryService.gI().sendItemBags(pl);
-                Service.gI().sendThongBao(pl, "Bạn đã nhận được " + item.template.name);
+                boughtItemName = item.template.name;
                 ConsignShopManager.gI().save();
-                openShopKyGui(pl);
+                bought = true;
             }
+        }
+        if (bought) {
+            Service.gI().sendMoney(pl);
+            InventoryService.gI().sendItemBags(pl);
+            Service.gI().sendThongBao(pl, "Bạn đã nhận được " + boughtItemName);
+            openShopKyGui(pl);
         }
     }
 
-    public ConsignItem getItemBuy(int id) {
-        for (ConsignItem it : getItemKyGui()) {
-            if (it != null && it.id == id) {
+    private ConsignItem getItemBuyLocked(int id) {
+        for (ConsignItem it : ConsignShopManager.gI().listItem) {
+            if (it != null && it.id == id && !it.isBuy) {
                 return it;
             }
         }
         return null;
     }
 
-    public ConsignItem getItemBuy(Player pl, int id) {
+    private ConsignItem getItemBuyLocked(Player pl, int id) {
         for (ConsignItem it : ConsignShopManager.gI().listItem) {
             if (it != null && it.id == id && it.player_sell == pl.id) {
                 return it;
             }
         }
         return null;
+    }
+
+    public ConsignItem getItemBuy(int id) {
+        synchronized (ConsignShopManager.gI().consignLock) {
+            return getItemBuyLocked(id);
+        }
+    }
+
+    public ConsignItem getItemBuy(Player pl, int id) {
+        synchronized (ConsignShopManager.gI().consignLock) {
+            return getItemBuyLocked(pl, id);
+        }
     }
 
     public void openShopKyGui(Player pl, byte index, int page) {
@@ -250,81 +283,105 @@ public class ConsignShopService {
     }
 
     public void StartupItemToTop(Player pl) {
-        if (!SubThoiVang(pl, 2)) {
-            Service.gI().sendThongBao(pl, "Bạn cần có ít nhất 2 thỏi vàng đưa vật phẩm lên trang đầu");
+        if (pl == null || pl.inventory == null) {
             return;
         }
-
-        for (ConsignItem its : ConsignShopManager.gI().listItem) {
-            if (its.id == pl.idMark.getIdItemUpTop()) {
-                its.isUpTop = 1;
-                Service.gI().sendThongBao(pl, "Đưa vật phẩm lên trang đầu thành công");
-                break;
+        synchronized (ConsignShopManager.gI().consignLock) {
+            synchronized (pl.inventory) {
+                ConsignItem target = getItemBuyLocked(pl, pl.idMark.getIdItemUpTop());
+                if (target == null || target.isBuy) {
+                    Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc đã được bán");
+                    return;
+                }
+                if (!SubThoiVang(pl, 2)) {
+                    Service.gI().sendThongBao(pl, "Bạn cần có ít nhất 2 thỏi vàng đưa vật phẩm lên trang đầu");
+                    return;
+                }
+                target.isUpTop = 1;
+                ConsignShopManager.gI().listItem.sort(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed());
+                ConsignShopManager.gI().save();
             }
         }
-
-        ConsignShopManager.gI().listItem.sort(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed());
-
-        ConsignShopManager.gI().save();
+        InventoryService.gI().sendItemBags(pl);
+        Service.gI().sendThongBao(pl, "Đưa vật phẩm lên trang đầu thành công");
         openShopKyGui(pl);
     }
 
     public void claimOrDel(Player pl, byte action, int id) {
-        ConsignItem it = getItemBuy(pl, id);
-        switch (action) {
-            case 1: // hủy vật phẩm
-                if (it == null || it.isBuy) {
-                    Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc đã được bán");
-                    return;
+        if (pl == null || pl.inventory == null) {
+            return;
+        }
+        boolean success = false;
+        String notifyMsg = null;
+        synchronized (ConsignShopManager.gI().consignLock) {
+            synchronized (pl.inventory) {
+                ConsignItem it = getItemBuyLocked(pl, id);
+                switch (action) {
+                    case 1: // hủy vật phẩm
+                        if (it == null || it.isBuy) {
+                            Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc đã được bán");
+                            return;
+                        }
+                        if (it.player_sell != pl.id) {
+                            Service.gI().sendThongBao(pl, "Vật phẩm không thuộc quyền sở hữu");
+                            openShopKyGui(pl);
+                            return;
+                        }
+                        if (InventoryService.gI().getCountEmptyBag(pl) < 1) {
+                            Service.gI().sendThongBao(pl, "Hành trang đã đầy");
+                            return;
+                        }
+                        if (ConsignShopManager.gI().listItem.remove(it)) {
+                            Item item = ItemService.gI().createNewItem(it.itemId);
+                            item.quantity = it.quantity;
+                            item.itemOptions.addAll(it.options);
+                            InventoryService.gI().addItemBag(pl, item);
+                            ConsignShopManager.gI().save();
+                            success = true;
+                            notifyMsg = "Hủy bán vật phẩm thành công";
+                        }
+                        break;
+                    case 2: // nhận tiền
+                        if (it == null || !it.isBuy) {
+                            Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc chưa được bán");
+                            return;
+                        }
+                        if (it.player_sell != pl.id) {
+                            Service.gI().sendThongBao(pl, "Vật phẩm không thuộc quyền sở hữu");
+                            openShopKyGui(pl);
+                            return;
+                        }
+                        if (it.goldSell > 0 && InventoryService.gI().getCountEmptyBag(pl) < 1) {
+                            Service.gI().sendThongBao(pl, "Hành trang đã đầy");
+                            return;
+                        }
+                        if (ConsignShopManager.gI().listItem.remove(it)) {
+                            if (it.goldSell > 0) {
+                                Item tvAdd = ItemService.gI().createNewItem((short) 457);
+                                tvAdd.quantity = Math.max(1, it.goldSell - it.goldSell * 10 / 100);
+                                InventoryService.gI().addItemBag(pl, tvAdd);
+                            } else if (it.gemSell > 0) {
+                                pl.inventory.gem += Math.max(1, it.gemSell - it.gemSell * 10 / 100);
+                            }
+                            ConsignShopManager.gI().save();
+                            success = true;
+                            notifyMsg = "Bạn đã bán vật phẩm thành công";
+                        }
+                        break;
                 }
-                if (it.player_sell != pl.id) {
-                    Service.gI().sendThongBao(pl, "Vật phẩm không thuộc quyền sở hữu");
-                    openShopKyGui(pl);
-                    return;
-                }
-                Item item = ItemService.gI().createNewItem(it.itemId);
-                item.quantity = it.quantity;
-                item.itemOptions.addAll(it.options);
-                if (ConsignShopManager.gI().listItem.remove(it)) {
-                    InventoryService.gI().addItemBag(pl, item);
-                    InventoryService.gI().sendItemBags(pl);
-                    Service.gI().sendMoney(pl);
-                    ConsignShopManager.gI().save();
-                    Service.gI().sendThongBao(pl, "Hủy bán vật phẩm thành công");
-                    openShopKyGui(pl);
-                }
-                break;
-            case 2: // nhận tiền
-                if (it == null || !it.isBuy) {
-                    Service.gI().sendThongBao(pl, "Vật phẩm không tồn tại hoặc chưa được bán");
-                    return;
-                }
-                if (it.player_sell != pl.id) {
-                    Service.gI().sendThongBao(pl, "Vật phẩm không thuộc quyền sở hữu");
-                    openShopKyGui(pl);
-                    return;
-                }
-                if (it.goldSell > 0) {
-                    Item tvAdd = ItemService.gI().createNewItem((short) 457);
-                    tvAdd.quantity = it.goldSell - it.goldSell * 10 / 100;
-                    InventoryService.gI().addItemBag(pl, tvAdd);
-                } else if (it.gemSell > 0) {
-                    pl.inventory.gem += it.gemSell - it.gemSell * 10 / 100;
-                }
-                if (ConsignShopManager.gI().listItem.remove(it)) {
-                    Service.gI().sendMoney(pl);
-                    ConsignShopManager.gI().save();
-                    Service.gI().sendThongBao(pl, "Bạn đã bán vật phẩm thành công");
-                    openShopKyGui(pl);
-
-                }
-                break;
+            }
+        }
+        if (success) {
+            InventoryService.gI().sendItemBags(pl);
+            Service.gI().sendMoney(pl);
+            Service.gI().sendThongBao(pl, notifyMsg);
+            openShopKyGui(pl);
         }
     }
 
     public List<ConsignItem> getItemCanKiGui(Player pl) {
         List<ConsignItem> its = new ArrayList<>();
-        ConsignShopManager.gI().listItem.stream().filter((it) -> (it != null && it.player_sell == pl.id)).forEachOrdered((it) -> {
+        snapshotItems().stream().filter((it) -> (it != null && it.player_sell == pl.id)).forEachOrdered((it) -> {
             its.add(it);
         });
         pl.inventory.itemsBag.stream().filter((it) -> (itemCanConsign(it))).forEachOrdered((it) -> {
@@ -348,20 +405,14 @@ public class ConsignShopService {
     }
 
     public int getMaxId() {
-        try {
-            List<Integer> id = new ArrayList<>();
-            ConsignShopManager.gI().listItem.stream().filter((it) -> (it != null)).forEachOrdered((it) -> {
-                id.add(it.id);
-            });
-
-            if (id.isEmpty()) {
-                return 0;
+        synchronized (ConsignShopManager.gI().consignLock) {
+            int max = 0;
+            for (ConsignItem it : ConsignShopManager.gI().listItem) {
+                if (it != null && it.id > max) {
+                    max = it.id;
+                }
             }
-
-            return Collections.max(id);
-        } catch (Exception e) {
-            LoggerFactory.getLogger(ConsignShopService.class).error("Unhandled exception", e);
-            return 0;
+            return max;
         }
     }
 
@@ -378,62 +429,76 @@ public class ConsignShopService {
     }
 
     public void KiGui(Player pl, int id, int money, byte moneyType, int quantity) {
+        if (pl == null || pl.inventory == null || pl.inventory.itemsBag == null) {
+            return;
+        }
         try {
-            if (!SubThoiVang(pl, 1)) {
-                Service.gI().sendThongBao(pl, "Bạn cần có ít nhất 1 thỏi vàng để làm phí đăng bán");
-                return;
-            }
-
-            Item it = ItemService.gI().copyItem(pl.inventory.itemsBag.get(id));
-            for (Item.ItemOption daubuoi : it.itemOptions) {
-                if (daubuoi.optionTemplate.id == 30) {
-                    Service.gI().sendThongBao(pl, "Vật phẩm không thể kí gửi");
-                    openShopKyGui(pl);
-                    return;
+            boolean listed = false;
+            synchronized (ConsignShopManager.gI().consignLock) {
+                synchronized (pl.inventory) {
+                    if (id < 0 || id >= pl.inventory.itemsBag.size()) {
+                        openShopKyGui(pl);
+                        return;
+                    }
+                    Item bagItem = pl.inventory.itemsBag.get(id);
+                    if (bagItem == null || !bagItem.isNotNullItem()) {
+                        openShopKyGui(pl);
+                        return;
+                    }
+                    Item it = ItemService.gI().copyItem(bagItem);
+                    for (Item.ItemOption opt : it.itemOptions) {
+                        if (opt != null && opt.optionTemplate.id == 30) {
+                            Service.gI().sendThongBao(pl, "Vật phẩm không thể kí gửi");
+                            openShopKyGui(pl);
+                            return;
+                        }
+                    }
+                    if (money <= 0 || quantity <= 0 || quantity > bagItem.quantity) {
+                        openShopKyGui(pl);
+                        return;
+                    }
+                    if (quantity > 99) {
+                        Service.gI().sendThongBao(pl, "Ký gửi tối đa x99");
+                        openShopKyGui(pl);
+                        return;
+                    }
+                    if (moneyType == 0 && money > 100_000) {
+                        Service.gI().sendThongBao(pl, "không thể ký gửi quá 100000 thỏi vàng");
+                        return;
+                    }
+                    if (moneyType == 1 && money > 1_000_000) {
+                        Service.gI().sendThongBao(pl, "không thể ký gửi quá 1000000 ngọc");
+                        return;
+                    }
+                    if (moneyType != 0 && moneyType != 1) {
+                        Service.gI().sendThongBao(pl, "Có lỗi xảy ra");
+                        openShopKyGui(pl);
+                        return;
+                    }
+                    // Kiểm tra nếu chính vật phẩm ký gửi là Thỏi vàng (457) thì phải đủ cả phí đăng bán + số lượng ký gửi
+                    if (bagItem.template.id == 457 && bagItem.quantity < quantity + 1) {
+                        Service.gI().sendThongBao(pl, "Bạn cần có ít nhất 1 thỏi vàng để làm phí đăng bán");
+                        return;
+                    }
+                    if (!SubThoiVang(pl, 1)) {
+                        Service.gI().sendThongBao(pl, "Bạn cần có ít nhất 1 thỏi vàng để làm phí đăng bán");
+                        return;
+                    }
+                    InventoryService.gI().subQuantityItemsBag(pl, bagItem, quantity);
+                    int goldSell = (moneyType == 0) ? money : -1;
+                    int gemSell = (moneyType == 1) ? money : -1;
+                    ConsignShopManager.gI().listItem.add(new ConsignItem(
+                            getMaxId() + 1, it.template.id, (int) pl.id, getTabKiGui(it),
+                            goldSell, gemSell, quantity, (byte) 0, it.itemOptions, false));
+                    ConsignShopManager.gI().save();
+                    listed = true;
                 }
             }
-            if (money <= 0 || quantity > it.quantity) {
+            if (listed) {
+                InventoryService.gI().sendItemBags(pl);
                 openShopKyGui(pl);
-                return;
-            }
-
-            if (quantity > 99 && quantity < 0) {
-                Service.gI().sendThongBao(pl, "Ký gửi tối đa x99");
-                openShopKyGui(pl);
-                return;
-            }
-            switch (moneyType) {
-                case 0:// vàng
-                    if (money > 100000 && money < 0) {
-                        Service.gI().sendThongBao(pl, "không thể ký gửi quá 100000 thỏi vàng");
-                    } else {
-                        InventoryService.gI().subQuantityItemsBag(pl, pl.inventory.itemsBag.get(id), quantity);
-                        ConsignShopManager.gI().listItem.add(new ConsignItem(getMaxId() + 1, it.template.id, (int) pl.id, getTabKiGui(it), money, -1, quantity, (byte) 0, it.itemOptions, false));
-                        InventoryService.gI().sendItemBags(pl);
-                        openShopKyGui(pl);
-                        Service.gI().sendMoney(pl);
-                        Service.gI().sendThongBao(pl, "Đăng bán thành công");
-                        ConsignShopManager.gI().save();
-                    }
-                    break;
-                case 1:// Ngọc Xanh
-                    if (money > 1000000 && money < 0) {
-                        Service.gI().sendThongBao(pl, "không thể ký gửi quá 1000000 ngọc");
-                    } else {
-                        InventoryService.gI().subQuantityItemsBag(pl, pl.inventory.itemsBag.get(id), quantity);
-                        ConsignShopManager.gI().listItem.add(new ConsignItem(getMaxId() + 1, it.template.id, (int) pl.id, getTabKiGui(it), -1, money, quantity, (byte) 0, it.itemOptions, false));
-                        InventoryService.gI().sendItemBags(pl);
-                        openShopKyGui(pl);
-                        Service.gI().sendMoney(pl);
-                        Service.gI().sendThongBao(pl, "Đăng bán thành công");
-                        ConsignShopManager.gI().save();
-                    }
-
-                    break;
-                default:
-                    Service.gI().sendThongBao(pl, "Có lỗi xảy ra");
-                    openShopKyGui(pl);
-                    break;
+                Service.gI().sendMoney(pl);
+                Service.gI().sendThongBao(pl, "Đăng bán thành công");
             }
         } catch (Exception e) {
             LoggerFactory.getLogger(ConsignShopService.class).error("Unhandled exception", e);

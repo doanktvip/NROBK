@@ -133,12 +133,19 @@ public class NgocRongNamecService implements Runnable {
 
     public void removeStoneNrNamec() {
         for (byte i = 0; i < (byte) 7; i++) {
+            if (mapNrNamec[i] < 0 || mapNrNamec[i] >= Manager.MAPS.size()) {
+                continue;
+            }
             Zone zone = Manager.MAPS.get(mapNrNamec[i]).zones.get(zoneNrNamec[i]);
+            if (zone == null || zone.items == null) {
+                continue;
+            }
             int idItem = (int) (i + 353);
             int idItem2 = 362;
-            for (byte j = 0; j < zone.items.size(); j++) {
-                if (zone.items.get(j).itemTemplate.id == idItem
-                        || zone.items.get(j).itemTemplate.id == idItem2) {
+            for (int j = zone.items.size() - 1; j >= 0; j--) {
+                ItemMap it = zone.items.get(j);
+                if (it != null && it.itemTemplate != null
+                        && (it.itemTemplate.id == idItem || it.itemTemplate.id == idItem2)) {
                     ItemMapService.gI().removeItemMapAndSendClient(zone.items.remove(j));
                 }
             }
@@ -197,10 +204,10 @@ public class NgocRongNamecService implements Runnable {
         int idMAP = mapNrNamec[p.idGo];
         int idZone = zoneNrNamec[p.idGo];
         Zone z = Manager.MAPS.get(idMAP).zones.get(idZone);
-        if (z != null && !z.items.isEmpty()) {
-            for (int i = 0; i < z.items.size(); i++) {
+        if (z != null && z.items != null && !z.items.isEmpty()) {
+            for (int i = z.items.size() - 1; i >= 0; i--) {
                 ItemMap it = z.items.get(i);
-                if (it != null && (it.isNamecBall || it.itemTemplate.id == 362)) {
+                if (it != null && it.itemTemplate != null && (it.isNamecBall || it.itemTemplate.id == 362)) {
                     ChangeMapService.gI().changeMap(p, z, Util.nextInt(100, z.map.mapWidth), 5);
                     return;
                 }
