@@ -227,6 +227,10 @@ public abstract class Yardart extends Boss {
                 this.chat("Xí hụt");
                 return 0;
             }
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
             if (!piercing && effectSkill.isShielding) {
                 if (damage > nPoint.hpMax) {
                     EffectSkillService.gI().breakShield(this);
@@ -234,7 +238,7 @@ public abstract class Yardart extends Boss {
                 damage = damage / 1;
             }
 
-            if (!piercing && damage > this.nPoint.hpMax / 100) {
+            if (!hasDbDamageCapOverride() && !piercing && damage > this.nPoint.hpMax / 100) {
                 damage = this.nPoint.hpMax / 100;
             }
             if (this.nPoint.hp > damage) {

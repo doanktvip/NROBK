@@ -140,7 +140,11 @@ public class Mabu2H extends Boss {
                 }
             }
 
-            if (damage >= 30000000) {
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
+            if (!hasDbDamageCapOverride() && damage >= 30000000) {
                 damage = 30000000 + Util.nextInt(-10000, 10000);
             }
 

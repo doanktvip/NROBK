@@ -142,7 +142,11 @@ public class Drabura3 extends Boss {
                 this.chat("Xí hụt");
                 return 0;
             }
-            if (damage >= 20000000) {
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
+            if (!hasDbDamageCapOverride() && damage >= 20000000) {
                 damage = 20000000;
             }
 

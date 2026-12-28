@@ -92,7 +92,11 @@ public class SuperBu extends Boss {
                 this.chat("Xí hụt");
                 return 0;
             }
-            if (damage >= 30000000) {
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
+            if (!hasDbDamageCapOverride() && damage >= 30000000) {
                 damage = 30000000 + Util.nextInt(-10000, 10000);
             }
 

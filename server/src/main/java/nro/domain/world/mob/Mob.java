@@ -128,12 +128,15 @@ public class Mob {
     }
 
     public void injured(Player plAtt, long damage, boolean dieWhenHpFull) {
+        boolean hasMap = this.zone != null && this.zone.map != null;
+        int currentMapId = hasMap ? this.zone.map.mapId : -1;
         if (!this.isDie()) {
+            boolean isFixedHit = "fixed_hit".equalsIgnoreCase(this.damageMode);
             if (!dieWhenHpFull && this.point.dodge > 0 && Util.isTrue(Math.min(this.point.dodge, 80), 100)) {
                 damage = 0;
             }
-            if (damage > 0 && this.point.def > 0) {
-                damage = Math.max(1, damage - this.point.def);
+            if (damage > 0 && this.point.def > 0 && !isFixedHit) {
+                damage = Math.max(1L, damage - this.point.def);
             }
             if (!dieWhenHpFull && damage > 0 && this.damageCapValue > 0) {
                 if ("max_hp_percent".equalsIgnoreCase(this.damageMode)) {
@@ -141,27 +144,26 @@ public class Mob {
                     if (damage > cap) {
                         damage = cap;
                     }
-                } else if ("fixed_hit".equalsIgnoreCase(this.damageMode)) {
-                    long cap = Math.max(1L, (long) this.damageCapValue);
-                    if (damage > cap) {
-                        damage = cap;
-                    }
+                } else if (isFixedHit) {
+                    damage = Math.max(1L, (long) this.damageCapValue);
                 }
             }
             if (damage >= this.point.hp) {
                 damage = this.point.hp;
             }
             if (!dieWhenHpFull) {
-                if (this.zone.map.mapId != 164) {
+                if (currentMapId != 164) {
                     if (this.point.hp == this.point.maxHp && damage >= this.point.hp) {
                         damage = this.point.hp - 1;
                     }
-                    if ((this.tempId == ConstMob.MOC_NHAN || this.tempId == ConstMob.BU_NHIN_MA_QUAI) && damage > this.point.maxHp / 10) {
+                    if ((this.damageMode == null || "normal".equalsIgnoreCase(this.damageMode))
+                            && (this.tempId == ConstMob.MOC_NHAN || this.tempId == ConstMob.BU_NHIN_MA_QUAI)
+                            && damage > this.point.maxHp / 10) {
                         damage = this.point.maxHp / 10;
                     }
                 }
             }
-            if (MapService.gI().isMapKhiGasHuyDiet(this.zone.map.mapId)) {
+            if (hasMap && MapService.gI().isMapKhiGasHuyDiet(currentMapId)) {
                 boolean mob76Die = true;
                 for (Mob mob : this.zone.mobs) {
                     if (!mob.isDie() && mob.tempId == ConstMob.CO_MAY_HUY_DIET) {
@@ -176,7 +178,7 @@ public class Mob {
                     }
                 }
             }
-            if (!dieWhenHpFull && !isBigBoss() && !MapService.gI().isMapPhoBan(this.zone.map.mapId) && this.lvMob > 0 && plAtt != null && plAtt.charms.tdOaiHung < System.currentTimeMillis()) {
+            if (!dieWhenHpFull && !isBigBoss() && (!hasMap || !MapService.gI().isMapPhoBan(currentMapId)) && this.lvMob > 0 && plAtt != null && plAtt.charms.tdOaiHung < System.currentTimeMillis()) {
                 damage = (int) ((this.point.maxHp <= 20_000_000 ? this.point.maxHp * 1 : 2) * (10.0 / 100));
                 this.mobAttackPlayer(plAtt);
             }
@@ -202,13 +204,13 @@ public class Mob {
                     TaskService.gI().checkDoneClanTaskKillMob(plAtt, this);
                     AchievementService.gI().checkDoneTaskKillMob(plAtt, this);
                 }
-                if (this.id == 13) {
+                if (this.zone != null && this.id == 13) {
                     this.zone.isbulon1Alive = false;
                 }
-                if (this.id == 14) {
+                if (this.zone != null && this.id == 14) {
                     this.zone.isbulon2Alive = false;
                 }
-            } else {
+            } else if (this.zone != null) {
                 this.sendMobStillAliveAffterAttacked(damage, plAtt != null ? (plAtt.nPoint != null && plAtt.nPoint.isCrit) : false);
             }
             if (plAtt != null) {
@@ -222,7 +224,7 @@ public class Mob {
                 damage = this.point.hp / 100 > 0 ? this.point.hp / 100 : 1;
             }
         }
-        if (MapService.gI().isMapCadic(this.zone.map.mapId) && plAtt != null) {
+        if (hasMap && MapService.gI().isMapCadic(currentMapId) && plAtt != null) {
             boolean hasKilisBuff = plAtt.itemTime != null && plAtt.itemTime.isUseKilis;
             int successRate = hasKilisBuff ? 10 : 1;
 

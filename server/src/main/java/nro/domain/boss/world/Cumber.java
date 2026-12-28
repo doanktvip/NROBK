@@ -89,10 +89,16 @@ public class Cumber extends Boss {
                 this.chat("Xí hụt");
                 return 0;
             }
-            if (this.currentLevel != 0) {
-                damage /= 2;
+            if (!hasDbDamageCapOverride()) {
+                if (this.currentLevel != 0) {
+                    damage /= 2;
+                }
+                damage = this.nPoint.subDameInjureWithDeff(damage - Util.nextInt(100000));
             }
-            damage = this.nPoint.subDameInjureWithDeff(damage - Util.nextInt(100000));
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
             if (!piercing && effectSkill.isShielding) {
                 if (damage > nPoint.hpMax) {
                     EffectSkillService.gI().breakShield(this);

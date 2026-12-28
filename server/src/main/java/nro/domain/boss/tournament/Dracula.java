@@ -78,7 +78,11 @@ public class Dracula extends DeathOrAliveArena {
             if (plAtt != null && plAtt.idNRNM != -1) {
                 return 1;
             }
-            if (damage > this.nPoint.hpMax / 10) {
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
+            if (!hasDbDamageCapOverride() && damage > this.nPoint.hpMax / 10) {
                 damage = this.nPoint.hpMax / 10;
             }
 

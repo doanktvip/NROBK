@@ -166,7 +166,13 @@ public class SieuBoHung extends Boss {
                 return 0;
             }
 
-            damage = this.nPoint.subDameInjureWithDeff(damage / 3);
+            if (!hasDbDamageCapOverride()) {
+                damage = this.nPoint.subDameInjureWithDeff(damage / 3);
+            }
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
 
             if (!piercing && effectSkill.isShielding) {
                 if (damage > nPoint.hpMax) {

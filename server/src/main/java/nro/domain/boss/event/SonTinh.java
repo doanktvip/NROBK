@@ -82,13 +82,17 @@ public class SonTinh extends Boss {
                 this.chat("Xí hụt");
                 return 0;
             }
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
             if (!piercing && effectSkill.isShielding) {
                 if (damage > nPoint.hpMax) {
                     EffectSkillService.gI().breakShield(this);
                 }
                 damage = damage / 1;
             }
-            if (!piercing && damage > 1000000) {
+            if (!hasDbDamageCapOverride() && !piercing && damage > 1000000) {
                 damage = Util.nextInt(900000, 1000000);
             }
             this.nPoint.subHP(damage);

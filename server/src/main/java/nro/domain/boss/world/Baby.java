@@ -128,9 +128,14 @@ public class Baby extends Boss {
                 return 0;
             }
 
-            damage = (long) (damage * 0.7);
-
-            damage = this.nPoint.subDameInjureWithDeff(damage / 2);
+            if (!hasDbDamageCapOverride()) {
+                damage = (long) (damage * 0.7);
+                damage = this.nPoint.subDameInjureWithDeff(damage / 2);
+            }
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
 
             if (!piercing && effectSkill.isShielding) {
                 if (damage > nPoint.hpMax) {

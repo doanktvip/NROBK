@@ -40,14 +40,20 @@ public class Doi extends Boss {
                 this.chat("Xí hụt");
                 return 0;
             }
-            damage = this.nPoint.subDameInjureWithDeff(damage / 7);
+            if (!hasDbDamageCapOverride()) {
+                damage = this.nPoint.subDameInjureWithDeff(damage / 7);
+            }
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
             if (!piercing && effectSkill.isShielding) {
                 if (damage > nPoint.hpMax) {
                     EffectSkillService.gI().breakShield(this);
                 }
                 damage = damage / 1;
             }
-            if (damage > this.nPoint.hpMax / 50) {
+            if (!hasDbDamageCapOverride() && damage > this.nPoint.hpMax / 50) {
                 damage = this.nPoint.hpMax / 50;
             }
             this.nPoint.subHP(damage);

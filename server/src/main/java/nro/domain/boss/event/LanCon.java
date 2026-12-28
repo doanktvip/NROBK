@@ -178,13 +178,17 @@ public synchronized long injured(Player plAtt, long damage, boolean piercing, bo
             return 0;
         }
         damage = this.nPoint.subDameInjureWithDeff(damage);
+        damage = applyDbDamageMeta(damage, piercing);
+        if (damage <= 0) {
+            return 0;
+        }
         if (!piercing && effectSkill.isShielding) {
             if (damage > nPoint.hpMax) {
                 EffectSkillService.gI().breakShield(this);
             }
             damage = 1;
         }
-        if (damage > 500_000) {
+        if (!hasDbDamageCapOverride() && damage > 500_000) {
             damage = 500_000;
         }
 

@@ -234,7 +234,11 @@ public class Drabura extends Boss {
             if (plAtt.isPl() && Util.isTrue(1, 5)) {
                 plAtt.fightMabu.changePercentPoint((byte) 1);
             }
-            if (damage >= 20000000) {
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
+            if (!hasDbDamageCapOverride() && damage >= 20000000) {
                 damage = 20000000;
             }
 

@@ -197,7 +197,11 @@ public class Mabu extends Boss {
             if (plAtt.isPl() && Util.isTrue(1, 5)) {
                 plAtt.fightMabu.changePercentPoint((byte) 1);
             }
-            if (damage >= 50000000) {
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
+            if (!hasDbDamageCapOverride() && damage >= 50000000) {
                 damage = 50000000 + Util.nextInt(-10000, 10000);
             }
 

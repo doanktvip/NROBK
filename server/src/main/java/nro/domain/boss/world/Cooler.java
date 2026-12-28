@@ -98,6 +98,10 @@ public class Cooler extends Boss {
                 return 0;
             }
             damage = this.nPoint.subDameInjureWithDeff(damage);
+            damage = applyDbDamageMeta(damage, piercing);
+            if (damage <= 0) {
+                return 0;
+            }
             this.nPoint.subHP(damage);
             if (isDie()) {
                 this.setDie(plAtt);

@@ -68,6 +68,10 @@ public class GoldenFrieza extends Boss {
         }
 
         damage = this.nPoint.subDameInjureWithDeff(damage);
+        damage = applyDbDamageMeta(damage, piercing);
+        if (damage <= 0) {
+            return 0;
+        }
 
         if (!piercing && effectSkill.isShielding) {
             if (damage > nPoint.hpMax) {
@@ -76,7 +80,9 @@ public class GoldenFrieza extends Boss {
             damage = 1;
         }
 
-        damage = Math.min(damage, 50_000_000);
+        if (!hasDbDamageCapOverride()) {
+            damage = Math.min(damage, 50_000_000);
+        }
         this.nPoint.subHP(damage);
 
         if (isDie()) {

@@ -860,9 +860,64 @@ public class Boss extends Player implements IBoss {
         this.wakeupAnotherBossWhenDisappear();
     }
 
+    public static long computeDbBossDamage(long damage, long hpMax, boolean piercing, BossRepository.BossTemplateMeta meta) {
+        if (meta == null || damage <= 0) {
+            return damage;
+        }
+        byte takenType = meta.damageTakenType();
+        if (takenType == 3) {
+            return 0L;
+        }
+        if (!piercing && meta.defense() > 0 && takenType != 2) {
+            damage = Math.max(1L, damage - meta.defense());
+        }
+        if (meta.damageReductionPct() > 0 && takenType != 2) {
+            int pct = Math.min(meta.damageReductionPct(), 95);
+            damage = Math.max(1L, damage * (100L - pct) / 100L);
+        }
+        if (takenType == 1 && meta.damageCapPct() > 0 && hpMax > 0) {
+            long cap = Math.max(1L, (long) (hpMax * (meta.damageCapPct() / 100.0)));
+            if (damage > cap) {
+                damage = cap;
+            }
+        } else if (takenType == 2 && meta.damageCapPct() > 0 && hpMax > 0) {
+            damage = Math.max(1L, (long) (hpMax * (meta.damageCapPct() / 100.0)));
+        }
+        return damage;
+    }
+
+    protected long applyDbDamageMeta(long damage, boolean piercing) {
+        if (this.isDie() || damage <= 0) {
+            return damage;
+        }
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        if (meta == null) {
+            return damage;
+        }
+        if (!piercing && meta.dodgeRate() > 0 && Util.isTrue(Math.min(meta.dodgeRate(), 80), 100)) {
+            if (this.zone != null) {
+                this.chat("Xí hụt");
+            }
+            return 0L;
+        }
+        long hpMax = this.nPoint != null ? this.nPoint.hpMax : 0L;
+        return computeDbBossDamage(damage, hpMax, piercing, meta);
+    }
+
+    protected boolean hasDbDamageCapOverride() {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        return meta != null && meta.damageTakenType() != 0;
+    }
+
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
         if (!this.isDie()) {
+            if (damage > 0) {
+                damage = applyDbDamageMeta(damage, piercing);
+                if (damage <= 0) {
+                    return 0;
+                }
+            }
             if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
                 this.chat("Xí hụt");
                 return 0;
