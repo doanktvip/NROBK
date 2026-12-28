@@ -68,15 +68,15 @@ public class BoMong extends Npc {
                             Input.gI().createFormTradeGem(player);
                         }
                         case 3 -> {
-                            if (player.lastCheckIn != null) {
-                                LocalDate last = player.lastCheckIn.toLocalDate();
+                            if (player.dailyLimit.lastCheckIn != null) {
+                                LocalDate last = player.dailyLimit.lastCheckIn.toLocalDate();
                                 LocalDate today = LocalDate.now();
                                 if (last.isEqual(today)) {
                                     Service.gI().sendThongBao(player, "Bạn đã điểm danh hôm nay rồi!");
                                     return;
                                 }
                             }
-                            player.lastCheckIn = LocalDateTime.now();
+                            player.dailyLimit.lastCheckIn = LocalDateTime.now();
                             player.inventory.gem += 10000;
                             Item item457 = ItemService.gI().createNewItem((short) 457);
                             item457.quantity = 100;

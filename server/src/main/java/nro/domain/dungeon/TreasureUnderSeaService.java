@@ -52,10 +52,10 @@ public class TreasureUnderSeaService {
                         }
                     }
                     if (banDoKhoBau != null) {
-                        if (Util.isAfterMidnight(player.lastTimeJoinBDKB)) {
-                            player.timesPerDayBDKB = 1;
-                        } else if (player.lastTimeJoinBDKB != player.clan.lastTimeOpenBanDoKhoBau) {
-                            if (player.timesPerDayBDKB >= 3) {
+                        if (Util.isAfterMidnight(player.dailyLimit.lastTimeJoinBDKB)) {
+                            player.dailyLimit.timesPerDayBDKB = 1;
+                        } else if (player.dailyLimit.lastTimeJoinBDKB != player.clan.lastTimeOpenBanDoKhoBau) {
+                            if (player.dailyLimit.timesPerDayBDKB >= 3) {
                                 Service.gI().sendThongBao(player, "Bạn đã vào hang kho báu 3 lần trong hôm nay, hẹn gặp lại ngày mai");
                                 return;
                             }

@@ -2,7 +2,6 @@ package nro.domain.player;
 
 
 import org.slf4j.LoggerFactory;
-import java.time.LocalDateTime;
 import nro.utils.Functions;
 import nro.domain.world.npc.NonInteractiveNPC;
 import nro.domain.player.radar.Card;
@@ -49,7 +48,6 @@ import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.MaBuHold;
 import nro.domain.dungeon.SuperDivineWaterService;
 import nro.domain.pvp.tournament.The23rdMartialArtCongress;
-import nro.domain.event.giftcode.DailyGiftData;
 import nro.domain.event.giftcode.DailyGiftService;
 import nro.domain.item.InventoryService;
 import nro.domain.dungeon.NgocRongNamecService;
@@ -76,10 +74,10 @@ import nro.domain.task.BadgesTaskService;
 public class Player implements Runnable {
 
     // =========================================================================
-    // KHỐI 1: PERSISTED STATE (Ánh xạ 1-1 với 48 cột nrobakhi_sv1.player)
+    // KHỐI 1: PERSISTED STATE (Ánh xạ 1-1 với 53 cột nrobakhi_sv1.player)
     // =========================================================================
 
-    // --- 1. Định danh & thời gian (account_id qua session.userId, create_time mặc định DB) ---
+    // --- 1. Định danh, VIP & thời gian (account_id qua session.userId, create_time mặc định DB) ---
     public long id;                                         // [DB: id]
     public String name;                                     // [DB: name]
     public short head;                                      // [DB: head]
@@ -88,12 +86,15 @@ public class Player implements Runnable {
     public ClanMember clanMember;                           // [DB: clan_id]
     public Date firstTimeLogin;                             // [DB: firstTimeLogin]
     public boolean haveTennisSpaceShip;                     // [DB: have_tennis_space_ship]
+    public byte vip;                                        // [DB: vip]
+    public long timevip;                                    // [DB: time_vip]
     public String notify = null;                            // [DB: notify]
 
     // --- 2. Nhiệm vụ & tiến trình ---
     public TaskPlayer playerTask;                           // [DB: task_id, sub_task, task_time, data_side_task, data_clan_task]
     public Achievement achievement;                         // [DB: data_achievement]
     public List<BadgesTask> dataTaskBadges = new ArrayList<>(); // [DB: dataTaskBadges]
+    public List<BadgesData> dataBadges = new ArrayList<>(); // [DB: data_badges]
     public PlayerKolTask kolTask;                           // [DB: kol_task_data]
 
     // --- 3. Vị trí, chỉ số & hành trang ---
@@ -103,6 +104,8 @@ public class Player implements Runnable {
 
     // --- 4. Kỹ năng, nội tại & buff ---
     public PlayerSkill playerSkill;                         // [DB: skills, skills_shortcut]
+    public LearnSkill LearnSkill;                           // [DB: data_learn_skill]
+    public List<Integer> BoughtSkill = new ArrayList<>();   // [DB: data_learn_skill]
     public IntrinsicPlayer playerIntrinsic;                 // [DB: data_intrinsic]
     public Charms charms;                                   // [DB: data_charm]
     public ItemTime itemTime;                               // [DB: data_item_time]
@@ -118,6 +121,7 @@ public class Player implements Runnable {
     public RewardBlackBall rewardBlackBall;                 // [DB: data_black_ball]
     public List<Card> Cards = new ArrayList<>();            // [DB: data_card]
     public Traning traning;                                 // [DB: data_luyentap]
+    public PlayerDailyLimit dailyLimit;                     // [DB: data_daily_limit]
     public DeathArenaState deathArena;                      // [DB: vodaisinhtu]
     public WoodChestState woodChest;                        // [DB: ruonggo]
     public long lastTimePKDHVT23;                           // [DB: ruonggo[4]]
@@ -170,7 +174,6 @@ public class Player implements Runnable {
     public transient String nameClan;
     public transient NewPet newPet;
     public transient MobMe mobMe;
-    private transient String lastChatMessage;
     public transient int typeChibi;
     public transient long lastTimeChibi;
     public transient long lastTimeUpdateChibi;
@@ -199,20 +202,12 @@ public class Player implements Runnable {
     public transient long totalDamageTaken;
     public transient boolean hasReducedPower = false;
     public transient long originalPower = -1;
-    public transient int timesPerDayCuuSat;
-    public transient long lastTimeCuuSat;
-    public transient List<Integer> BoughtSkill = new ArrayList<>();
-    public transient LearnSkill LearnSkill;
     private transient DropItem dropItem;
 
     // [RUNTIME: Dungeon, Boss & Tournament]
-    public transient int timesPerDayBDKB = 0;
-    public transient long lastTimeJoinBDKB;
     public transient boolean joinCDRD;
-    public transient long lastTimeJoinCDRD;
     public transient boolean talkToThuongDe;
     public transient boolean talkToThanMeo;
-    public transient long lastTimeJoinDT;
     public transient boolean callBossPocolo;
     public transient Zone zoneSieuThanhThuy;
     public transient boolean winSTT;
@@ -230,37 +225,21 @@ public class Player implements Runnable {
     public transient short idNRNM = -1;
     public transient short idGo = -1;
     public transient long lastTimePickNRNM;
-    public transient int thachdauwhis = 0;
 
     // [RUNTIME: Event & Temporary Counters] (runtime/session-only, không có cột trong nrobakhi_sv1.player)
     public transient PlayerEvent event;
-    public transient ItemEvent itemEvent;
     public transient Badges badges;
-    public transient List<BadgesData> dataBadges = new ArrayList<>();
     public transient long lastTimeChangeBadges;
-    public transient List<DailyGiftData> dailyGiftData = new ArrayList<>();
-    public transient int point_sukien;
-    public transient int point_sukien1;
-    public transient int point_sukien2;
-    public transient int DuaHau;
-    public transient int point_maydam;
-    public transient long total_damage_maydam;
-    public transient byte vip;
-    public transient long timevip;
     public transient long lastTimeShenronAppeared;
     public transient boolean isShenronAppear;
     public transient Shenron_Event shenronEvent;
     public transient int binhChonHatMit;
     public transient int binhChonPlayer;
     public transient Zone zoneBinhChon;
-    public transient boolean canReward;
-    public transient boolean haveReward;
     public transient int gemNormar;
     public transient int gemVIP;
     public transient int goldNormar;
     public transient int goldVIP;
-    public transient long lastClanCheckIn = 0;
-    public transient LocalDateTime lastCheckIn;
 
     public Player() {
         LearnSkill = new LearnSkill();
@@ -287,11 +266,11 @@ public class Player implements Runnable {
         achievement = new Achievement(this);
         giftCode = new PlayerGiftCode();
         traning = new Traning();
+        dailyLimit = new PlayerDailyLimit();
         kolTask = new PlayerKolTask();
         security = new AccountSecurity();
         woodChest = new WoodChestState();
         deathArena = new DeathArenaState();
-        itemEvent = new ItemEvent(this);
         superRank = new SuperRank(this);
         dropItem = new DropItem(this);
         event = new PlayerEvent(this);
@@ -1679,6 +1658,10 @@ public class Player implements Runnable {
             traning.dispose();
             traning = null;
         }
+        if (dailyLimit != null) {
+            dailyLimit.dispose();
+            dailyLimit = null;
+        }
         if (woodChest != null) {
             woodChest.dispose();
             woodChest = null;
@@ -1707,7 +1690,6 @@ public class Player implements Runnable {
             temporaryEnemies = null;
         }
         Cards = null;
-        itemEvent = null;
         maBuHold = null;
         zoneSieuThanhThuy = null;
         notify = null;
@@ -1720,14 +1702,6 @@ public class Player implements Runnable {
         name = null;
         textThongBaoChangeMap = null;
         textThongBaoThua = null;
-    }
-
-    public String getLastChatMessage() {
-        return lastChatMessage;  // Trả về tin nhắn cuối cùng
-    }
-
-    public void setLastChatMessage(String message) {
-        this.lastChatMessage = message;  // Cập nhật tin nhắn cuối cùng
     }
 
     public void sendTextTimeDaiLyGift() {

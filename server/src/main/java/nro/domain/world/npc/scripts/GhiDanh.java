@@ -189,7 +189,7 @@ public class GhiDanh extends Npc {
                             case 2 ->
                                 Service.gI().showListTopXayda(player, Manager.Topmaydam);
                             case 3 ->
-                                Service.gI().sendThongBao(player, "Điểm hiện tại của bạn là: " + player.point_maydam);
+                                Service.gI().sendThongBao(player, "Sự kiện Máy Đấm hiện đã kết thúc.");
                             }
                         }
                     }

@@ -95,7 +95,6 @@ public class GiuMaDauBo extends Npc {
                     } else if (player.event.luotNhanCapsuleBang == 0) {
                         Service.gI().sendThongBao(player, "Bạn đã nhận Capsule Bang hôm nay rồi.");
                     } else {
-                        player.lastClanCheckIn = System.currentTimeMillis();
                         player.clan.capsuleClan += 1;
 
                         for (ClanMember cm : player.clan.getMembers()) {

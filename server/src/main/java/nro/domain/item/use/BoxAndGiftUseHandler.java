@@ -354,10 +354,6 @@ public class BoxAndGiftUseHandler {
         Service.gI().LogicEffect(pl, 64, 1, -1, 1, 1, 5000); // eff này live
         Service.gI().LogicEffect(pl, 65, 1, -1, 1, 1, 5000);
 
-        /*    pl.point_sukien1 += 1;
-        if (!Manager.isTopSukien1Changed) {
-            Manager.isTopSukien1Changed = true;
-        } */
         Item removeItem = InventoryService.gI().findItemBag(pl, 1575);
         if (removeItem != null) {
             InventoryService.gI().subQuantityItemsBag(pl, removeItem, 1);
@@ -385,10 +381,6 @@ public class BoxAndGiftUseHandler {
         Service.gI().LogicEffect(pl, 65, 1, -1, 1, 1, 5000);
         Service.gI().LogicEffect(pl, 65, 1, -1, 1, 1, 5000);
 
-        /*  pl.point_sukien += 1;
-        if (!Manager.isTopSukienChanged) {
-            Manager.isTopSukienChanged = true;
-        }*/
         Item removeItem = InventoryService.gI().findItemBag(pl, 1576);
         if (removeItem != null) {
             InventoryService.gI().subQuantityItemsBag(pl, removeItem, 1);
@@ -431,11 +423,6 @@ public class BoxAndGiftUseHandler {
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
 
-            player.point_sukien2 += 1;
-            if (!Manager.isTopSukien2Changed) {
-                Manager.isTopSukien2Changed = true;
-            }
-
             PlayerService.gI().sendInfoHpMpMoney(player);
             InventoryService.gI().sendItemBags(player);
         }
@@ -476,9 +463,6 @@ public class BoxAndGiftUseHandler {
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
-
-            player.point_sukien += 1;
-            Manager.isTopSukienChanged = true;
 
             PlayerService.gI().sendInfoHpMpMoney(player);
             InventoryService.gI().sendItemBags(player);

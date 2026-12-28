@@ -111,10 +111,10 @@ public class RedRibbonHQ implements Runnable {
             if (pl.clanMember.getNumDateFromJoinTimeToToday() < 1 || pl.isDie()) {
                 continue;
             }
-            pl.lastTimeJoinDT = System.currentTimeMillis();
+            pl.dailyLimit.lastTimeJoinDT = System.currentTimeMillis();
             ChangeMapService.gI().changeMapInYard(pl, 53, -1, 60);
         }
-        player.lastTimeJoinDT = System.currentTimeMillis();
+        player.dailyLimit.lastTimeJoinDT = System.currentTimeMillis();
         ChangeMapService.gI().changeMapInYard(player, 53, -1, 60);
     }
 

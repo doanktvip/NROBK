@@ -184,8 +184,6 @@ public class RewardService {
 
     public void rewardLancon(Player player) {
         if (InventoryService.gI().getCountEmptyBag(player) > 0) {
-            player.canReward = false;
-            player.haveReward = true;
             int[] items = {734, 920, 849, 743, 733};
             Item item = ItemService.gI().createNewItem((short) items[Util.nextInt(items.length)]);
             byte[] option = {77, 80, 81, 103, 50, 94, 5};

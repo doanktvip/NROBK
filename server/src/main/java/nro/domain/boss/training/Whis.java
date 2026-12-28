@@ -97,7 +97,7 @@ public class Whis extends TrainingBoss {
         }
 
         if (plKill != null) {
-            plKill.thachdauwhis++;
+            plKill.dailyLimit.thachdauwhis++;
             if (!Manager.isTopWhisChanged) {
                 Manager.isTopWhisChanged = true;
             }

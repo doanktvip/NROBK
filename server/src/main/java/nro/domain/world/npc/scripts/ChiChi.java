@@ -80,7 +80,7 @@ public class ChiChi extends Npc {
                             Service.gI().showListTop(player, Manager.Topsukien);
                             break;
                         case 1:
-                            Service.gI().sendThongBao(player, "Bạn có " + player.point_sukien + " điểm Hộp quà thiếu nhi.");
+                            Service.gI().sendThongBao(player, "Sự kiện Hộp quà thiếu nhi hiện đã kết thúc.");
                             break;
                     }
                 } else if (player.idMark.getIndexMenu() == ConstNpc.PHAO_BONG) {
@@ -89,7 +89,7 @@ public class ChiChi extends Npc {
                             Service.gI().showListTop(player, Manager.Topsukien1);
                             break;
                         case 1:
-                            Service.gI().sendThongBao(player, "Bạn có " + player.point_sukien1 + " điểm Nước mía.");
+                            Service.gI().sendThongBao(player, "Sự kiện Nước mía hiện đã kết thúc.");
                             break;
                     }
                 } else if (player.idMark.getIndexMenu() == ConstNpc.GOKU_DAY) {
@@ -98,7 +98,7 @@ public class ChiChi extends Npc {
                             Service.gI().showListTop(player, Manager.Topsukien2);
                             break;
                         case 1:
-                            Service.gI().sendThongBao(player, "Bạn có " + player.point_sukien2 + " điểm Kem trái cây.");
+                            Service.gI().sendThongBao(player, "Sự kiện Kem trái cây hiện đã kết thúc.");
                             break;
                     }
                 }

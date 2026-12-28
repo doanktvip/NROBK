@@ -200,20 +200,15 @@ public class ChatPresenter {
             DataGame.updateData(player.getSession());
             return;
         }
-        if (Service.gI().isMessageContainsThang(text)) {
-
-            player.setLastChatMessage(text);
-        } else {
-            Message msg;
-            try {
-                msg = new Message(44);
-                msg.writer().writeInt((int) player.id);
-                msg.writer().writeUTF(text);
-                sendMessAllPlayerInMap(player, msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(Service.class, e);
-            }
+        Message msg;
+        try {
+            msg = new Message(44);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeUTF(text);
+            sendMessAllPlayerInMap(player, msg);
+            msg.cleanup();
+        } catch (Exception e) {
+            Logger.logException(Service.class, e);
         }
     }
 

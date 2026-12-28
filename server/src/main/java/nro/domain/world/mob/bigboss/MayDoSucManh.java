@@ -76,19 +76,10 @@ public class MayDoSucManh extends BigBoss {
             int milestonesPassed = currentMilestone - prevMilestone;
             int points = milestonesPassed * 10;
 
-            pl.point_maydam += points;
             milestoneMap.put(playerId, currentMilestone);
 
-            if (!Manager.isTopMaydamChanged) {
-                Manager.isTopMaydamChanged = true;
-            }
-
             Service.gI().sendThongBao(pl, "Bạn đã nhận được " + points + " điểm Máy Đấm!");
-            Service.gI().updatePlayerPointMayDam(pl);
         }
-
-        pl.total_damage_maydam += realDamage;
-        Service.gI().updatePlayerTotalDamage(pl);
     }
 
     private void startHealthRegeneration() {

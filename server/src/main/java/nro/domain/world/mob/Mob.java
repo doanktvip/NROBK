@@ -189,8 +189,6 @@ public class Mob {
                 }
                 Service.gI().addSMTN(plAtt, (byte) 2, getTiemNangForPlayer(plAtt, damage), true);
                 TrainingService.gI().tangTnsmLuyenTap(plAtt, getTiemNangForPlayer(plAtt, damage));
-                plAtt.total_damage_maydam += damage;
-                Service.gI().updatePlayerTotalDamage(plAtt);
                 long realDamage = this.point.hp / 100 > 0 ? this.point.hp / 100 : 1;
 
                 damage = this.point.hp / 100 > 0 ? this.point.hp / 100 : 1;
@@ -641,7 +639,7 @@ public class Mob {
                 ItemMap it = new ItemMap(zone, 933, 1, x, yEnd, player.id);
                 it.options.add(new Item.ItemOption(31, 1));
                 list.add(it);
-            } else if (Util.isTrue(dropRate2, 100) && player.itemEvent.canDropManhVo(150)) {
+            } else if (Util.isTrue(dropRate2, 100)) {
                 ItemMap it = new ItemMap(zone, 934, 1, x, yEnd, player.id);
                 it.options.add(new Item.ItemOption(31, 1));
                 list.add(it);

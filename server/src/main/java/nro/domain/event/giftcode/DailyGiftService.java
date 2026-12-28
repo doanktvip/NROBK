@@ -5,7 +5,7 @@ import nro.domain.player.Player;
 public class DailyGiftService {
 
     public static boolean checkDailyGift(Player player, byte id) {
-        for (DailyGiftData data : player.dailyGiftData) {
+        for (DailyGiftData data : player.dailyLimit.dailyGiftData) {
             if (data.id == id && !data.daNhan) {
                 return true;
             }
@@ -14,7 +14,7 @@ public class DailyGiftService {
     }
 
     public static void updateDailyGift(Player player, byte id) {
-        for (DailyGiftData data : player.dailyGiftData) {
+        for (DailyGiftData data : player.dailyLimit.dailyGiftData) {
             if (data.id == id && !data.daNhan) {
                 data.daNhan = true;
                 break;
@@ -23,14 +23,14 @@ public class DailyGiftService {
     }
 
     public static void addAndReset(Player player) {
-        if (player.dailyGiftData != null) {
-            player.dailyGiftData.clear();
+        if (player.dailyLimit.dailyGiftData != null) {
+            player.dailyLimit.dailyGiftData.clear();
         }
         for (byte i = 0; i < 2; i++) {
             DailyGiftData data = new DailyGiftData();
             data.id = i;
             data.daNhan = false;
-            player.dailyGiftData.add(data);
+            player.dailyLimit.dailyGiftData.add(data);
         }
     }
 

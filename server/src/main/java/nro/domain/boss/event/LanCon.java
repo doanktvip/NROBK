@@ -146,11 +146,6 @@ public class LanCon extends Boss {
             if (pl == null || pl.zone == null) {
                 return;
             }
-            if (pl.haveReward) {
-                pl.haveReward = false;
-                this.leaveMap();
-                return;
-            }
             if (this.zone.equals(pl.zone)) {
                 int dis = Util.getDistance(this, pl);
                 if (dis <= 300) {
@@ -161,15 +156,12 @@ public class LanCon extends Boss {
                         st = System.currentTimeMillis();
                     }
                     afk = false;
-                    pl.canReward = true;
                 } else {
                     afk = true;
-                    pl.canReward = false;
                 }
             } else if (!afk) {
                 if (pl.changeMapVIP) {
                     pl.changeMapVIP = false;
-                    pl.canReward = false;
                     afk = true;
                     return;
                 }
@@ -196,8 +188,7 @@ public synchronized long injured(Player plAtt, long damage, boolean piercing, bo
             damage = 500_000;
         }
 
-        // Kiểm tra nếu damage >= HP hoặc người chơi chat "thang"
-        if (damage >= this.nPoint.hp || isPlayerChatThang(plAtt)) {
+        if (damage >= this.nPoint.hp) {
             this.changeToTypeNonPK();
             this.playerId = Math.abs(plAtt.id);
             Service.gI().chat(plAtt, "Đi thôi lân con!");
@@ -210,10 +201,6 @@ public synchronized long injured(Player plAtt, long damage, boolean piercing, bo
     } else {
         return 0;
     }
-}
-private boolean isPlayerChatThang(Player plAtt) {   
-    String lastChat = plAtt.getLastChatMessage();  
-    return lastChat != null && lastChat.toLowerCase().contains("thang");
 }
 
     @Override

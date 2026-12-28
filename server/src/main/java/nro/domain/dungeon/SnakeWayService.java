@@ -49,8 +49,8 @@ public class SnakeWayService {
                 if (player.clanMember.getNumDateFromJoinTimeToToday() < 2) {
                     return;
                 }
-                if (!player.joinCDRD && !Util.isTimeDifferenceGreaterThanNDays(player.lastTimeJoinCDRD, 7)) {
-                    Service.gI().sendThongBao(player, "Vui lòng đợi " + TimeUtil.getDateLeft(player.lastTimeJoinCDRD, 7 * 24 * 60 * 60) + " nữa");
+                if (!player.joinCDRD && !Util.isTimeDifferenceGreaterThanNDays(player.dailyLimit.lastTimeJoinCDRD, 7)) {
+                    Service.gI().sendThongBao(player, "Vui lòng đợi " + TimeUtil.getDateLeft(player.dailyLimit.lastTimeJoinCDRD, 7 * 24 * 60 * 60) + " nữa");
                     return;
                 } else if (!player.joinCDRD) {
                     player.talkToThuongDe = false;
@@ -78,7 +78,7 @@ public class SnakeWayService {
                 }
                 if (player.clan.ConDuongRanDoc != null) {
                     player.joinCDRD = true;
-                    player.lastTimeJoinCDRD = player.clan.lastTimeOpenConDuongRanDoc;
+                    player.dailyLimit.lastTimeJoinCDRD = player.clan.lastTimeOpenConDuongRanDoc;
                     ChangeMapService.gI().changeMap(player, 143, -1, 1055 + (Util.nextInt(-10, 10)), 0);
                 }
             }

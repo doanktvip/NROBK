@@ -24,7 +24,8 @@ import java.sql.Timestamp;
 import java.util.Date;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import nro.domain.player.Player;
+import nro.domain.event.giftcode.DailyGiftData;
+import nro.domain.player.badges.BadgesData;
 import nro.domain.player.system.Template;
 import nro.app.Manager;
 import nro.domain.world.map.ChangeMapService;
@@ -32,6 +33,9 @@ import nro.domain.player.KOLProgressData;
 import nro.utils.TimeUtil;
 import nro.utils.Util;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
 
 public class PlayerSaver {
 
@@ -233,12 +237,6 @@ public class PlayerSaver {
             dataArray.add(0); //
             String itemTime = dataArray.toJSONString();
             dataArray.clear();
-            int taskIndex = (Manager.TEST) ? 28 : 0;
-            dataArray.add(taskIndex); //id nhiệm vụ
-            dataArray.add(0); //index nhiệm vụ con
-            dataArray.add(0); //số lượng đã làm
-            String task = dataArray.toJSONString();
-            dataArray.clear();
 
             String mabuEgg = dataArray.toJSONString();
             String DuaHauEgg = dataArray.toJSONString();
@@ -311,7 +309,10 @@ public class PlayerSaver {
             String dataSideTask = dataArray.toJSONString();
             dataArray.clear();
             String dataTaskBadges = "[]";
+            String dataBadges = "[]";
+            String dataLearnSkill = "{\"learn\":[-1,-1,0],\"bought\":[]}";
             String luyenTapData = "[0,false,-1,0," + System.currentTimeMillis() + ",0,0,0,0,0]";
+            String dataDailyLimit = "{\"dailyGiftData\":[],\"lastCheckIn\":null,\"timesPerDayBDKB\":0,\"lastTimeJoinBDKB\":0,\"lastTimeJoinCDRD\":0,\"lastTimeJoinDT\":0,\"timesPerDayCuuSat\":0,\"lastTimeCuuSat\":0,\"thachdauwhis\":0}";
             String achievementData = "[]";
             String giftCode = "[]";
             String itemsBoxCaiTrang = "[]";
@@ -341,20 +342,20 @@ public class PlayerSaver {
                     + "(account_id, name, head, gender, clan_id, power_updated_at, total_power, "
                     + "task_id, sub_task, task_time, data_location, data_point, data_inventory, "
                     + "items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, "
-                    + "skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, "
+                    + "skills, skills_shortcut, data_learn_skill, data_intrinsic, data_charm, data_item_time, pet, "
                     + "data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, data_black_ball, "
-                    + "data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, "
-                    + "data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, "
-                    + "baovetaikhoan, giftcode, notify, have_tennis_space_ship) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    + "data_side_task, data_clan_task, data_achievement, dataTaskBadges, data_badges, kol_task_data, "
+                    + "data_card, data_luyentap, data_daily_limit, vodaisinhtu, ruonggo, friends, enemies, "
+                    + "baovetaikhoan, giftcode, notify, have_tennis_space_ship, vip, time_vip) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     userId, name, hair, gender, -1, nowMs, 2000L,
                     0, 0, nowMs, location, point, inventory,
                     itemsBody, itemsBag, itemsBox, itemsBoxCaiTrang, itemsBoxLuckyRound, itemsDaBan,
-                    skills, skillsShortcut, intrinsic, charms, itemTime, petData,
+                    skills, skillsShortcut, dataLearnSkill, intrinsic, charms, itemTime, petData,
                     magicTree, mabuEgg, DuaHauEgg, "[]", dataBlackBall,
-                    dataSideTask, dataClanTask, achievementData, dataTaskBadges, dataKol,
-                    dataCard, luyenTapData, dataVoDaiSinhTu, dataRuongGo, friends, enemies,
-                    dataBaoVeTaiKhoan, giftCode, null, 0);
+                    dataSideTask, dataClanTask, achievementData, dataTaskBadges, dataBadges, dataKol,
+                    dataCard, luyenTapData, dataDailyLimit, dataVoDaiSinhTu, dataRuongGo, friends, enemies,
+                    dataBaoVeTaiKhoan, giftCode, null, 0, 0, 0L);
             Logger.success(Logger.PURPLE + "Tạo player mới thành công!\n");
             return true;
         } catch (Exception e) {
@@ -642,14 +643,6 @@ public class PlayerSaver {
                 String itemTime = dataArray.toJSONString();
                 dataArray.clear();
 
-                //data nhiệm vụ
-                dataArray.add(player.playerTask.taskMain.id);
-                dataArray.add(player.playerTask.taskMain.index);
-                dataArray.add(player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count);
-                dataArray.add(player.playerTask.taskMain.lastTime);
-                String task = dataArray.toJSONString();
-                dataArray.clear();
-
                 //data nhiệm vụ hàng ngày
                 dataArray.add(player.playerTask.sideTask.template != null ? player.playerTask.sideTask.template.id : -1);
                 dataArray.add(player.playerTask.sideTask.receivedTime);
@@ -658,14 +651,6 @@ public class PlayerSaver {
                 dataArray.add(player.playerTask.sideTask.leftTask);
                 dataArray.add(player.playerTask.sideTask.level);
                 String sideTask = dataArray.toJSONString();
-                dataArray.clear();
-
-                // data nhận ngọc hàng ngày
-                dataArray.add(player.event.luotNhanNgocMienPhi);
-                dataArray.add(player.event.luotNhanCapsuleBang);
-                dataArray.add(player.lastCheckIn != null ? player.lastCheckIn.toString() : null);
-
-                String checkNhanQua = dataArray.toJSONString();
                 dataArray.clear();
 
                 //data trứng bư
@@ -829,20 +814,6 @@ public class PlayerSaver {
                 //Card
                 String dataCard = JsonCodec.toJson(player.Cards);
 
-                //BDKB
-                dataArray.add(player.timesPerDayBDKB);
-                dataArray.add(player.lastTimeJoinBDKB);
-                String dataBDKB = dataArray.toJSONString();
-                dataArray.clear();
-
-                //CDRD
-                dataArray.add(player.joinCDRD);
-                dataArray.add(player.lastTimeJoinCDRD);
-                dataArray.add(player.talkToThuongDe);
-                dataArray.add(player.talkToThanMeo);
-                String dataCDRD = dataArray.toJSONString();
-                dataArray.clear();
-
                 //Rương Gỗ
                 dataArray.add(player.woodChest.levelWoodChest);
                 dataArray.add(player.woodChest.goldChallenge);
@@ -852,29 +823,12 @@ public class PlayerSaver {
                 String dataRuongGo = dataArray.toJSONString();
                 dataArray.clear();
 
-                //Siêu thần thủy
-                dataArray.add(player.winSTT);
-                dataArray.add(player.lastTimeWinSTT);
-                dataArray.add(player.callBossPocolo);
-                String dataSieuThanThuy = dataArray.toJSONString();
-                dataArray.clear();
-
                 //Võ đài sinh tử
                 dataArray.add(player.deathArena.haveRewardVDST);
                 dataArray.add(player.deathArena.thoiVangVoDaiSinhTu);
                 dataArray.add(player.deathArena.lastTimePKVoDaiSinhTu);
                 dataArray.add(player.deathArena.timePKVDST);
                 String dataVoDaiSinhTu = dataArray.toJSONString();
-                dataArray.clear();
-
-                //Data item event
-                dataArray.add(player.itemEvent.remainingTVGSCount);
-                dataArray.add(player.itemEvent.lastTVGSTime);
-                dataArray.add(player.itemEvent.remainingHHCount);
-                dataArray.add(player.itemEvent.lastHHTime);
-                dataArray.add(player.itemEvent.remainingBNCount);
-                dataArray.add(player.itemEvent.lastBNTime);
-                String dataItemEvent = dataArray.toJSONString();
                 dataArray.clear();
 
                 //Data Luyện Tập
@@ -895,6 +849,34 @@ public class PlayerSaver {
 
                 String dataLuyenTap = dataArray.toJSONString();
                 dataArray.clear();
+
+                //data giới hạn ngày (data_daily_limit)
+                JsonObject dailyLimitObj = new JsonObject();
+                JsonArray dailyGiftArr = new JsonArray();
+                if (player.dailyLimit != null && player.dailyLimit.dailyGiftData != null) {
+                    for (DailyGiftData dg : player.dailyLimit.dailyGiftData) {
+                        if (dg != null) {
+                            JsonObject dgObj = new JsonObject();
+                            dgObj.addProperty("id", dg.id);
+                            dgObj.addProperty("daNhan", dg.daNhan);
+                            dailyGiftArr.add(dgObj);
+                        }
+                    }
+                }
+                dailyLimitObj.add("dailyGiftData", dailyGiftArr);
+                if (player.dailyLimit != null && player.dailyLimit.lastCheckIn != null) {
+                    dailyLimitObj.addProperty("lastCheckIn", player.dailyLimit.lastCheckIn.toString());
+                } else {
+                    dailyLimitObj.add("lastCheckIn", JsonNull.INSTANCE);
+                }
+                dailyLimitObj.addProperty("timesPerDayBDKB", player.dailyLimit != null ? player.dailyLimit.timesPerDayBDKB : 0);
+                dailyLimitObj.addProperty("lastTimeJoinBDKB", player.dailyLimit != null ? player.dailyLimit.lastTimeJoinBDKB : 0L);
+                dailyLimitObj.addProperty("lastTimeJoinCDRD", player.dailyLimit != null ? player.dailyLimit.lastTimeJoinCDRD : 0L);
+                dailyLimitObj.addProperty("lastTimeJoinDT", player.dailyLimit != null ? player.dailyLimit.lastTimeJoinDT : 0L);
+                dailyLimitObj.addProperty("timesPerDayCuuSat", player.dailyLimit != null ? player.dailyLimit.timesPerDayCuuSat : 0);
+                dailyLimitObj.addProperty("lastTimeCuuSat", player.dailyLimit != null ? player.dailyLimit.lastTimeCuuSat : 0L);
+                dailyLimitObj.addProperty("thachdauwhis", player.dailyLimit != null ? player.dailyLimit.thachdauwhis : 0);
+                String dataDailyLimit = dailyLimitObj.toString();
 
                 //data nhiệm vụ bang hàng ngày
                 dataArray.add(player.playerTask.clanTask.template != null ? player.playerTask.clanTask.template.id : -1);
@@ -920,12 +902,24 @@ public class PlayerSaver {
                 String dataKol = gson.toJson(kolData);
                 dataArray.clear();
 
-                dataArray.add(player.LearnSkill.Time);
-                dataArray.add(player.LearnSkill.ItemTemplateSkillId);
-                dataArray.add(player.LearnSkill.Potential);
+                //data học bí kíp & kỹ năng đã mua (data_learn_skill)
+                JsonObject learnSkillObj = new JsonObject();
+                JsonArray learnArr = new JsonArray();
+                learnArr.add(player.LearnSkill != null ? player.LearnSkill.Time : -1L);
+                learnArr.add(player.LearnSkill != null ? player.LearnSkill.ItemTemplateSkillId : -1);
+                learnArr.add(player.LearnSkill != null ? player.LearnSkill.Potential : 0);
+                learnSkillObj.add("learn", learnArr);
+                JsonArray boughtArr = new JsonArray();
+                if (player.BoughtSkill != null) {
+                    for (Integer idSkill : player.BoughtSkill) {
+                        if (idSkill != null) {
+                            boughtArr.add(idSkill);
+                        }
+                    }
+                }
+                learnSkillObj.add("bought", boughtArr);
+                String dataLearnSkill = learnSkillObj.toString();
 
-                String LearnSkill = dataArray.toJSONString();
-                dataArray.clear();
                 //data achievement
                 if (player.achievement != null) {
                     for (Template.AchievementQuest aq : player.achievement.getAchievementList()) {
@@ -946,11 +940,20 @@ public class PlayerSaver {
                 String giftCode = dataArray.toJSONString();
                 dataArray.clear();
 
-                for (int idSkill : player.BoughtSkill) {
-                    dataArray.add(idSkill);
+                //data danh hiệu (data_badges)
+                JsonArray badgesArr = new JsonArray();
+                if (player.dataBadges != null) {
+                    for (BadgesData bd : player.dataBadges) {
+                        if (bd != null) {
+                            JsonObject bdObj = new JsonObject();
+                            bdObj.addProperty("id", bd.idBadGes);
+                            bdObj.addProperty("timeOfUseBadges", bd.timeofUseBadges);
+                            bdObj.addProperty("isUse", bd.isUse);
+                            badgesArr.add(bdObj);
+                        }
+                    }
                 }
-                String BoughtSkill = dataArray.toJSONString();
-                dataArray.clear();
+                String dataBadges = badgesArr.toString();
 
                 String dataTaskBadges = JsonCodec.toJson(player.dataTaskBadges);
                 int taskId = player.playerTask != null && player.playerTask.taskMain != null ? player.playerTask.taskMain.id : 0;
@@ -965,19 +968,21 @@ public class PlayerSaver {
                 String dataLinhThuEgg = (player.dataLinhThuEgg != null && !player.dataLinhThuEgg.isBlank())
                         ? player.dataLinhThuEgg : "[]";
 
-                String query = "UPDATE player SET head = ?, have_tennis_space_ship = ?, clan_id = ?, "
+                String query = "UPDATE player SET head = ?, have_tennis_space_ship = ?, vip = ?, time_vip = ?, clan_id = ?, "
                         + "total_power = ?, power_updated_at = ?, task_id = ?, sub_task = ?, task_time = ?, "
                         + "data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
                         + "items_body = ?, items_bag = ?, items_box = ?, items_box_lucky_round = ?, items_daban = ?, "
                         + "friends = ?, enemies = ?, data_intrinsic = ?, data_item_time = ?, "
                         + "data_mabu_egg = ?, data_duahau_egg = ?, data_linh_thu_egg = ?, pet = ?, data_black_ball = ?, "
-                        + "data_side_task = ?, data_clan_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, "
+                        + "data_side_task = ?, data_clan_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, data_learn_skill = ?, "
                         + "notify = ?, baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, "
-                        + "data_luyentap = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, "
+                        + "data_luyentap = ?, data_daily_limit = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, data_badges = ?, "
                         + "kol_task_data = ?, firstTimeLogin = ? WHERE id = ?";
                 LocalManager.executeServerUpdate(query,
                         player.head,
                         player.haveTennisSpaceShip,
+                        player.vip,
+                        player.timevip,
                         (player.clan != null ? player.clan.id : -1),
                         totalPower,
                         nowMs,
@@ -1007,15 +1012,18 @@ public class PlayerSaver {
                         charm,
                         skills,
                         skillShortcut,
+                        dataLearnSkill,
                         player.notify,
                         dataBVTK,
                         dataCard,
                         dataRuongGo,
                         dataVoDaiSinhTu,
                         dataLuyenTap,
+                        dataDailyLimit,
                         achievement,
                         giftCode,
                         dataTaskBadges,
+                        dataBadges,
                         dataKol,
                         firstLoginStr,
                         player.id);

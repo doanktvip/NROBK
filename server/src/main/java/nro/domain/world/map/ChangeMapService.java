@@ -830,12 +830,12 @@ public class ChangeMapService {
 
     public void goToDBKB(Player player) {
         if (!player.idMark.isGoToBDKB()) {
-            if (Util.isAfterMidnight(player.lastTimeJoinBDKB)) {
-                player.timesPerDayBDKB = 1;
-            } else if (player.lastTimeJoinBDKB != player.clan.lastTimeOpenBanDoKhoBau) {
-                player.lastTimeJoinBDKB = player.clan.lastTimeOpenBanDoKhoBau;
-                player.timesPerDayBDKB++;
-                if (player.timesPerDayBDKB > 3) {
+            if (Util.isAfterMidnight(player.dailyLimit.lastTimeJoinBDKB)) {
+                player.dailyLimit.timesPerDayBDKB = 1;
+            } else if (player.dailyLimit.lastTimeJoinBDKB != player.clan.lastTimeOpenBanDoKhoBau) {
+                player.dailyLimit.lastTimeJoinBDKB = player.clan.lastTimeOpenBanDoKhoBau;
+                player.dailyLimit.timesPerDayBDKB++;
+                if (player.dailyLimit.timesPerDayBDKB > 3) {
                     Service.gI().sendThongBao(player, "Bạn đã vào hang kho báu 3 lần trong hôm nay, hẹn gặp lại ngày mai");
                     return;
                 }

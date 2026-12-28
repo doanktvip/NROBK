@@ -62,7 +62,7 @@ public class LinhCanh extends Npc {
                 return;
             }
             if (player.clan.haveGoneDoanhTrai && !Util.isAfterMidnight(player.clan.lastTimeOpenDoanhTrai)) {
-                if (!Util.isAfterMidnight(player.lastTimeJoinDT)) {
+                if (!Util.isAfterMidnight(player.dailyLimit.lastTimeJoinDT)) {
                     NpcService.gI().createTutorial(player, tempId, this.avartar,
                             "Hôm nay bạn đã tham gia doanh trại rồi, hẹn gặp bạn vào ngày mai");
                     return;

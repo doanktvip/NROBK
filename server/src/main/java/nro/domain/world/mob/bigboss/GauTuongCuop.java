@@ -185,8 +185,6 @@ public class GauTuongCuop extends Mob {
             Player player = entry.getKey();
             int capsuleReceived = entry.getValue();
 
-            player.lastClanCheckIn = System.currentTimeMillis();
-
             for (ClanMember cm : player.clan.getMembers()) {
                 if (cm.id == player.id) {
                     cm.memberPoint += capsuleReceived;

@@ -92,16 +92,12 @@ public class QuyLaoKame extends Npc {
         Item ruacon = InventoryService.gI().findItemBag(player, 874);
         if (canOpenNpc(player)) {
             ArrayList<String> menu = new ArrayList<>();
-            if (!player.canReward) {
-                menu.add("Nói\nchuyện");
-                menu.add("Đổi điểm\nsự kiện\n[" + player.event.getEventPoint() + "]");
-                menu.add("Nhận quà\nKOL");
-                menu.add("Nhận quà\nKOL VIP");
-                if (ruacon != null && ruacon.quantity >= 1) {
-                    menu.add("Giao\nRùa con");
-                }
-            } else {
-                menu.add("Giao\nLân con");
+            menu.add("Nói\nchuyện");
+            menu.add("Đổi điểm\nsự kiện\n[" + player.event.getEventPoint() + "]");
+            menu.add("Nhận quà\nKOL");
+            menu.add("Nhận quà\nKOL VIP");
+            if (ruacon != null && ruacon.quantity >= 1) {
+                menu.add("Giao\nRùa con");
             }
             String[] menus = menu.toArray(String[]::new);
             if (!TaskService.gI().checkDoneTaskTalkNpc(player, this)) {
@@ -113,11 +109,6 @@ public class QuyLaoKame extends Npc {
     @Override
     public void confirmMenu(Player player, int select) {
         if (!canOpenNpc(player)) {
-            return;
-        }
-
-        if (player.canReward) {
-            RewardService.gI().rewardLancon(player);
             return;
         }
 

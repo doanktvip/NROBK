@@ -61,6 +61,18 @@ import nro.utils.PasswordUtil;
 
 public class PlayerLoader {
 
+    private static final String SELECT_PLAYER_COLUMNS =
+            "id, account_id, name, head, gender, clan_id, create_time, firstTimeLogin, "
+            + "power_updated_at, total_power, task_id, sub_task, task_time, "
+            + "data_location, data_point, data_inventory, items_body, items_bag, items_box, "
+            + "items_box_caitrang, items_box_lucky_round, items_daban, "
+            + "skills, skills_shortcut, data_learn_skill, data_intrinsic, data_charm, data_item_time, "
+            + "pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, "
+            + "data_black_ball, data_side_task, data_clan_task, data_achievement, "
+            + "dataTaskBadges, data_badges, kol_task_data, data_card, data_luyentap, "
+            + "data_daily_limit, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, "
+            + "giftcode, notify, have_tennis_space_ship, vip, time_vip";
+
     public static Player login(MySession session, String password, AntiLogin al) {
         return login(session, password, al, false);
     }
@@ -132,7 +144,7 @@ public class PlayerLoader {
                         Service.gI().sendWaitToLogin(session, Manager.SECOND_WAIT_LOGIN - secondsPass);
                     } else {
                         rs.dispose();
-                        rs = LocalManager.executeServerQuery("SELECT id, account_id, name, head, gender, clan_id, create_time, firstTimeLogin, power_updated_at, total_power, task_id, sub_task, task_time, data_location, data_point, data_inventory, items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, data_black_ball, data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, giftcode, notify, have_tennis_space_ship FROM player WHERE account_id = ? LIMIT 1", session.userId);
+                        rs = LocalManager.executeServerQuery("SELECT " + SELECT_PLAYER_COLUMNS + " FROM player WHERE account_id = ? LIMIT 1", session.userId);
                         if (!rs.first()) {
                             //-28 -4 version data game
                             DataGame.sendVersionGame(session);
@@ -150,12 +162,6 @@ public class PlayerLoader {
                             }
                             if ((player = loadPlayer(rs, false)) != null) {
                                 player.deltaTime = deltaTime;
-                                player.point_sukien = 0;
-                                player.point_sukien1 = 0;
-                                player.point_sukien2 = 0;
-                                player.thachdauwhis = 0;
-                                player.point_maydam = 0;
-                                player.total_damage_maydam = 0L;
                                 player.isNewMember = !Util.isTimeDifferenceGreaterThanNDays(createTime, 35);
                                 LocalManager.executeCommonUpdate(
                                         "UPDATE account SET last_time_login = ?, ip_address = ?, server_login = ? WHERE id = ?",
@@ -193,7 +199,7 @@ public class PlayerLoader {
         Player player = null;
         LocalResultSet rs = null;
         try {
-            rs = LocalManager.executeServerQuery("SELECT id, account_id, name, head, gender, clan_id, create_time, firstTimeLogin, power_updated_at, total_power, task_id, sub_task, task_time, data_location, data_point, data_inventory, items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, skills, skills_shortcut, data_intrinsic, data_charm, data_item_time, pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_linh_thu_egg, data_black_ball, data_side_task, data_clan_task, data_achievement, dataTaskBadges, kol_task_data, data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, giftcode, notify, have_tennis_space_ship FROM player WHERE id = ? LIMIT 1", id);
+            rs = LocalManager.executeServerQuery("SELECT " + SELECT_PLAYER_COLUMNS + " FROM player WHERE id = ? LIMIT 1", id);
             if (rs.first() && (player = loadPlayer(rs, true)) != null) {
                 player.isOffline = true;
                 player.idMark.setLoadedAllDataPlayer(true);
@@ -271,7 +277,6 @@ public class PlayerLoader {
             // Legacy column `checkNhanQua` removed from nrobakhi_sv1.player
             player.event.luotNhanNgocMienPhi = 1;
             player.event.luotNhanCapsuleBang = 1;
-            player.lastCheckIn = null;
 
             //data tọa độ
             int defaultStartMap = 39 + player.gender;
@@ -943,13 +948,9 @@ public class PlayerLoader {
             }
             dataArray.clear();
 
-            // Legacy columns removed from nrobakhi_sv1.player -> safe defaults
+            // Runtime defaults for transient session-only flags
             player.lastPkCommesonTime = 0L;
-            player.timesPerDayBDKB = 0;
-            player.lastTimeJoinBDKB = System.currentTimeMillis();
-            player.lastTimeJoinDT = 0L;
             player.joinCDRD = false;
-            player.lastTimeJoinCDRD = 0L;
             player.talkToThuongDe = false;
             player.talkToThanMeo = false;
             player.doesNotAttack = false;
@@ -964,7 +965,7 @@ public class PlayerLoader {
             player.lastTimePKDHVT23 = getLong(dataArray, 4, 0L);
             dataArray.clear();
 
-            // Legacy column `sieuthanthuy` removed
+            // Runtime defaults for Siêu thần thủy
             player.winSTT = false;
             player.lastTimeWinSTT = 0L;
             player.callBossPocolo = false;
@@ -979,25 +980,9 @@ public class PlayerLoader {
             }
             dataArray.clear();
 
-            // Legacy columns `rongxuong`, `event_point`, `data_item_event` removed
             player.lastTimeShenronAppeared = 0L;
             player.event.setEventPoint(0);
-            player.itemEvent.remainingTVGSCount = 0;
-            player.itemEvent.lastTVGSTime = 0;
-            player.itemEvent.remainingHHCount = 0;
-            player.itemEvent.lastHHTime = 0;
-            player.itemEvent.remainingBNCount = 0;
-            player.itemEvent.lastBNTime = 0;
-            player.itemEvent.remainingBanhQuyCount = 0;
-            player.itemEvent.lastItemBanhQuy = 0;
-            player.itemEvent.remainingKeoNguoiTuyetCount = 0;
-            player.itemEvent.lastItemKeoNguoiTuyet = 0;
-            player.itemEvent.remainingCaTuyetCount = 0;
-            player.itemEvent.lastItemCaTuyet = 0;
-            player.itemEvent.remainingChuongDongCount = 0;
-            player.itemEvent.lastItemChuongDong = 0;
-            player.itemEvent.remainingKeoDuongCount = 0;
-            player.itemEvent.lastItemKeoDuong = 0;
+
             //data luyện tập
             dataArray = parseArray(rs.getString("data_luyentap"));
             player.traning.levelLuyenTap = getInt(dataArray, 0, 0);
@@ -1013,6 +998,9 @@ public class PlayerLoader {
                 player.traning.setLastRewardTime(getLong(dataArray, 9, 0L));
             }
             dataArray.clear();
+
+            //data giới hạn ngày (data_daily_limit — tương thích ngược khi NULL)
+            loadDailyLimit(player, rs.getString("data_daily_limit"));
 
             //data nhiệm vụ bang hàng ngày
             dataArray = parseArray(rs.getString("data_clan_task"));
@@ -1031,12 +1019,13 @@ public class PlayerLoader {
             }
             dataArray.clear();
 
-            // Legacy columns `data_vip`, `data_event`, `LearnSkill` removed from nrobakhi_sv1.player
-            player.timesPerDayCuuSat = 0;
-            player.lastTimeCuuSat = 0L;
-            player.vip = 0;
-            player.timevip = 0L;
+            // VIP (cột vip & time_vip trong nrobakhi_sv1.player)
+            player.vip = rs.getByte("vip");
+            player.timevip = rs.getLong("time_vip");
             player.kolTask.vipPurchaseCount = 0;
+
+            //data học bí kíp & kỹ năng đã mua (data_learn_skill — tương thích ngược khi NULL)
+            loadLearnSkill(player, rs.getString("data_learn_skill"));
 
             //data super rank
             SuperRankRepository.loadData(player);
@@ -1078,8 +1067,12 @@ public class PlayerLoader {
                 player.firstTimeLogin = new Timestamp(System.currentTimeMillis());
             }
 
-            // Legacy columns `BoughtSkill`, `dataBadges`, `dailyGift` removed from nrobakhi_sv1.player
-            DailyGiftService.addAndReset(player);
+            if (player.dailyLimit.dailyGiftData.isEmpty()) {
+                DailyGiftService.addAndReset(player);
+            }
+
+            //data danh hiệu đã mua & đang đeo (data_badges — tương thích ngược khi NULL)
+            loadBadges(player, rs.getString("data_badges"));
 
             dataArray = parseArray(rs.getString("dataTaskBadges"));
             if (!dataArray.isEmpty()) {
@@ -1235,6 +1228,149 @@ public class PlayerLoader {
             return def;
         }
         Object val = arr.get(idx);
+        if (val == null) {
+            return def;
+        }
+        if (val instanceof Boolean b) {
+            return b;
+        }
+        if (val instanceof Number num) {
+            return num.intValue() != 0;
+        }
+        String s = String.valueOf(val).trim();
+        if ("true".equalsIgnoreCase(s) || "1".equals(s)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(s) || "0".equals(s)) {
+            return false;
+        }
+        return def;
+    }
+
+    private static void loadBadges(Player player, String raw) {
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        JsonList arr = parseArray(raw);
+        for (int i = 0; i < arr.size(); i++) {
+            if (arr.get(i) instanceof JsonMap obj) {
+                try {
+                    Object idRaw = obj.containsKey("id") ? obj.get("id") : obj.get("idBadGes");
+                    Object timeRaw = obj.containsKey("timeOfUseBadges") ? obj.get("timeOfUseBadges") : obj.get("timeofUseBadges");
+                    Object useRaw = obj.get("isUse");
+                    if (idRaw == null) {
+                        continue;
+                    }
+                    int id = parseIntObj(idRaw, -1);
+                    long timeOfUse = parseLongObj(timeRaw, -1L);
+                    boolean isUse = parseBoolObj(useRaw, false);
+                    if (id >= 0) {
+                        player.dataBadges.add(new BadgesData(id, timeOfUse, isUse));
+                    }
+                } catch (Exception e) {
+                    Logger.logException(PlayerLoader.class, e);
+                }
+            }
+        }
+    }
+
+    private static void loadLearnSkill(Player player, String raw) {
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        try {
+            Object parsed = JsonCodec.parseDynamic(raw);
+            if (parsed instanceof JsonMap obj) {
+                JsonList learnArr = parseNestedArray(obj.get("learn"));
+                if (learnArr.size() >= 3) {
+                    player.LearnSkill.Time = getLong(learnArr, 0, -1L);
+                    player.LearnSkill.ItemTemplateSkillId = (short) getInt(learnArr, 1, -1);
+                    player.LearnSkill.Potential = getInt(learnArr, 2, 0);
+                }
+                JsonList boughtArr = parseNestedArray(obj.get("bought"));
+                for (int i = 0; i < boughtArr.size(); i++) {
+                    int skillId = getInt(boughtArr, i, -1);
+                    if (skillId >= 0) {
+                        player.BoughtSkill.add(skillId);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Logger.logException(PlayerLoader.class, e);
+        }
+    }
+
+    private static void loadDailyLimit(Player player, String raw) {
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        try {
+            Object parsed = JsonCodec.parseDynamic(raw);
+            if (parsed instanceof JsonMap obj) {
+                JsonList giftArr = parseNestedArray(obj.get("dailyGiftData"));
+                for (int i = 0; i < giftArr.size(); i++) {
+                    if (giftArr.get(i) instanceof JsonMap gObj) {
+                        DailyGiftData data = new DailyGiftData();
+                        data.id = (byte) parseIntObj(gObj.get("id"), -1);
+                        data.daNhan = parseBoolObj(gObj.get("daNhan"), false);
+                        if (data.id >= 0) {
+                            player.dailyLimit.dailyGiftData.add(data);
+                        }
+                    }
+                }
+                Object checkInRaw = obj.get("lastCheckIn");
+                if (checkInRaw != null) {
+                    String s = String.valueOf(checkInRaw).trim();
+                    if (!s.isEmpty() && !"null".equalsIgnoreCase(s)) {
+                        try {
+                            player.dailyLimit.lastCheckIn = LocalDateTime.parse(s);
+                        } catch (Exception ex) {
+                            Logger.logException(PlayerLoader.class, ex);
+                        }
+                    }
+                }
+                player.dailyLimit.timesPerDayBDKB = parseIntObj(obj.get("timesPerDayBDKB"), 0);
+                player.dailyLimit.lastTimeJoinBDKB = parseLongObj(obj.get("lastTimeJoinBDKB"), 0L);
+                player.dailyLimit.lastTimeJoinCDRD = parseLongObj(obj.get("lastTimeJoinCDRD"), 0L);
+                player.dailyLimit.lastTimeJoinDT = parseLongObj(obj.get("lastTimeJoinDT"), 0L);
+                player.dailyLimit.timesPerDayCuuSat = parseIntObj(obj.get("timesPerDayCuuSat"), 0);
+                player.dailyLimit.lastTimeCuuSat = parseLongObj(obj.get("lastTimeCuuSat"), 0L);
+                player.dailyLimit.thachdauwhis = parseIntObj(obj.get("thachdauwhis"), 0);
+            }
+        } catch (Exception e) {
+            Logger.logException(PlayerLoader.class, e);
+        }
+    }
+
+    private static int parseIntObj(Object val, int def) {
+        if (val == null) {
+            return def;
+        }
+        if (val instanceof Number num) {
+            return num.intValue();
+        }
+        try {
+            return Integer.parseInt(String.valueOf(val).trim());
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    private static long parseLongObj(Object val, long def) {
+        if (val == null) {
+            return def;
+        }
+        if (val instanceof Number num) {
+            return num.longValue();
+        }
+        try {
+            return Long.parseLong(String.valueOf(val).trim());
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    private static boolean parseBoolObj(Object val, boolean def) {
         if (val == null) {
             return def;
         }

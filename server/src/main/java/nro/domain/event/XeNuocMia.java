@@ -108,10 +108,6 @@ public class XeNuocMia extends Npc {
 
             InventoryService.gI().addItemBag(player, itemRandom);
             InventoryService.gI().sendItemBags(player);
-            player.point_sukien1 += 1;
-            if (!Manager.isTopSukien1Changed) {
-                Manager.isTopSukien1Changed = true;
-            }
 
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + itemRandom.template.name + "!");
         } else {
@@ -152,10 +148,6 @@ public class XeNuocMia extends Npc {
 
             InventoryService.gI().sendItemBags(player);
             Service.gI().sendMoney(player);
-            player.point_sukien1 += 10;
-            if (!Manager.isTopSukien1Changed) {
-                Manager.isTopSukien1Changed = true;
-            }
 
             Service.gI().sendThongBao(player, rewardMsg.toString());
         } else {

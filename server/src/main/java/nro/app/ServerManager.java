@@ -243,7 +243,7 @@ public class ServerManager {
             if (player != null && player.event != null) {
                 player.event.luotNhanNgocMienPhi = 1;
                 player.event.luotNhanCapsuleBang = 1;
-                player.lastCheckIn = null;
+                player.dailyLimit.lastCheckIn = null;
                 count++;
             }
         }

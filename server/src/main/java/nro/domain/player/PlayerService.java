@@ -333,7 +333,7 @@ public class PlayerService {
             DailyGiftService.addAndReset(player);
             player.event.luotNhanNgocMienPhi = 1;
             player.event.luotNhanCapsuleBang = 1;
-            player.lastCheckIn = null;
+            player.dailyLimit.lastCheckIn = null;
             LocalDate VIP_SEASON_END_DATE_FOR_CURRENT_YEAR = LocalDate.of(LocalDate.now().getYear(), Month.JULY, 5);
             LocalDate currentDate = LocalDate.now();
             if (currentDate.isAfter(VIP_SEASON_END_DATE_FOR_CURRENT_YEAR)) {
