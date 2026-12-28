@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import nro.app.Manager;
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.db.repository.common.CombineRepository;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -40,6 +41,7 @@ public class CombineService {
     public static final int LAM_PHEP_NHAP_DA = 512;
     public static final int EP_SAO_TRANG_BI = 500;
     public static final int PHA_LE_HOA_TRANG_BI = 501;
+    public static final int TAY_SAO_TRANG_BI = 502;
     public static final int CHUYEN_HOA_TRANG_BI_VANG = 994;
     public static final int CHUYEN_HOA_TRANG_BI_NGOC = 995;
     public static final int PHAN_RA_TRANG_BI_KH = 996;
@@ -111,6 +113,9 @@ public class CombineService {
                 break;
             case PHA_LE_HOA_TRANG_BI:
                 PhaLeHoaTrangBi.showInfoCombine(player);
+                break;
+            case TAY_SAO_TRANG_BI:
+                TaySaoTrangBi.showInfoCombine(player);
                 break;
             case CHUYEN_HOA_TRANG_BI_VANG:
                 ChuyenHoaTrangBi_Vang.chuyenHoaTrangBiVang(player);
@@ -193,6 +198,9 @@ public class CombineService {
                 break;
             case PHA_LE_HOA_TRANG_BI:
                 PhaLeHoaTrangBi.phaLeHoa(player);
+                break;
+            case TAY_SAO_TRANG_BI:
+                TaySaoTrangBi.taySaoTrangBi(player);
                 break;
             case CHUYEN_HOA_TRANG_BI_VANG:
                 ChuyenHoaTrangBi_Vang.thucHienChuyenHoa(player);
@@ -511,16 +519,15 @@ public class CombineService {
         if (starEmpty < 8) {
             return true;
         }
+        if (trangBi == null || trangBi.itemOptions == null) {
+            return false;
+        }
         for (ItemOption io : trangBi.itemOptions) {
-            if (starEmpty == 8 && io.optionTemplate.id == 228) {
-                return io.param >= 8;
-            } else if (starEmpty == 9 && io.optionTemplate.id == 228) {
-                return io.param >= 9;
+            if (io != null && io.optionTemplate != null && io.optionTemplate.id == ConstOption.CRYSTAL_STAR_MAX_SLOT) {
+                return io.param >= starEmpty;
             }
         }
-        
         return false;
-        
     }
     
     public void sendEffSuccessVip(Player player, int iconID) {
@@ -651,6 +658,8 @@ public class CombineService {
                 return "Ta sẽ phù phép\ncho trang bị của ngươi\ntrở lên mạnh mẽ";
             case PHA_LE_HOA_TRANG_BI:
                 return "Ta sẽ phù phép\ncho trang bị của ngươi\ntrở thành trang bị pha lê";
+            case TAY_SAO_TRANG_BI:
+                return "Ta sẽ tẩy sạch\ntoàn bộ sao pha lê đã ép\nvà giữ nguyên lỗ đục";
             case CHUYEN_HOA_TRANG_BI_NGOC:
             case CHUYEN_HOA_TRANG_BI_VANG:
                 return "Lưu ý trang bị mới\nphải hơn trang bị gốc\n1 bậc";
@@ -712,6 +721,8 @@ public class CombineService {
                         + "Sau đó chọn 'Nâng cấp'";
             case PHA_LE_HOA_TRANG_BI:
                 return "Chọn trang bị\n(Áo, quần, găng, giày hoặc rađa)\nSau đó chọn 'Nâng cấp'";
+            case TAY_SAO_TRANG_BI:
+                return "Chọn trang bị đã ép sao pha lê\nSau đó chọn 'Tẩy sao'\n(Không hoàn lại sao pha lê cũ)";
             case PHAN_RA_TRANG_BI_KH:
                 return "Vào hành trang\nChọn hay nhiều\nTrang bị kích hoạt cần rã\nSau đó chọn 'Phân rã'";
             case TAI_TAO_CAPSULE_KH:

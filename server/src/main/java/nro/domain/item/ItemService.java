@@ -1,5 +1,7 @@
 package nro.domain.item;
 
+import nro.consts.ConstOption;
+
 
 import nro.domain.common.Service;
 import nro.domain.combine.CombineService;
@@ -415,18 +417,29 @@ public class ItemService {
     }
 
     public boolean isOutOfDateTime(Item item) {
-        if (item != null) {
-            for (Item.ItemOption io : item.itemOptions) {
-                if (io.optionTemplate.id == 93) {
-                    int dayPass = (int) TimeUtil.diffDate(new Date(), new Date(item.createTime), TimeUtil.DAY);
-                    if (dayPass != 0) {
-                        io.param -= dayPass;
-                        if (io.param <= 0) {
-                            return true;
-                        } else {
-                            item.createTime = System.currentTimeMillis();
-                        }
+        if (item == null || item.itemOptions == null) {
+            return false;
+        }
+        Date now = new Date();
+        Date created = new Date(item.createTime);
+        for (Item.ItemOption io : item.itemOptions) {
+            if (io == null || io.optionTemplate == null) {
+                continue;
+            }
+            byte unit = switch (io.optionTemplate.id) {
+                case ConstOption.EXPIRE_DAYS, ConstOption.REMAINING_DAYS -> TimeUtil.DAY;
+                case ConstOption.EXPIRE_HOURS, ConstOption.REMAINING_HOURS -> TimeUtil.HOUR;
+                case ConstOption.EXPIRE_MINUTES, ConstOption.USE_DURATION_MINUTES, ConstOption.REMAINING_MINUTES -> TimeUtil.MINUTE;
+                default -> 0;
+            };
+            if (unit != 0) {
+                int elapsed = (int) TimeUtil.diffDate(now, created, unit);
+                if (elapsed > 0) {
+                    io.param -= elapsed;
+                    if (io.param <= 0) {
+                        return true;
                     }
+                    item.createTime = System.currentTimeMillis();
                 }
             }
         }

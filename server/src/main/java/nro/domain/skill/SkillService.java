@@ -921,13 +921,17 @@ public class SkillService {
             plAtt.nPoint.isCrit100 = true;
         }
         long dameAttack = plAtt.nPoint.getDameAttack(false);
+        if (plInjure.isBoss && plAtt.nPoint.tlDameBoss > 0) {
+            dameAttack += (dameAttack * plAtt.nPoint.tlDameBoss / 100L);
+        }
         if (plAtt.isPl() && plAtt.effectSkin != null && plAtt.effectSkin.isXDame) {
             plAtt.effectSkin.isXDame = false;
             if (plInjure.isBoss) {
                 dameAttack /= 3;
             }
         }
-        long dameHit = plInjure.injured(plAtt, miss ? 0 : dameAttack, false, false);
+        boolean piercing = plAtt.nPoint.tlSatThuongChuan >= 100;
+        long dameHit = plInjure.injured(plAtt, miss ? 0 : dameAttack, piercing, false);
         if (plAtt.playerSkill == null) {
             return;
         }

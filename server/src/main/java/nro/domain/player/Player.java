@@ -1,5 +1,7 @@
 package nro.domain.player;
 
+import nro.consts.ConstOption;
+
 
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
@@ -369,6 +371,13 @@ public class Player implements Runnable {
                     if (this.nPoint.timeXinbatoBuff + 10_000 < System.currentTimeMillis()) {
                         this.nPoint.tlNeDonBuffXinbato = 0;
                     }
+                    if ((this.nPoint.auraDameBuff > 0 || this.nPoint.auraHpKiBuff > 0)
+                            && this.nPoint.timeAuraBuff + 10_000 < System.currentTimeMillis()) {
+                        this.nPoint.auraDameBuff = 0;
+                        this.nPoint.auraHpKiBuff = 0;
+                        this.nPoint.setBasePoint();
+                        Service.gI().point(this);
+                    }
                     if (this.isPl() && !this.isBot && !this.isDie() && this.effectSkill != null && !this.effectSkill.isChibi && Util.canDoWithTime(lastTimeChibi, 1000)) {
                         if (Util.isTrue(20, 100) && !MapService.gI().isMapBlackBallWar(this.zone.map.mapId)) {
                             EffectSkillService.gI().setChibi(this, 600000);
@@ -653,35 +662,35 @@ public class Player implements Runnable {
         Item itemGiay = this.inventory.itemsBody.get(3);
         Item itemNhan = this.inventory.itemsBody.get(4);
         for (Item.ItemOption io : itemAo.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelAo = io.param;
                 optionLevelAo = io;
                 break;
             }
         }
         for (Item.ItemOption io : itemQuan.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelQuan = io.param;
                 optionLevelQuan = io;
                 break;
             }
         }
         for (Item.ItemOption io : itemGang.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelGang = io.param;
                 optionLevelGang = io;
                 break;
             }
         }
         for (Item.ItemOption io : itemGiay.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelGiay = io.param;
                 optionLevelGiay = io;
                 break;
             }
         }
         for (Item.ItemOption io : itemNhan.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelNhan = io.param;
                 optionLevelNhan = io;
                 break;
@@ -729,6 +738,8 @@ public class Player implements Runnable {
         }
         if (effectSkill != null && effectSkill.isMonkey) {
             return (short) ConstPlayer.HEADMONKEY[effectSkill.levelMonkey - 1];
+        } else if (effectSkill != null && effectSkill.isCarrot) {
+            return 406;
         } else if (effectSkill != null && effectSkill.isSocola) {
             return 412;
         } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
@@ -784,6 +795,8 @@ public class Player implements Runnable {
         }
         if (effectSkill != null && effectSkill.isMonkey) {
             return 193;
+        } else if (effectSkill != null && effectSkill.isCarrot) {
+            return 407;
         } else if (effectSkill != null && effectSkill.isSocola) {
             return 413;
         } else if (isPhuHoMapMabu && fusion != null && fusion.typeFusion == ConstPlayer.NON_FUSION) {
@@ -844,6 +857,8 @@ public class Player implements Runnable {
         }
         if (effectSkill != null && effectSkill.isMonkey) {
             return 194;
+        } else if (effectSkill != null && effectSkill.isCarrot) {
+            return 408;
         } else if (effectSkill != null && effectSkill.isSocola) {
             return 414;
         } else if (isPhuHoMapMabu && fusion != null && fusion.typeFusion == ConstPlayer.NON_FUSION) {
@@ -969,7 +984,7 @@ public class Player implements Runnable {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
                     case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC -> {
                         if (this.nPoint.voHieuChuong > 0) {
-                            PlayerService.gI().hoiPhuc(this, 0, (int) (damage * this.nPoint.voHieuChuong / 100));
+                            PlayerService.gI().hoiPhuc(this, Math.max(1L, damage * this.nPoint.voHieuChuong / 100L), 0);
                             return 0;
                         }
                     }
@@ -977,7 +992,7 @@ public class Player implements Runnable {
             }
 
             int tlGiap = this.nPoint.tlGiap;
-            int tlNeDon = this.nPoint.tlNeDon;
+            int tlNeDon = this.nPoint.getRealTlNeDon();
             int tlNeDonXinbato = this.nPoint.tlNeDonXinbato;
 
             if (plAtt != null && !isMobAttack && plAtt.playerSkill.skillSelect != null) {
@@ -990,17 +1005,14 @@ public class Player implements Runnable {
 
                 switch (plAtt.playerSkill.skillSelect.template.id) {
                     case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC -> {
-                        if (tlGiap - plAtt.nPoint.tlxgc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgc;
-                        } else {
-                            tlGiap = 0;
-                        }
+                        tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlxgc);
                     }
                     case Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN -> {
-                        if (tlGiap - plAtt.nPoint.tlxgcc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgcc;
-                        } else {
-                            tlGiap = 0;
+                        tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlxgcc);
+                    }
+                    default -> {
+                        if (plAtt.nPoint.tlXuyenGiap > 0) {
+                            tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlXuyenGiap);
                         }
                     }
                 }
@@ -1020,7 +1032,7 @@ public class Player implements Runnable {
                 tlGiap = 86;
             }
 
-            if (Util.isTrue(tlNeDon, 100)) {
+            if (tlNeDon > 0 && Util.isTrue(tlNeDon, 100)) {
                 return 0;
             }
             boolean hasXinbato = this.effectSkill != null && this.effectSkill.isXinbato;
@@ -1033,10 +1045,40 @@ public class Player implements Runnable {
                 }
             }
 
+            // Né chí mạng (ConstOption 16)
+            if (plAtt != null && plAtt.nPoint != null && plAtt.nPoint.isCrit
+                    && this.nPoint.tlNeChiMang > 0 && Util.isTrue(Math.min(this.nPoint.tlNeChiMang, 90), 100)) {
+                damage = Math.max(1L, damage / 2L);
+                plAtt.nPoint.isCrit = false;
+            }
+
+            // Tách phần sát thương chuẩn (ConstOption 27) bỏ qua giáp & giảm % ST
+            long trueDamageBonus = 0L;
+            if (plAtt != null && plAtt.nPoint != null && plAtt.nPoint.tlSatThuongChuan > 0 && damage > 0) {
+                int truePct = Math.min(plAtt.nPoint.tlSatThuongChuan, 100);
+                trueDamageBonus = damage * truePct / 100L;
+            }
+
             damage -= ((damage / 100) * tlGiap);
 
             if (!piercing) {
                 damage = this.nPoint.subDameInjureWithDeff(damage);
+            }
+
+            // Giảm #% sát thương chung (ConstOption 26)
+            if (!piercing && this.nPoint.tlGiamSatThuong > 0 && damage > 0) {
+                int reducePct = Math.min(this.nPoint.tlGiamSatThuong, 80);
+                damage = Math.max(1L, damage * (100L - reducePct) / 100L);
+            }
+
+            // Giảm #% sát thương từ quái (ConstOption 111)
+            if (isMobAttack && this.nPoint.tlGiamSatThuongQuai > 0 && damage > 0) {
+                int reduceMobPct = Math.min(this.nPoint.tlGiamSatThuongQuai, 80);
+                damage = Math.max(1L, damage * (100L - reduceMobPct) / 100L);
+            }
+
+            if (trueDamageBonus > 0) {
+                damage += trueDamageBonus;
             }
 
             boolean isUseGX = false;

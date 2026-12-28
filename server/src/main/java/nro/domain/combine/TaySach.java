@@ -2,6 +2,7 @@ package nro.domain.combine;
 
 import nro.consts.ConstFont;
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
 import nro.domain.common.Service;
@@ -48,7 +49,7 @@ public class TaySach {
         if (sachTuyetKy == null || (!sachTuyetKy.isSachTuyetKy() && !sachTuyetKy.isSachTuyetKy2())) {
             return;
         }
-        if (sachTuyetKy.getOptionParam(219) <= 0 || sachTuyetKy.isHaveOption(217)) {
+        if (sachTuyetKy.getOptionParam(ConstOption.RESET_COUNT) <= 0 || sachTuyetKy.isHaveOption(ConstOption.UNIDENTIFIED)) {
             Service.gI().sendServerMessage(player, "Không thể thực hiện");
             return;
         }
@@ -63,12 +64,15 @@ public class TaySach {
         }
         for (int i = 0; i < sachTuyetKy.itemOptions.size(); i++) {
             Item.ItemOption io = sachTuyetKy.itemOptions.get(i);
-            if (io.optionTemplate.id == 21) {
+            if (io.optionTemplate != null && (io.optionTemplate.id == ConstOption.REQUIRE_POWER_BILLION
+                    || io.optionTemplate.id == ConstOption.REQUIRE_POWER
+                    || io.optionTemplate.id == ConstOption.DURABILITY
+                    || io.optionTemplate.id == ConstOption.RESET_COUNT)) {
                 break;
             }
-            sachTuyetKy.itemOptions.set(i, new Item.ItemOption(217, 0));
+            sachTuyetKy.itemOptions.set(i, new Item.ItemOption(ConstOption.UNIDENTIFIED, 0));
         }
-        sachTuyetKy.subOptionParam(219, 1);
+        sachTuyetKy.subOptionParam(ConstOption.RESET_COUNT, 1);
         CombineService.gI().sendEffectSuccessCombine(player);
         if (goldCost > 0) {
             Service.gI().sendMoney(player);

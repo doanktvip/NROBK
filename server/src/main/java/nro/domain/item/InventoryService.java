@@ -1,5 +1,7 @@
 package nro.domain.item;
 
+import nro.consts.ConstOption;
+
 
 import nro.domain.player.PlayerService;
 import nro.utils.Logger;
@@ -122,21 +124,25 @@ public class InventoryService {
         Item itemThrow = null;
         if (where == 0) {
             itemThrow = player.inventory.itemsBody.get(index);
+            if (itemThrow != null && itemThrow.isNoSellOrDrop()) {
+                Service.gI().sendThongBao(player, "Không thể bỏ vật phẩm này.");
+                return;
+            }
             removeItemBody(player, index);
             sendItemBody(player);
             Service.gI().Send_Caitrang(player);
         } else if (where == 1) {
             itemThrow = player.inventory.itemsBag.get(index);
-            if (itemThrow.template != null && itemThrow.template.id == 570) {
+            if (itemThrow != null && ((itemThrow.template != null && itemThrow.template.id == 570) || itemThrow.isNoSellOrDrop())) {
                 Service.gI().sendThongBao(player, "Không thể bỏ vật phẩm này.");
                 return;
             }
-            if (itemThrow.template != null && itemThrow.template.id != 457) {
+            if (itemThrow != null && itemThrow.template != null && itemThrow.template.id != 457) {
                 removeItemBag(player, index);
                 sortItems(player.inventory.itemsBag);
                 sendItemBags(player);
             } else {
-                Service.gI().sendThongBao(player, "Bỏ cái địt mẹ mày thằng ngu");
+                Service.gI().sendThongBao(player, "Không thể bỏ vật phẩm này.");
             }
         }
         if (itemThrow == null) {
@@ -323,14 +329,8 @@ public class InventoryService {
             }
         }
 
-        // Kiểm tra yêu cầu sức mạnh
-        long powerRequire = item.template.strRequire;
-        for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 21) {
-                powerRequire = io.param * 1000000000L;
-                break;
-            }
-        }
+        // Kiểm tra yêu cầu sức mạnh (ConstOption 47, 48 + template.strRequire)
+        long powerRequire = item.getRequiredPower();
         if (player.nPoint.power < powerRequire) {
             Service.gI().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Sức mạnh không đủ yêu cầu!");
             return sItem;
@@ -488,13 +488,7 @@ public class InventoryService {
                 Item itemBody = player.inventory.itemsBody.get(item.template.type == 32 ? 6 : item.template.type);
                 if (!itemBody.isNotNullItem()) {
                     if (item.template.gender == player.gender || item.template.gender == 3) {
-                        long powerRequire = item.template.strRequire;
-                        for (Item.ItemOption io : item.itemOptions) {
-                            if (io.optionTemplate.id == 21) {
-                                powerRequire = io.param * 1000000000L;
-                                break;
-                            }
-                        }
+                        long powerRequire = item.getRequiredPower();
                         if (powerRequire <= player.nPoint.power) {
                             player.inventory.itemsBody.set(item.template.type == 32 ? 6 : item.template.type, item);
                             player.inventory.itemsBox.set(index, itemBody);
@@ -826,14 +820,7 @@ public class InventoryService {
         }
         // Check item rồng nhí vĩnh viễn
         if (item.template.id >= 1765 && item.template.id <= 1771) {
-            boolean check_options = false;
-            for (Item.ItemOption op : item.itemOptions) {
-                if (op.optionTemplate != null && op.optionTemplate.id == 93) {
-                    check_options = true;
-                    break;
-                }
-            }
-            if (!check_options) {
+            if (!item.hasExpiry()) {
                 BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.ME_RONG, 1);
             }
         }
@@ -846,7 +833,7 @@ public class InventoryService {
 
     public boolean addItemList(List<Item> items, Item itemAdd) {
         if (itemAdd.itemOptions.isEmpty()) {
-            itemAdd.itemOptions.add(new Item.ItemOption(73, 0));
+            itemAdd.itemOptions.add(new Item.ItemOption(ConstOption.EMPTY_OPTION, 0));
         }
 
         int[] idParam = isItemIncrementalOption(itemAdd);
@@ -1148,7 +1135,14 @@ public class InventoryService {
     }
 
     public boolean optionCanUpgrade(int id) {
-        return id == 0 || id == 22 || id == 23 || id == 14 || id == 27 || id == 28 || id == 47;
+        return id == ConstOption.ATTACK_FLAT
+                || id == ConstOption.HP_FLAT
+                || id == ConstOption.KI_FLAT
+                || id == ConstOption.HP_KI_FLAT
+                || id == ConstOption.DEFENSE_FLAT
+                || id == ConstOption.CRIT_RATE
+                || id == ConstOption.HP_REGEN_FLAT_30S
+                || id == ConstOption.KI_REGEN_FLAT_30S;
     }
 
     public int getIndexItem(Player player, List<Item> items, Item item) {
@@ -1179,7 +1173,19 @@ public class InventoryService {
                 int option210Index = i;
                 item.itemOptions.remove(i);
                 int numberOfOptionsToAdd = io.param;
-                int[] allOptions = {8, 14, 108, 94, 108, 16, 80, 81, 97, 100, 101, 104, 106};
+                int[] allOptions = {
+                    ConstOption.DRAIN_HP_KI_AROUND_5S,
+                    ConstOption.CRIT_RATE,
+                    ConstOption.DODGE_PERCENT,
+                    ConstOption.DEFENSE_PERCENT,
+                    ConstOption.HP_REGEN_PERCENT_30S,
+                    ConstOption.KI_REGEN_PERCENT_30S,
+                    ConstOption.REFLECT_DAMAGE_PERCENT,
+                    ConstOption.MOB_GOLD_DROP_PERCENT,
+                    ConstOption.TNSM_PERCENT,
+                    ConstOption.LIFESTEAL_HP_PERCENT,
+                    ConstOption.RESIST_COLD
+                };
                 List<Integer> selectedOptions = new ArrayList<>();
                 while (selectedOptions.size() < numberOfOptionsToAdd && selectedOptions.size() < allOptions.length) {
                     int randomIndex = (int) (Math.random() * allOptions.length);
@@ -1191,12 +1197,15 @@ public class InventoryService {
                 List<Item.ItemOption> newOptions = new ArrayList<>();
                 for (int option : selectedOptions) {
                     int newParam = 0;
-                    if (option == 8 || option == 14 || option == 108 || option == 94 || option == 108) {
+                    if (option == ConstOption.DRAIN_HP_KI_AROUND_5S
+                            || option == ConstOption.CRIT_RATE
+                            || option == ConstOption.DODGE_PERCENT
+                            || option == ConstOption.DEFENSE_PERCENT) {
                         newParam = 3 + (int) (Math.random() * 3);
-                    } else if (option == 16 || option == 80 || option == 81 || option == 97 || option == 100 || option == 101 || option == 104) {
-                        newParam = 10 + (int) (Math.random() * 16);
-                    } else if (option == 106) {
+                    } else if (option == ConstOption.RESIST_COLD) {
                         newParam = 0;
+                    } else {
+                        newParam = 10 + (int) (Math.random() * 16);
                     }
                     newOptions.add(new Item.ItemOption(option, newParam));
                 }
@@ -1229,7 +1238,7 @@ public class InventoryService {
                 if (randomValue <= 0.99) {
                     int[] validParams = {3, 7, 15, 21};
                     int selectedParam = validParams[(int) (Math.random() * validParams.length)];
-                    item.itemOptions.add(new Item.ItemOption(93, selectedParam));
+                    item.itemOptions.add(new Item.ItemOption(ConstOption.EXPIRE_DAYS, selectedParam));
                 }
                 break;
             }

@@ -22,8 +22,6 @@ public class PhanRaTrangBiKichHoat {
         private static final long GOLD_PHAN_RA = 2_000_000_000L;  // Lượng vàng cần thiết
         private static final float RATIO_PHAN_RA = 100f;  // Tỉ lệ thành công
         private static final int ITEM_KHOANG_TAI_CHE_ID = 1656;
-        private static final int[][] optionIds = {
-            {128, 129, 127, 233, 245, 130, 131, 132, 233, 237, 133, 135, 134, 233, 241}};
 
         public static void showInfoCombine(Player player) {
             if (player.combineNew.itemsCombine.size() != 1) {
@@ -107,19 +105,7 @@ public class PhanRaTrangBiKichHoat {
         }
 
         private static boolean isValidItem(Item item) {
-            if (item == null || item.itemOptions == null) {
-                return false;
-            }
-            for (ItemOption option : item.itemOptions) {
-                for (int[] optionsForRace : optionIds) {
-                    for (int validOptionId : optionsForRace) {
-                        if (option.optionTemplate.id == validOptionId) {
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
+            return item != null && item.isSKH();
         }
 
     }

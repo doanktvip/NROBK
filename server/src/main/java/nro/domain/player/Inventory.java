@@ -183,6 +183,6 @@ public class Inventory {
     }
 
     private boolean isPermanent(Item item) {
-        return item != null && item.getOptionById(93) == null;
+        return item != null && !item.hasExpiry();
     }
 }

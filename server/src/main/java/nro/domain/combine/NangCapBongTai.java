@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.player.Player;
@@ -23,7 +24,7 @@ public class NangCapBongTai {
     private static final int ITEM_ID_BONG_TAI_C1 = 454;
     private static final int ITEM_ID_BONG_TAI_C2 = 921;
     private static final int ITEM_ID_MANH_VO_BT = 933;
-    private static final int ITEM_OPTION_ID_CAP = 72;
+    private static final int ITEM_OPTION_ID_CAP = ConstOption.UPGRADE_LEVEL;
     private static final int ITEM_OPTION_VALUE_CAP_2 = 2;
     private static final int ITEM_PARAM_INDEX = 31;
     private static final int REQUIRED_MANH_VO_FULL = 9999;

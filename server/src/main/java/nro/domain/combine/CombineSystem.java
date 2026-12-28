@@ -1,5 +1,6 @@
 package nro.domain.combine;
 
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
 import nro.utils.Util;
@@ -64,33 +65,33 @@ public class CombineSystem {
         }
         return switch (daPhaLe.template.id) {
             case 20 ->
-                77;
+                ConstOption.HP_PERCENT;
             case 19 ->
-                103;
+                ConstOption.KI_PERCENT;
             case 18 ->
-                80;
+                ConstOption.HP_REGEN_PERCENT_30S;
             case 17 ->
-                81;
+                ConstOption.KI_REGEN_PERCENT_30S;
             case 16 ->
-                50;
+                ConstOption.ATTACK_PERCENT;
             case 15 ->
-                94;
+                ConstOption.DEFENSE_PERCENT;
             case 14 ->
-                108;
+                ConstOption.DODGE_PERCENT;
             case 441 ->
-                95;
+                ConstOption.LIFESTEAL_HP_PERCENT;
             case 442 ->
-                96;
+                ConstOption.LIFESTEAL_KI_PERCENT;
             case 443 ->
-                97;
+                ConstOption.REFLECT_DAMAGE_PERCENT;
             case 444 ->
-                98;
+                ConstOption.ARMOR_PENETRATION_PERCENT;
             case 445 ->
-                99;
+                ConstOption.ARMOR_PENETRATION_PERCENT;
             case 446 ->
-                100;
+                ConstOption.MOB_GOLD_DROP_PERCENT;
             case 447 ->
-                101;
+                ConstOption.TNSM_PERCENT;
             default ->
                 -1;
         };

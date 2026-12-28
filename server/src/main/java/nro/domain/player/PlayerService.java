@@ -190,14 +190,26 @@ public class PlayerService {
                 player.newPet.followMaster();
             }
             if (player.isPl()) {
-                try {
-                    int type = player.zone.map.tileMap[player.location.y / 24][player.location.x / 24];
+                int yIdx = player.location.y / 24;
+                int xIdx = player.location.x / 24;
+                if (player.zone.map.tileMap != null
+                        && yIdx >= 0 && yIdx < player.zone.map.tileMap.length
+                        && xIdx >= 0 && xIdx < player.zone.map.tileMap[yIdx].length) {
+                    int type = player.zone.map.tileMap[yIdx][xIdx];
                     player.isFly = type == 0;
-                } catch (Exception e) {
                 }
-                if (player.isFly && player.getMount() == -1) {
-                    long mp = player.nPoint.mpg / (100 * (player.effectSkill.isMonkey ? 2 : 1));
-                    hoiPhuc(player, 0, -mp);
+                if (player.isFly && player.getMount() == -1 && player.nPoint != null) {
+                    if (player.nPoint.isBayHoiHpKi) {
+                        long hpAdd = Math.max(1L, player.nPoint.hpMax / 100L);
+                        long mpAdd = Math.max(1L, player.nPoint.mpMax / 100L);
+                        hoiPhuc(player, hpAdd, mpAdd);
+                    } else if (player.nPoint.isBayHoiKi) {
+                        long mpAdd = Math.max(1L, player.nPoint.mpMax / 100L);
+                        hoiPhuc(player, 0, mpAdd);
+                    } else if (!player.nPoint.isBayKhongTonKi) {
+                        long mp = player.nPoint.mpg / (100 * (player.effectSkill.isMonkey ? 2 : 1));
+                        hoiPhuc(player, 0, -mp);
+                    }
                 }
             }
             MapService.gI().sendPlayerMove(player);

@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.player.Player;
@@ -34,21 +35,21 @@ public class CuongHoaLoSaoPhaLe {
                 }
 
                 if (item != null && Hematite != null && DuiDuc != null && Hematite.quantity >= 1 && DuiDuc.quantity >= 1) {
-                    int star = 0;
+                    int starMax = 0;
                     for (ItemOption io : item.itemOptions) {
-                        if (io.optionTemplate.id == 107) {
-                            star = io.param;
+                        if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.CRYSTAL_STAR_MAX_SLOT) {
+                            starMax = io.param;
                             break;
                         }
                     }
 
-                    if (star < 7) {
+                    if (starMax < 7) {
                         CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU,
                                 "Trang bị phải có ít nhất 7 sao pha lê mới có thể cường hóa!", "Đóng");
                         return;
                     }
 
-                    int tier = star >= 9 ? 2 : 1;
+                    int tier = starMax >= 9 ? 2 : 1;
                     long goldCost = CombineRecipeResolver.goldCost(RECIPE_CODE, tier, COST);
                     float ratio = CombineRecipeResolver.successRate(RECIPE_CODE, tier, 50f);
                     String npcSay = item.template.name + "\n|2|";
@@ -113,23 +114,26 @@ public class CuongHoaLoSaoPhaLe {
         }
 
         int star = 0;
-        ItemOption opt228 = null;
-        boolean hasOption218 = false;
-        boolean hasOption102With7 = false;
+        int starEquipped = 0;
+        ItemOption optStar = null;
+        boolean hasNoTrade = false;
 
         for (ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 107) {
+            if (io.optionTemplate == null) {
+                continue;
+            }
+            if (io.optionTemplate.id == ConstOption.CRYSTAL_STAR_MAX_SLOT) {
                 star = io.param;
-            } else if (io.optionTemplate.id == 228) {
-                opt228 = io;
-            } else if (io.optionTemplate.id == 218) {
-                hasOption218 = true;
-            } else if (io.optionTemplate.id == 102 && io.param == 7) {
-                hasOption102With7 = true;
+                optStar = io;
+            } else if (ConstOption.isNoTrade(io.optionTemplate.id)) {
+                hasNoTrade = true;
+            } else if (io.optionTemplate.id == ConstOption.CRYSTAL_STAR_EQUIPPED) {
+                starEquipped = io.param;
             }
         }
 
-        if ((opt228 == null || opt228.param < 8) && !hasOption102With7) {
+        boolean hasFilled7 = starEquipped >= 7;
+        if (star < 7 && !hasFilled7) {
             Service.gI().sendThongBao(player, "Trang bị cần có đủ 7 lỗ để cường hóa.");
             return;
         }
@@ -150,53 +154,27 @@ public class CuongHoaLoSaoPhaLe {
         player.inventory.gold -= tierGoldCost;
 
         if (star == 8) {
-            if (opt228 == null) {
-                if (!hasOption218) {
-                    item.itemOptions.add(new ItemOption(218, 0));
-                }
-                item.itemOptions.add(new ItemOption(228, 8));
-                CombineService.gI().sendEffectSuccessCombine(player);
-                CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
-            } else if (opt228.param >= 8) {
-                Service.gI().sendThongBao(player, "Trang bị đã có lỗ thứ 8.");
-                return;
-            } else {
-                opt228.param = 8;
-                if (!hasOption218) {
-                    item.itemOptions.add(new ItemOption(218, 0));
-                }
-                CombineService.gI().sendEffectSuccessCombine(player);
-                CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
+            if (!hasNoTrade) {
+                item.itemOptions.add(new ItemOption(ConstOption.NO_TRADE, 0));
             }
-
+            if (optStar != null && optStar.param < 8) {
+                optStar.param = 8;
+            }
+            CombineService.gI().sendEffectSuccessCombine(player);
+            CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
         } else if (star == 9) {
-            if (opt228 == null) {
-                if (hasOption102With7) {
-                    if (!hasOption218) {
-                        item.itemOptions.add(new ItemOption(218, 0));
-                    }
-                    item.itemOptions.add(new ItemOption(228, 8));
-                    CombineService.gI().sendEffectSuccessCombine(player);
-                    CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
-                } else {
-                 //   Service.gI().sendThongBao(player, "Trang bị cần có lỗ thứ 8 trước khi nâng lên lỗ thứ 9.");
+            if (success) {
+                if (!hasNoTrade) {
+                    item.itemOptions.add(new ItemOption(ConstOption.NO_TRADE, 0));
                 }
-            } else if (opt228.param == 8) {
-                if (success) {
-                    opt228.param = 9;
-                    CombineService.gI().sendEffectSuccessCombine(player);
-                    CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
-                } else {
-                    CombineService.gI().sendEffectFailCombine(player);
+                if (optStar != null && optStar.param < 9) {
+                    optStar.param = 9;
                 }
-            } else if (opt228.param == 9) {
-                Service.gI().sendThongBao(player, "Không thể cường hóa thêm.");
-                return;
+                CombineService.gI().sendEffectSuccessCombine(player);
+                CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
             } else {
-                Service.gI().sendThongBao(player, "Trang bị không đủ điều kiện để cường hóa lên lỗ tiếp theo.");
-                return;
+                CombineService.gI().sendEffectFailCombine(player);
             }
-
         } else {
             Service.gI().sendThongBao(player, "Chỉ có thể cường hóa khi trang bị đạt 8 hoặc 9 sao.");
             return;

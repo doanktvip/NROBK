@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.player.Player;
@@ -32,10 +33,8 @@ public class ChuyenHoaTrangBi_Vang {
         int soLanRotCap = 0;
 
         for (ItemOption io : trangBiGoc.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelTrangBi = io.param;
-            } else if (io.optionTemplate.id == 209) {
-                soLanRotCap += io.param;
             }
         }
 
@@ -55,7 +54,11 @@ public class ChuyenHoaTrangBi_Vang {
         }
 
         boolean daNangCapHoacPhaLe = trangBiCanChuyenHoa.itemOptions.stream()
-                .anyMatch(io -> io.optionTemplate.id == 72 || io.optionTemplate.id == 102);
+                .anyMatch(io -> io.optionTemplate != null
+                        && (io.optionTemplate.id == ConstOption.UPGRADE_LEVEL
+                        || io.optionTemplate.id == ConstOption.CRYSTAL_STAR_MAX_SLOT
+                        || io.optionTemplate.id == ConstOption.CRYSTAL_STAR_EQUIPPED
+                        || io.optionTemplate.id == ConstOption.CRYSTAL_STAR_SEPARATOR));
         if (daNangCapHoacPhaLe) {
             Service.gI().sendThongBaoOK(player, "Trang bị cần chuyển hóa phải chưa nâng cấp và chưa pha lê hóa");
             return;
@@ -71,16 +74,19 @@ public class ChuyenHoaTrangBi_Vang {
 
         StringBuilder npcSay = new StringBuilder("|2|Hiện tại " + trangBiCanChuyenHoa.getName() + "\n");
         for (ItemOption io : trangBiCanChuyenHoa.itemOptions) {
-            if (io.optionTemplate.id != 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id != ConstOption.UPGRADE_LEVEL) {
                 npcSay.append("|0|").append(io.getOptionString()).append("\n");
             }
         }
 
         npcSay.append("|2|Sau khi nâng cấp (+" + levelTrangBi + ")\n");
         for (ItemOption io : trangBiCanChuyenHoa.itemOptions) {
+            if (io.optionTemplate == null) {
+                continue;
+            }
             if (isBaseStatOption(io.optionTemplate.id)) {
                 npcSay.append("|1|").append(io.getOptionString(chisogoc)).append("\n");
-            } else if (io.optionTemplate.id != 72) {
+            } else if (io.optionTemplate.id != ConstOption.UPGRADE_LEVEL) {
                 npcSay.append("|1|").append(io.getOptionString()).append("\n");
             }
         }
@@ -121,10 +127,8 @@ public class ChuyenHoaTrangBi_Vang {
         int soLanRotCap = 0;
 
         for (ItemOption io : trangBiGoc.itemOptions) {
-            if (io.optionTemplate.id == 72) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                 levelTrangBi = io.param;
-            } else if (io.optionTemplate.id == 209) {
-                soLanRotCap += io.param;
             }
         }
 
@@ -142,11 +146,7 @@ public class ChuyenHoaTrangBi_Vang {
         for (ItemOption io : trangBiGoc.itemOptions) {
             int id = io.optionTemplate.id;
             if (!isIgnoredOption(id) && !isBaseStatOption(id)) {
-                if (id == 72) {
-                    newItem.itemOptions.add(new ItemOption(io.optionTemplate, io.param));
-                } else {
-                    newItem.itemOptions.add(new ItemOption(io.optionTemplate, io.param));
-                }
+                newItem.itemOptions.add(new ItemOption(io.optionTemplate, io.param));
             }
         }
 
@@ -201,13 +201,19 @@ public class ChuyenHoaTrangBi_Vang {
     }
 
     private static boolean isBaseStatOption(int id) {
-        return id == 0 || id == 6 || id == 7 || id == 14 || id == 22 || id == 23 || id == 47;
+        return id == ConstOption.ATTACK_FLAT
+                || id == ConstOption.HP_FLAT
+                || id == ConstOption.KI_FLAT
+                || id == ConstOption.HP_KI_FLAT
+                || id == ConstOption.DEFENSE_FLAT
+                || id == ConstOption.CRIT_RATE;
     }
 
     private static boolean isIgnoredOption(int id) {
-        return (id == 236 || id == 228
-                || (id >= 127 && id <= 135) || (id >= 136 && id <= 144)
-                || (id >= 233 && id <= 248) || (id >= 136 && id <= 144)
-                || (id >= 210 && id <= 218) || (id >= 224 && id <= 227));
+        return ConstOption.isSetKichHoat(id)
+                || id == ConstOption.UNIDENTIFIED
+                || id == ConstOption.RESET_COUNT
+                || ConstOption.isNoTrade(id)
+                || ConstOption.isNoSellOrDrop(id);
     }
 }

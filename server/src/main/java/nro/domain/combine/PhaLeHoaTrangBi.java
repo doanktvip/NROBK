@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
 import nro.domain.item.InventoryService;
@@ -29,7 +30,7 @@ public class PhaLeHoaTrangBi {
 
         int star = 0;
         for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 107) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.CRYSTAL_STAR_MAX_SLOT) {
                 star = io.param;
             }
         }
@@ -49,7 +50,7 @@ public class PhaLeHoaTrangBi {
 
         String npcSay = item.template.name + "\n|2|";
         for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id != 102) {
+            if (io.optionTemplate != null && io.optionTemplate.id != ConstOption.EMPTY_OPTION) {
                 npcSay += io.getOptionString() + "\n";
             }
         }
@@ -153,7 +154,7 @@ public class PhaLeHoaTrangBi {
                     star = 0;
                     optionStar = null;
                     for (Item.ItemOption io : item.itemOptions) {
-                        if (io.optionTemplate.id == 107) {
+                        if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.CRYSTAL_STAR_MAX_SLOT) {
                             star = io.param;
                             optionStar = io;
                             break;
@@ -186,7 +187,17 @@ public class PhaLeHoaTrangBi {
                 star++;
                 if (item != null) {
                     if (optionStar == null) {
-                        item.itemOptions.add(new Item.ItemOption(107, star));
+                        int insertIdx = item.itemOptions.size();
+                        for (int idx = 0; idx < item.itemOptions.size(); idx++) {
+                            Item.ItemOption io = item.itemOptions.get(idx);
+                            if (io != null && io.optionTemplate != null
+                                    && (io.optionTemplate.id == ConstOption.CRYSTAL_STAR_EQUIPPED
+                                    || io.optionTemplate.id == ConstOption.CRYSTAL_STAR_SEPARATOR)) {
+                                insertIdx = idx;
+                                break;
+                            }
+                        }
+                        item.itemOptions.add(insertIdx, new Item.ItemOption(ConstOption.CRYSTAL_STAR_MAX_SLOT, star));
                     } else {
                         optionStar.param = star;
                     }

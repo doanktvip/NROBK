@@ -1,5 +1,7 @@
 package nro.domain.shop.consign;
 
+import nro.consts.ConstOption;
+
 
 import org.slf4j.LoggerFactory;
 import java.io.IOException;
@@ -103,7 +105,8 @@ public class ConsignShopService {
                 return true;
         }
         for (int i = 0; i < item.itemOptions.size(); i++) {
-            if (item.itemOptions.get(i).optionTemplate.id == 86) {
+            if (item.itemOptions.get(i).optionTemplate != null
+                    && item.itemOptions.get(i).optionTemplate.id == ConstOption.CONSIGN_GOLD) {
                 return true;
             }
         }
@@ -234,7 +237,7 @@ public class ConsignShopService {
                 Item it = ItemService.gI().createNewItem(itk.itemId);
                 it.itemOptions.clear();
                 if (itk.options.isEmpty()) {
-                    it.itemOptions.add(new ItemOption(73, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.EMPTY_OPTION, 0));
                 } else {
                     it.itemOptions.addAll(itk.options);
                 }
@@ -391,17 +394,7 @@ public class ConsignShopService {
     }
 
     public boolean itemCanConsign(Item it) {
-        if (it != null && it.template != null) {
-            if (it.itemOptions.stream().anyMatch(op -> op.optionTemplate.id == 86)
-                    || it.itemOptions.stream().anyMatch(op -> op.optionTemplate.id == 87)
-                    || it.template.type == 14
-                    || it.template.type == 15
-                    || it.template.type == 6
-                    || it.template.id >= 14 && it.template.id <= 20) {
-                return true;
-            }
-        }
-        return false;
+        return it != null && it.isDoKyGui();
     }
 
     public int getMaxId() {
@@ -446,12 +439,10 @@ public class ConsignShopService {
                         return;
                     }
                     Item it = ItemService.gI().copyItem(bagItem);
-                    for (Item.ItemOption opt : it.itemOptions) {
-                        if (opt != null && opt.optionTemplate.id == 30) {
-                            Service.gI().sendThongBao(pl, "Vật phẩm không thể kí gửi");
-                            openShopKyGui(pl);
-                            return;
-                        }
+                    if (it.isNoTrade() || it.isNoSellOrDrop()) {
+                        Service.gI().sendThongBao(pl, "Vật phẩm không thể kí gửi");
+                        openShopKyGui(pl);
+                        return;
                     }
                     if (money <= 0 || quantity <= 0 || quantity > bagItem.quantity) {
                         openShopKyGui(pl);
@@ -524,7 +515,7 @@ public class ConsignShopService {
                         Item it = ItemService.gI().createNewItem(itk.itemId);
                         it.itemOptions.clear();
                         if (itk.options.isEmpty()) {
-                            it.itemOptions.add(new ItemOption(73, 0));
+                            it.itemOptions.add(new ItemOption(ConstOption.EMPTY_OPTION, 0));
                         } else {
                             it.itemOptions.addAll(itk.options);
                         }
@@ -561,7 +552,7 @@ public class ConsignShopService {
                         Item it = ItemService.gI().createNewItem(itk.itemId);
                         it.itemOptions.clear();
                         if (itk.options.isEmpty()) {
-                            it.itemOptions.add(new ItemOption(73, 0));
+                            it.itemOptions.add(new ItemOption(ConstOption.EMPTY_OPTION, 0));
                         } else {
                             it.itemOptions.addAll(itk.options);
                         }

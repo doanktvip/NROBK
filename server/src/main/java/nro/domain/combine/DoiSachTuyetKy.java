@@ -1,5 +1,7 @@
 package nro.domain.combine;
 
+import nro.consts.ConstOption;
+
 import nro.consts.ConstFont;
 import nro.consts.ConstNpc;
 import nro.domain.item.Item;
@@ -141,27 +143,25 @@ public class DoiSachTuyetKy {
         short itemId = SACH_IDS[Util.nextInt(SACH_IDS.length)];
 
         Item sach = ItemService.gI().createNewItem(itemId);
-        sach.itemOptions.removeIf(opt -> opt.optionTemplate.id == 218);
 
         if (useConDau) {
             if (Util.isTrue(EXTRA_OPTION_CHANCE, 100)) {
                 int optionCount = Util.nextInt(1, 3);
                 for (int i = 0; i < optionCount; i++) {
-                    sach.itemOptions.add(new Item.ItemOption(217, 0));
+                    sach.itemOptions.add(new Item.ItemOption(ConstOption.UNIDENTIFIED, 0));
                 }
             } else {
-                sach.itemOptions.add(new Item.ItemOption(217, 0));
+                sach.itemOptions.add(new Item.ItemOption(ConstOption.UNIDENTIFIED, 0));
             }
         } else {
-            sach.itemOptions.add(new Item.ItemOption(217, 0));
+            sach.itemOptions.add(new Item.ItemOption(ConstOption.UNIDENTIFIED, 0));
         }
 
-        sach.itemOptions.add(new Item.ItemOption(21, 40));
-        sach.itemOptions.add(new Item.ItemOption(30, 0));
-        sach.itemOptions.add(new Item.ItemOption(87, 0));
-        sach.itemOptions.add(new Item.ItemOption(219, 5));
-        sach.itemOptions.add(new Item.ItemOption(212, 1000));
-        sach.itemOptions.removeIf(opt -> opt.optionTemplate.id == 218);
+        sach.itemOptions.add(new Item.ItemOption(ConstOption.REQUIRE_POWER_BILLION, 40));
+        sach.itemOptions.add(new Item.ItemOption(ConstOption.NO_TRADE, 0));
+        sach.itemOptions.add(new Item.ItemOption(ConstOption.CONSIGN_GEM, 0));
+        sach.itemOptions.add(new Item.ItemOption(ConstOption.RESET_COUNT, 5));
+        sach.itemOptions.add(new Item.ItemOption(ConstOption.DURABILITY, 1000));
 
         return sach;
     }

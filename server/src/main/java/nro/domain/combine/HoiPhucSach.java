@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
 import nro.domain.common.Service;
@@ -36,11 +37,11 @@ public class HoiPhucSach {
                 sachTuyetKy = item;
             }
         }
-        if (sachTuyetKy == null || sachTuyetKy.getOptionParam(212) >= 1000) {
+        if (sachTuyetKy == null || sachTuyetKy.getOptionParam(ConstOption.DURABILITY) >= 1000) {
             Service.gI().sendDialogMessage(player, "Cần Sách Tuyệt Kỹ hỏng để phục hồi.");
             return;
         }
-        int doBen = sachTuyetKy.getOptionParam(212);
+        int doBen = sachTuyetKy.getOptionParam(ConstOption.DURABILITY);
         StringBuilder text = new StringBuilder();
         text.append("Phục hồi Sách Tuyệt Kỹ ?\n");
         text.append("1 cuốn\n");
@@ -65,16 +66,16 @@ public class HoiPhucSach {
                 sachTuyetKy = item;
             }
         }
-        if (sachTuyetKy == null || sachTuyetKy.getOptionParam(212) >= 1000) {
+        if (sachTuyetKy == null || sachTuyetKy.getOptionParam(ConstOption.DURABILITY) >= 1000) {
             return;
         }
-        int doBen = sachTuyetKy.getOptionParam(212);
+        int doBen = sachTuyetKy.getOptionParam(ConstOption.DURABILITY);
         if (player.inventory.getGem() < getGem(doBen)) {
             return;
         }
         player.inventory.subGem(getGem(doBen));
         for (Item.ItemOption io : sachTuyetKy.itemOptions) {
-            if (io.optionTemplate.id == 212) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.DURABILITY) {
                 io.param = 1000;
                 break;
             }

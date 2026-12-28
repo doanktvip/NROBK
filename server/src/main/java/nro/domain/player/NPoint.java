@@ -152,16 +152,32 @@ public class NPoint {
      */
     public short tlNeDon;
     public short tlNeDonXinbato;
+    public short tlNeChiMang;
 
     public short tlBom;
 
     public short tlGiap;
 
+    public short tlXuyenGiap;
     public short tlxgcc;
-
     public short tlxgc;
 
     public short tlchinhxac;
+
+    public short tlGiamSatThuong;
+    public short tlGiamSatThuongQuai;
+    public short tlSatThuongChuan;
+    public short tlDameBoss;
+    public short tlDameCanChien;
+    public short tlDameChuong;
+    public short tlDameChieuCuoi;
+    public short tlDameDeTrung;
+    public short tlGiamKhongChe;
+    public short tlDropItem;
+    public int tlPetDameCanChien;
+    public int tlPetDameChuong;
+    public long tnsmMillionAdd;
+    public int tlBonusStat;
 
     public short tlTNSMPet;
     public short xChuong;
@@ -177,9 +193,21 @@ public class NPoint {
     public int tlSexyDame;
 
     /**
+     * Aura và hiệu ứng trang bị chu kỳ theo ConstOption
+     */
+    public int auraDamePct;
+    public int auraHpKiPct;
+    public int auraDameBuff;
+    public int auraHpKiBuff;
+    public long timeAuraBuff;
+    public int xinbatoDodgePct;
+    public int cuteHealPct;
+
+    /**
      * Tỉ lệ giảm sức đánh
      */
     public short tlSubSD;
+    public boolean isHalfStatMobTnsm;
 
     public int voHieuChuong;
 
@@ -189,6 +217,14 @@ public class NPoint {
 
     public boolean wearingVoHinh;
     public boolean isKhongLanh;
+    public boolean isKhangNong;
+    public boolean isKhongBiQuaiDanh;
+    public boolean isKhangCaRot;
+    public boolean isBienCaRot;
+    public boolean isBienSocola;
+    public boolean isBayKhongTonKi;
+    public boolean isBayHoiKi;
+    public boolean isBayHoiHpKi;
     public boolean islinhthuydanhbac;
     public boolean isTinhAn;
     public boolean isNhatAn;
@@ -381,7 +417,9 @@ public class NPoint {
                 break;
             case Skill.KAIOKEN:
                 percentDameSkill = skillSelect.damage;
-                if (player.setClothes.thanVuTruKaio == 5) {
+                if (player.setClothes.kaioken == 5) {
+                    percentXDame = (byte) (player.setClothes.kaiokenBonus > 0 ? player.setClothes.kaiokenBonus : 100);
+                } else if (player.setClothes.thanVuTruKaio == 5) {
                     percentXDame = 30;
                 }
                 break;
@@ -397,6 +435,9 @@ public class NPoint {
                 long dameSkill = this.mpMax * percentDameSkill / 100;
                 if (this.player.setClothes.picolo == 5) {
                     dameSkill = dameSkill * 3 / 2;
+                }
+                if (this.tlDameChieuCuoi > 0) {
+                    dameSkill += (dameSkill * this.tlDameChieuCuoi / 100L);
                 }
                 return dameSkill;
             case Skill.QUA_CAU_KENH_KHI:
@@ -421,12 +462,18 @@ public class NPoint {
                 if (this.player.setClothes.kirin == 5) {
                     dameqckk *= 2;
                 }
+                if (this.tlDameChieuCuoi > 0) {
+                    dameqckk += (dameqckk * this.tlDameChieuCuoi / 100L);
+                }
 
                 dameqckk = dameqckk + (Util.nextInt(-5, 5) * dameqckk / 100);
                 return dameqckk;
             case Skill.DE_TRUNG:
                 if (player.setClothes.pikkoroDaimao == 5) {
                     dameAttack *= 4;
+                }
+                if (this.tlDameDeTrung > 0) {
+                    dameAttack += (dameAttack * this.tlDameDeTrung / 100L);
                 }
                 return dameAttack;
         }
@@ -438,6 +485,33 @@ public class NPoint {
         if (percentDameSkill
                 != 0) {
             dameAttack = dameAttack * percentDameSkill / 100;
+        }
+
+        // Cộng % sát thương theo nhóm kỹ năng (ConstOption 29, 30, 31, 68, 69)
+        int skillCategoryBonus = 0;
+        int skillTempId = skillSelect.template.id;
+        boolean isMeleeSkill = skillTempId == Skill.DRAGON || skillTempId == Skill.DEMON
+                || skillTempId == Skill.GALICK || skillTempId == Skill.KAIOKEN
+                || skillTempId == Skill.DICH_CHUYEN_TUC_THOI;
+        boolean isBlastSkill = skillTempId == Skill.KAMEJOKO || skillTempId == Skill.MASENKO
+                || skillTempId == Skill.ANTOMIC || skillTempId == Skill.LIEN_HOAN;
+        boolean isUltimateSkill = skillTempId == Skill.TU_SAT || skillTempId == Skill.SUPER_KAME
+                || skillTempId == Skill.LIEN_HOAN_CHUONG || skillTempId == Skill.MA_PHONG_BA;
+        if (isMeleeSkill) {
+            skillCategoryBonus += this.tlDameCanChien;
+            if (this.player.isPet && ((Pet) this.player).master != null && ((Pet) this.player).master.nPoint != null) {
+                skillCategoryBonus += ((Pet) this.player).master.nPoint.tlPetDameCanChien;
+            }
+        } else if (isBlastSkill) {
+            skillCategoryBonus += this.tlDameChuong;
+            if (this.player.isPet && ((Pet) this.player).master != null && ((Pet) this.player).master.nPoint != null) {
+                skillCategoryBonus += ((Pet) this.player).master.nPoint.tlPetDameChuong;
+            }
+        } else if (isUltimateSkill) {
+            skillCategoryBonus += this.tlDameChieuCuoi;
+        }
+        if (skillCategoryBonus > 0) {
+            dameAttack += (dameAttack * skillCategoryBonus / 100L);
         }
 
         dameAttack += (dameAttack * percentDameIntrinsic / 100);
@@ -520,6 +594,10 @@ public class NPoint {
                         tiemNang += ((long) tiemNang * tl / 100);
                     }
                 }
+            }
+            if (this.player.setClothes != null && this.player.setClothes.goten == 5) {
+                int gotenPct = this.player.setClothes.gotenBonus > 0 ? this.player.setClothes.gotenBonus : 100;
+                tiemNang += (tiemNang * gotenPct / 100L);
             }
             long tn = tiemNang;
             if (this.player.charms.tdTriTue > System.currentTimeMillis()) {

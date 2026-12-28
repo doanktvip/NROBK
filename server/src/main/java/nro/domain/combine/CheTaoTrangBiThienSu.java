@@ -2,6 +2,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import java.util.ArrayList;
@@ -83,7 +84,9 @@ public class CheTaoTrangBiThienSu {
 
                         if (tilemacdinh > 0) {
                             for (byte w = 0; w < itemTS.itemOptions.size(); w++) {
-                                if (itemTS.itemOptions.get(w).optionTemplate.id != 0 && itemTS.itemOptions.get(w).optionTemplate.id != 20) {
+                                if (itemTS.itemOptions.get(w).optionTemplate != null
+                                        && itemTS.itemOptions.get(w).optionTemplate.id != ConstOption.ATTACK_FLAT
+                                        && itemTS.itemOptions.get(w).optionTemplate.id != ConstOption.REQUIRE_POWER_BILLION) {
                                     itemTS.itemOptions.get(w).param += (itemTS.itemOptions.get(w).param * tilemacdinh / 100);
                                 }
                             }
@@ -98,8 +101,14 @@ public class CheTaoTrangBiThienSu {
                             } else {
                                 tileLucky = 1;
                             }
-                            itemTS.itemOptions.add(new ItemOption(15, tileLucky));
-                            ArrayList<Integer> listOptionBonus = new ArrayList<>(Arrays.asList(50, 77, 103, 94, 5));
+                            itemTS.itemOptions.add(new ItemOption(ConstOption.BONUS_STAT_PERCENT, tileLucky));
+                            ArrayList<Integer> listOptionBonus = new ArrayList<>(Arrays.asList(
+                                    ConstOption.ATTACK_PERCENT,
+                                    ConstOption.HP_PERCENT,
+                                    ConstOption.KI_PERCENT,
+                                    ConstOption.DEFENSE_PERCENT,
+                                    ConstOption.CRIT_DAMAGE_PERCENT
+                            ));
                             for (int j = 0; j < tileLucky; j++) {
                                 tilemacdinh = Util.nextInt(0, listOptionBonus.size() - 1);
                                 itemTS.itemOptions.add(new ItemOption(listOptionBonus.get(tilemacdinh), Util.nextInt(1, 3)));

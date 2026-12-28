@@ -234,10 +234,8 @@ public class Trade {
     }
 
     private boolean isItemCannotTran(Item item) {
-        for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 30) {
-                return true;
-            }
+        if (item == null || item.isNoTrade()) {
+            return true;
         }
         switch (item.template.id) {
             case 454:

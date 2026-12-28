@@ -1,5 +1,7 @@
 package nro.domain.shop;
 
+import nro.consts.ConstOption;
+
 
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstAchievement;
@@ -723,9 +725,9 @@ public class ShopService {
         if (is.tabShop.id == 49) {
             Item item = ItemService.gI().createItemFromItemShop(is);
             if (Util.isTrue(5, 100)) {
-                item.itemOptions.add(new ItemOption(73, 0)); // HSD vĩnh viễn
+                item.itemOptions.add(new ItemOption(ConstOption.EMPTY_OPTION, 0)); // HSD vĩnh viễn
             } else {
-                item.itemOptions.add(new ItemOption(93, Util.nextInt(3, 7))); // HSD 3-7 ngày
+                item.itemOptions.add(new ItemOption(ConstOption.EXPIRE_DAYS, Util.nextInt(3, 7))); // HSD 3-7 ngày
             }
             InventoryService.gI().addItemBag(player, item);
             InventoryService.gI().sendItemBags(player);
@@ -1127,11 +1129,11 @@ public class ShopService {
                 item = pl.inventory.itemsBag.get(index);
             }
             if (item != null && item.isNotNullItem()) {
-                if (item.template.id == 570) {
+                if (item.template.id == 570 || item.isNoSellOrDrop()) {
                     Service.gI().sendThongBao(pl, "Bạn không thể bán vật phẩm này");
                     return;
                 }
-                if (InventoryService.gI().getParam(pl, 93, item.template.id) > 0) {
+                if (item.hasExpiry()) {
                     Service.gI().sendThongBao(pl, "Bạn không thể bán vật phẩm có hạn sử dụng");
                     return;
                 }
@@ -1336,9 +1338,9 @@ public class ShopService {
                 }
             }
         } else {
-            itemoptions.add(new ItemOption(73, (short) 0));
+            itemoptions.add(new ItemOption(ConstOption.EMPTY_OPTION, (short) 0));
         }
-        itemoptions.add(new ItemOption(30, (short) 0));
+        itemoptions.add(new ItemOption(ConstOption.NO_TRADE, (short) 0));
         item.itemOptions.clear();
         item.itemOptions.addAll(itemoptions);
         InventoryService.gI().addItemBag(player, item);

@@ -8,6 +8,7 @@ import nro.domain.task.TaskService;
 import nro.domain.world.map.ItemMapService;
 import nro.consts.ConstMap;
 import nro.consts.ConstMob;
+import nro.consts.ConstOption;
 import nro.consts.ConstTask;
 import nro.app.Manager;
 import nro.domain.item.DropRateResolver;
@@ -233,12 +234,12 @@ public class Mob {
                     Item item = InventoryService.gI().findItemBag(plAtt, 1795);
                     if (item != null) {
                         boolean updated = false;
-                        Item.ItemOption kilisOption = item.getOptionById(250);
+                        Item.ItemOption kilisOption = item.getOptionById(ConstOption.KILIS);
                         if (kilisOption != null) {
                             kilisOption.param += 1;
                             updated = true;
                         } else {
-                            item.itemOptions.add(new Item.ItemOption(250, 1));
+                            item.itemOptions.add(new Item.ItemOption(ConstOption.KILIS, 1));
                             updated = true;
                         }
 
@@ -377,7 +378,11 @@ public class Mob {
         try {
             List<Player> players = this.zone.getNotBosses();
             for (Player pl : players) {
-                if (!pl.isDie() && !pl.isBoss && !pl.isNewPet && (pl.satellite == null || !pl.satellite.isDefend) && (pl.effectSkin == null || !pl.effectSkin.isVoHinh) && (this.tempId > 18 || (this.tempId > 9 && this.type == 4)) || isBigBoss()) {
+                if (pl != null && !pl.isDie() && !pl.isBoss && !pl.isNewPet
+                        && (pl.nPoint == null || !pl.nPoint.isKhongBiQuaiDanh)
+                        && (pl.satellite == null || !pl.satellite.isDefend)
+                        && (pl.effectSkin == null || !pl.effectSkin.isVoHinh)
+                        && (this.tempId > 18 || (this.tempId > 9 && this.type == 4)) || isBigBoss()) {
                     int dis = Util.getDistance(pl, this);
                     if (dis <= distance || isBigBoss()) {
                         plAttack = pl;
@@ -697,7 +702,7 @@ public class Mob {
         }
         if (MapService.gI().isMapNappa(mapid)) {
             if (Util.isTrue(1, 100)) {
-                int vang = Util.nextInt(2000, 6000);
+                int vang = applyMobGoldBonus(player, Util.nextInt(2000, 6000));
                 if (vang < 3000) {
                     list.add(new ItemMap(zone, 188, vang, x, yEnd, player.id));
                 } else if (vang < 5000) {
@@ -749,7 +754,7 @@ public class Mob {
 
         if (MapService.gI().isMapCold(mapid)) {
             if (Util.isTrue(30, 100)) {
-                int vang = Util.nextInt(150000, 250000);
+                int vang = applyMobGoldBonus(player, Util.nextInt(150000, 250000));
                 if (vang < 10000) {
                     list.add(new ItemMap(zone, 189, vang, x, yEnd, player.id)); // Rơi vàng cấp 189
                 } else if (vang < 14000) {
@@ -761,7 +766,7 @@ public class Mob {
         }
         if (MapService.gI().isMapTuongLai(mapid)) {
             if (Util.isTrue(15, 100)) {
-                int vang = Util.nextInt(80000, 150000);
+                int vang = applyMobGoldBonus(player, Util.nextInt(80000, 150000));
                 if (vang < 6000) {
                     list.add(new ItemMap(zone, 188, vang, x, yEnd, player.id));
                 } else if (vang < 10000) {
@@ -1076,22 +1081,28 @@ public class Mob {
 
         if (this.zone.map.mapId >= 0) {
             int dropRate = 1;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime != null && player.itemTime.isUseCoBonLa) {
                 dropRate = (int) (dropRate * 1.15);
             }
+            if (player.nPoint != null && player.nPoint.tlDropItem > 0) {
+                dropRate += (int) Math.max(1L, dropRate * player.nPoint.tlDropItem / 100L);
+            }
 
-            if (Util.isTrue(dropRate, 100)) { // nro
+            if (Util.isTrue(Math.min(dropRate, 100), 100)) { // nro
                 list.add(new ItemMap(zone, Util.nextInt(17, 20), 1, x, this.location.y, player.id));
             }
         }
 
         if (this.zone.map.mapId >= 0) {
             int dropRate = 10;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime != null && player.itemTime.isUseCoBonLa) {
                 dropRate = (int) (dropRate * 1.15);
             }
+            if (player.nPoint != null && player.nPoint.tlDropItem > 0) {
+                dropRate += (int) (dropRate * player.nPoint.tlDropItem / 100L);
+            }
 
-            if (Util.isTrue(dropRate, 100)) { // spl
+            if (Util.isTrue(Math.min(dropRate, 100), 100)) { // spl
                 list.add(new ItemMap(Util.spl(zone, Util.nextInt(441, 447), 1, x, this.location.y, player.id)));
             }
 
@@ -1113,6 +1124,21 @@ public class Mob {
 
         return list;
 
+    }
+
+    private int applyMobGoldBonus(Player player, int baseGold) {
+        if (player == null || baseGold <= 0) {
+            return baseGold;
+        }
+        int bonusPct = player.nPoint != null ? player.nPoint.tlGold : 0;
+        if (player.setClothes != null && player.setClothes.gohan == 5) {
+            bonusPct += player.setClothes.gohanBonus > 0 ? player.setClothes.gohanBonus : 100;
+        }
+        if (bonusPct <= 0) {
+            return baseGold;
+        }
+        long scaled = baseGold + ((long) baseGold * bonusPct / 100L);
+        return (int) Math.min(Integer.MAX_VALUE, scaled);
     }
 
     private ItemMap dropItemTask(Player player) {

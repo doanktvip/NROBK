@@ -131,10 +131,18 @@ public class EffectSkillService {
         player.effectSkill.timeTroi = timeTroi;
     }
 
+    private int applyCcDurationReduction(Player player, int baseTimeMs) {
+        if (player == null || player.nPoint == null || player.nPoint.tlGiamKhongChe <= 0 || baseTimeMs <= 0) {
+            return baseTimeMs;
+        }
+        int pct = Math.min(player.nPoint.tlGiamKhongChe, 80);
+        return Math.max(500, (int) (baseTimeMs * (100L - pct) / 100L));
+    }
+
     public void setThoiMien(Player player, long lastTimeThoiMien, int timeThoiMien) {
         player.effectSkill.isThoiMien = true;
         player.effectSkill.lastTimeThoiMien = lastTimeThoiMien;
-        player.effectSkill.timeThoiMien = timeThoiMien;
+        player.effectSkill.timeThoiMien = applyCcDurationReduction(player, timeThoiMien);
     }
 
     public void removeThoiMien(Player player) {
@@ -144,7 +152,7 @@ public class EffectSkillService {
 
     public void startStun(Player player, long lastTimeStartBlind, int timeBlind) {
         player.effectSkill.lastTimeStartStun = lastTimeStartBlind;
-        player.effectSkill.timeStun = timeBlind;
+        player.effectSkill.timeStun = applyCcDurationReduction(player, timeBlind);
         player.effectSkill.isStun = true;
         sendEffectPlayer(player, player, TURN_ON_EFFECT, BLIND_EFFECT);
     }
@@ -156,13 +164,31 @@ public class EffectSkillService {
 
     public void setSocola(Player player, long lastTimeSocola, int timeSocola) {
         player.effectSkill.lastTimeSocola = lastTimeSocola;
-        player.effectSkill.timeSocola = timeSocola;
+        player.effectSkill.timeSocola = applyCcDurationReduction(player, timeSocola);
         player.effectSkill.isSocola = true;
         player.effectSkill.countPem1hp = 0;
     }
 
     public void removeSocola(Player player) {
         player.effectSkill.isSocola = false;
+        Service.gI().Send_Caitrang(player);
+    }
+
+    public void setIsCarrot(Player player, int timeCarrot) {
+        if (player == null || player.effectSkill == null || (player.nPoint != null && player.nPoint.isKhangCaRot)) {
+            return;
+        }
+        player.effectSkill.lastTimeCarrot = System.currentTimeMillis();
+        player.effectSkill.timeCarrot = applyCcDurationReduction(player, timeCarrot);
+        player.effectSkill.isCarrot = true;
+        Service.gI().Send_Caitrang(player);
+    }
+
+    public void removeCarrot(Player player) {
+        if (player == null || player.effectSkill == null) {
+            return;
+        }
+        player.effectSkill.isCarrot = false;
         Service.gI().Send_Caitrang(player);
     }
 
@@ -184,7 +210,7 @@ public class EffectSkillService {
     public void setBlindDCTT(Player player, long lastTimeDCTT, int timeBlindDCTT) {
         player.effectSkill.isBlindDCTT = true;
         player.effectSkill.lastTimeBlindDCTT = lastTimeDCTT;
-        player.effectSkill.timeBlindDCTT = timeBlindDCTT;
+        player.effectSkill.timeBlindDCTT = applyCcDurationReduction(player, timeBlindDCTT);
     }
 
     public void removeBlindDCTT(Player player) {
@@ -345,15 +371,16 @@ public class EffectSkillService {
     }
 
     public void setIsStone(Player player, int time) {
-        if (MapService.gI().isMapMaBu(player.zone.map.mapId)) {
+        int reducedTime = applyCcDurationReduction(player, time);
+        if (player.zone != null && MapService.gI().isMapMaBu(player.zone.map.mapId)) {
             player.nPoint.hp /= 2;
             PlayerService.gI().sendInfoHp(player);
             Service.gI().Send_Info_NV(player);
         }
         player.effectSkill.isStone = true;
-        player.effectSkill.timeStone = time;
+        player.effectSkill.timeStone = reducedTime;
         player.effectSkill.lastTimeStone = System.currentTimeMillis();
-        ItemTimeService.gI().sendItemTime(player, 4392, time / 1000);
+        ItemTimeService.gI().sendItemTime(player, 4392, Math.max(1, reducedTime / 1000));
         Service.gI().Send_Caitrang(player);
         EffectSkillService.gI().sendEffectPlayer(player, player, EffectSkillService.TURN_ON_EFFECT, EffectSkillService.STONE_EFFECT);
     }
@@ -365,11 +392,12 @@ public class EffectSkillService {
     }
 
     public void setIsLamCham(Player player, int time) {
+        int reducedTime = applyCcDurationReduction(player, time);
         player.nPoint.speed = 1;
         Service.gI().point(player);
         Service.gI().sendSpeedPlayer(player, -1);
         player.effectSkill.isLamCham = true;
-        player.effectSkill.timeLamCham = time;
+        player.effectSkill.timeLamCham = reducedTime;
         player.effectSkill.lastTimeLamCham = System.currentTimeMillis();
     }
 

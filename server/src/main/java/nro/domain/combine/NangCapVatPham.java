@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import java.util.Objects;
 import static nro.domain.combine.CombineService.MAX_LEVEL_ITEM;
@@ -54,7 +55,7 @@ public class NangCapVatPham {
             if (CombineSystem.isCoupleItemNangCapCheck(itemDo, itemDNC)) {
                 int level = 0;
                 for (Item.ItemOption io : itemDo.itemOptions) {
-                    if (io.optionTemplate.id == 72) {
+                    if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                         level = io.param;
                         break;
                     }
@@ -67,24 +68,26 @@ public class NangCapVatPham {
                     player.combineNew.countDaBaoVe = (short) CombineRecipeResolver.materialQty(RECIPE_CODE, tier, 987, CombineSystem.getCountDaBaoVe(level));
                     String npcSay = "|2|Hiện tại " + itemDo.template.name + " (+" + level + ")\n|0|";
                     for (Item.ItemOption io : itemDo.itemOptions) {
-                        if (io.optionTemplate.id != 72) {
+                        if (io.optionTemplate != null && io.optionTemplate.id != ConstOption.UPGRADE_LEVEL) {
                             npcSay += io.getOptionString() + "\n";
                         }
                     }
                     String option = null;
                     int param = 0;
                     for (Item.ItemOption io : itemDo.itemOptions) {
-                        if (io.optionTemplate.id == 47
-                                || io.optionTemplate.id == 6
-                                || io.optionTemplate.id == 0
-                                || io.optionTemplate.id == 7
-                                || io.optionTemplate.id == 14
-                                || io.optionTemplate.id == 22
-                                || io.optionTemplate.id == 23) {
+                        if (io.optionTemplate != null && (io.optionTemplate.id == ConstOption.DEFENSE_FLAT
+                                || io.optionTemplate.id == ConstOption.HP_FLAT
+                                || io.optionTemplate.id == ConstOption.ATTACK_FLAT
+                                || io.optionTemplate.id == ConstOption.KI_FLAT
+                                || io.optionTemplate.id == ConstOption.HP_KI_FLAT
+                                || io.optionTemplate.id == ConstOption.CRIT_RATE)) {
                             option = io.optionTemplate.name;
                             param = io.param + (io.param * 10 / 100);
                             break;
                         }
+                    }
+                    if (option == null) {
+                        option = "Chỉ số +#";
                     }
                     npcSay += "|2|Sau khi nâng cấp (+" + (level + 1) + ")\n|7|"
                             + option.replaceAll("#", String.valueOf(param))
@@ -177,7 +180,7 @@ public class NangCapVatPham {
                 int level = 0;
                 Item.ItemOption optionLevel = null;
                 for (Item.ItemOption io : itemDo.itemOptions) {
-                    if (io.optionTemplate.id == 72) {
+                    if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UPGRADE_LEVEL) {
                         level = io.param;
                         optionLevel = io;
                         break;
@@ -188,31 +191,32 @@ public class NangCapVatPham {
                     Item.ItemOption option = null;
                     Item.ItemOption option2 = null;
                     for (Item.ItemOption io : itemDo.itemOptions) {
-                        if (io.optionTemplate.id == 47
-                                || io.optionTemplate.id == 6
-                                || io.optionTemplate.id == 0
-                                || io.optionTemplate.id == 7
-                                || io.optionTemplate.id == 14
-                                || io.optionTemplate.id == 22
-                                || io.optionTemplate.id == 23) {
+                        if (io.optionTemplate == null) {
+                            continue;
+                        }
+                        if (io.optionTemplate.id == ConstOption.DEFENSE_FLAT
+                                || io.optionTemplate.id == ConstOption.HP_FLAT
+                                || io.optionTemplate.id == ConstOption.ATTACK_FLAT
+                                || io.optionTemplate.id == ConstOption.KI_FLAT
+                                || io.optionTemplate.id == ConstOption.HP_KI_FLAT
+                                || io.optionTemplate.id == ConstOption.CRIT_RATE) {
                             option = io;
-                        } else if (io.optionTemplate.id == 27
-                                || io.optionTemplate.id == 28) {
+                        } else if (io.optionTemplate.id == ConstOption.HP_REGEN_FLAT_30S
+                                || io.optionTemplate.id == ConstOption.KI_REGEN_FLAT_30S) {
                             option2 = io;
                         }
                     }
                     if (Util.isTrue(player.combineNew.ratioCombine, 100)) {
-                        option.param += (option.param * 10 / 100) < 1 ? 1 : (option.param * 10 / 100);
+                        if (option != null) {
+                            option.param += (option.param * 10 / 100) < 1 ? 1 : (option.param * 10 / 100);
+                        }
                         if (option2 != null) {
                             option2.param += (option2.param * 10 / 100) < 1 ? 1 : (option2.param * 10 / 100);
                         }
                         if (optionLevel == null) {
-                            itemDo.itemOptions.add(new Item.ItemOption(72, 1));
+                            itemDo.itemOptions.add(new Item.ItemOption(ConstOption.UPGRADE_LEVEL, 1));
                         } else {
                             optionLevel.param++;
-                        }
-                        if (optionLevel != null && optionLevel.param >= 5) {
-                         //   ChatGlobalService.gI().ThongBaoRoiDo(player, "Chúc mừng " + player.name + " vừa nâng cấp " + "thành công " + itemDo.template.name + " lên +" + optionLevel.param);
                         }
                         CombineService.gI().sendEffectSuccessCombine(player);
                         CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");
@@ -221,21 +225,14 @@ public class NangCapVatPham {
                         }
                     } else {
                         if ((level == 2 || level == 4 || level == 6) && (player.combineNew.itemsCombine.size() != 3)) {
-                            option.param -= (option.param * 11 / 100) < 1 ? 1 : (option.param * 11 / 100);
+                            if (option != null) {
+                                option.param -= (option.param * 11 / 100) < 1 ? 1 : (option.param * 11 / 100);
+                            }
                             if (option2 != null) {
                                 option2.param -= (option2.param * 11 / 100) < 1 ? 1 : (option2.param * 11 / 100);
                             }
-                            optionLevel.param--;
-
-                            Item.ItemOption downgradeOption = itemDo.itemOptions.stream()
-                                    .filter(io -> io.optionTemplate.id == 209)
-                                    .findFirst()
-                                    .orElse(null);
-
-                            if (downgradeOption == null) {
-                                itemDo.itemOptions.add(new Item.ItemOption(209, 1));
-                            } else {
-                                downgradeOption.param++;
+                            if (optionLevel != null && optionLevel.param > 0) {
+                                optionLevel.param--;
                             }
                         }
                         CombineService.gI().sendEffectFailCombine(player);

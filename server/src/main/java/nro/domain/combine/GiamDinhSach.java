@@ -2,6 +2,7 @@ package nro.domain.combine;
 
 import nro.consts.ConstFont;
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
 import nro.domain.item.InventoryService;
@@ -81,7 +82,7 @@ public class GiamDinhSach {
             }
         }
 
-        if (sachTuyetKy == null || buaGiamDinh == null || !sachTuyetKy.isHaveOption(217)) {
+        if (sachTuyetKy == null || buaGiamDinh == null || !sachTuyetKy.isHaveOption(ConstOption.UNIDENTIFIED)) {
             Service.gI().sendServerMessage(player, "Còn cái nịt mà giám");
             return;
         }
@@ -97,11 +98,24 @@ public class GiamDinhSach {
             player.inventory.gold -= goldCost;
         }
 
-        int[] options = {77, 103, 50, 108, 94, 14, 80, 81, 175, 5, 214, 216};
+        int[] options = {
+            ConstOption.HP_PERCENT,
+            ConstOption.KI_PERCENT,
+            ConstOption.ATTACK_PERCENT,
+            ConstOption.DODGE_PERCENT,
+            ConstOption.DEFENSE_PERCENT,
+            ConstOption.CRIT_RATE,
+            ConstOption.HP_REGEN_PERCENT_30S,
+            ConstOption.KI_REGEN_PERCENT_30S,
+            ConstOption.CRIT_DAMAGE_PERCENT,
+            ConstOption.ARMOR_PENETRATION_PERCENT,
+            ConstOption.REDUCE_DAMAGE_PERCENT,
+            ConstOption.BOSS_DAMAGE_PERCENT
+        };
 
         for (int i = 0; i < sachTuyetKy.itemOptions.size(); i++) {
             Item.ItemOption io = sachTuyetKy.itemOptions.get(i);
-            if (io.optionTemplate.id == 217) {
+            if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.UNIDENTIFIED) {
                 int randomOption = options[Util.nextInt(options.length)];
                 int randomValue = Util.nextInt(1, 10 / Util.nextInt(1, 3));
                 sachTuyetKy.itemOptions.set(i, new Item.ItemOption(randomOption, randomValue));

@@ -1,5 +1,6 @@
 package nro.domain.item;
 
+import nro.consts.ConstOption;
 import nro.domain.player.system.Template;
 import nro.domain.player.system.Template.ItemTemplate;
 import nro.utils.Util;
@@ -135,12 +136,80 @@ public class Item {
     }
 
     public boolean isSKH() {
+        if (itemOptions == null) {
+            return false;
+        }
         for (ItemOption itemOption : itemOptions) {
-            if (itemOption.optionTemplate.id >= 127 && itemOption.optionTemplate.id <= 135) {
+            if (itemOption != null && itemOption.optionTemplate != null
+                    && ConstOption.isSetKichHoat(itemOption.optionTemplate.id)) {
                 return true;
             }
         }
         return false;
+    }
+
+    public boolean isNoTrade() {
+        if (itemOptions == null) {
+            return false;
+        }
+        for (ItemOption itemOption : itemOptions) {
+            if (itemOption != null && itemOption.optionTemplate != null
+                    && ConstOption.isNoTrade(itemOption.optionTemplate.id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isNoSellOrDrop() {
+        if (itemOptions == null) {
+            return false;
+        }
+        for (ItemOption itemOption : itemOptions) {
+            if (itemOption != null && itemOption.optionTemplate != null
+                    && ConstOption.isNoSellOrDrop(itemOption.optionTemplate.id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isConsignGold() {
+        return isHaveOption(ConstOption.CONSIGN_GOLD);
+    }
+
+    public boolean isConsignGem() {
+        return isHaveOption(ConstOption.CONSIGN_GEM);
+    }
+
+    public boolean hasExpiry() {
+        if (itemOptions == null) {
+            return false;
+        }
+        for (ItemOption itemOption : itemOptions) {
+            if (itemOption != null && itemOption.optionTemplate != null
+                    && ConstOption.isExpiryOption(itemOption.optionTemplate.id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public long getRequiredPower() {
+        long powerRequire = this.template != null ? this.template.strRequire : 0L;
+        if (this.itemOptions != null) {
+            for (ItemOption io : this.itemOptions) {
+                if (io == null || io.optionTemplate == null) {
+                    continue;
+                }
+                if (io.optionTemplate.id == ConstOption.REQUIRE_POWER_BILLION) {
+                    powerRequire = Math.max(powerRequire, io.param * 1_000_000_000L);
+                } else if (io.optionTemplate.id == ConstOption.REQUIRE_POWER) {
+                    powerRequire = Math.max(powerRequire, (long) io.param);
+                }
+            }
+        }
+        return powerRequire;
     }
 
     public boolean isVaiTho() {
@@ -217,68 +286,38 @@ public class Item {
     public ItemOption getOptionDaPhaLe() {
         return switch (template.id) {
             case 20 ->
-                new ItemOption(77, 5);
+                new ItemOption(ConstOption.HP_PERCENT, 5);
             case 19 ->
-                new ItemOption(103, 5);
+                new ItemOption(ConstOption.KI_PERCENT, 5);
             case 18 ->
-                new ItemOption(80, 5);
+                new ItemOption(ConstOption.HP_REGEN_PERCENT_30S, 5);
             case 17 ->
-                new ItemOption(81, 5);
+                new ItemOption(ConstOption.KI_REGEN_PERCENT_30S, 5);
             case 16 ->
-                new ItemOption(50, 3);
+                new ItemOption(ConstOption.ATTACK_PERCENT, 3);
             case 15 ->
-                new ItemOption(94, 2);
+                new ItemOption(ConstOption.DEFENSE_PERCENT, 2);
             case 14 ->
-                new ItemOption(108, 2);
+                new ItemOption(ConstOption.DODGE_PERCENT, 2);
 
-            case 441 ->
-                new ItemOption(95, 5);
-            case 442 ->
-                new ItemOption(96, 5);
-            case 443 ->
-                new ItemOption(97, 5);
-            case 444 ->
-                new ItemOption(98, 5);
-            case 445 ->
-                new ItemOption(99, 5);
-            case 446 ->
-                new ItemOption(100, 5);
-            case 447 ->
-                new ItemOption(101, 5);
-
-            case 1416 ->
-                new ItemOption(95, 5);
-            case 1417 ->
-                new ItemOption(96, 5);
-            case 1418 ->
-                new ItemOption(97, 5);
-            case 1419 ->
-                new ItemOption(98, 5);
-            case 1420 ->
-                new ItemOption(99, 5);
-            case 1421 ->
-                new ItemOption(100, 5);
-            case 1422 ->
-                new ItemOption(101, 5);
-
-            case 1426 ->
-                new ItemOption(95, 5);
-            case 1427 ->
-                new ItemOption(96, 5);
-            case 1428 ->
-                new ItemOption(97, 5);
-            case 1429 ->
-                new ItemOption(98, 5);
-            case 1430 ->
-                new ItemOption(99, 5);
-            case 1431 ->
-                new ItemOption(100, 5);
-            case 1432 ->
-                new ItemOption(101, 5);
+            case 441, 1416, 1426 ->
+                new ItemOption(ConstOption.LIFESTEAL_HP_PERCENT, 5);
+            case 442, 1417, 1427 ->
+                new ItemOption(ConstOption.LIFESTEAL_KI_PERCENT, 5);
+            case 443, 1418, 1428 ->
+                new ItemOption(ConstOption.REFLECT_DAMAGE_PERCENT, 5);
+            case 444, 1419, 1429 ->
+                new ItemOption(ConstOption.ARMOR_PENETRATION_PERCENT, 5);
+            case 445, 1420, 1430 ->
+                new ItemOption(ConstOption.ARMOR_PENETRATION_PERCENT, 5);
+            case 446, 1421, 1431 ->
+                new ItemOption(ConstOption.MOB_GOLD_DROP_PERCENT, 5);
+            case 447, 1422, 1432 ->
+                new ItemOption(ConstOption.TNSM_PERCENT, 5);
             case 1433 ->
-                new ItemOption(153, 5);
+                new ItemOption(ConstOption.EXPLODE_ON_DEATH_CHANCE, 5);
             case 1434 ->
-                new ItemOption(160, 5);
+                new ItemOption(ConstOption.PET_TNSM_PERCENT, 5);
             default ->
                 itemOptions.get(0);
         };
@@ -305,7 +344,13 @@ public class Item {
     public String getOptionInfo() {
         StringJoiner optionInfo = new StringJoiner("\n");
         for (ItemOption io : this.itemOptions) {
-            if (io.optionTemplate.id != 72 && io.optionTemplate.id != 73 && io.optionTemplate.id != 102 && io.optionTemplate.id != 107 && io.optionTemplate.id != 218) {
+            if (io != null && io.optionTemplate != null
+                    && io.optionTemplate.id != ConstOption.UPGRADE_LEVEL
+                    && io.optionTemplate.id != ConstOption.EMPTY_OPTION
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_MAX_SLOT
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_EQUIPPED
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_SEPARATOR
+                    && io.optionTemplate.id != ConstOption.UNIDENTIFIED) {
                 optionInfo.add(io.getOptionString());
             }
         }
@@ -328,15 +373,27 @@ public class Item {
 
     public String getOptionInfo(Item item) {
         boolean haveOption = false;
+        boolean afterSeparator = false;
         StringJoiner optionInfo = new StringJoiner("\n");
         Item itC = this.cloneItem();
         ItemOption iodpl = item.getOptionDaPhaLe();
         for (ItemOption io : itC.itemOptions) {
-            if (!haveOption && io.optionTemplate.id == iodpl.optionTemplate.id) {
+            if (io == null || io.optionTemplate == null) {
+                continue;
+            }
+            if (io.optionTemplate.id == ConstOption.CRYSTAL_STAR_SEPARATOR) {
+                afterSeparator = true;
+                continue;
+            }
+            if (afterSeparator && !haveOption && io.optionTemplate.id == iodpl.optionTemplate.id) {
                 io.param += iodpl.param;
                 haveOption = true;
             }
-            if (io.optionTemplate.id != 72 && io.optionTemplate.id != 73 && io.optionTemplate.id != 102 && io.optionTemplate.id != 107) {
+            if (io.optionTemplate.id != ConstOption.UPGRADE_LEVEL
+                    && io.optionTemplate.id != ConstOption.EMPTY_OPTION
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_MAX_SLOT
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_EQUIPPED
+                    && io.optionTemplate.id != ConstOption.UNIDENTIFIED) {
                 optionInfo.add(io.getOptionString());
             }
         }
@@ -352,7 +409,13 @@ public class Item {
         Item itC = this.cloneItem();
         ItemOption iodpl = item.getOptionDaPhaLe();
         for (ItemOption io : itC.itemOptions) {
-            if (io.optionTemplate.id != 72 && io.optionTemplate.id != 73 && io.optionTemplate.id != 102 && io.optionTemplate.id != 107 && io.optionTemplate.id != 218) {
+            if (io != null && io.optionTemplate != null
+                    && io.optionTemplate.id != ConstOption.UPGRADE_LEVEL
+                    && io.optionTemplate.id != ConstOption.EMPTY_OPTION
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_MAX_SLOT
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_EQUIPPED
+                    && io.optionTemplate.id != ConstOption.CRYSTAL_STAR_SEPARATOR
+                    && io.optionTemplate.id != ConstOption.UNIDENTIFIED) {
                 optionInfo.add(io.getOptionString());
             }
         }
@@ -496,7 +559,15 @@ public class Item {
     }
 
     public boolean isDoKyGui() {
-        return this.template != null && (this.itemOptions.stream().anyMatch(op -> op.optionTemplate.id == 86) || this.itemOptions.stream().anyMatch(op -> op.optionTemplate.id == 87) || this.template.type == 14 || this.template.type == 15 || this.template.type == 6 || this.template.id >= 14 && this.template.id <= 20);
+        if (this.template == null || isNoTrade() || isNoSellOrDrop()) {
+            return false;
+        }
+        return isConsignGold()
+                || isConsignGem()
+                || this.template.type == 14
+                || this.template.type == 15
+                || this.template.type == 6
+                || (this.template.id >= 14 && this.template.id <= 20);
     }
 
     public String getInfoItem() {
@@ -509,9 +580,12 @@ public class Item {
     }
 
     public boolean isHaveOption(int id) {
+        if (this.itemOptions == null) {
+            return false;
+        }
         for (int i = 0; i < this.itemOptions.size(); i++) {
             ItemOption itemOption = this.itemOptions.get(i);
-            if (itemOption != null && itemOption.optionTemplate.id == id) {
+            if (itemOption != null && itemOption.optionTemplate != null && itemOption.optionTemplate.id == id) {
                 return true;
             }
         }
