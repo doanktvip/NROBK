@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 28, 2026 lúc 04:42 AM
+-- Thời gian đã tạo: Th12 28, 2026 lúc 03:26 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,8 +58,8 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-28 02:27:44', 0, 1, '2026-12-27 20:27:08', '2026-12-27 20:27:18', '::1', 1, 278100, 0, 6500000, 10000000, '55690faec18d97a5c6990201d080450c1326d2bd5f77400ee03d123376a0bf70|1799029664', 'ec6287bc7ced22015e6a19d20452841c9f389a323fb4a4555912d09de5bb0abc', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
-(2, 'doan', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-27 20:38:09', 0, 0, '2026-12-27 20:36:04', '2026-12-27 20:38:09', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-28 13:32:32', 0, 1, '2026-12-28 10:17:40', '2026-12-28 10:17:36', '::1', 1, 278100, 1, 6500000, 10000000, 'd03d69c7819e8b8a19ab92c6208b5059592c13216c4c414d74fddec7c0d97181|1799069552', 'c498302561ffae5a7c7ecd3dc37c2c696b2b1004bf7ff2ca950e5fd431e341c0', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(2, 'doan', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-28 10:00:48', 0, 0, '2026-12-28 09:56:44', '2026-12-28 10:00:48', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
 (3, 'doankt', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-27 20:53:12', 0, 0, '2026-12-27 20:49:40', '2026-12-27 20:53:12', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -212,7 +212,14 @@ INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `t
 (83, 1, 'admin', 'item_option.delete', 'item_template_option', '1499', '{\"item_id\":1837}', '::1', '2026-12-25 07:37:21'),
 (84, 1, 'admin', 'item_option.delete', 'item_template_option', '1500', '{\"item_id\":1837}', '::1', '2026-12-25 07:37:22'),
 (85, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"tasks\",\"ok\":1,\"total\":1}', '::1', '2026-12-27 17:45:15'),
-(86, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"tasks\",\"ok\":1,\"total\":1}', '::1', '2026-12-27 17:49:48');
+(86, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"tasks\",\"ok\":1,\"total\":1}', '::1', '2026-12-27 17:49:48'),
+(87, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"npcs,mob_drops\",\"ok\":2,\"total\":2}', '::1', '2026-12-28 09:55:36'),
+(88, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"npcs,mob_drops,map_mobs\",\"ok\":2,\"total\":3}', '::1', '2026-12-28 10:08:58'),
+(89, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:09:01'),
+(90, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:09:12'),
+(91, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:10:47'),
+(92, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:12:16'),
+(93, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":1,\"total\":1}', '::1', '2026-12-28 10:16:51');
 
 -- --------------------------------------------------------
 
@@ -3355,7 +3362,9 @@ INSERT INTO `item_option_template` (`id`, `name`, `type`) VALUES
 (109, 'Phục hồi # HP, KI', 0),
 (110, 'SD, HP, KI +#%', 0),
 (111, 'Giảm #% sát thương từ quái', 0),
-(112, 'Kháng biến Cà rốt', 5);
+(112, 'Kháng biến Cà rốt', 5),
+(113, 'Đã ép # Sao Pha Lê', 2),
+(114, '--------------------', 2);
 
 -- --------------------------------------------------------
 
@@ -7808,10 +7817,6 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (32, 6, 19, 8, 12000, NULL, 0, 0, 'normal', NULL, 396, 336, NULL, 1, 1),
 (33, 6, 19, 8, 12000, NULL, 0, 0, 'normal', NULL, 564, 336, NULL, 1, 2),
 (34, 6, 25, 8, 20000, NULL, 0, 0, 'normal', NULL, 780, 168, NULL, 1, 3),
-(35, 7, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 708, 432, NULL, 1, 0),
-(36, 7, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 804, 432, NULL, 1, 1),
-(37, 7, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 900, 432, NULL, 1, 2),
-(38, 7, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 996, 432, NULL, 1, 3),
 (39, 8, 2, 2, 200, NULL, 0, 0, 'normal', NULL, 276, 384, NULL, 1, 0),
 (40, 8, 2, 2, 200, NULL, 0, 0, 'normal', NULL, 444, 336, NULL, 1, 1),
 (41, 8, 2, 2, 200, NULL, 0, 0, 'normal', NULL, 636, 288, NULL, 1, 2),
@@ -7843,10 +7848,6 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (67, 13, 14, 7, 3000, NULL, 0, 0, 'normal', NULL, 1188, 384, NULL, 1, 0),
 (68, 13, 14, 7, 3000, NULL, 0, 0, 'normal', NULL, 1020, 384, NULL, 1, 1),
 (69, 13, 14, 7, 3000, NULL, 0, 0, 'normal', NULL, 1380, 312, NULL, 1, 2),
-(70, 14, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 708, 408, NULL, 1, 0),
-(71, 14, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 804, 408, NULL, 1, 1),
-(72, 14, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 900, 408, NULL, 1, 2),
-(73, 14, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 996, 408, NULL, 1, 3),
 (74, 15, 3, 2, 200, NULL, 0, 0, 'normal', NULL, 228, 408, NULL, 1, 0),
 (75, 15, 3, 2, 200, NULL, 0, 0, 'normal', NULL, 444, 360, NULL, 1, 1),
 (76, 15, 3, 2, 200, NULL, 0, 0, 'normal', NULL, 612, 360, NULL, 1, 2),
@@ -8455,15 +8456,15 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (679, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 444, 336, NULL, 1, 1),
 (680, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 684, 336, NULL, 1, 2),
 (681, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 996, 336, NULL, 1, 3),
-(682, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 324, 216, NULL, 1, 4);
-INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
+(682, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 324, 216, NULL, 1, 4),
 (683, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 876, 216, NULL, 1, 5),
 (684, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 588, 216, NULL, 1, 6),
 (685, 142, 26, 8, 1150, NULL, 0, 0, 'normal', NULL, 204, 336, NULL, 1, 0),
 (686, 142, 26, 8, 1150, NULL, 0, 0, 'normal', NULL, 444, 336, NULL, 1, 1),
 (687, 142, 26, 8, 1150, NULL, 0, 0, 'normal', NULL, 684, 336, NULL, 1, 2),
 (688, 142, 26, 8, 1150, NULL, 0, 0, 'normal', NULL, 924, 336, NULL, 1, 3),
-(689, 142, 25, 8, 1150, NULL, 0, 0, 'normal', NULL, 324, 192, NULL, 1, 4),
+(689, 142, 25, 8, 1150, NULL, 0, 0, 'normal', NULL, 324, 192, NULL, 1, 4);
+INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
 (690, 142, 25, 8, 10350, NULL, 0, 0, 'normal', NULL, 588, 216, NULL, 1, 5),
 (691, 142, 25, 8, 1150, NULL, 0, 0, 'normal', NULL, 828, 192, NULL, 1, 6),
 (692, 143, 49, 11, 1000, NULL, 0, 0, 'normal', NULL, 204, 336, NULL, 1, 0),
@@ -9110,15 +9111,15 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (1693, 220, 89, 21, 2000000, NULL, 0, 0, 'normal', NULL, 580, 168, NULL, 1, 3),
 (1694, 220, 88, 21, 2000000, NULL, 0, 0, 'normal', NULL, 857, 288, NULL, 1, 4),
 (1695, 220, 89, 21, 2000000, NULL, 0, 0, 'normal', NULL, 1105, 384, NULL, 1, 5),
-(1696, 220, 88, 21, 2000000, NULL, 0, 0, 'normal', NULL, 1095, 144, NULL, 1, 6);
-INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
+(1696, 220, 88, 21, 2000000, NULL, 0, 0, 'normal', NULL, 1095, 144, NULL, 1, 6),
 (1697, 220, 89, 21, 2000000, NULL, 0, 0, 'normal', NULL, 1287, 240, NULL, 1, 7),
 (1698, 220, 88, 21, 2000000, NULL, 0, 0, 'normal', NULL, 1448, 384, NULL, 1, 8),
 (1699, 218, 73, 1, 500000, NULL, 0, 0, 'normal', NULL, 223, 792, NULL, 1, 0),
 (1700, 218, 73, 1, 500000, NULL, 0, 0, 'normal', NULL, 384, 816, NULL, 1, 1),
 (1701, 218, 73, 1, 500000, NULL, 0, 0, 'normal', NULL, 688, 864, NULL, 1, 2),
 (1702, 218, 73, 1, 500000, NULL, 0, 0, 'normal', NULL, 1007, 744, NULL, 1, 3),
-(1703, 218, 74, 1, 600000, NULL, 0, 0, 'normal', NULL, 1136, 744, NULL, 1, 4),
+(1703, 218, 74, 1, 600000, NULL, 0, 0, 'normal', NULL, 1136, 744, NULL, 1, 4);
+INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
 (1704, 218, 74, 1, 600000, NULL, 0, 0, 'normal', NULL, 861, 768, NULL, 1, 5),
 (1705, 218, 74, 1, 600000, NULL, 0, 0, 'normal', NULL, 522, 816, NULL, 1, 6),
 (1706, 218, 75, 1, 700000, NULL, 0, 0, 'normal', NULL, 472, 696, NULL, 1, 7),
@@ -9143,10 +9144,18 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (1725, 210, 80, 15, 1500000, NULL, 0, 0, 'normal', NULL, 1379, 864, NULL, 1, 0),
 (1726, 210, 80, 15, 1500000, NULL, 0, 0, 'normal', NULL, 1521, 720, NULL, 1, 1),
 (1727, 210, 80, 15, 1500000, NULL, 0, 0, 'normal', NULL, 642, 816, NULL, 1, 2),
-(1728, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 1.00, 780, 432, NULL, 1, 0),
-(1729, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 1.00, 900, 432, NULL, 1, 1),
-(1730, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 1.00, 1020, 432, NULL, 1, 2),
-(1731, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 1.00, 660, 432, NULL, 1, 3);
+(1736, 7, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 708, 432, NULL, 1, 0),
+(1737, 7, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 804, 432, NULL, 1, 1),
+(1738, 7, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 900, 432, NULL, 1, 2),
+(1739, 7, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 996, 432, NULL, 1, 3),
+(1740, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 708, 408, NULL, 1, 0),
+(1741, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 804, 408, NULL, 1, 1),
+(1742, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 900, 408, NULL, 1, 2),
+(1743, 14, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 10.00, 996, 408, NULL, 1, 3),
+(1744, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 780, 432, NULL, 1, 0),
+(1745, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 900, 432, NULL, 1, 1),
+(1746, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 1020, 432, NULL, 1, 2),
+(1747, 0, 0, 1, 100, NULL, 0, 0, 'fixed_hit', 20.00, 660, 432, NULL, 1, 3);
 
 -- --------------------------------------------------------
 
@@ -9171,15 +9180,10 @@ CREATE TABLE `map_npcs` (
 --
 
 INSERT INTO `map_npcs` (`id`, `map_id`, `npc_id`, `x`, `y`, `is_active`, `event_code`, `sort_order`) VALUES
-(9, 7, 8, 300, 432, 1, NULL, 0),
-(10, 7, 75, 644, 432, 1, NULL, 1),
-(11, 7, 83, 850, 432, 1, NULL, 2),
 (12, 13, 22, 620, 384, 1, NULL, 0),
 (13, 13, 39, 846, 384, 1, NULL, 1),
 (14, 13, 14, 732, 384, 1, NULL, 2),
 (15, 13, 85, 260, 264, 1, NULL, 3),
-(16, 14, 9, 396, 408, 1, NULL, 0),
-(17, 14, 75, 630, 408, 1, NULL, 1),
 (18, 19, 12, 1140, 360, 1, NULL, 0),
 (19, 19, 53, 1064, 360, 1, NULL, 1),
 (20, 20, 39, 916, 360, 1, NULL, 0),
@@ -9338,10 +9342,15 @@ INSERT INTO `map_npcs` (`id`, `map_id`, `npc_id`, `x`, `y`, `is_active`, `event_
 (189, 233, 12, 250, 336, 1, NULL, 0),
 (190, 232, 11, 340, 336, 1, NULL, 0),
 (191, 231, 10, 400, 336, 1, NULL, 0),
-(192, 0, 7, 228, 432, 1, NULL, 0),
-(193, 0, 76, 1090, 432, 1, NULL, 1),
-(194, 0, 75, 482, 432, 1, NULL, 2),
-(195, 0, 67, 612, 432, 1, NULL, 3);
+(200, 7, 8, 300, 432, 1, NULL, 0),
+(201, 7, 75, 644, 432, 1, NULL, 1),
+(202, 7, 83, 850, 432, 1, NULL, 2),
+(203, 14, 9, 396, 408, 1, NULL, 0),
+(204, 14, 75, 630, 408, 1, NULL, 1),
+(205, 0, 7, 228, 432, 1, NULL, 0),
+(206, 0, 76, 1090, 432, 1, NULL, 1),
+(207, 0, 75, 482, 432, 1, NULL, 2),
+(208, 0, 67, 612, 432, 1, NULL, 3);
 
 -- --------------------------------------------------------
 
@@ -9662,9 +9671,6 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (13, 4, 'Rừng nấm', 0, 288, 24, 312, 0, 0, 3, 1572, 336, 1, NULL, 0),
 (14, 4, 'Đảo Kamê', 1608, 312, 1632, 336, 0, 0, 5, 35, 288, 1, NULL, 1),
 (18, 6, 'Đảo Kamê', 0, 312, 24, 336, 0, 0, 5, 1693, 288, 1, NULL, 0),
-(19, 7, 'Đồi nấm tím', 1224, 408, 1248, 432, 0, 0, 8, 60, 432, 1, NULL, 0),
-(20, 7, 'Nhà Moori', 384, 408, 456, 432, 1, 1, 22, 207, 336, 1, NULL, 1),
-(21, 7, 'Vách núi Moori', 0, 384, 24, 408, 0, 0, 43, 1380, 432, 1, NULL, 2),
 (22, 8, 'Làng Mori', 0, 408, 24, 432, 0, 0, 7, 1188, 432, 1, NULL, 0),
 (23, 8, 'Thị trấn Moori', 1224, 384, 1248, 408, 0, 0, 9, 60, 216, 1, NULL, 1),
 (24, 9, 'Đồi nấm tím', 0, 192, 24, 216, 0, 0, 8, 1188, 408, 1, NULL, 0),
@@ -9679,9 +9685,6 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (33, 13, 'Vực maima', 0, 240, 24, 264, 0, 0, 12, 1524, 384, 1, NULL, 0),
 (34, 13, 'Thung lũng Namếc', 1704, 312, 1728, 336, 0, 0, 10, 60, 288, 1, NULL, 1),
 (35, 13, 'Nam Guru', 456, 360, 528, 384, 1, 0, 33, 668, 360, 1, NULL, 2),
-(36, 14, 'Đồi hoang', 1224, 384, 1248, 408, 0, 0, 15, 60, 408, 1, NULL, 0),
-(37, 14, 'Nhà Broly', 504, 384, 576, 408, 1, 1, 23, 475, 336, 1, NULL, 1),
-(38, 14, 'Vách núi Kakarot', 0, 384, 24, 408, 0, 0, 44, 1380, 432, 1, NULL, 2),
 (39, 15, 'Làng Kakarot', 0, 384, 24, 408, 0, 0, 14, 1186, 408, 1, NULL, 0),
 (40, 15, 'Làng Plant', 1224, 240, 1248, 264, 0, 0, 16, 60, 288, 1, NULL, 1),
 (41, 16, 'Đồi hoang', 0, 264, 24, 288, 0, 0, 15, 1186, 264, 1, NULL, 0),
@@ -9986,9 +9989,15 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (437, 213, 'Quay Về', 1224, 312, 1248, 336, 0, 0, 44, 70, 288, 1, NULL, 0),
 (438, 210, 'Đồi băng hủy diệt 2', 0, 216, 24, 240, 0, 0, 209, 2945, 216, 1, NULL, 0),
 (439, 210, 'Khu rừng hủy diệt 1', 2136, 216, 2160, 240, 0, 0, 211, 35, 288, 1, NULL, 1),
-(440, 0, 'Đồi hoa cúc', 1224, 408, 1248, 432, 0, 0, 1, 60, 384, 1, NULL, 0),
-(441, 0, 'Nhà Gôhan', 288, 408, 360, 432, 1, 1, 21, 489, 336, 1, NULL, 1),
-(442, 0, 'Vách núi Aru', 0, 408, 24, 432, 0, 0, 42, 1380, 432, 1, NULL, 2);
+(446, 7, 'Đồi nấm tím', 1224, 408, 1248, 432, 0, 0, 8, 60, 432, 1, NULL, 0),
+(447, 7, 'Nhà Moori', 384, 408, 456, 432, 1, 1, 22, 207, 336, 1, NULL, 1),
+(448, 7, 'Vách núi Moori', 0, 384, 24, 408, 0, 0, 43, 1380, 432, 1, NULL, 2),
+(449, 14, 'Đồi hoang', 1224, 384, 1248, 408, 0, 0, 15, 60, 408, 1, NULL, 0),
+(450, 14, 'Nhà Broly', 504, 384, 576, 408, 1, 1, 23, 475, 336, 1, NULL, 1),
+(451, 14, 'Vách núi Kakarot', 0, 384, 24, 408, 0, 0, 44, 1380, 432, 1, NULL, 2),
+(452, 0, 'Đồi hoa cúc', 1224, 408, 1248, 432, 0, 0, 1, 60, 384, 1, NULL, 0),
+(453, 0, 'Nhà Gôhan', 288, 408, 360, 432, 1, 1, 21, 489, 336, 1, NULL, 1),
+(454, 0, 'Vách núi Aru', 0, 408, 24, 432, 0, 0, 42, 1380, 432, 1, NULL, 2);
 
 -- --------------------------------------------------------
 
@@ -14084,7 +14093,7 @@ ALTER TABLE `account`
 -- AUTO_INCREMENT cho bảng `admin_audit_logs`
 --
 ALTER TABLE `admin_audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=87;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
 
 --
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`
@@ -14192,19 +14201,19 @@ ALTER TABLE `item_template_option`
 -- AUTO_INCREMENT cho bảng `map_mobs`
 --
 ALTER TABLE `map_mobs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1732;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1748;
 
 --
 -- AUTO_INCREMENT cho bảng `map_npcs`
 --
 ALTER TABLE `map_npcs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=196;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=209;
 
 --
 -- AUTO_INCREMENT cho bảng `map_waypoints`
 --
 ALTER TABLE `map_waypoints`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=443;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=455;
 
 --
 -- AUTO_INCREMENT cho bảng `mob_drop_template`
