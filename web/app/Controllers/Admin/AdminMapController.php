@@ -89,7 +89,8 @@ class AdminMapController extends Controller
         );
         $adminUser = (string) (auth()['username'] ?? '');
         GameSyncQueue::syncOrQueue('npcs', $adminUser, [], ['map_id' => $id]);
-        $sync = GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $id]);
+        GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $id]);
+        $sync = GameSyncQueue::syncOrQueue('map_mobs', $adminUser, [], ['map_id' => $id]);
         Flash::set('success', "Đã tạo map #{$id}. (" . $sync['message'] . ')');
         $this->redirect('/admin/maps/' . $id . '/edit');
     }
@@ -135,7 +136,8 @@ class AdminMapController extends Controller
         );
         $adminUser = (string) (auth()['username'] ?? '');
         GameSyncQueue::syncOrQueue('npcs', $adminUser, [], ['map_id' => $mapId]);
-        $sync = GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $mapId]);
+        GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $mapId]);
+        $sync = GameSyncQueue::syncOrQueue('map_mobs', $adminUser, [], ['map_id' => $mapId]);
         Flash::set('success', "Đã cập nhật map #{$mapId}. (" . $sync['message'] . ')');
         $tab = (string) Request::post('active_tab', 'info');
         $this->redirect('/admin/maps/' . $mapId . '/edit?tab=' . urlencode($tab));
@@ -148,7 +150,8 @@ class AdminMapController extends Controller
             $adminUser = (string) (auth()['username'] ?? '');
             AdminAuditService::record('map.delete', 'map', $mapId);
             GameSyncQueue::syncOrQueue('npcs', $adminUser, [], ['map_id' => $mapId]);
-            $sync = GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $mapId]);
+            GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $mapId]);
+            $sync = GameSyncQueue::syncOrQueue('map_mobs', $adminUser, [], ['map_id' => $mapId]);
             Flash::set('success', "Đã xóa map #{$mapId}. (" . $sync['message'] . ')');
         } else {
             Flash::set('error', "Không thể xóa map #{$mapId}.");

@@ -86,7 +86,13 @@ class GameSyncQueue
             'label'       => 'Rớt đồ quái và Map',
             'endpoint'    => '/api/admin/reload/mob-drops',
             'payload'     => [],
-            'description' => 'mob_drop_template và cấu hình quái trên bản đồ',
+            'description' => 'mob_drop_template và cấu hình rớt đồ của quái',
+        ],
+        'map_mobs' => [
+            'label'       => 'Quái bản đồ (map_mobs)',
+            'endpoint'    => '/api/admin/reload/map-mobs',
+            'payload'     => [],
+            'description' => 'map_mobs (cập nhật nóng HP, Dame, Def, Né, cơ chế sát thương, hồi sinh)',
         ],
         'box_drops' => [
             'label'       => 'Drop Hộp quà (Box Drops)',

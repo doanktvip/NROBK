@@ -34,7 +34,7 @@ public final class MapRepository {
             "SELECT map_id, npc_id, x, y, event_code "
             + "FROM map_npcs WHERE is_active = 1 ORDER BY map_id, sort_order, id";
 
-    private record MobSpawnRow(
+    public record MobSpawnRow(
             int mobId,
             int level,
             long hp,
@@ -53,6 +53,67 @@ public final class MapRepository {
     }
 
     private MapRepository() {
+    }
+
+    public static Map<Integer, List<MobSpawnRow>> loadActiveMapMobs(Connection commonCon) throws SQLException {
+        Map<Integer, List<MobSpawnRow>> mobsByMap = new HashMap<>();
+        try (PreparedStatement ps = commonCon.prepareStatement(SELECT_MOBS);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int mapId = rs.getInt("map_id");
+                Object dameObj = rs.getObject("dame");
+                long dame = dameObj != null ? ((Number) dameObj).longValue() : 0L;
+                Object capObj = rs.getObject("damage_cap_value");
+                double cap = capObj != null ? ((Number) capObj).doubleValue() : 0.0;
+                Object respawnObj = rs.getObject("respawn_ms");
+                int respawnMs = respawnObj != null ? ((Number) respawnObj).intValue() : 0;
+                String dmgMode = rs.getString("damage_mode");
+                mobsByMap.computeIfAbsent(mapId, k -> new ArrayList<>()).add(new MobSpawnRow(
+                        rs.getInt("mob_id"),
+                        rs.getInt("level"),
+                        rs.getLong("hp"),
+                        dame,
+                        rs.getInt("def"),
+                        rs.getInt("dodge"),
+                        dmgMode != null && !dmgMode.isBlank() ? dmgMode : "normal",
+                        cap,
+                        rs.getShort("x"),
+                        rs.getShort("y"),
+                        respawnMs
+                ));
+            }
+        }
+        return mobsByMap;
+    }
+
+    public static void applyMobsToTemplate(MapTemplate mapTemplate, List<MobSpawnRow> mobRows) {
+        List<MobSpawnRow> safeRows = mobRows != null ? mobRows : Collections.emptyList();
+        int mSize = safeRows.size();
+        mapTemplate.mobTemp = new byte[mSize];
+        mapTemplate.mobLevel = new byte[mSize];
+        mapTemplate.mobHp = new long[mSize];
+        mapTemplate.mobDame = new long[mSize];
+        mapTemplate.mobDef = new int[mSize];
+        mapTemplate.mobDodge = new int[mSize];
+        mapTemplate.mobDamageMode = new String[mSize];
+        mapTemplate.mobDamageCapValue = new double[mSize];
+        mapTemplate.mobRespawnMs = new int[mSize];
+        mapTemplate.mobX = new short[mSize];
+        mapTemplate.mobY = new short[mSize];
+        for (int j = 0; j < mSize; j++) {
+            MobSpawnRow m = safeRows.get(j);
+            mapTemplate.mobTemp[j] = (byte) m.mobId();
+            mapTemplate.mobLevel[j] = (byte) m.level();
+            mapTemplate.mobHp[j] = m.hp();
+            mapTemplate.mobDame[j] = m.dame();
+            mapTemplate.mobDef[j] = m.def();
+            mapTemplate.mobDodge[j] = m.dodge();
+            mapTemplate.mobDamageMode[j] = m.damageMode();
+            mapTemplate.mobDamageCapValue[j] = m.damageCapValue();
+            mapTemplate.mobRespawnMs[j] = m.respawnMs();
+            mapTemplate.mobX[j] = m.x();
+            mapTemplate.mobY[j] = m.y();
+        }
     }
 
     public static MapTemplate[] loadMapTemplates(Connection commonCon) throws SQLException {
@@ -102,36 +163,7 @@ public final class MapRepository {
             }
         }
 
-        Map<Integer, List<MobSpawnRow>> mobsByMap = new HashMap<>();
-        try (PreparedStatement ps = commonCon.prepareStatement(SELECT_MOBS);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                int mapId = rs.getInt("map_id");
-                if (!mapById.containsKey(mapId)) {
-                    continue;
-                }
-                Object dameObj = rs.getObject("dame");
-                long dame = dameObj != null ? ((Number) dameObj).longValue() : 0L;
-                Object capObj = rs.getObject("damage_cap_value");
-                double cap = capObj != null ? ((Number) capObj).doubleValue() : 0.0;
-                Object respawnObj = rs.getObject("respawn_ms");
-                int respawnMs = respawnObj != null ? ((Number) respawnObj).intValue() : 0;
-                String dmgMode = rs.getString("damage_mode");
-                mobsByMap.computeIfAbsent(mapId, k -> new ArrayList<>()).add(new MobSpawnRow(
-                        rs.getInt("mob_id"),
-                        rs.getInt("level"),
-                        rs.getLong("hp"),
-                        dame,
-                        rs.getInt("def"),
-                        rs.getInt("dodge"),
-                        dmgMode != null && !dmgMode.isBlank() ? dmgMode : "normal",
-                        cap,
-                        rs.getShort("x"),
-                        rs.getShort("y"),
-                        respawnMs
-                ));
-            }
-        }
+        Map<Integer, List<MobSpawnRow>> mobsByMap = loadActiveMapMobs(commonCon);
 
         Map<Integer, List<NpcSpawnRow>> npcsByMap = new HashMap<>();
         try (PreparedStatement ps = commonCon.prepareStatement(SELECT_NPCS);
@@ -151,33 +183,7 @@ public final class MapRepository {
         }
 
         for (MapTemplate mapTemplate : mapList) {
-            List<MobSpawnRow> mobRows = mobsByMap.getOrDefault(mapTemplate.id, Collections.emptyList());
-            int mSize = mobRows.size();
-            mapTemplate.mobTemp = new byte[mSize];
-            mapTemplate.mobLevel = new byte[mSize];
-            mapTemplate.mobHp = new long[mSize];
-            mapTemplate.mobDame = new long[mSize];
-            mapTemplate.mobDef = new int[mSize];
-            mapTemplate.mobDodge = new int[mSize];
-            mapTemplate.mobDamageMode = new String[mSize];
-            mapTemplate.mobDamageCapValue = new double[mSize];
-            mapTemplate.mobRespawnMs = new int[mSize];
-            mapTemplate.mobX = new short[mSize];
-            mapTemplate.mobY = new short[mSize];
-            for (int j = 0; j < mSize; j++) {
-                MobSpawnRow m = mobRows.get(j);
-                mapTemplate.mobTemp[j] = (byte) m.mobId();
-                mapTemplate.mobLevel[j] = (byte) m.level();
-                mapTemplate.mobHp[j] = m.hp();
-                mapTemplate.mobDame[j] = m.dame();
-                mapTemplate.mobDef[j] = m.def();
-                mapTemplate.mobDodge[j] = m.dodge();
-                mapTemplate.mobDamageMode[j] = m.damageMode();
-                mapTemplate.mobDamageCapValue[j] = m.damageCapValue();
-                mapTemplate.mobRespawnMs[j] = m.respawnMs();
-                mapTemplate.mobX[j] = m.x();
-                mapTemplate.mobY[j] = m.y();
-            }
+            applyMobsToTemplate(mapTemplate, mobsByMap.getOrDefault(mapTemplate.id, Collections.emptyList()));
 
             List<NpcSpawnRow> npcRows = npcsByMap.getOrDefault(mapTemplate.id, Collections.emptyList());
             int nSize = npcRows.size();

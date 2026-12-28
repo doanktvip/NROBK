@@ -33,7 +33,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Local HTTP Admin API (default {@code 127.0.0.1:14446}) implementing all 20 endpoints
+ * Local HTTP Admin API (default {@code 127.0.0.1:14446}) implementing all 21 endpoints
  * required by WebBaKhi {@code GameServerBridge}, {@code ServerHealthService}, and {@code GameSyncQueue}.
  */
 public class LocalAdminApi {
@@ -177,7 +177,7 @@ public class LocalAdminApi {
                     handleSendGift(exchange, payload);
                 }
 
-                // === 13 Reload Endpoints (GameSyncQueue::MODULES) ===
+                // === 14 Reload Endpoints (GameSyncQueue::MODULES) ===
                 case "/api/admin/reload/item-options" -> handlePostReload(exchange, method, "item_options", Manager::reloadItemOptions);
                 case "/api/admin/reload/items" -> handleReloadItems(exchange, method, payload);
                 case "/api/admin/reload/shops" -> handlePostReload(exchange, method, "shops", Manager::reloadShops);
@@ -189,6 +189,7 @@ public class LocalAdminApi {
                 case "/api/admin/reload/bosses" -> handlePostReload(exchange, method, "bosses", Manager::reloadBosses);
                 case "/api/admin/reload/npcs" -> handlePostReload(exchange, method, "npcs", Manager::reloadNpcs);
                 case "/api/admin/reload/mob-drops" -> handlePostReload(exchange, method, "mob_drops", Manager::reloadMobDrops);
+                case "/api/admin/reload/map-mobs" -> handlePostReload(exchange, method, "map_mobs", Manager::reloadMapMobs);
                 case "/api/admin/reload/clan-flags" -> handlePostReload(exchange, method, "clan_flags", Manager::reloadClanFlags);
                 case "/api/admin/reload/power-limits" -> handlePostReload(exchange, method, "power_limits", Manager::reloadPowerLimits);
 

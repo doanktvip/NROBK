@@ -7,8 +7,15 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Collections;
+import java.util.List;
+import nro.app.Manager;
 import nro.app.admin.LocalAdminApi;
 import nro.db.codec.JsonCodec;
+import nro.db.repository.common.MapRepository;
+import nro.domain.world.map.Map;
+import nro.domain.world.map.Zone;
+import nro.domain.world.mob.Mob;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,8 +100,12 @@ class LocalAdminApiTest {
     }
 
     @Test
-    void clanFlagsAndPowerLimitsReloadEndpointsAreRegistered() throws Exception {
-        for (String path : new String[]{"/api/admin/reload/clan-flags", "/api/admin/reload/power-limits"}) {
+    void reloadEndpointsAreRegisteredAndEnforcePost() throws Exception {
+        for (String path : new String[]{
+            "/api/admin/reload/clan-flags",
+            "/api/admin/reload/power-limits",
+            "/api/admin/reload/map-mobs"
+        }) {
             HttpRequest getReq = HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl + path))
                     .header("X-Admin-Secret", TEST_SECRET)
@@ -102,6 +113,68 @@ class LocalAdminApiTest {
                     .build();
             HttpResponse<String> res = http.send(getReq, HttpResponse.BodyHandlers.ofString());
             assertEquals(405, res.statusCode(), "Expected 405 Method Not Allowed on GET " + path);
+        }
+    }
+
+    @Test
+    void applyMapMobsRowsHotReloadsStatsAndGuardsMismatchSafely() {
+        Map testMap = new Map(
+                999, "Test Map", (byte) 0, (byte) 1, (byte) 0, (byte) 0, (byte) 0,
+                new int[][]{{0}}, new int[]{0}, 0, 15, List.of()
+        );
+        Zone zone = new Zone(testMap, 0, 15);
+        testMap.zones.add(zone);
+
+        Mob fullHpMob = new Mob();
+        fullHpMob.id = 0;
+        fullHpMob.tempId = 5;
+        fullHpMob.level = 1;
+        fullHpMob.point.setHpFull(1000L);
+        fullHpMob.point.sethp(1000L);
+        fullHpMob.point.dame = 50L;
+        zone.mobs.add(fullHpMob);
+
+        Mob damagedMob = new Mob();
+        damagedMob.id = 1;
+        damagedMob.tempId = 6;
+        damagedMob.level = 2;
+        damagedMob.point.setHpFull(2000L);
+        damagedMob.point.sethp(800L);
+        damagedMob.point.dame = 100L;
+        zone.mobs.add(damagedMob);
+
+        Manager.MAPS.add(testMap);
+        try {
+            List<MapRepository.MobSpawnRow> rows = List.of(
+                    new MapRepository.MobSpawnRow(5, 10, 5000L, 350L, 25, 95, "cap_percent", 12.5, (short) 100, (short) 200, 7500),
+                    new MapRepository.MobSpawnRow(6, 12, 600L, 0L, -5, -10, "", -2.0, (short) 150, (short) 200, -100),
+                    new MapRepository.MobSpawnRow(7, 15, 9000L, 500L, 10, 10, "normal", 0.0, (short) 200, (short) 200, 3000)
+            );
+
+            int updated = Manager.applyMapMobsRows(Collections.singletonMap(999, rows));
+            assertEquals(2, updated);
+
+            assertEquals((byte) 10, fullHpMob.level);
+            assertEquals(5000L, fullHpMob.point.getHpFull());
+            assertEquals(5000L, fullHpMob.point.hp);
+            assertEquals(350L, fullHpMob.point.dame);
+            assertEquals(25, fullHpMob.point.def);
+            assertEquals(80, fullHpMob.point.dodge);
+            assertEquals("cap_percent", fullHpMob.damageMode);
+            assertEquals(12.5, fullHpMob.damageCapValue);
+            assertEquals(7500, fullHpMob.respawnMs);
+
+            assertEquals((byte) 12, damagedMob.level);
+            assertEquals(600L, damagedMob.point.getHpFull());
+            assertEquals(600L, damagedMob.point.hp);
+            assertEquals(0L, damagedMob.point.dame);
+            assertEquals(0, damagedMob.point.def);
+            assertEquals(0, damagedMob.point.dodge);
+            assertEquals("normal", damagedMob.damageMode);
+            assertEquals(0.0, damagedMob.damageCapValue);
+            assertEquals(0, damagedMob.respawnMs);
+        } finally {
+            Manager.MAPS.remove(testMap);
         }
     }
 

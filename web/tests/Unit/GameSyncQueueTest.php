@@ -125,9 +125,14 @@ final class GameSyncQueueTest extends TestCase
         $this->assertArrayHasKey('power_limits', GameSyncQueue::MODULES);
         $this->assertSame('/api/admin/reload/power-limits', GameSyncQueue::MODULES['power_limits']['endpoint']);
 
+        $this->assertArrayHasKey('map_mobs', GameSyncQueue::MODULES);
+        $this->assertSame('/api/admin/reload/map-mobs', GameSyncQueue::MODULES['map_mobs']['endpoint']);
+        $this->assertSame([], GameSyncQueue::MODULES['map_mobs']['payload']);
+
         GameSyncQueue::markDirty('clan_flags', 'admin', [], $this->cache);
+        GameSyncQueue::markDirty('map_mobs', 'admin', ['map_id' => 0], $this->cache);
         GameSyncQueue::markDirty('box_drops', 'admin', ['box_item_id' => 1723], $this->cache);
         $pending = GameSyncQueue::getPending($this->cache);
-        $this->assertSame(['box_drops', 'clan_flags'], array_column($pending, 'module'));
+        $this->assertSame(['map_mobs', 'box_drops', 'clan_flags'], array_column($pending, 'module'));
     }
 }

@@ -63,6 +63,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import nro.domain.world.map.Zone;
+import nro.domain.world.mob.Mob;
 import nro.domain.pvp.TOP;
 import org.slf4j.LoggerFactory;
 import nro.domain.world.npc.NonInteractiveNPC;
@@ -788,6 +789,117 @@ public final class Manager {
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading mob_drop_template");
         }
+    }
+
+    public static synchronized void reloadMapMobs() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            Map<Integer, List<MapRepository.MobSpawnRow>> mobsByMap = MapRepository.loadActiveMapMobs(con);
+            applyMapMobsRows(mobsByMap);
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading map_mobs");
+        }
+    }
+
+    public static synchronized int applyMapMobsRows(Map<Integer, List<MapRepository.MobSpawnRow>> mobsByMap) {
+        if (mobsByMap == null) {
+            return 0;
+        }
+        if (MAP_TEMPLATES != null) {
+            for (MapTemplate tpl : MAP_TEMPLATES) {
+                if (tpl != null) {
+                    MapRepository.applyMobsToTemplate(tpl, mobsByMap.getOrDefault(tpl.id, Collections.emptyList()));
+                }
+            }
+        }
+
+        int updatedMaps = 0;
+        int updatedMobs = 0;
+        int mismatchMaps = 0;
+
+        for (var map : MAPS) {
+            if (map == null || map.zones == null) {
+                continue;
+            }
+            List<MapRepository.MobSpawnRow> rows = mobsByMap.get(map.mapId);
+            if (rows == null || rows.isEmpty()) {
+                for (Zone zone : map.zones) {
+                    if (zone != null && zone.mobs != null && !zone.mobs.isEmpty()) {
+                        Logger.warning("Hot-reload map_mobs: map #" + map.mapId + " (" + map.mapName
+                                + ") thay đổi số lượng mob (" + zone.mobs.size()
+                                + " -> 0); thay đổi số lượng mob cần khởi động lại server.\n");
+                        mismatchMaps++;
+                        break;
+                    }
+                }
+                continue;
+            }
+
+            boolean mapTouched = false;
+            boolean mapMismatchWarned = false;
+
+            for (Zone zone : map.zones) {
+                if (zone == null || zone.mobs == null) {
+                    continue;
+                }
+                if (zone.mobs.size() != rows.size() && !mapMismatchWarned) {
+                    Logger.warning("Hot-reload map_mobs: map #" + map.mapId + " (" + map.mapName
+                            + ") thay đổi số lượng mob (" + zone.mobs.size() + " -> " + rows.size()
+                            + "); thay đổi số lượng mob cần khởi động lại server.\n");
+                    mapMismatchWarned = true;
+                    mismatchMaps++;
+                }
+
+                int limit = Math.min(zone.mobs.size(), rows.size());
+                for (int i = 0; i < limit; i++) {
+                    Mob mob = zone.mobs.get(i);
+                    MapRepository.MobSpawnRow row = rows.get(i);
+                    if (mob == null || row == null) {
+                        continue;
+                    }
+                    if (mob.tempId != row.mobId()) {
+                        if (!mapMismatchWarned) {
+                            Logger.warning("Hot-reload map_mobs: map #" + map.mapId + " (" + map.mapName
+                                    + ") thay đổi mob_id tại vị trí " + i + " (" + mob.tempId + " -> " + row.mobId()
+                                    + "); thay đổi danh sách/số lượng mob cần khởi động lại server.\n");
+                            mapMismatchWarned = true;
+                            mismatchMaps++;
+                        }
+                        continue;
+                    }
+
+                    synchronized (mob) {
+                        mob.level = (byte) row.level();
+                        long oldMax = mob.point.getHpFull();
+                        long newMax = Math.max(1L, row.hp());
+                        mob.point.setHpFull(newMax);
+                        if (!mob.isDie()) {
+                            if (mob.point.hp > newMax || mob.point.hp == oldMax) {
+                                mob.point.sethp(newMax);
+                            }
+                        }
+                        mob.point.dame = row.dame() > 0 ? row.dame() : 0L;
+                        mob.point.def = Math.max(0, row.def());
+                        mob.point.dodge = Math.min(Math.max(0, row.dodge()), 80);
+                        mob.damageMode = (row.damageMode() != null && !row.damageMode().isBlank())
+                                ? row.damageMode()
+                                : "normal";
+                        mob.damageCapValue = Math.max(0.0, row.damageCapValue());
+                        mob.respawnMs = Math.max(0, row.respawnMs());
+                        mob.setTiemNang();
+                    }
+                    updatedMobs++;
+                    mapTouched = true;
+                }
+            }
+
+            if (mapTouched) {
+                updatedMaps++;
+            }
+        }
+
+        Logger.success("Hot-reloaded map_mobs (" + updatedMaps + " maps, " + updatedMobs + " mobs"
+                + (mismatchMaps > 0 ? ", " + mismatchMaps + " maps require restart" : "") + ")\n");
+        return updatedMobs;
     }
 
     public static synchronized void reloadClanFlags() {
