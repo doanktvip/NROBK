@@ -4,8 +4,12 @@ import nro.domain.player.Player;
 import nro.domain.common.Service;
 import nro.domain.skill.Skill;
 import nro.utils.Util;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MobEffectSkill {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MobEffectSkill.class);
 
     private final Mob mob;
 
@@ -63,7 +67,10 @@ public class MobEffectSkill {
 
     private void removeStun() {
         isStun = false;
-        Message msg;
+        if (mob == null || mob.zone == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-124);
             msg.writer().writeByte(0);
@@ -71,8 +78,12 @@ public class MobEffectSkill {
             msg.writer().writeByte(40);
             msg.writer().writeByte(mob.id);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to broadcast removeStun for mob id={}", mob.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
     public boolean isThoiMien;
@@ -87,7 +98,10 @@ public class MobEffectSkill {
 
     public void removeThoiMien() {
         this.isThoiMien = false;
-        Message msg;
+        if (mob == null || mob.zone == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-124);
             msg.writer().writeByte(0); //b5
@@ -95,8 +109,12 @@ public class MobEffectSkill {
             msg.writer().writeByte(41); //num6
             msg.writer().writeByte(mob.id); //b7
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to broadcast removeThoiMien for mob id={}", mob.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
@@ -112,7 +130,10 @@ public class MobEffectSkill {
 
     public void removeBlindDCTT() {
         this.isBlindDCTT = false;
-        Message msg;
+        if (mob == null || mob.zone == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-124);
             msg.writer().writeByte(0);
@@ -120,8 +141,12 @@ public class MobEffectSkill {
             msg.writer().writeByte(40);
             msg.writer().writeByte(mob.id);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to broadcast removeBlindDCTT for mob id={}", mob.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
@@ -137,7 +162,10 @@ public class MobEffectSkill {
 
     public void removeAnTroi() {
         isAnTroi = false;
-        Message msg;
+        if (mob == null || mob.zone == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-124);
             msg.writer().writeByte(0); //b4
@@ -145,9 +173,12 @@ public class MobEffectSkill {
             msg.writer().writeByte(32);//num8
             msg.writer().writeByte(mob.id);//b6
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
         } catch (Exception e) {
-
+            LOG.warn("Failed to broadcast removeAnTroi for mob id={}", mob.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
@@ -156,16 +187,22 @@ public class MobEffectSkill {
     private int timeSocola;
 
     public void removeSocola() {
-        Message msg;
         this.isSocola = false;
+        if (mob == null || mob.zone == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-112);
             msg.writer().writeByte(0);
             msg.writer().writeByte(mob.id);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
         } catch (Exception e) {
-
+            LOG.warn("Failed to broadcast removeSocola for mob id={}", mob.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 

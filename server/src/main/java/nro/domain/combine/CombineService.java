@@ -1,6 +1,7 @@
 package nro.domain.combine;
 
 
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.List;
 import nro.app.Manager;
@@ -22,6 +23,8 @@ import nro.domain.item.InventoryService;
  */
 
 public class CombineService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CombineService.class);
     
     public static final byte MAX_STAR_ITEM = 9;
     public static final byte MAX_LEVEL_ITEM = 8;
@@ -313,7 +316,10 @@ public class CombineService {
      * @param icon2
      */
     public void sendAddItemCombine(Player player, int npcId, Item... items) {
-        Message msg;
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-81);
             msg.writer().writeByte(0);
@@ -329,12 +335,19 @@ public class CombineService {
                 msg.writer().writeByte(InventoryService.gI().getIndexItemBag(player, item));
             }
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (IOException e) {
+            LOG.warn("Failed to send add-item combine packet for player {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
     
     public void sendEffectOpenItem(Player player, short icon1, short icon2) {
+        if (player == null) {
+            return;
+        }
         Message msg = null;
         try {
             msg = new Message(-81);
@@ -343,6 +356,7 @@ public class CombineService {
             msg.writer().writeShort(icon2);
             player.sendMessage(msg);
         } catch (Exception e) {
+            LOG.warn("Failed to send open-item combine effect for player {}", player.name, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -510,14 +524,21 @@ public class CombineService {
     }
     
     public void sendEffSuccessVip(Player player, int iconID) {
-        Message msg;
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-81);
             msg.writer().writeByte(7);
             msg.writer().writeShort(iconID);
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (IOException e) {
+            LOG.warn("Failed to send VIP combine success effect for player {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
     
@@ -542,13 +563,20 @@ public class CombineService {
      * @param player
      */
     public void sendEffFailVip(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
-            Message msg;
             msg = new Message(-81);
             msg.writer().writeByte(8);
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (IOException e) {
+            LOG.warn("Failed to send VIP combine fail effect for player {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
     

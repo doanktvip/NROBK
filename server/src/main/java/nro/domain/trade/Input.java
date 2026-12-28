@@ -39,6 +39,8 @@ import nro.domain.player.PlayerService;
 import nro.app.ServerLog;
 import nro.domain.task.BadgesTaskService;
 import nro.utils.Util;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -46,6 +48,8 @@ import nro.utils.Util;
  *
  */
 public class Input {
+
+    private static final Logger LOG = LoggerFactory.getLogger(Input.class);
 
     private static final Map<Integer, Object> PLAYER_ID_OBJECT = new HashMap<>();
 
@@ -137,11 +141,13 @@ public class Input {
                                     try {
                                         //    ((BotAttackplayer) bot).targetPlayer
                                     } catch (Exception e) {
+                                        LOG.warn("Error running bot input task for player {}", player != null ? player.name : "null", e);
                                     }
                                 });
                             }
                         }
                     } catch (NumberFormatException e) {
+                        LOG.debug("Invalid numeric bot slot input '{}' from player {}", text.length > 0 ? text[0] : "", player != null ? player.name : "null", e);
                     }
                 }
 
@@ -587,10 +593,16 @@ public class Input {
                 }
             }
         } catch (Exception e) {
+            LOG.warn("Error processing input type={} for player {}",
+                    player != null && player.idMark != null ? player.idMark.getTypeInput() : -1,
+                    player != null ? player.name : "null", e);
         }
     }
 
     public void createForm(Player pl, int typeInput, String title, SubInput... subInputs) {
+        if (pl == null || pl.idMark == null) {
+            return;
+        }
         pl.idMark.setTypeInput(typeInput);
         Message msg = null;
         try {
@@ -603,6 +615,7 @@ public class Input {
             }
             pl.sendMessage(msg);
         } catch (Exception e) {
+            LOG.warn("Failed to send input form type={} to player {}", typeInput, pl.name, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -611,6 +624,9 @@ public class Input {
     }
 
     public void createForm(ISession session, int typeInput, String title, SubInput... subInputs) {
+        if (session == null) {
+            return;
+        }
         Message msg = null;
         try {
             msg = new Message(-125);
@@ -622,6 +638,7 @@ public class Input {
             }
             session.sendMessage(msg);
         } catch (Exception e) {
+            LOG.warn("Failed to send input form type={} to session {}", typeInput, session.getIP(), e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

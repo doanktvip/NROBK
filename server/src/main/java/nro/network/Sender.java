@@ -9,8 +9,12 @@ import java.util.concurrent.TimeUnit;
 import lombok.NonNull;
 import nro.network.contract.IMessageSendCollect;
 import nro.network.contract.ISession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class Sender implements Runnable {
+
+    private static final Logger LOG = LoggerFactory.getLogger(Sender.class);
 
     @NonNull
     private ISession session;
@@ -31,6 +35,7 @@ public final class Sender implements Runnable {
             this.messages = new LinkedBlockingDeque<Message>();
             this.setSocket(socket);
         } catch (Exception exception) {
+            LOG.warn("Failed to initialize Sender for session {}", session.getIP(), exception);
         }
     }
 
@@ -41,6 +46,7 @@ public final class Sender implements Runnable {
         try {
             this.dos = new DataOutputStream(socket.getOutputStream());
         } catch (IOException iOException) {
+            LOG.warn("Failed to open output stream for session {}", session != null ? session.getIP() : "unknown", iOException);
         }
         return this;
     }
@@ -48,8 +54,8 @@ public final class Sender implements Runnable {
     @Override
     public void run() {
         try {
-            while (this.session.isConnected()) {
-                while (!this.messages.isEmpty()) {
+            while (this.session != null && this.session.isConnected()) {
+                while (this.messages != null && !this.messages.isEmpty()) {
                     Message message = this.messages.poll(5L, TimeUnit.SECONDS);
                     if (message == null) {
                         continue;
@@ -59,7 +65,11 @@ public final class Sender implements Runnable {
                 }
                 TimeUnit.MILLISECONDS.sleep(10L);
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOG.debug("Sender interrupted for session {}", session != null ? session.getIP() : "unknown");
         } catch (Exception exception) {
+            LOG.debug("Sender loop stopped for session {}: {}", session != null ? session.getIP() : "unknown", exception.getMessage());
         }
     }
 
@@ -68,11 +78,15 @@ public final class Sender implements Runnable {
     }
 
     public void sendMessage(Message msg) {
+        if (msg == null || this.session == null || this.messages == null) {
+            return;
+        }
         try {
             if (this.session.isConnected()) {
                 this.messages.add(msg);
             }
         } catch (Exception exception) {
+            LOG.warn("Failed to enqueue message cmd={} for session {}", msg.command, session.getIP(), exception);
         }
     }
 
@@ -85,11 +99,14 @@ public final class Sender implements Runnable {
     }
 
     public void close() {
-        this.messages.clear();
+        if (this.messages != null) {
+            this.messages.clear();
+        }
         if (this.dos != null) {
             try {
                 this.dos.close();
             } catch (IOException iOException) {
+                LOG.debug("Error closing Sender output stream: {}", iOException.getMessage());
             }
         }
     }

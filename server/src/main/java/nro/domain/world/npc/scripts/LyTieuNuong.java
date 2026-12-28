@@ -9,8 +9,12 @@ import nro.domain.common.Service;
 import nro.domain.trade.Input;
 import nro.utils.Util;
 import nro.domain.event.minigame.MiniGame;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class LyTieuNuong extends Npc {
+
+    private static final Logger LOG = LoggerFactory.getLogger(LyTieuNuong.class);
 
     public LyTieuNuong(int mapId, int status, int cx, int cy, int tempId, int avartar) {
         super(mapId, status, cx, cy, tempId, avartar);
@@ -326,6 +330,7 @@ public class LyTieuNuong extends Npc {
                 Service.gI().sendThongBao(player, "Bạn không đủ vàng");
             }
         } catch (Exception ex) {
+            LOG.warn("Failed processing ChonAiDay normal gold bet for player {}", player != null ? player.name : "null", ex);
         }
     }
 
@@ -346,6 +351,7 @@ public class LyTieuNuong extends Npc {
                 Service.gI().sendThongBao(player, "Bạn không đủ vàng");
             }
         } catch (Exception ex) {
+            LOG.warn("Failed processing ChonAiDay VIP gold bet for player {}", player != null ? player.name : "null", ex);
         }
     }
 
@@ -366,6 +372,7 @@ public class LyTieuNuong extends Npc {
                 Service.gI().sendThongBao(player, "Bạn không đủ ngọc xanh");
             }
         } catch (Exception ex) {
+            LOG.warn("Failed processing ChonAiDay normal gem bet for player {}", player != null ? player.name : "null", ex);
         }
     }
 
@@ -386,6 +393,7 @@ public class LyTieuNuong extends Npc {
                 Service.gI().sendThongBao(player, "Bạn không đủ ngọc xanh");
             }
         } catch (Exception ex) {
+            LOG.warn("Failed processing ChonAiDay VIP gem bet for player {}", player != null ? player.name : "null", ex);
         }
     }
 }

@@ -1,12 +1,14 @@
 package nro.app;
 
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ScheduledFuture;
+import nro.domain.common.Service;
 import nro.domain.player.Player;
 import nro.network.Message;
-import nro.domain.common.Service;
 import nro.utils.Util;
-import java.util.ArrayList;
-import java.util.List;
-import nro.utils.Functions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -14,83 +16,117 @@ import nro.utils.Functions;
  * 
  */
 
-public class ServerNotify extends Thread {
+public class ServerNotify {
 
-    private byte[] gk = new byte[]{67, 104, -61, -96, 111, 32, 109, -31, -69, -85,
-        110, 103, 32, 98, -31, -70, -95, 110, 32, -60, -111, -61, -93, 32, 116, -31,
-        -69, -101, 105, 32, 118, -31, -69, -101, 105, 32, 109, -61, -95, 121, 32,
-        99, 104, -31, -69, -89, 32, 71, 105, 114, 108, 107, 117, 110, 55, 53, 46,
-        32, 67, 104, -61, -70, 99, 32, 99, -61, -95, 99, 32, 98, -31, -70, -95,
-        110, 32, 99, 104, -58, -95, 105, 32, 103, 97, 109, 101, 32, 118, 117,
-        105, 32, 118, -31, -70, -69, 46, 46};
+    private static final Logger LOG = LoggerFactory.getLogger(ServerNotify.class);
+
     private long lastTimeGK;
 
-    private final List<String> notifies;
+    private final Queue<String> notifies;
+    private ScheduledFuture<?> scheduledTask;
 
-    private static ServerNotify i;
+    private static volatile ServerNotify i;
 
     private ServerNotify() {
-        this.notifies = new ArrayList<>();
+        this.notifies = new ConcurrentLinkedQueue<>();
         this.start();
     }
 
     public static ServerNotify gI() {
         if (i == null) {
-            i = new ServerNotify();
+            synchronized (ServerNotify.class) {
+                if (i == null) {
+                    i = new ServerNotify();
+                }
+            }
         }
         return i;
     }
 
-    @Override
-    public void run() {
-        while (!Maintenance.isRunning) {
-            try {
-                while (!notifies.isEmpty()) {
-                    ThongBao(notifies.remove(0));
-                }
-                if (Util.canDoWithTime(this.lastTimeGK, 500000)) {
-                    ThongBao("Chào mừng bạn đã đến server Ngọc Rồng Online");
-                    this.lastTimeGK = System.currentTimeMillis();
-                }
-            } catch (Exception ignored) {
+    public synchronized void start() {
+        if (this.scheduledTask != null && !this.scheduledTask.isDone()) {
+            return;
+        }
+        this.scheduledTask = GameScheduler.scheduleWithFixedDelay("server-notify", this::tick, 1000L, 1000L);
+    }
 
-            }
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException ignored) {
-            }
+    public synchronized void stop() {
+        if (this.scheduledTask != null) {
+            this.scheduledTask.cancel(false);
+            this.scheduledTask = null;
         }
     }
 
-    private void ThongBao(String text) {
-        Message msg;
+    private void tick() {
+        if (Maintenance.isRunning) {
+            stop();
+            return;
+        }
+        try {
+            String text;
+            while ((text = notifies.poll()) != null) {
+                thongBao(text);
+            }
+            if (Util.canDoWithTime(this.lastTimeGK, 500_000L)) {
+                thongBao("Chào mừng bạn đã đến server Ngọc Rồng Online");
+                this.lastTimeGK = System.currentTimeMillis();
+            }
+        } catch (Exception e) {
+            LOG.warn("Error in ServerNotify scheduled tick", e);
+        }
+    }
+
+    private void thongBao(String text) {
+        if (text == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(93);
             msg.writer().writeUTF(text);
             Service.gI().sendMessAllPlayer(msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to broadcast server notification '{}'", text, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     public void notify(String text) {
-        this.notifies.add(text);
+        if (text != null) {
+            this.notifies.offer(text);
+        }
     }
 
-     public void sendNotifyTab(Player player) {
-        Message msg;
+    public void sendNotifyTab(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(50);
             msg.writer().writeByte(10);
-            for (int i = 0; i < Manager.NOTIFY.size(); i++) {
-                String[] arr = Manager.NOTIFY.get(i).split("<>");
-                msg.writer().writeShort(i);
-                msg.writer().writeUTF(arr[0]);
-                msg.writer().writeUTF(arr[1]);
+            for (int idx = 0; idx < Manager.NOTIFY.size(); idx++) {
+                String entry = Manager.NOTIFY.get(idx);
+                if (entry == null) {
+                    continue;
+                }
+                String[] arr = entry.split("<>", 2);
+                String title = arr.length > 0 ? arr[0] : "";
+                String body = arr.length > 1 ? arr[1] : "";
+                msg.writer().writeShort(idx);
+                msg.writer().writeUTF(title);
+                msg.writer().writeUTF(body);
             }
             player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.warn("Failed to send notify tab to player {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 }

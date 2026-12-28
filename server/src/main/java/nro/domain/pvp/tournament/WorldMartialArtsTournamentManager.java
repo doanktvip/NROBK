@@ -1,6 +1,7 @@
 package nro.domain.pvp.tournament;
 
 
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.consts.ConstTournament;
@@ -19,6 +20,8 @@ import nro.utils.TimeUtil;
 import nro.utils.Util;
 
 public class WorldMartialArtsTournamentManager implements Runnable {
+
+    private static final Logger LOG = LoggerFactory.getLogger(WorldMartialArtsTournamentManager.class);
 
     public ArrayList<Long> listReg = new ArrayList<>();
     public ArrayList<Long> listWait = new ArrayList<>();
@@ -181,6 +184,7 @@ public class WorldMartialArtsTournamentManager implements Runnable {
                             Service.gI().sendThongBao(pl, "Trận đấu của bạn sẽ diễn ra trong vòng " + (ConstTournament.MINS_START - TimeUtil.getCurrMin()) + " phút nữa");
                         }
                     } catch (Exception e) {
+                        LOG.warn("Failed to send WMAT registration countdown notification", e);
                     }
                 }
             }
@@ -196,6 +200,7 @@ public class WorldMartialArtsTournamentManager implements Runnable {
                         Service.gI().sendThongBao(pl, "Trận đấu của bạn sẽ diễn ra trong vòng " + TimeUtil.getTimeLeft(lastWaitTime, waitTime / 1000) + " nữa");
                     }
                 } catch (Exception e) {
+                    LOG.warn("Failed to send WMAT wait countdown notification", e);
                 }
             }
         }
@@ -242,6 +247,7 @@ public class WorldMartialArtsTournamentManager implements Runnable {
                 }
             }
         } catch (Exception e) {
+            LOG.warn("Failed to find free zone for WMAT map", e);
         }
         return zone;
     }
@@ -259,6 +265,7 @@ public class WorldMartialArtsTournamentManager implements Runnable {
         try {
             return Client.gI().getPlayer(id);
         } catch (Exception e) {
+            LOG.warn("Failed to lookup player id={} for WMAT", id, e);
         }
         return null;
     }

@@ -113,7 +113,6 @@ public class ServerManager {
             GameScheduler.runVirtual("Update DHVT23", The23rdMartialArtCongressManager.gI());
             GameScheduler.runVirtual("Update Võ Đài Sinh Tử", DeathOrAliveArenaManager.gI());
             GameScheduler.runVirtual("Update WMAT", WorldMartialArtsTournamentManager.gI());
-            GameScheduler.runVirtual("Update Bảo Trì Tự Động", AutoMaintenance.gI());
             AutoMaintenance.AutoMaintenance = true;
             AutoMaintenance.gI().start();
             GameScheduler.runVirtual("Update Shenron", ShenronEventManager.gI());
@@ -252,6 +251,8 @@ public class ServerManager {
 
     public void close() {
         isRunning = false;
+        AutoMaintenance.gI().stop();
+        ServerNotify.gI().stop();
         LocalAdminApi.gI().stop();
         try {
             ClanService.gI().close();

@@ -5,8 +5,12 @@ import nro.utils.SkillUtil;
 import nro.domain.common.Service;
 import nro.utils.Util;
 import nro.network.Message;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class MobMe extends Mob {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MobMe.class);
 
     private Player player;
     private final long lastTimeSpawn;
@@ -36,7 +40,10 @@ public final class MobMe extends Mob {
     }
 
     public void attack(Player pl, Mob mob, boolean miss) {
-        Message msg;
+        if (this.player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             if (pl != null) {
                 long dame = !miss ? this.point.dame : 0;
@@ -50,6 +57,7 @@ public final class MobMe extends Mob {
                     msg.writer().writeLong(pl.nPoint.hp);
                     Service.gI().sendMessAllPlayerInMap(this.player, msg);
                     msg.cleanup();
+                    msg = null;
                 }
             }
 
@@ -65,16 +73,25 @@ public final class MobMe extends Mob {
                     msg.writer().writeLong(this.point.dame);
                     Service.gI().sendMessAllPlayerInMap(this.player, msg);
                     msg.cleanup();
+                    msg = null;
                     Service.gI().addSMTN(player, (byte) 2, tnsm, true);
                 }
             }
         } catch (Exception e) {
+            LOG.warn("Failed during MobMe attack for owner {}", player != null ? player.name : "null", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     //tạo mobme
     public void spawn() {
-        Message msg;
+        if (this.player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-95);
             msg.writer().writeByte(0);//type
@@ -82,8 +99,12 @@ public final class MobMe extends Mob {
             msg.writer().writeShort(this.tempId);
             msg.writer().writeLong(this.point.hp);// hp mob
             Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to broadcast MobMe spawn for owner {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
@@ -96,32 +117,50 @@ public final class MobMe extends Mob {
 
     //xóa mobme khỏi map
     private void removeMobInMap() {
-        Message msg;
+        if (this.player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-95);
             msg.writer().writeByte(7);//type
             msg.writer().writeInt((int) player.id);
             Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to remove MobMe from map for owner {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     public void mobMeDie() {
-        Message msg;
+        if (this.player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-95);
             msg.writer().writeByte(6);//type
             msg.writer().writeInt((int) player.id);
             Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
         } catch (Exception e) {
+            LOG.warn("Failed to broadcast MobMe death for owner {}", player.name, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     @Override
     public synchronized void injured(Player plAtt, long damage, boolean dieWhenHpFull) {
-        Message msg;
+        if (this.player == null || plAtt == null || plAtt.playerSkill == null
+                || plAtt.playerSkill.skillSelect == null || plAtt.playerSkill.skillSelect.template == null) {
+            return;
+        }
+        Message msg = null;
         try {
             if (damage > point.maxHp / 20) {
                 damage = point.maxHp / 20;
@@ -136,16 +175,24 @@ public final class MobMe extends Mob {
             msg.writer().writeLong(point.hp);
             Service.gI().sendMessAllPlayerInMap(this.player, msg);
             msg.cleanup();
+            msg = null;
             if (isDie()) {
                 mobMeDie();
                 dispose();
             }
         } catch (Exception e) {
+            LOG.warn("Failed processing MobMe injury for owner {}", player != null ? player.name : "null", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     public void dispose() {
-        player.mobMe = null;
-        this.player = null;
+        if (this.player != null) {
+            this.player.mobMe = null;
+            this.player = null;
+        }
     }
 }

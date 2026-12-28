@@ -80,6 +80,7 @@ public class SkillService {
                 x = msg.reader().readShort();
                 y = msg.reader().readShort();
             } catch (IOException e) {
+                LoggerFactory.getLogger(SkillService.class).warn("Failed to read special skill payload for player {}", player != null ? player.name : "null", e);
             }
         }
         if (player.effectSkill != null && player.effectSkill.isHaveEffectSkill()) {
@@ -154,6 +155,7 @@ public class SkillService {
             }
             affterUseSkill(player, player.playerSkill.skillSelect.template.id);
         } catch (Exception e) {
+            Logger.logException(SkillService.class, e, "Error executing special skill for player " + (player != null ? player.name : "null"));
         }
     }
 
@@ -275,6 +277,7 @@ public class SkillService {
             message.writer().writeShort(skill.currLevel);
             player.sendMessage(message);
         } catch (final IOException ex) {
+            LoggerFactory.getLogger(SkillService.class).warn("Failed to send special skill level to player {}", player != null ? player.name : "null", ex);
         } finally {
             if (message != null) {
                 message.cleanup();
@@ -748,6 +751,7 @@ public class SkillService {
                         try {
                             Functions.sleep(1500);
                         } catch (Exception e) {
+                            LoggerFactory.getLogger(SkillService.class).warn("Error during TuSat preparation delay for {}", player.name, e);
                         }
                     }
                     //nổ
@@ -1263,6 +1267,7 @@ public class SkillService {
             msg.writer().writeByte(mob.id);
             Service.gI().sendMessAllPlayerInMap(plAtt, msg);
         } catch (IOException e) {
+            LoggerFactory.getLogger(SkillService.class).warn("Failed to send attack mob packet for player {}", plAtt != null ? plAtt.name : "null", e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

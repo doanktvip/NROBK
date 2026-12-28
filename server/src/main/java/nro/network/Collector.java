@@ -6,9 +6,13 @@ import java.io.IOException;
 import nro.network.contract.IMessageHandler;
 import nro.network.contract.IMessageSendCollect;
 import nro.network.contract.ISession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class Collector
         implements Runnable {
+
+    private static final Logger LOG = LoggerFactory.getLogger(Collector.class);
 
     private ISession session;
     private DataInputStream dis;
@@ -21,9 +25,13 @@ public final class Collector
     }
 
     public Collector setSocket(Socket socket) {
+        if (socket == null) {
+            return this;
+        }
         try {
             this.dis = new DataInputStream(socket.getInputStream());
         } catch (IOException iOException) {
+            LOG.warn("Failed to open input stream for session {}", session != null ? session.getIP() : "unknown", iOException);
         }
         return this;
     }
@@ -41,10 +49,12 @@ public final class Collector
                 msg.cleanup();
             }
         } catch (Exception exception) {
+            LOG.debug("Collector loop ended for session {}: {}", session != null ? session.getIP() : "unknown", exception.getMessage());
         }
         try {
             Network.gI().getAcceptHandler().sessionDisconnect(this.session);
         } catch (Exception exception) {
+            LOG.warn("Error handling sessionDisconnect callback for session {}", session != null ? session.getIP() : "unknown", exception);
         }
         if (this.session != null) {
             this.session.disconnect();
@@ -64,6 +74,7 @@ public final class Collector
             try {
                 this.dis.close();
             } catch (IOException iOException) {
+                LOG.debug("Error closing Collector input stream: {}", iOException.getMessage());
             }
         }
     }
