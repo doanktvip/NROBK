@@ -10,7 +10,9 @@ import nro.domain.boss.manager.OtherBossManager;
 import nro.consts.BossStatus;
 import nro.consts.BossType;
 import nro.consts.ConstSuperRank;
+import nro.domain.player.CombatFormula;
 import nro.domain.player.Player;
+import nro.domain.player.StatCalculator;
 import nro.domain.skill.EffectSkillService;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
@@ -195,23 +197,24 @@ public abstract class SuperRankBoss extends Boss {
                 return 0;
             }
 
-            if (plAtt != null && plAtt.playerSkill.skillSelect != null) {
+            if (plAtt != null && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null) {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
                     case Skill.KAMEJOKO:
                     case Skill.MASENKO:
                     case Skill.ANTOMIC:
+                    case Skill.LIEN_HOAN:
                         if (this.nPoint.voHieuChuong > 0) {
-                            PlayerService.gI().hoiPhuc(this, 0, (int) (damage * this.nPoint.voHieuChuong / 100));
+                            int pct = Math.min(this.nPoint.voHieuChuong, StatCalculator.MAX_VO_HIEU_CHUONG_PERCENT);
+                            PlayerService.gI().hoiPhuc(this, Math.max(1L, damage * pct / 100L), 0);
                             return 0;
                         }
                         break;
                 }
             }
 
-            int tlGiap = this.nPoint.tlGiap;
-            int tlNeDon = this.nPoint.tlNeDon;
-
-            if (plAtt != null && !isMobAttack && plAtt.playerSkill.skillSelect != null) {
+            boolean canDodge = isMobAttack;
+            int attackerAccuracy = 0;
+            if (plAtt != null && !isMobAttack && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null) {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
                     case Skill.KAMEJOKO:
                     case Skill.MASENKO:
@@ -224,57 +227,39 @@ public abstract class SuperRankBoss extends Boss {
                     case Skill.QUA_CAU_KENH_KHI:
                     case Skill.MAKANKOSAPPO:
                     case Skill.DICH_CHUYEN_TUC_THOI:
-                        tlNeDon -= plAtt.nPoint.tlchinhxac;
+                        canDodge = true;
+                        if (plAtt.nPoint != null) {
+                            attackerAccuracy = plAtt.nPoint.tlchinhxac;
+                        }
                         break;
                     default:
-                        tlNeDon = 0;
-                        break;
-                }
-
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO:
-                    case Skill.MASENKO:
-                    case Skill.ANTOMIC:
-                        if (tlGiap - plAtt.nPoint.tlxgc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgc;
-                        } else {
-                            tlGiap = 0;
-                        }
-                        break;
-                    case Skill.DRAGON:
-                    case Skill.DEMON:
-                    case Skill.GALICK:
-                    case Skill.LIEN_HOAN:
-                    case Skill.KAIOKEN:
-                        if (tlGiap - plAtt.nPoint.tlxgcc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgcc;
-                        } else {
-                            tlGiap = 0;
-                        }
+                        canDodge = false;
                         break;
                 }
             }
-
-            if (piercing) {
-                tlGiap = 0;
+            if (canDodge) {
+                int effectiveDodge = CombatFormula.calcEffectiveDodge(
+                        this.nPoint.tlNeDon,
+                        this.nPoint.xinbatoDodgePct,
+                        this.nPoint.tlNeDonBuffXinbato,
+                        attackerAccuracy,
+                        StatCalculator.MAX_DODGE_PERCENT);
+                if (effectiveDodge > 0 && Util.isTrue(effectiveDodge, 100)) {
+                    return 0;
+                }
             }
 
-            if (tlNeDon > 90) {
-                tlNeDon = 90;
-            }
-            if (tlGiap > 86) {
-                tlGiap = 86;
-            }
-
-            if (Util.isTrue(tlNeDon, 100)) {
-                return 0;
-            }
-
-            damage -= ((damage / 100) * tlGiap);
-
-            if (!piercing) {
-                damage = this.nPoint.subDameInjureWithDeff(damage);
-            }
+            int attackerArmorPen = (plAtt != null && plAtt.nPoint != null) ? plAtt.nPoint.tlXuyenGiap : 0;
+            int attackerTrueDmgPct = (plAtt != null && plAtt.nPoint != null) ? plAtt.nPoint.tlSatThuongChuan : 0;
+            damage = CombatFormula.computeDefenseDamage(
+                    damage,
+                    this.nPoint.def,
+                    attackerArmorPen,
+                    attackerTrueDmgPct,
+                    piercing,
+                    this.nPoint.tlGiamSatThuong,
+                    this.nPoint.tlGiamSatThuongQuai,
+                    isMobAttack);
 
             boolean isUseGX = false;
             if (!piercing && plAtt != null && plAtt.playerSkill.skillSelect != null) {

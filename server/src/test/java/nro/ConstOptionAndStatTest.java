@@ -129,12 +129,12 @@ class ConstOptionAndStatTest {
         assertEquals(30, player.nPoint.tlDameBoss);
         assertTrue(player.nPoint.isHoaDa);
 
-        // HP: (10_000 + 2_000) * 1.10 (ID 8) * 1.10 (ID 110) = 14_520
-        assertEquals(14_520L, player.nPoint.hpMax);
-        // KI: 5_000 * 1.10 (ID 110) = 5_500
+        // HP: (10_000 + 2_000) * (100 + 10 [ID 8] + 10 [ID 110]) / 100 = 14_400 (tuyến tính, không lãi kép)
+        assertEquals(14_400L, player.nPoint.hpMax);
+        // KI: 5_000 * (100 + 10 [ID 110]) / 100 = 5_500
         assertEquals(5_500L, player.nPoint.mpMax);
-        // SD: (1_000 + 500) * 1.20 (ID 1) * 1.10 (ID 110) = 1_980
-        assertEquals(1_980L, player.nPoint.dame);
+        // SD: (1_000 + 500) * (100 + 20 [ID 1] + 10 [ID 110]) / 100 = 1_950 (tuyến tính, không lãi kép)
+        assertEquals(1_950L, player.nPoint.dame);
 
         // Khi đã hợp thể -> áp thêm option từ fusionOnlyItem
         player.fusion.typeFusion = ConstPlayer.HOP_THE_PORATA;

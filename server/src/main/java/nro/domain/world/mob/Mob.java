@@ -279,7 +279,7 @@ public class Mob {
             tiemNang = 1;
         }
         if (pl.nPoint != null) {
-            tiemNang = (int) pl.nPoint.calSucManhTiemNang(tiemNang);
+            tiemNang = pl.nPoint.calSucManhTiemNang(tiemNang, true);
         } else {
             return 0;
         }
@@ -679,7 +679,7 @@ public class Mob {
         //======================== Vàng Ngọc ========================
         if (MapService.gI().isMap3Planets(mapid)) {
             if (Util.isTrue(1, 20)) {
-                int vang = Util.nextInt(500, 3000);
+                int vang = applyMobGoldBonus(player, Util.nextInt(500, 3000));
                 if (vang < 1000) {
                     list.add(new ItemMap(zone, 76, vang, x, yEnd, player.id));
                 } else if (vang < 2000) {

@@ -312,7 +312,7 @@ class CharmSystemTest {
         player.inventory.itemsBody.add(mobResistArmor);
 
         player.nPoint.calPoint();
-        assertEquals(List.of(150), player.nPoint.tlDameAttMob);
+        assertEquals(150, player.nPoint.tlDameMobPct);
         assertEquals((short) StatCalculator.MAX_REDUCE_MOB_DAMAGE_PERCENT, player.nPoint.tlGiamSatThuongQuai,
                 "Tổng trang bị (65%) + Bùa Da Trâu (25%) = 90% phải bị cap về trần 80% bởi StatCalculator.applyStatCaps");
 

@@ -921,7 +921,7 @@ public class SkillService {
         if (plInjure.effectSkill.anTroi) {
             plAtt.nPoint.isCrit100 = true;
         }
-        long dameAttack = plAtt.nPoint.getDameAttack(false);
+        long dameAttack = plAtt.nPoint.getDameAttack(false, plInjure);
         if (plInjure.isBoss && plAtt.nPoint.tlDameBoss > 0) {
             dameAttack += (dameAttack * plAtt.nPoint.tlDameBoss / 100L);
         }
@@ -931,8 +931,7 @@ public class SkillService {
                 dameAttack /= 3;
             }
         }
-        boolean piercing = plAtt.nPoint.tlSatThuongChuan >= 100;
-        long dameHit = plInjure.injured(plAtt, miss ? 0 : dameAttack, piercing, false);
+        long dameHit = plInjure.injured(plAtt, miss ? 0 : dameAttack, false, false);
         if (plAtt.playerSkill == null) {
             return;
         }
@@ -965,7 +964,7 @@ public class SkillService {
             Service.gI().sendMessAllPlayerInMap(plAtt, msg);
             Service.gI().reload_HP_NV(plInjure);
             if (plAtt.isPl() && plInjure.isPl() && plAtt.typePk == ConstPlayer.PK_PVP_2 && plInjure.typePk == ConstPlayer.PK_PVP_2) {
-                long tnsm = plAtt.nPoint.calSucManhTiemNang(dameHit / 10) / (Math.abs(Service.gI().getCurrLevel(plAtt) - Service.gI().getCurrLevel(plInjure)) + 1);
+                long tnsm = plAtt.nPoint.calSucManhTiemNang(dameHit / 10, false) / (Math.abs(Service.gI().getCurrLevel(plAtt) - Service.gI().getCurrLevel(plInjure)) + 1);
                 Service.gI().addSMTN(plInjure, (byte) 2, tnsm, false);
             }
             if (plInjure.isDie() && !plAtt.isBoss && !plInjure.isBoss && MapService.gI().isMapMaBu(plInjure.zone.map.mapId)) {

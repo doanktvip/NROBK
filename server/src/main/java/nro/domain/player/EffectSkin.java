@@ -405,9 +405,9 @@ public class EffectSkin {
                 Player pl = playersMap.get(i);
                 if (pl != null && pl.nPoint != null && !pl.isDie()
                         && (this.player.equals(pl) || Util.getDistance(this.player, pl) <= 200)) {
-                    int baseNeDon = pl.nPoint.tlNeDon;
-                    int buffNeDon = Math.min(addNeDon, Math.max(0, 90 - baseNeDon));
-                    if (buffNeDon > 0) {
+                    int remainingHeadroom = Math.max(0, StatCalculator.MAX_DODGE_PERCENT - pl.nPoint.tlNeDon);
+                    int buffNeDon = Math.min(addNeDon, remainingHeadroom);
+                    if (buffNeDon > 0 && buffNeDon >= pl.nPoint.tlNeDonBuffXinbato) {
                         pl.nPoint.tlNeDonBuffXinbato = buffNeDon;
                         pl.nPoint.timeXinbatoBuff = now;
                         Service.gI().chat(pl, textXinbato[Util.nextInt(0, textXinbato.length - 1)]);
@@ -443,22 +443,30 @@ public class EffectSkin {
                 if (pl != null && pl.nPoint != null && !pl.isBoss && !pl.isDie()
                         && !this.player.equals(pl) && Util.getDistance(this.player, pl) <= 200) {
                     boolean changed = false;
-                    if (damePct > pl.nPoint.auraDameBuff) {
-                        pl.nPoint.auraDameBuff = damePct;
-                        changed = true;
+                    boolean refreshed = false;
+                    if (damePct > 0 && damePct >= pl.nPoint.auraDameBuff) {
+                        if (damePct > pl.nPoint.auraDameBuff) {
+                            pl.nPoint.auraDameBuff = damePct;
+                            changed = true;
+                        }
+                        refreshed = true;
                     }
-                    if (hpKiPct > pl.nPoint.auraHpKiBuff) {
-                        pl.nPoint.auraHpKiBuff = hpKiPct;
-                        changed = true;
+                    if (hpKiPct > 0 && hpKiPct >= pl.nPoint.auraHpKiBuff) {
+                        if (hpKiPct > pl.nPoint.auraHpKiBuff) {
+                            pl.nPoint.auraHpKiBuff = hpKiPct;
+                            changed = true;
+                        }
+                        refreshed = true;
                     }
-                    pl.nPoint.timeAuraBuff = now;
-                    if (damePct > 0) {
+                    if (refreshed) {
+                        pl.nPoint.timeAuraBuff = now;
+                    }
+                    if (damePct > 0 && refreshed) {
                         if (player.nPoint.isThoBulma) {
                             Service.gI().chat(pl, textThoBulma[Util.nextInt(0, textThoBulma.length - 1)]);
                         } else if (changed) {
                             Service.gI().chat(pl, textBuffSD[Util.nextInt(0, textBuffSD.length - 1)]);
                         }
-                        EffectSkillService.gI().setDameBuff(pl, 10_000, damePct);
                     }
                     if (changed) {
                         pl.nPoint.setBasePoint();

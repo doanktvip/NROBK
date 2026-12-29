@@ -1,47 +1,44 @@
 package nro.domain.player;
 
-import nro.domain.player.radar.Card;
-import nro.domain.player.radar.OptionCard;
-import nro.app.Manager;
-import nro.db.repository.common.ItemRepository;
+import java.util.List;
 import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
-import nro.consts.ConstRatio;
 import nro.domain.charm.CharmEffectService;
-import nro.domain.player.intrinsic.Intrinsic;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
-import nro.domain.skill.Skill;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.item.ItemService;
+import nro.domain.player.badges.BagesTemplate;
+import nro.domain.player.radar.Card;
+import nro.domain.player.radar.OptionCard;
 import nro.domain.world.map.MapService;
-import nro.domain.common.Service;
-import nro.domain.task.TaskService;
 import nro.utils.Logger;
 import nro.utils.SkillUtil;
 import nro.utils.Util;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import lombok.Setter;
-import nro.domain.world.mob.Mob;
-import nro.domain.player.badges.BagesTemplate;
-import static nro.domain.player.badges.BagesTemplate.sendListItemOption;
-import nro.utils.TimeUtil;
 
 /**
  * Pure stat computation engine extracted from {@link NPoint}.
+ * <p>
+ * Computes static stats (HP, KI, Attack, Defense) linearly with a single additive percentage total
+ * followed by 3 ordered special layers (Fusion -> Consumable Multipliers -> Halving),
+ * and enforces all stat caps centrally in {@link #applyStatCaps(NPoint)}.
  */
 public class StatCalculator {
 
     // ==================== TRẦN CHỈ SỐ TẬP TRUNG (STAT CAPS) ====================
+    public static final int MAX_DODGE_PERCENT = 75;
     public static final int MAX_REDUCE_DAMAGE_PERCENT = 80;
     public static final int MAX_REDUCE_MOB_DAMAGE_PERCENT = 80;
-    public static final int MAX_TRUE_DAMAGE_PERCENT = 100;
-    public static final int MAX_DODGE_PERCENT = 90;
     public static final int MAX_CC_REDUCE_PERCENT = 80;
+
+    public static final int MAX_CRIT_PERCENT = 100;
+    public static final int MAX_CRIT_DODGE_PERCENT = 100;
+    public static final int MAX_ARMOR_PENETRATION_PERCENT = 100;
+    public static final int MAX_TRUE_DAMAGE_PERCENT = 100;
+    public static final int MAX_REFLECT_PERCENT = 100;
+    public static final int MAX_LIFESTEAL_PERCENT = 100;
+    public static final int MAX_VO_HIEU_CHUONG_PERCENT = 100;
+    public static final int MAX_REGEN_PERCENT = 100;
+    public static final int MAX_BOM_PERCENT = 100;
 
     private final NPoint np;
 
@@ -61,13 +58,22 @@ public class StatCalculator {
     }
 
     /**
-     * Pure helper: apply percentage bonus safely using {@code long} arithmetic.
+     * Pure helper: apply percentage bonus linearly using {@code long} arithmetic.
      */
     public static long applyPercentBonus(long baseValue, int percent) {
-        if (baseValue <= 0 || percent == 0) {
-            return Math.max(0L, baseValue);
+        return applyLinearPercent(baseValue, percent);
+    }
+
+    /**
+     * Pure helper: apply total additive percentage bonus linearly using {@code long} arithmetic:
+     * {@code max(0, baseValue * max(0, 100 + totalPercent) / 100)}.
+     */
+    public static long applyLinearPercent(long baseValue, long totalPercent) {
+        if (baseValue <= 0L) {
+            return 0L;
         }
-        return Math.max(0L, baseValue + (baseValue * percent / 100L));
+        long factor = Math.max(0L, 100L + totalPercent);
+        return baseValue * factor / 100L;
     }
 
     public void calPoint() {
@@ -78,11 +84,12 @@ public class StatCalculator {
     }
 
     public int getRealTlNeDon() {
-        int total = np.tlNeDon;
-        if (np.tlNeDonBuffXinbato > 0) {
-            total += np.tlNeDonBuffXinbato;
-        }
-        return Math.min(total, MAX_DODGE_PERCENT);
+        return CombatFormula.calcEffectiveDodge(
+                np.tlNeDon,
+                np.xinbatoDodgePct,
+                np.tlNeDonBuffXinbato,
+                0,
+                MAX_DODGE_PERCENT);
     }
 
     /**
@@ -93,11 +100,27 @@ public class StatCalculator {
         if (np == null) {
             return;
         }
-        np.tlGiamSatThuong = (short) Math.min(Math.max(0, np.tlGiamSatThuong), MAX_REDUCE_DAMAGE_PERCENT);
-        np.tlGiamSatThuongQuai = (short) Math.min(Math.max(0, np.tlGiamSatThuongQuai), MAX_REDUCE_MOB_DAMAGE_PERCENT);
-        np.tlSatThuongChuan = (short) Math.min(Math.max(0, np.tlSatThuongChuan), MAX_TRUE_DAMAGE_PERCENT);
-        np.tlNeDon = (short) Math.min(Math.max(0, np.tlNeDon), MAX_DODGE_PERCENT);
-        np.tlGiamKhongChe = (short) Math.min(Math.max(0, np.tlGiamKhongChe), MAX_CC_REDUCE_PERCENT);
+        np.tlNeDon = (short) CombatFormula.clamp(np.tlNeDon, 0, MAX_DODGE_PERCENT);
+        np.tlGiamSatThuong = (short) CombatFormula.clamp(np.tlGiamSatThuong, 0, MAX_REDUCE_DAMAGE_PERCENT);
+        np.tlGiamSatThuongQuai = (short) CombatFormula.clamp(np.tlGiamSatThuongQuai, 0, MAX_REDUCE_MOB_DAMAGE_PERCENT);
+        np.tlGiamKhongChe = (short) CombatFormula.clamp(np.tlGiamKhongChe, 0, MAX_CC_REDUCE_PERCENT);
+
+        np.crit = CombatFormula.clamp(np.crit, 0, MAX_CRIT_PERCENT);
+        np.tlNeChiMang = (short) CombatFormula.clamp(np.tlNeChiMang, 0, MAX_CRIT_DODGE_PERCENT);
+        np.tlXuyenGiap = (short) CombatFormula.clamp(np.tlXuyenGiap, 0, MAX_ARMOR_PENETRATION_PERCENT);
+        np.tlSatThuongChuan = (short) CombatFormula.clamp(np.tlSatThuongChuan, 0, MAX_TRUE_DAMAGE_PERCENT);
+        np.tlPST = (short) CombatFormula.clamp(np.tlPST, 0, MAX_REFLECT_PERCENT);
+        np.tlHutHp = (short) CombatFormula.clamp(np.tlHutHp, 0, MAX_LIFESTEAL_PERCENT);
+        np.tlHutMp = (short) CombatFormula.clamp(np.tlHutMp, 0, MAX_LIFESTEAL_PERCENT);
+        np.voHieuChuong = CombatFormula.clamp(np.voHieuChuong, 0, MAX_VO_HIEU_CHUONG_PERCENT);
+        np.tlHpHoi = (short) CombatFormula.clamp(np.tlHpHoi, 0, MAX_REGEN_PERCENT);
+        np.tlMpHoi = (short) CombatFormula.clamp(np.tlMpHoi, 0, MAX_REGEN_PERCENT);
+        np.tlBom = (short) CombatFormula.clamp(np.tlBom, 0, MAX_BOM_PERCENT);
+
+        np.tlHutHpMpXQ = (short) CombatFormula.clamp(np.tlHutHpMpXQ, 0, 100);
+        np.cuteHealPct = CombatFormula.clamp(np.cuteHealPct, 0, 100);
+        np.mpHoiCute = CombatFormula.clamp(np.mpHoiCute, 0, 100);
+        np.tlHpGiamODo = (short) CombatFormula.clamp(np.tlHpGiamODo, 0, 100);
     }
 
     void setPointWhenWearClothes() {
@@ -116,9 +139,7 @@ public class StatCalculator {
                 np.tlPST += RewardBlackBall.getParamForStar(4, RewardBlackBall.R4S_2);
             }
             if (np.player.rewardBlackBall.timeOutOfDateReward[4] > now) {
-                int r5 = RewardBlackBall.getParamForStar(5, RewardBlackBall.R5S_1);
-                np.tlDameCrit.add(r5);
-                np.tlSDCM += r5;
+                np.tlSDCM += RewardBlackBall.getParamForStar(5, RewardBlackBall.R5S_1);
             }
             if (np.player.rewardBlackBall.timeOutOfDateReward[6] > now) {
                 np.tlNeDon += RewardBlackBall.getParamForStar(7, RewardBlackBall.R7S_1);
@@ -189,25 +210,39 @@ public class StatCalculator {
                 }
             }
         }
+
         // Option từ toàn bộ bùa đang bật (cá nhân + bang hội)
         List<ItemOption> charmOptions = CharmEffectService.getActiveCharmOptions(np.player);
         if (!charmOptions.isEmpty()) {
             applyItemOptions(np, charmOptions, isFused);
         }
+
+        // Sức đánh chí mạng từ Set Nail / Thức ăn 2 / Nước mía 3 (tính 1 lần để setBasePoint idempotent)
+        if (np.player.setClothes != null && np.player.setClothes.nail >= 2) {
+            np.tlSDCM += 10;
+        }
+        if (np.player.itemTime != null && np.player.itemTime.isEatMeal2 && np.player.itemTime.iconMeal2 == 8061) {
+            np.tlSDCM += 5;
+        }
+        if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia3) {
+            np.tlSDCM += 10;
+        }
+
         setDameTrainArmor();
+        setOutfitFusion();
         applyStatCaps(np);
         setBasePoint();
-        setOutfitFusion();
         setSpeed();
     }
 
     /**
-     * Áp toàn bộ option của một trang bị lên {@link NPoint}, kiểm tra cờ {@link ConstOption#ONLY_WHEN_FUSION} (64)
-     * và hệ số thưởng {@link ConstOption#BONUS_STAT_PERCENT} (106).
-     * <p>
-     * Tự động bỏ qua các mốc Sao Pha Lê ({@code 45, 113, 114}) và cộng dồn cùng loại {@code optionId}
-     * nằm ở cả hai phía trước/sau đường ngăn cách {@link ConstOption#CRYSTAL_STAR_SEPARATOR} (114)
-     * trên cùng một trang bị để tránh nhân kép ngoài ý muốn trên các danh sách phần trăm.
+     * Áp toàn bộ option của một trang bị lên {@link NPoint}:
+     * <ul>
+     *   <li>Kiểm tra cờ {@link ConstOption#ONLY_WHEN_FUSION} (64) — bỏ qua cả món nếu chưa hợp thể.</li>
+     *   <li>{@link ConstOption#BONUS_STAT_PERCENT} (106) chỉ nhân các chỉ số gốc nằm <b>trước</b>
+     *       {@link ConstOption#CRYSTAL_STAR_SEPARATOR} (114), tuyệt đối không nhân chỉ số Sao Pha Lê phía sau.</li>
+     *   <li>Bỏ qua metadata Sao Pha Lê ({@code 45, 113, 114}); Aura ({@code 65, 66, 101}) lấy {@code Math.max}.</li>
+     * </ul>
      */
     public static void applyItemOptions(NPoint nPoint, List<ItemOption> itemOptions, boolean isFused) {
         if (nPoint == null || itemOptions == null || itemOptions.isEmpty()) {
@@ -215,44 +250,64 @@ public class StatCalculator {
         }
         boolean fusionOnly = false;
         int bonusStatPct = 0;
+        boolean seenSeparatorInScan = false;
         for (ItemOption io : itemOptions) {
             if (io == null || io.optionTemplate == null) {
                 continue;
             }
-            if (io.optionTemplate.id == ConstOption.ONLY_WHEN_FUSION) {
+            int optId = io.optionTemplate.id;
+            if (optId == ConstOption.ONLY_WHEN_FUSION) {
                 fusionOnly = true;
-            } else if (io.optionTemplate.id == ConstOption.BONUS_STAT_PERCENT && io.param > 0) {
+            } else if (optId == ConstOption.CRYSTAL_STAR_SEPARATOR) {
+                seenSeparatorInScan = true;
+            } else if (!seenSeparatorInScan && optId == ConstOption.BONUS_STAT_PERCENT && io.param > 0) {
                 bonusStatPct += io.param;
             }
         }
         if (fusionOnly && !isFused) {
             return;
         }
-        Map<Integer, Integer> aggregated = new LinkedHashMap<>();
+
+        boolean afterCrystalSeparator = false;
+        boolean countedTinhAn = false;
+        boolean countedNguyetAn = false;
+        boolean countedNhatAn = false;
+
         for (ItemOption io : itemOptions) {
             if (io == null || io.optionTemplate == null) {
                 continue;
             }
             int optId = io.optionTemplate.id;
-            if (optId == ConstOption.CRYSTAL_STAR_MAX_SLOT
-                    || optId == ConstOption.CRYSTAL_STAR_EQUIPPED
-                    || optId == ConstOption.CRYSTAL_STAR_SEPARATOR) {
+            if (optId == ConstOption.CRYSTAL_STAR_SEPARATOR) {
+                afterCrystalSeparator = true;
                 continue;
             }
+            if (optId == ConstOption.CRYSTAL_STAR_MAX_SLOT
+                    || optId == ConstOption.CRYSTAL_STAR_EQUIPPED) {
+                continue;
+            }
+            if (optId == ConstOption.SEAL_TINH_AN) {
+                if (countedTinhAn) {
+                    continue;
+                }
+                countedTinhAn = true;
+            } else if (optId == ConstOption.SEAL_NGUYET_AN) {
+                if (countedNguyetAn) {
+                    continue;
+                }
+                countedNguyetAn = true;
+            } else if (optId == ConstOption.SEAL_NHAT_AN) {
+                if (countedNhatAn) {
+                    continue;
+                }
+                countedNhatAn = true;
+            }
+
             int param = io.param;
-            if (bonusStatPct > 0 && isScalableBonusOption(optId) && param > 0) {
+            if (!afterCrystalSeparator && bonusStatPct > 0 && isScalableBonusOption(optId) && param > 0) {
                 param = (int) Math.min(Integer.MAX_VALUE, param + ((long) param * bonusStatPct / 100L));
             }
-            if (optId == ConstOption.AURA_ATTACK_PERCENT
-                    || optId == ConstOption.AURA_HP_KI_PERCENT
-                    || optId == ConstOption.XINBATO_DODGE_AROUND_10S) {
-                aggregated.merge(optId, param, Math::max);
-            } else {
-                aggregated.merge(optId, param, Integer::sum);
-            }
-        }
-        for (Map.Entry<Integer, Integer> entry : aggregated.entrySet()) {
-            applyOptionIdParam(nPoint, entry.getKey(), entry.getValue());
+            applyOptionIdParam(nPoint, optId, param);
         }
     }
 
@@ -276,7 +331,9 @@ public class StatCalculator {
 
     private static boolean isScalableBonusOption(int optionId) {
         return (optionId >= ConstOption.ATTACK_FLAT && optionId <= ConstOption.KI_REGEN_PERCENT_30S)
-                || optionId == ConstOption.SD_HP_KI_PERCENT;
+                || optionId == ConstOption.RESTORE_HP_KI_FLAT
+                || optionId == ConstOption.SD_HP_KI_PERCENT
+                || optionId == ConstOption.REDUCE_MOB_DAMAGE_PERCENT;
     }
 
     public static void applyOptionIdParam(NPoint nPoint, int optionId, int param) {
@@ -286,36 +343,26 @@ public class StatCalculator {
         switch (optionId) {
             // ==================== TYPE 0: CHỈ SỐ TĨNH ====================
             case ConstOption.ATTACK_FLAT -> nPoint.dameAdd += param;
-            case ConstOption.ATTACK_PERCENT -> nPoint.tlDame.add(param);
+            case ConstOption.ATTACK_PERCENT -> nPoint.tlDamePct += param;
             case ConstOption.CRIT_RATE -> nPoint.critAdd += param;
-            case ConstOption.CRIT_DAMAGE_PERCENT -> {
-                nPoint.tlDameCrit.add(param);
-                nPoint.tlSDCM += param;
-            }
+            case ConstOption.CRIT_DAMAGE_PERCENT -> nPoint.tlSDCM += param;
             case ConstOption.ACCURACY_PERCENT -> nPoint.tlchinhxac += param;
-            case ConstOption.ARMOR_PENETRATION_PERCENT -> {
-                nPoint.tlXuyenGiap += param;
-                nPoint.tlxgc += param;
-                nPoint.tlxgcc += param;
-            }
-            case ConstOption.ATTACK_MOB_PERCENT -> nPoint.tlDameAttMob.add(param);
+            case ConstOption.ARMOR_PENETRATION_PERCENT -> nPoint.tlXuyenGiap += param;
+            case ConstOption.ATTACK_MOB_PERCENT -> nPoint.tlDameMobPct += param;
             case ConstOption.HP_FLAT -> nPoint.hpAdd += param;
-            case ConstOption.HP_PERCENT -> nPoint.tlHp.add(param);
+            case ConstOption.HP_PERCENT -> nPoint.tlHpPct += param;
             case ConstOption.KI_FLAT -> nPoint.mpAdd += param;
-            case ConstOption.KI_PERCENT -> nPoint.tlMp.add(param);
+            case ConstOption.KI_PERCENT -> nPoint.tlMpPct += param;
             case ConstOption.HP_KI_FLAT -> {
                 nPoint.hpAdd += param;
                 nPoint.mpAdd += param;
             }
             case ConstOption.HP_KI_PERCENT -> {
-                nPoint.tlHp.add(param);
-                nPoint.tlMp.add(param);
+                nPoint.tlHpPct += param;
+                nPoint.tlMpPct += param;
             }
             case ConstOption.DEFENSE_FLAT -> nPoint.defAdd += param;
-            case ConstOption.DEFENSE_PERCENT -> {
-                nPoint.tlGiap += param;
-                nPoint.tlDef.add(param);
-            }
+            case ConstOption.DEFENSE_PERCENT -> nPoint.tlDefPct += param;
             case ConstOption.DODGE_PERCENT -> nPoint.tlNeDon += param;
             case ConstOption.CRIT_DODGE_PERCENT -> nPoint.tlNeChiMang += param;
             case ConstOption.HP_REGEN_FLAT_30S -> nPoint.hpHoiAdd += param;
@@ -327,9 +374,9 @@ public class StatCalculator {
                 nPoint.mpHoiAdd += param;
             }
             case ConstOption.SD_HP_KI_PERCENT -> {
-                nPoint.tlDame.add(param);
-                nPoint.tlHp.add(param);
-                nPoint.tlMp.add(param);
+                nPoint.tlDamePct += param;
+                nPoint.tlHpPct += param;
+                nPoint.tlMpPct += param;
             }
             case ConstOption.REDUCE_MOB_DAMAGE_PERCENT -> nPoint.tlGiamSatThuongQuai += param;
 
@@ -357,12 +404,11 @@ public class StatCalculator {
             case ConstOption.BONUS_STAT_PERCENT -> nPoint.tlBonusStat += param;
 
             // ==================== TYPE 4: TNSM, VÀNG, RỚT ĐỒ ====================
-            case ConstOption.TNSM_PERCENT -> nPoint.tlTNSM.add(param);
+            case ConstOption.TNSM_PERCENT -> nPoint.tlTnsmPct += param;
             case ConstOption.PET_TNSM_PERCENT -> nPoint.tlTNSMPet += param;
             case ConstOption.REDUCE_HALF_STAT_MOB_TNSM_PERCENT -> {
-                nPoint.tlSubSD += 50;
                 nPoint.isHalfStatMobTnsm = true;
-                nPoint.tlTNSM.add(param);
+                nPoint.tlMobOnlyTnsmPct += param;
             }
             case ConstOption.TNSM_MILLION_FLAT -> nPoint.tnsmMillionAdd += param;
             case ConstOption.MOB_GOLD_DROP_PERCENT -> nPoint.tlGold += param;
@@ -418,6 +464,31 @@ public class StatCalculator {
         }
     }
 
+    private static boolean isPorataFusedPet(Player p) {
+        if (p == null || !p.isPet) {
+            return false;
+        }
+        Pet pet = (Pet) p;
+        if (pet.master == null || pet.master.fusion == null) {
+            return false;
+        }
+        byte typeFusion = pet.master.fusion.typeFusion;
+        return typeFusion == ConstPlayer.HOP_THE_PORATA
+                || typeFusion == ConstPlayer.HOP_THE_PORATA2
+                || typeFusion == ConstPlayer.HOP_THE_PORATA3;
+    }
+
+    private static int getPorataPetBonusPercent(Player p) {
+        if (!isPorataFusedPet(p)) {
+            return 0;
+        }
+        byte petType = ((Pet) p).typePet;
+        if (petType == 2 || petType == 3 || petType == 4) {
+            return 20;
+        }
+        return 0;
+    }
+
     private void setSpeed() {
         if (np.player.isPl()) {
             np.speed = (byte) (8 + 8 * (np.tlSpeed / 100));
@@ -425,13 +496,20 @@ public class StatCalculator {
     }
 
     private void setOutfitFusion() {
-        if (np.player.inventory.itemsBody.size() < 6 || np.player.pet == null || np.player.pet.inventory.itemsBody.size() < 6) {
+        if (np.player.inventory == null || np.player.inventory.itemsBody == null
+                || np.player.inventory.itemsBody.size() < 6
+                || np.player.pet == null
+                || np.player.pet.inventory == null
+                || np.player.pet.inventory.itemsBody == null
+                || np.player.pet.inventory.itemsBody.size() < 6) {
+            np.isGogeta = false;
             return;
         }
         Item skin = np.player.inventory.itemsBody.get(5);
         Item pskin = np.player.pet.inventory.itemsBody.get(5);
-        if (skin.isNotNullItem() && pskin.isNotNullItem()) {
-            np.isGogeta = skin.template.id == 2133 && pskin.template.id == 2134 || skin.template.id == 2134 && pskin.template.id == 2133;
+        if (skin != null && pskin != null && skin.isNotNullItem() && pskin.isNotNullItem()) {
+            np.isGogeta = (skin.template.id == 2133 && pskin.template.id == 2134)
+                    || (skin.template.id == 2134 && pskin.template.id == 2133);
         } else {
             np.isGogeta = false;
         }
@@ -439,29 +517,40 @@ public class StatCalculator {
 
     private void setDameTrainArmor() {
         if (!np.player.isPet && !np.player.isBot && !np.player.isBoss) {
-            if (np.player.inventory.itemsBody.size() < 7) {
+            if (np.player.inventory == null || np.player.inventory.itemsBody == null
+                    || np.player.inventory.itemsBody.size() < 7) {
                 return;
             }
             try {
                 Item gtl = np.player.inventory.itemsBody.get(6);
-                if (gtl.isNotNullItem()) {
+                if (gtl != null && gtl.isNotNullItem()) {
                     np.wearingTrainArmor = true;
                     np.player.inventory.trainArmor = gtl;
                     np.tlSubSD += ItemService.gI().getPercentTrainArmor(gtl);
                 } else {
-                    if (np.player.inventory.trainArmor == null) {
-                        gtl = np.player.inventory.itemsBag.stream().filter(item -> item.isNotNullItem() && item.template.type == 32 && item.itemOptions != null
-                                && item.itemOptions.stream().filter(io -> io.optionTemplate != null && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0).findFirst().orElse(null) != null).findFirst().orElse(null);
+                    if (np.player.inventory.trainArmor == null && np.player.inventory.itemsBag != null) {
+                        gtl = np.player.inventory.itemsBag.stream()
+                                .filter(item -> item != null && item.isNotNullItem()
+                                        && item.template.type == 32
+                                        && item.itemOptions != null
+                                        && item.itemOptions.stream()
+                                                .anyMatch(io -> io != null && io.optionTemplate != null
+                                                        && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0))
+                                .findFirst()
+                                .orElse(null);
                         if (gtl == null) {
                             return;
                         }
                         np.player.inventory.trainArmor = gtl;
                     }
                     np.wearingTrainArmor = false;
-                    for (Item.ItemOption io : np.player.inventory.trainArmor.itemOptions) {
-                        if (io.optionTemplate != null && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0) {
-                            np.tlDame.add(ItemService.gI().getPercentTrainArmor(np.player.inventory.trainArmor));
-                            break;
+                    if (np.player.inventory.trainArmor != null && np.player.inventory.trainArmor.itemOptions != null) {
+                        for (Item.ItemOption io : np.player.inventory.trainArmor.itemOptions) {
+                            if (io != null && io.optionTemplate != null
+                                    && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0) {
+                                np.tlDamePct += ItemService.gI().getPercentTrainArmor(np.player.inventory.trainArmor);
+                                break;
+                            }
                         }
                     }
                 }
@@ -472,6 +561,9 @@ public class StatCalculator {
     }
 
     public void setBasePoint() {
+        setLtdb();
+        setThoBulma();
+        setTinhNhatNguyetAn();
         setHpMax();
         setHp();
         setMpMax();
@@ -481,9 +573,6 @@ public class StatCalculator {
         setCrit();
         setHpHoi();
         setMpHoi();
-        setLtdb();
-        setThoBulma();
-        setTinhNhatNguyetAn();
     }
 
     private void setLtdb() {
@@ -505,190 +594,122 @@ public class StatCalculator {
     }
 
     private void setHpHoi() {
-        np.hpHoi = Util.maxIntValue(np.hpMax / 100);
-        np.hpHoi += np.hpHoiAdd;
-
-        if (np.tlHpHoi > 100) {
-            np.tlHpHoi = 100;
-        } else if (np.tlHpHoi < 0) {
-            np.tlHpHoi = 0;
-        }
-
-        np.hpHoi += ((long) np.hpMax * np.tlHpHoi / 100);
-
-        if (np.tlHpHoiBanThanVaDongDoi > 100) {
-            np.tlHpHoiBanThanVaDongDoi = 100;
-        } else if (np.tlHpHoiBanThanVaDongDoi < 0) {
-            np.tlHpHoiBanThanVaDongDoi = 0;
-        }
-
-        np.hpHoi += ((long) np.hpMax * np.tlHpHoiBanThanVaDongDoi / 100);
+        np.tlHpHoi = (short) CombatFormula.clamp(np.tlHpHoi, 0, MAX_REGEN_PERCENT);
+        long regen = (np.hpMax / 100L) + np.hpHoiAdd + (np.hpMax * np.tlHpHoi / 100L);
+        np.hpHoi = Util.maxIntValue(regen);
     }
 
     private void setMpHoi() {
-        np.mpHoi = Util.maxIntValue(np.mpMax / 100);
-        np.mpHoi += np.mpHoiAdd;
-
-        if (np.tlMpHoi > 100) {
-            np.tlMpHoi = 100;
-        } else if (np.tlMpHoi < 0) {
-            np.tlMpHoi = 0;
-        }
-
-        np.mpHoi += ((long) np.mpMax * np.tlMpHoi / 100);
-
-        if (np.tlMpHoiBanThanVaDongDoi > 100) {
-            np.tlMpHoiBanThanVaDongDoi = 100;
-        } else if (np.tlMpHoiBanThanVaDongDoi < 0) {
-            np.tlMpHoiBanThanVaDongDoi = 0;
-        }
-
-        np.mpHoi += (((long) np.mpMax * np.tlMpHoiBanThanVaDongDoi) / 100);
+        np.tlMpHoi = (short) CombatFormula.clamp(np.tlMpHoi, 0, MAX_REGEN_PERCENT);
+        long regen = (np.mpMax / 100L) + np.mpHoiAdd + (np.mpMax * np.tlMpHoi / 100L);
+        np.mpHoi = Util.maxIntValue(regen);
     }
 
     private void setHpMax() {
-        long hpMax = np.hpg + np.hpAdd;
+        long baseHp = np.hpg + np.hpAdd;
+        long totalPct = np.tlHpPct;
 
-        if (np.tlHp != null) {
-            for (Integer tl : new ArrayList<>(np.tlHp)) {
-                if (tl != null) {
-                    hpMax += (hpMax * tl / 100L);
-                }
+        // Set kích hoạt & trang bị đặc biệt
+        if (np.player.setClothes != null) {
+            if (np.player.setClothes.nappa == 5) {
+                totalPct += np.player.setClothes.nappaBonus > 0 ? np.player.setClothes.nappaBonus : 80;
+            }
+            if (np.player.setClothes.cadicM >= 2) {
+                totalPct += 20;
+            }
+            if (np.player.setClothes.worldcup == 2) {
+                totalPct += 10;
             }
         }
 
-        // Xử lý set nappa
-        if (np.player.setClothes != null && np.player.setClothes.nappa == 5) {
-            int nappaPct = np.player.setClothes.nappaBonus > 0 ? np.player.setClothes.nappaBonus : 80;
-            hpMax += (hpMax * nappaPct / 100L);
-        }
+        // Aura HP, KI (ConstOption 66) — chỉ lấy giá trị cao nhất giữa tự đeo & đồng đội
+        totalPct += Math.max(np.auraHpKiPct, np.auraHpKiBuff);
 
-        if (np.player.setClothes != null && np.player.setClothes.cadicM >= 2) {
-            hpMax += (hpMax * 20L / 100L);
-
-        }
-        // Xử lý set worldcup
-        if (np.player.setClothes != null && np.player.setClothes.worldcup == 2) {
-            hpMax += (hpMax * 10 / 100L);
-        }
-
-        // Xử lý Aura HP, KI (ConstOption 66)
-        int effectiveAuraHpKi = Math.max(np.auraHpKiPct, np.auraHpKiBuff);
-        if (effectiveAuraHpKi > 0) {
-            hpMax += (hpMax * effectiveAuraHpKi / 100L);
-        }
-
-        // Xử lý rồng xương
-        if (np.player.itemTime != null && np.player.itemTime.isUseRX) {
-            hpMax += (hpMax * 10L / 100L);
-        }
-
-        // Xử lý set nhật ấn
+        // Set Nhật Ấn 5 món
         if (np.isNhatAn) {
-            hpMax += (hpMax * 15L / 100L);
+            totalPct += 15;
         }
 
-        // Xử lý ngọc rồng đen 2 sao
+        // Ngọc Rồng Đen 2 sao
         if (np.player.rewardBlackBall != null && np.player.rewardBlackBall.timeOutOfDateReward != null
                 && np.player.rewardBlackBall.timeOutOfDateReward[1] > System.currentTimeMillis()) {
-            hpMax += (hpMax * RewardBlackBall.getParamForStar(2, RewardBlackBall.R2S_1) / 100L);
+            totalPct += RewardBlackBall.getParamForStar(2, RewardBlackBall.R2S_1);
         }
 
-        // Xử lý khỉ
-        if (np.player.effectSkill != null && np.player.effectSkill.isMonkey) {
-            if (!np.player.isPet || (np.player.isPet && ((Pet) np.player).status != Pet.FUSION)) {
-                int percent = SkillUtil.getPercentHpMonkey(np.player.effectSkill.levelMonkey);
-                hpMax += (hpMax * percent / 100L);
+        // Biến khỉ & Huýt sáo (không áp cho pet đang hợp thể)
+        boolean isFusedPet = np.player.isPet && ((Pet) np.player).status == Pet.FUSION;
+        if (!isFusedPet && np.player.effectSkill != null) {
+            if (np.player.effectSkill.isMonkey) {
+                totalPct += SkillUtil.getPercentHpMonkey(np.player.effectSkill.levelMonkey);
+            }
+            if (np.player.effectSkill.tiLeHPHuytSao != 0) {
+                totalPct += np.player.effectSkill.tiLeHPHuytSao;
             }
         }
-        // Xử lý pet mabư
-        if (np.player.isPet && ((Pet) np.player).typePet == 1 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            hpMax += (hpMax * 0 / 100L);
-        }
 
-        // Xử lý pet Uub
-        if (np.player.isPet && ((Pet) np.player).typePet == 2 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            hpMax += (hpMax * 20 / 100L);
-        }
-        // Xử lý pet vageta
-        if (np.player.isPet && ((Pet) np.player).typePet == 3 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            hpMax += (hpMax * 20 / 100L);
-        }
-        // Xử lý pet jiren
-        if (np.player.isPet && ((Pet) np.player).typePet == 4 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            hpMax += (hpMax * 20 / 100L);
-        }
+        // Bonus đệ tử khi hợp thể Porata
+        totalPct += getPorataPetBonusPercent(np.player);
 
-        // Xử lý phù
-        if (np.player.zone != null && MapService.gI().isMapBlackBallWar(np.player.zone.map.mapId)) {
-            hpMax *= np.player.effectSkin.xHPKI;
+        // Thức ăn / Rồng xương / Nước mía / Gogeta
+        if (np.player.itemTime != null) {
+            if (np.player.itemTime.isUseRX) {
+                totalPct += 10;
+            }
+            if (np.player.itemTime.isEatMeal2 && np.player.itemTime.iconMeal2 == 8062) {
+                totalPct += 5;
+            }
+            if (np.player.itemTime.isUseNuocMia1) {
+                totalPct += 10;
+            }
+            if (np.player.itemTime.isUseNuocMia2) {
+                totalPct += 10;
+            }
+            if (np.player.itemTime.isUseNuocMia3) {
+                totalPct += 10;
+            }
         }
-
-        // Xử lý thức ăn 2
-        if (np.player.itemTime != null && np.player.itemTime.isEatMeal2 && np.player.itemTime.iconMeal2 == 8062) {
-            hpMax += (hpMax * 5 / 100L);
-        }
-
-        // Xử lý gogeta
         if (np.isGogeta) {
-            hpMax += (hpMax * 10 / 100L);
+            totalPct += 10;
         }
 
-        // Phù map mabu
+        // 1 phép nhân tuyến tính duy nhất
+        long hpMax = applyLinearPercent(baseHp, totalPct);
+
+        // Phù hộ map Mabư (flat)
         if (np.player.isPhuHoMapMabu) {
-            hpMax += 1_000_000;
+            hpMax += 1_000_000L;
         }
 
-        // Xử lý +hp đệ
+        // Lớp đặc biệt 1 — Hợp thể: cộng HP của đệ tử
         if (np.player.fusion != null && np.player.fusion.typeFusion != ConstPlayer.NON_FUSION && np.player.pet != null) {
             hpMax += np.player.pet.nPoint.hpMax;
         }
 
-        // Xử lý bổ huyết
-        if (np.player.itemTime != null && np.player.itemTime.isUseBoHuyet && !np.player.itemTime.isUseBoHuyet2) {
-            hpMax *= 2;
-        }
-
-        if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia3) {
-            hpMax += hpMax / 10;  // Tăng 10%
-        }
-
-        if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia2) {
-            hpMax += hpMax / 10;  // Tăng 10%
-        }
-
-        if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia1) {
-            hpMax += hpMax / 10;  // Tăng 10%
-        }
-
-        // Xử lý item sieu cap
-        if (np.player.itemTime != null && np.player.itemTime.isUseBoHuyet2) {
-            hpMax *= 2.2;
-        }
-
-        // Xử lý huýt sáo
-        if (!np.player.isPet || (np.player.isPet && ((Pet) np.player).status != Pet.FUSION)) {
-            if (np.player.effectSkill != null && np.player.effectSkill.tiLeHPHuytSao != 0) {
-                hpMax += (hpMax * np.player.effectSkill.tiLeHPHuytSao / 100L);
+        // Lớp đặc biệt 2 — Hệ số nhân tiêu hao (Bổ Huyết / Chibi / Phù NRD)
+        if (np.player.itemTime != null) {
+            if (np.player.itemTime.isUseBoHuyet2) {
+                hpMax = hpMax * 22L / 10L;
+            } else if (np.player.itemTime.isUseBoHuyet) {
+                hpMax *= 2L;
             }
         }
-
-        // Xử lý chibi
         if (np.player.effectSkill != null && np.player.effectSkill.isChibi && np.player.typeChibi == 3) {
-            hpMax *= 2;
+            hpMax *= 2L;
+        }
+        if (np.player.zone != null && np.player.effectSkin != null
+                && MapService.gI().isMapBlackBallWar(np.player.zone.map.mapId)) {
+            hpMax *= Math.max(1, np.player.effectSkin.xHPKI);
         }
 
-        // Xử lý giảm 50% chỉ số (ConstOption 52)
+        // Lớp đặc biệt 3 — Chia đôi (ConstOption 52 & Map Lạnh)
         if (np.isHalfStatMobTnsm) {
-            hpMax /= 2;
+            hpMax /= 2L;
         }
-
-        // Xử lý map lạnh
         if (np.player.zone != null && MapService.gI().isMapCold(np.player.zone.map) && !np.isKhongLanh) {
-            hpMax /= 2;
+            hpMax /= 2L;
         }
 
-        np.hpMax = hpMax;
+        np.hpMax = Math.max(0L, hpMax);
     }
 
     private void setHp() {
@@ -696,105 +717,76 @@ public class StatCalculator {
     }
 
     private void setMpMax() {
-        // Tính toán giới hạn mpMax
-        long mpMax = np.mpg + np.mpAdd;
+        long baseMp = np.mpg + np.mpAdd;
+        long totalPct = np.tlMpPct;
 
-        if (np.tlMp != null) {
-            for (Integer tl : new ArrayList<>(np.tlMp)) {
-                if (tl != null) {
-                    mpMax += (mpMax * tl / 100L);
-                }
+        // Set Picolo (ConstOption 76/77) & Worldcup
+        if (np.player.setClothes != null) {
+            if (np.player.setClothes.picolo == 5) {
+                totalPct += np.player.setClothes.picoloBonus > 0 ? np.player.setClothes.picoloBonus : 100;
+            }
+            if (np.player.setClothes.worldcup == 2) {
+                totalPct += 10;
             }
         }
-        // Xử lý set Picolo (ConstOption 76/77)
-        if (np.player.setClothes != null && np.player.setClothes.picolo == 5) {
-            int picoloPct = np.player.setClothes.picoloBonus > 0 ? np.player.setClothes.picoloBonus : 100;
-            mpMax += (mpMax * picoloPct / 100L);
-        }
-        // Xử lý Aura HP, KI (ConstOption 66)
-        int effectiveAuraHpKi = Math.max(np.auraHpKiPct, np.auraHpKiBuff);
-        if (effectiveAuraHpKi > 0) {
-            mpMax += (mpMax * effectiveAuraHpKi / 100L);
-        }
+
+        // Aura HP, KI (ConstOption 66)
+        totalPct += Math.max(np.auraHpKiPct, np.auraHpKiBuff);
+
+        // Set Nguyệt Ấn 5 món
         if (np.isNguyetAn) {
-            mpMax += (mpMax * 15L / 100L);
+            totalPct += 15;
         }
 
-        // Xử lý ngọc rồng đen 6 sao
+        // Ngọc Rồng Đen 6 sao
         if (np.player.rewardBlackBall != null && np.player.rewardBlackBall.timeOutOfDateReward != null
                 && np.player.rewardBlackBall.timeOutOfDateReward[5] > System.currentTimeMillis()) {
-            mpMax += (mpMax * RewardBlackBall.getParamForStar(6, RewardBlackBall.R6S_1) / 100L);
+            totalPct += RewardBlackBall.getParamForStar(6, RewardBlackBall.R6S_1);
         }
 
-        // Xử lý set worldcup
-        if (np.player.setClothes != null && np.player.setClothes.worldcup == 2) {
-            mpMax += (np.mpMax * 10 / 100L);
-            // xử lý pet mabu
-            if (np.player.isPet && ((Pet) np.player).typePet == 1
-                    && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-                mpMax += (np.mpMax * 0 / 100L);
-            }
-        }
+        // Bonus đệ tử khi hợp thể Porata
+        totalPct += getPorataPetBonusPercent(np.player);
 
-        // Xử lý pet Uub
-        if (np.player.isPet && ((Pet) np.player).typePet == 2
-                && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            mpMax += (np.mpMax * 20 / 100L);
-        }
-        // xử lý pet beer
-        if (np.player.isPet && ((Pet) np.player).typePet == 3
-                && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            mpMax += (np.mpMax * 20 / 100L);
-        }
-        // Xử lý pet jiren
-        if (np.player.isPet && ((Pet) np.player).typePet == 4
-                && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            mpMax += (np.mpMax * 20 / 100L);
-        }
-
-        // Xử lý phù
-        if (np.player.zone
-                != null && MapService.gI()
-                        .isMapBlackBallWar(np.player.zone.map.mapId)) {
-            mpMax *= np.player.effectSkin.xHPKI;
-        }
-
-        // Xử lý gogeta
+        // Gogeta & Rồng xương
         if (np.isGogeta) {
-            mpMax += (mpMax * 10 / 100L);
+            totalPct += 10;
         }
-
-        // Phù map mabu
-        if (np.player.isPhuHoMapMabu) {
-            mpMax += 1_000_000;
-        }
-
-        // Xử lý rồng xương
         if (np.player.itemTime != null && np.player.itemTime.isUseRX) {
-            mpMax += (mpMax * 10L / 100L);
+            totalPct += 10;
         }
 
-        // Xử lý hợp thể
-        if (np.player.fusion != null && np.player.fusion.typeFusion != 0 && np.player.pet != null) {
+        // 1 phép nhân tuyến tính duy nhất
+        long mpMax = applyLinearPercent(baseMp, totalPct);
+
+        // Phù hộ map Mabư (flat)
+        if (np.player.isPhuHoMapMabu) {
+            mpMax += 1_000_000L;
+        }
+
+        // Lớp đặc biệt 1 — Hợp thể: cộng KI của đệ tử
+        if (np.player.fusion != null && np.player.fusion.typeFusion != ConstPlayer.NON_FUSION && np.player.pet != null) {
             mpMax += np.player.pet.nPoint.mpMax;
         }
 
-        // Xử lý bổ khí
-        if (np.player.itemTime != null && np.player.itemTime.isUseBoKhi && !np.player.itemTime.isUseBoKhi2) {
-            mpMax *= 2;
+        // Lớp đặc biệt 2 — Hệ số nhân tiêu hao (Bổ Khí / Phù NRD)
+        if (np.player.itemTime != null) {
+            if (np.player.itemTime.isUseBoKhi2) {
+                mpMax = mpMax * 22L / 10L;
+            } else if (np.player.itemTime.isUseBoKhi) {
+                mpMax *= 2L;
+            }
+        }
+        if (np.player.zone != null && np.player.effectSkin != null
+                && MapService.gI().isMapBlackBallWar(np.player.zone.map.mapId)) {
+            mpMax *= Math.max(1, np.player.effectSkin.xHPKI);
         }
 
-        // Xử lý item sieu cap
-        if (np.player.itemTime != null && np.player.itemTime.isUseBoKhi2) {
-            mpMax *= 2.2;
-        }
-
-        // Xử lý giảm 50% chỉ số (ConstOption 52)
+        // Lớp đặc biệt 3 — Chia đôi (ConstOption 52)
         if (np.isHalfStatMobTnsm) {
-            mpMax /= 2;
+            mpMax /= 2L;
         }
 
-        np.mpMax = mpMax;
+        np.mpMax = Math.max(0L, mpMax);
     }
 
     private void setMp() {
@@ -802,169 +794,125 @@ public class StatCalculator {
     }
 
     private void setDame() {
-        long dame = np.dameg + np.dameAdd;
+        long baseDame = np.dameg + np.dameAdd;
+        long totalPct = np.tlDamePct;
 
-        if (np.tlDame != null) {
-            for (Integer tl : new ArrayList<>(np.tlDame)) {
-                if (tl != null) {
-                    dame += (dame * tl / 100L);
-                }
+        // Bonus đệ tử khi hợp thể Porata
+        totalPct += getPorataPetBonusPercent(np.player);
+
+        // Set Tinh Ấn 5 món
+        if (np.isTinhAn) {
+            totalPct += 15;
+        }
+
+        // Thức ăn / Nước mía / Rồng xương
+        boolean ateMeal = (!np.player.isPet && np.player.itemTime != null && np.player.itemTime.isEatMeal)
+                || (np.player.isPet && ((Pet) np.player).master != null
+                        && ((Pet) np.player).master.itemTime != null
+                        && ((Pet) np.player).master.itemTime.isEatMeal);
+        if (ateMeal) {
+            totalPct += 10;
+        }
+        if (np.player.itemTime != null) {
+            if (np.player.itemTime.isEatMeal2 && np.player.itemTime.iconMeal2 == 8060) {
+                totalPct += 5;
+            }
+            if (np.player.itemTime.isUseNuocMia3) {
+                totalPct += 10;
+            }
+            if (np.player.itemTime.isUseRX) {
+                totalPct += 10;
             }
         }
-        // Xử lý pet pic
-        if (np.player.isPet && ((Pet) np.player).typePet == 3 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            dame += (dame * 20 / 100L);
-        }
 
-        // Xử lý pet mabư
-        if (np.player.isPet && ((Pet) np.player).typePet == 1 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            dame += (dame * 0 / 100L);
-        }
-
-        // Xử lý pet Uub
-        if (np.player.isPet && ((Pet) np.player).typePet == 2 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            dame += (dame * 20 / 100L);
-        }
-        // Xử lý pet beer
-        if (np.player.isPet && ((Pet) np.player).typePet == 3 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            dame += (dame * 20 / 100L);
-        }
-        // Xử lý pet jiren
-        if (np.player.isPet && ((Pet) np.player).typePet == 4 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            dame += (dame * 20 / 100L);
-        }
-
-        // Xử lý set tinh ấn
-        if (np.isTinhAn) {
-            dame += (dame * 15L / 100L);
-        }
-
-        // Xử lý thức ăn
-        if (!np.player.isPet && np.player.itemTime != null && np.player.itemTime.isEatMeal || np.player.isPet && np.player.itemTime != null && ((Pet) np.player).master.itemTime.isEatMeal) {
-            dame += (dame * 10 / 100L);
-        }
-
-        // Xử lý thức ăn 2
-        if (np.player.itemTime != null && np.player.itemTime.isEatMeal2 && np.player.itemTime.iconMeal2 == 8060) {
-            dame += (dame * 5 / 100L);
-        }
-
-        if (np.player.setClothes != null && np.player.setClothes.nail >= 2) {
-            np.tlDameCrit.add(10);
-        }
-        // Xử lý thức ăn 2
-        if (np.player.itemTime != null && np.player.itemTime.isEatMeal2 && np.player.itemTime.iconMeal2 == 8061) {
-            np.tlDameCrit.add(5);
-            np.tlSDCM += 5;
-        }
-
-        if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia3) {
-            np.tlDameCrit.add(10);
-            np.tlSDCM += 10;
-        }
-
-        // Xử lý cuồng nộ
-        if (np.player.itemTime != null && np.player.itemTime.isUseCuongNo && !np.player.itemTime.isUseCuongNo2) {
-            dame *= 2;
-        }
-        if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia3) {
-            dame += dame / 10; // tăng 10%
-        }
-        if (np.player.itemTime != null && np.player.itemTime.isUseCuongNo2) {
-            dame *= 2.2;
-        }
-
-        // Xử lý ngọc rồng đen 1 sao
+        // Ngọc Rồng Đen 1 sao
         if (np.player.rewardBlackBall != null && np.player.rewardBlackBall.timeOutOfDateReward != null
                 && np.player.rewardBlackBall.timeOutOfDateReward[0] > System.currentTimeMillis()) {
-            dame += (dame * RewardBlackBall.getParamForStar(1, RewardBlackBall.R1S_2) / 100L);
+            totalPct += RewardBlackBall.getParamForStar(1, RewardBlackBall.R1S_2);
         }
 
-        // Xử lý set worldcup
+        // Set Worldcup & Gogeta
         if (np.player.setClothes != null && np.player.setClothes.worldcup == 2) {
-            dame += (dame * 10 / 100L);
+            totalPct += 10;
         }
-
-        // Xử lý gogeta
         if (np.isGogeta) {
-            dame += (dame * 10 / 100L);
+            totalPct += 10;
         }
 
-        // Phù map mabu
+        // Biến khỉ (không áp cho pet đang hợp thể)
+        boolean isFusedPet = np.player.isPet && ((Pet) np.player).status == Pet.FUSION;
+        if (!isFusedPet && np.player.effectSkill != null && np.player.effectSkill.isMonkey) {
+            totalPct += SkillUtil.getPercentDameMonkey(np.player.effectSkill.levelMonkey);
+        }
+
+        // Aura sức đánh (ConstOption 65) — chỉ lấy giá trị cao nhất giữa tự đeo & đồng đội
+        totalPct += Math.max(np.auraDamePct, Math.max(np.tlSexyDame, np.auraDameBuff));
+
+        // 1 phép nhân tuyến tính duy nhất
+        long dame = applyLinearPercent(baseDame, totalPct);
+
+        // Phù hộ map Mabư (flat)
         if (np.player.isPhuHoMapMabu) {
-            dame += 10_000;
+            dame += 10_000L;
         }
 
-        // Xử lý rồng xương
-        if (np.player.itemTime != null && np.player.itemTime.isUseRX) {
-            dame += (dame * 10L / 100L);
-        }
-
-        // Xử lý phù
-        if (np.player.zone != null && MapService.gI().isMapBlackBallWar(np.player.zone.map.mapId)) {
-            dame *= np.player.effectSkin.xDame;
-        }
-
-        // Xử lý hợp thể
-        if (np.player.fusion != null && np.player.fusion.typeFusion != 0 && np.player.pet != null) {
+        // Lớp đặc biệt 1 — Hợp thể: cộng SĐ của đệ tử
+        if (np.player.fusion != null && np.player.fusion.typeFusion != ConstPlayer.NON_FUSION && np.player.pet != null) {
             dame += np.player.pet.nPoint.dame;
         }
 
-        // Xử lý khỉ
-        if (np.player.effectSkill != null && np.player.effectSkill.isMonkey) {
-            if (!np.player.isPet || (np.player.isPet && ((Pet) np.player).status != Pet.FUSION)) {
-                int percent = SkillUtil.getPercentDameMonkey(np.player.effectSkill.levelMonkey);
-                dame += (dame * percent / 100L);
+        // Lớp đặc biệt 2 — Hệ số nhân tiêu hao (Cuồng Nộ / Phù NRD)
+        if (np.player.itemTime != null) {
+            if (np.player.itemTime.isUseCuongNo2) {
+                dame = dame * 22L / 10L;
+            } else if (np.player.itemTime.isUseCuongNo) {
+                dame *= 2L;
             }
         }
-
-        // Aura sức đánh cho bản thân & đồng đội (ConstOption 65)
-        int effectiveAuraDame = Math.max(np.auraDamePct, Math.max(np.tlSexyDame, np.auraDameBuff));
-        if (effectiveAuraDame > 0) {
-            dame += (dame * effectiveAuraDame / 100L);
+        if (np.player.zone != null && np.player.effectSkin != null
+                && MapService.gI().isMapBlackBallWar(np.player.zone.map.mapId)) {
+            dame *= Math.max(1, np.player.effectSkin.xDame);
         }
 
-        // Xử lý giảm dame
-        dame -= (dame * np.tlSubSD / 100L);
+        // Giảm SĐ do đang mặc Giáp tập luyện
+        if (np.tlSubSD > 0) {
+            int subPct = Math.min(np.tlSubSD, 99);
+            dame = dame * (100L - subPct) / 100L;
+        }
 
-        // Xử lý map cold
+        // Lớp đặc biệt 3 — Chia đôi (ConstOption 52 & Map Lạnh)
+        if (np.isHalfStatMobTnsm) {
+            dame /= 2L;
+        }
         if (np.player.zone != null && MapService.gI().isMapCold(np.player.zone.map) && !np.isKhongLanh) {
-            dame /= 2;
+            dame /= 2L;
         }
 
-        np.dame = dame;
+        np.dame = Math.max(0L, dame);
     }
 
     private void setDef() {
-        long def = (long) np.defg * 4 + np.defAdd;
-        if (np.tlDef != null) {
-            for (Integer tl : new ArrayList<>(np.tlDef)) {
-                if (tl != null) {
-                    def += (def * tl / 100L);
-                }
-            }
-        }
+        long baseDef = (long) np.defg * 4L + np.defAdd;
+        long totalPct = np.tlDefPct;
         if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia3) {
-            def += def * 10L / 100L;
+            totalPct += 10;
         }
+        long def = applyLinearPercent(baseDef, totalPct);
         np.def = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, def));
     }
 
     private void setCrit() {
-        np.crit = np.critg;
-        np.crit += np.critAdd;
-        np.crit += np.critdragon;
-        //biến khỉ
+        int crit = np.critg + np.critAdd + np.critdragon;
         if (np.player.effectSkill != null && np.player.effectSkill.isMonkey) {
-            np.crit = 110;
+            crit = MAX_CRIT_PERCENT;
         }
         if (np.player.itemTime != null && np.player.itemTime.isUseNuocMia2) {
-            np.crit += 10;
+            crit += 10;
         }
-
         if (np.player.setClothes != null && np.player.setClothes.thanVuTruKaio >= 1) {
-            np.crit += 10 / 100;
+            crit += 10;
         }
+        np.crit = CombatFormula.clamp(crit, 0, MAX_CRIT_PERCENT);
     }
 
     private void resetPoint() {
@@ -976,15 +924,12 @@ public class StatCalculator {
         np.critAdd = 0;
         np.hpHoiAdd = 0;
         np.mpHoiAdd = 0;
-        np.tlHp.clear();
-        np.tlMp.clear();
-        np.tlDef.clear();
-        np.tlDame.clear();
-        np.tlDameCrit.clear();
-        np.tlDameAttMob.clear();
+        np.tlHpPct = 0;
+        np.tlMpPct = 0;
+        np.tlDefPct = 0;
+        np.tlDamePct = 0;
+        np.tlDameMobPct = 0;
         np.tlSDCM = 0;
-        np.tlHpHoiBanThanVaDongDoi = 0;
-        np.tlMpHoiBanThanVaDongDoi = 0;
         np.hpHoi = 0;
         np.mpHoi = 0;
         np.mpHoiCute = 0;
@@ -996,17 +941,14 @@ public class StatCalculator {
         np.tlHutHpMob = 0;
         np.tlHutHpMpXQ = 0;
         np.tlPST = 0;
-        np.tlTNSM.clear();
+        np.tlTnsmPct = 0;
+        np.tlMobOnlyTnsmPct = 0;
         np.tlGold = 0;
         np.tlDropItem = 0;
         np.tlNeDon = 0;
-        np.tlNeDonXinbato = 0;
         np.tlNeChiMang = 0;
         np.tlBom = 0;
-        np.tlGiap = 0;
         np.tlXuyenGiap = 0;
-        np.tlxgcc = 0;
-        np.tlxgc = 0;
         np.tlchinhxac = 0;
         np.tlGiamSatThuong = 0;
         np.tlGiamSatThuongQuai = 0;
@@ -1027,6 +969,9 @@ public class StatCalculator {
         np.setTinhAn = 0;
         np.setNhatAn = 0;
         np.setNguyetAn = 0;
+        np.isTinhAn = false;
+        np.isNhatAn = false;
+        np.isNguyetAn = false;
         np.tlSexyDame = 0;
         np.auraDamePct = 0;
         np.auraHpKiPct = 0;
@@ -1052,6 +997,6 @@ public class StatCalculator {
         np.isLamCham = false;
         np.isDoSPL = false;
         np.isThoBulma = false;
+        np.isGogeta = false;
     }
-
 }

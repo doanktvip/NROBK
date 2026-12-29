@@ -983,103 +983,59 @@ public class Player implements Runnable {
                 return 0;
             }
 
-            if (plAtt != null && plAtt.playerSkill.skillSelect != null) {
+            // Bước 1: Vô hiệu & biến #% ST chưởng thành HP (ConstOption 23)
+            if (plAtt != null && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null) {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC -> {
+                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.LIEN_HOAN -> {
                         if (this.nPoint.voHieuChuong > 0) {
-                            PlayerService.gI().hoiPhuc(this, Math.max(1L, damage * this.nPoint.voHieuChuong / 100L), 0);
+                            int pct = Math.min(this.nPoint.voHieuChuong, StatCalculator.MAX_VO_HIEU_CHUONG_PERCENT);
+                            PlayerService.gI().hoiPhuc(this, Math.max(1L, damage * pct / 100L), 0);
                             return 0;
                         }
                     }
                 }
             }
 
-            int tlGiap = this.nPoint.tlGiap;
-            int tlNeDon = this.nPoint.getRealTlNeDon();
-            int tlNeDonXinbato = this.nPoint.tlNeDonXinbato;
-
-            if (plAtt != null && !isMobAttack && plAtt.playerSkill.skillSelect != null) {
+            // Bước 2: Né đòn (15, 101) vs Chính xác (4) — 1 lần roll duy nhất
+            boolean canDodge = isMobAttack;
+            int attackerAccuracy = 0;
+            if (plAtt != null && !isMobAttack && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null) {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN, Skill.QUA_CAU_KENH_KHI, Skill.MAKANKOSAPPO, Skill.DICH_CHUYEN_TUC_THOI ->
-                        tlNeDon -= plAtt.nPoint.tlchinhxac;
-                    default ->
-                        tlNeDon = 0;
-                }
-
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC -> {
-                        tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlxgc);
-                    }
-                    case Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN -> {
-                        tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlxgcc);
-                    }
-                    default -> {
-                        if (plAtt.nPoint.tlXuyenGiap > 0) {
-                            tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlXuyenGiap);
+                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.DRAGON, Skill.DEMON,
+                            Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN, Skill.QUA_CAU_KENH_KHI,
+                            Skill.MAKANKOSAPPO, Skill.DICH_CHUYEN_TUC_THOI -> {
+                        canDodge = true;
+                        if (plAtt.nPoint != null) {
+                            attackerAccuracy = plAtt.nPoint.tlchinhxac;
                         }
                     }
+                    default -> canDodge = false;
+                }
+            }
+            if (canDodge) {
+                int effectiveDodge = CombatFormula.calcEffectiveDodge(
+                        this.nPoint.tlNeDon,
+                        this.nPoint.xinbatoDodgePct,
+                        this.nPoint.tlNeDonBuffXinbato,
+                        attackerAccuracy,
+                        StatCalculator.MAX_DODGE_PERCENT);
+                if (effectiveDodge > 0 && Util.isTrue(effectiveDodge, 100)) {
+                    return 0;
                 }
             }
 
-            if (piercing) {
-                tlGiap = 0;
-            }
-
-            if (tlNeDon > 90) {
-                tlNeDon = 90;
-            }
-            if (tlNeDonXinbato > 90) {
-                tlNeDonXinbato = 90;
-            }
-            if (tlGiap > 86) {
-                tlGiap = 86;
-            }
-
-            if (tlNeDon > 0 && Util.isTrue(tlNeDon, 100)) {
-                return 0;
-            }
-            boolean hasXinbato = this.effectSkill != null && this.effectSkill.isXinbato;
-            if (hasXinbato) {
-                if (tlNeDonXinbato > 90) {
-                    tlNeDonXinbato = 90;
-                }
-                if (Util.isTrue(tlNeDonXinbato, 100)) {
-                    return 0; // né thành công với Xinbato
-                }
-            }
-
-            // Né chí mạng (ConstOption 16)
-            if (plAtt != null && plAtt.nPoint != null && plAtt.nPoint.isCrit
-                    && this.nPoint.tlNeChiMang > 0 && Util.isTrue(Math.min(this.nPoint.tlNeChiMang, 90), 100)) {
-                damage = Math.max(1L, damage / 2L);
-                plAtt.nPoint.isCrit = false;
-            }
-
-            // Tách phần sát thương chuẩn (ConstOption 27) bỏ qua giáp & giảm % ST
-            long trueDamageBonus = 0L;
-            if (plAtt != null && plAtt.nPoint != null && plAtt.nPoint.tlSatThuongChuan > 0 && damage > 0) {
-                trueDamageBonus = damage * plAtt.nPoint.tlSatThuongChuan / 100L;
-            }
-
-            damage -= ((damage / 100) * tlGiap);
-
-            if (!piercing) {
-                damage = this.nPoint.subDameInjureWithDeff(damage);
-            }
-
-            // Giảm #% sát thương chung (ConstOption 26 — đã áp trần tại StatCalculator.applyStatCaps)
-            if (!piercing && this.nPoint.tlGiamSatThuong > 0 && damage > 0) {
-                damage = Math.max(1L, damage * (100L - this.nPoint.tlGiamSatThuong) / 100L);
-            }
-
-            // Giảm #% sát thương từ quái (ConstOption 111 — đã áp trần tại StatCalculator.applyStatCaps)
-            if (isMobAttack && this.nPoint.tlGiamSatThuongQuai > 0 && damage > 0) {
-                damage = Math.max(1L, damage * (100L - this.nPoint.tlGiamSatThuongQuai) / 100L);
-            }
-
-            if (trueDamageBonus > 0) {
-                damage += trueDamageBonus;
-            }
+            // Bước 3, 4, 5: Chuyển đổi ST chuẩn (27) -> Giáp (13, 14) & Xuyên giáp (5) -> Giảm % ST (26, 111)
+            int attackerArmorPen = (plAtt != null && plAtt.nPoint != null) ? plAtt.nPoint.tlXuyenGiap : 0;
+            int attackerTrueDmgPct = (plAtt != null && plAtt.nPoint != null) ? plAtt.nPoint.tlSatThuongChuan : 0;
+            damage = CombatFormula.computeDefenseDamage(
+                    damage,
+                    this.nPoint.def,
+                    attackerArmorPen,
+                    attackerTrueDmgPct,
+                    piercing,
+                    this.nPoint.tlGiamSatThuong,
+                    this.nPoint.tlGiamSatThuongQuai,
+                    isMobAttack);
 
             boolean isUseGX = false;
             if (!piercing && plAtt != null && plAtt.playerSkill.skillSelect != null) {

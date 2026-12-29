@@ -1,33 +1,20 @@
 package nro.domain.player;
 
-import nro.domain.player.radar.Card;
-import nro.domain.player.radar.OptionCard;
+import lombok.Setter;
 import nro.app.Manager;
-import nro.db.repository.common.ItemRepository;
-import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
-import nro.domain.player.intrinsic.Intrinsic;
-import nro.domain.item.Item;
-import nro.domain.item.Item.ItemOption;
-import nro.domain.skill.Skill;
-import nro.app.Manager;
-import nro.domain.skill.EffectSkillService;
-import nro.domain.item.ItemService;
-import nro.domain.world.map.MapService;
+import nro.db.repository.common.ItemRepository;
 import nro.domain.common.Service;
+import nro.domain.item.Item;
+import nro.domain.player.intrinsic.Intrinsic;
+import nro.domain.skill.Skill;
+import nro.domain.skill.EffectSkillService;
 import nro.domain.task.MainTaskService;
 import nro.domain.task.TaskService;
-import nro.utils.Logger;
+import nro.domain.world.map.MapService;
+import nro.domain.world.mob.Mob;
 import nro.utils.SkillUtil;
 import nro.utils.Util;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import lombok.Setter;
-import nro.domain.world.mob.Mob;
-import nro.domain.player.badges.BagesTemplate;
-import static nro.domain.player.badges.BagesTemplate.sendListItemOption;
-import nro.utils.TimeUtil;
 
 /**
  *
@@ -44,13 +31,6 @@ public class NPoint {
 
     public NPoint(Player player) {
         this.player = player;
-        this.tlHp = new ArrayList<>();
-        this.tlMp = new ArrayList<>();
-        this.tlDef = new ArrayList<>();
-        this.tlDame = new ArrayList<>();
-        this.tlDameAttMob = new ArrayList<>();
-        this.tlTNSM = new ArrayList<>();
-        this.tlDameCrit = new ArrayList<>();
     }
 
     public boolean isCrit;
@@ -87,25 +67,16 @@ public class NPoint {
     public int critAdd, hpHoiAdd, mpHoiAdd;
 
     /**
-     * //+#% sức đánh chí mạng
+     * +#% sức đánh chí mạng (ConstOption 3)
      */
-    public List<Integer> tlDameCrit;
     public int tlSDCM;
 
     /**
-     * Tỉ lệ hp, mp cộng thêm
+     * Tổng tỉ lệ % cộng tuyến tính cho HP, KI, Giáp, SĐ, SĐ quái
      */
-    public List<Integer> tlHp, tlMp;
-
-    /**
-     * Tỉ lệ giáp cộng thêm
-     */
-    public List<Integer> tlDef;
-
-    /**
-     * Tỉ lệ sức đánh/ sức đánh khi đánh quái
-     */
-    public List<Integer> tlDame, tlDameAttMob;
+    public int tlHpPct, tlMpPct;
+    public int tlDefPct;
+    public int tlDamePct, tlDameMobPct;
 
     /**
      * Lượng hp, mp hồi mỗi 30s, mp hồi cho người khác
@@ -113,14 +84,9 @@ public class NPoint {
     public int hpHoi, mpHoi, mpHoiCute;
 
     /**
-     * Tỉ lệ hp, mp hồi cộng thêm
+     * Tỉ lệ hp, mp hồi cộng thêm (%)
      */
     public short tlHpHoi, tlMpHoi;
-
-    /**
-     * Tỉ lệ hp, mp hồi bản thân và đồng đội cộng thêm
-     */
-    public short tlHpHoiBanThanVaDongDoi, tlMpHoiBanThanVaDongDoi;
 
     /**
      * Tỉ lệ hút hp, mp khi đánh, hp khi đánh quái
@@ -138,9 +104,10 @@ public class NPoint {
     public short tlPST;
 
     /**
-     * Tỉ lệ tiềm năng sức mạnh
+     * Tổng tỉ lệ % tiềm năng sức mạnh tuyến tính (chung & riêng khi đánh quái)
      */
-    public List<Integer> tlTNSM;
+    public int tlTnsmPct;
+    public int tlMobOnlyTnsmPct;
 
     /**
      * Tỉ lệ vàng cộng thêm
@@ -148,19 +115,14 @@ public class NPoint {
     public short tlGold;
 
     /**
-     * Tỉ lệ né đòn
+     * Tỉ lệ né đòn & né chí mạng
      */
     public short tlNeDon;
-    public short tlNeDonXinbato;
     public short tlNeChiMang;
 
     public short tlBom;
 
-    public short tlGiap;
-
     public short tlXuyenGiap;
-    public short tlxgcc;
-    public short tlxgc;
 
     public short tlchinhxac;
 
@@ -327,24 +289,34 @@ public class NPoint {
     }
 
     void setIsCrit() {
-        if (intrinsic != null && intrinsic.id == 25
-                && this.getCurrPercentHP() <= intrinsic.param1) {
-            isCrit = true;
-        } else if (isCrit100) {
+        setIsCrit(0);
+    }
+
+    void setIsCrit(int targetCritDodge) {
+        boolean guaranteedCrit = (intrinsic != null && intrinsic.id == 25
+                && this.getCurrPercentHP() <= intrinsic.param1);
+        if (isCrit100) {
             isCrit100 = false;
-            isCrit = true;
-        } else {
-            isCrit = Util.isTrue(this.crit, ConstRatio.PER100);
+            guaranteedCrit = true;
         }
+        int effectiveCrit = CombatFormula.calcEffectiveCrit(this.crit, targetCritDodge, guaranteedCrit);
+        isCrit = effectiveCrit >= 100 || (effectiveCrit > 0 && Util.isTrue(effectiveCrit, ConstRatio.PER100));
     }
 
     public long getDameAttack(boolean isAttackMob) {
-        setIsCrit();
+        return getDameAttack(isAttackMob, null);
+    }
+
+    public long getDameAttack(boolean isAttackMob, Player target) {
+        intrinsic = this.player != null && this.player.playerIntrinsic != null
+                ? this.player.playerIntrinsic.intrinsic
+                : null;
+        int targetCritDodge = (target != null && target.nPoint != null) ? target.nPoint.tlNeChiMang : 0;
+        setIsCrit(targetCritDodge);
         long dameAttack = this.dame;
-        intrinsic = this.player.playerIntrinsic.intrinsic;
         percentDameIntrinsic = 0;
         int percentDameSkill = 0;
-        byte percentXDame = 0;
+        int percentXDame = 0;
         Skill skillSelect = player.playerSkill.skillSelect;
         if (skillSelect.template.id != Skill.DICH_CHUYEN_TUC_THOI && isCritTele) {
             isCrit = true;
@@ -352,31 +324,31 @@ public class NPoint {
         }
         switch (skillSelect.template.id) {
             case Skill.DRAGON:
-                if (intrinsic.id == 1) {
+                if (intrinsic != null && intrinsic.id == 1) {
                     percentDameIntrinsic = intrinsic.param1;
                 }
                 percentDameSkill = skillSelect.damage;
                 break;
             case Skill.KAMEJOKO:
-                if (intrinsic.id == 2) {
+                if (intrinsic != null && intrinsic.id == 2) {
                     percentDameIntrinsic = intrinsic.param1;
                 }
                 percentDameSkill = skillSelect.damage;
                 if (this.player.setClothes.songoku == 5) {
-                    percentXDame = 100;
+                    percentXDame = this.player.setClothes.songokuBonus > 0 ? this.player.setClothes.songokuBonus : 100;
                 }
                 break;
             case Skill.GALICK:
-                if (intrinsic.id == 16) {
+                if (intrinsic != null && intrinsic.id == 16) {
                     percentDameIntrinsic = intrinsic.param1;
                 }
                 percentDameSkill = skillSelect.damage;
                 if (this.player.setClothes.kakarot == 5) {
-                    percentXDame = 100;
+                    percentXDame = this.player.setClothes.kakarotBonus > 0 ? this.player.setClothes.kakarotBonus : 100;
                 }
                 break;
             case Skill.ANTOMIC:
-                if (intrinsic.id == 17) {
+                if (intrinsic != null && intrinsic.id == 17) {
                     percentDameIntrinsic = intrinsic.param1;
                 }
                 percentDameSkill = skillSelect.damage;
@@ -390,7 +362,7 @@ public class NPoint {
                 }
                 break;
             case Skill.DEMON:
-                if (intrinsic.id == 8) {
+                if (intrinsic != null && intrinsic.id == 8) {
                     percentDameIntrinsic = intrinsic.param1;
                 }
                 percentDameSkill = skillSelect.damage;
@@ -407,18 +379,18 @@ public class NPoint {
                 break;
 
             case Skill.LIEN_HOAN:
-                if (intrinsic.id == 13) {
+                if (intrinsic != null && intrinsic.id == 13) {
                     percentDameIntrinsic = intrinsic.param1;
                 }
                 percentDameSkill = skillSelect.damage;
                 if (this.player.setClothes.ocTieu == 5) {
-                    percentXDame = 100;
+                    percentXDame = this.player.setClothes.ocTieuBonus > 0 ? this.player.setClothes.ocTieuBonus : 100;
                 }
                 break;
             case Skill.KAIOKEN:
                 percentDameSkill = skillSelect.damage;
                 if (player.setClothes.kaioken == 5) {
-                    percentXDame = (byte) (player.setClothes.kaiokenBonus > 0 ? player.setClothes.kaiokenBonus : 100);
+                    percentXDame = player.setClothes.kaiokenBonus > 0 ? player.setClothes.kaiokenBonus : 100;
                 } else if (player.setClothes.thanVuTruKaio == 5) {
                     percentXDame = 30;
                 }
@@ -460,7 +432,8 @@ public class NPoint {
                 long dameqckk = (hpmob * 10 / 100) + (hppl * 10 / 100) + this.dame * 10;
 
                 if (this.player.setClothes.kirin == 5) {
-                    dameqckk *= 2;
+                    int kirinPct = this.player.setClothes.kirinBonus > 0 ? this.player.setClothes.kirinBonus : 100;
+                    dameqckk += (dameqckk * kirinPct / 100L);
                 }
                 if (this.tlDameChieuCuoi > 0) {
                     dameqckk += (dameqckk * this.tlDameChieuCuoi / 100L);
@@ -470,7 +443,8 @@ public class NPoint {
                 return dameqckk;
             case Skill.DE_TRUNG:
                 if (player.setClothes.pikkoroDaimao == 5) {
-                    dameAttack *= 4;
+                    int pikkoroPct = player.setClothes.pikkoroDaimaoBonus > 0 ? player.setClothes.pikkoroDaimaoBonus : 300;
+                    dameAttack += (dameAttack * pikkoroPct / 100L);
                 }
                 if (this.tlDameDeTrung > 0) {
                     dameAttack += (dameAttack * this.tlDameDeTrung / 100L);
@@ -478,13 +452,12 @@ public class NPoint {
                 return dameAttack;
         }
 
-        if (intrinsic.id == 18 && this.player.effectSkill.isMonkey) {
+        if (intrinsic != null && intrinsic.id == 18 && this.player.effectSkill != null && this.player.effectSkill.isMonkey) {
             percentDameIntrinsic = intrinsic.param1;
         }
 
-        if (percentDameSkill
-                != 0) {
-            dameAttack = dameAttack * percentDameSkill / 100;
+        if (percentDameSkill != 0) {
+            dameAttack = dameAttack * percentDameSkill / 100L;
         }
 
         // Cộng % sát thương theo nhóm kỹ năng (ConstOption 29, 30, 31, 68, 69)
@@ -514,27 +487,25 @@ public class NPoint {
             dameAttack += (dameAttack * skillCategoryBonus / 100L);
         }
 
-        dameAttack += (dameAttack * percentDameIntrinsic / 100);
-        dameAttack += (dameAttack * dameAfter / 100);
-        if (this.player.effectSkill != null && this.player.effectSkill.isDameBuff && tlSexyDame
-                == 0) {
+        dameAttack += (dameAttack * percentDameIntrinsic / 100L);
+        dameAttack += (dameAttack * dameAfter / 100L);
+        if (this.player.effectSkill != null && this.player.effectSkill.isDameBuff && tlSexyDame == 0) {
             int tiLeDame = this.player.effectSkill.tileDameBuff;
             dameAttack += (dameAttack * tiLeDame / 100L);
         }
-        if (isAttackMob) {
-            for (Integer tl : this.tlDameAttMob) {
-                dameAttack += (dameAttack * tl / 100);
-            }
+        if (isAttackMob && this.tlDameMobPct > 0) {
+            dameAttack = dameAttack * (100L + this.tlDameMobPct) / 100L;
         }
 
         dameAfter = 0;
 
         if (isCrit) {
-            dameAttack *= 2;
-            dameAttack += (dameAttack * tlSDCM / 100);
+            dameAttack = CombatFormula.calcCritDamage(dameAttack, this.tlSDCM);
         }
 
-        dameAttack += ((long) dameAttack * percentXDame / 100);
+        if (percentXDame > 0) {
+            dameAttack += (dameAttack * percentXDame / 100L);
+        }
 
         long tempDameAttack = dameAttack / 100L * 5L;
         if (tempDameAttack <= 0) {
@@ -584,73 +555,69 @@ public class NPoint {
     }
 
     public long calSucManhTiemNang(long tiemNang) {
+        return calSucManhTiemNang(tiemNang, true);
+    }
+
+    public long calSucManhTiemNang(long tiemNang, boolean isFromMob) {
         if (power < getPowerLimit()) {
-            if (this.tlTNSM != null) {
-                for (Integer tl : this.tlTNSM) {
-                    if (tl != null) {
-                        tiemNang += ((long) tiemNang * tl / 100);
-                    }
-                }
+            long totalTnsmPct = Math.max(0L, this.tlTnsmPct);
+            if (isFromMob) {
+                totalTnsmPct += Math.max(0L, this.tlMobOnlyTnsmPct);
             }
             if (this.player.setClothes != null && this.player.setClothes.goten == 5) {
                 int gotenPct = this.player.setClothes.gotenBonus > 0 ? this.player.setClothes.gotenBonus : 100;
-                tiemNang += (tiemNang * gotenPct / 100L);
+                totalTnsmPct += gotenPct;
             }
+            if (this.intrinsic != null && this.intrinsic.id == 24) {
+                totalTnsmPct += this.intrinsic.param1;
+            }
+            if (this.player.cFlag != 0) {
+                totalTnsmPct += (this.player.cFlag == 8 ? 10L : 5L);
+            }
+            if (this.player.isPet && ((Pet) this.player).master != null
+                    && ((Pet) this.player).master.nPoint != null
+                    && ((Pet) this.player).master.nPoint.tlTNSMPet > 0) {
+                totalTnsmPct += ((Pet) this.player).master.nPoint.tlTNSMPet;
+            }
+
+            tiemNang = StatCalculator.applyLinearPercent(tiemNang, totalTnsmPct);
             long tn = tiemNang;
+
             if (this.player.timevip > System.currentTimeMillis()) {
-                tiemNang += tn * 3;
+                tiemNang += tn * 3L;
             }
             if (this.player.effectSkill != null && this.player.effectSkill.isChibi && this.player.typeChibi == 2) {
-                tiemNang += tn * 2;
+                tiemNang += tn * 2L;
             }
-            if (this.player.getSession() != null && this.player.getSession().vip > 0 || this.player.isPet
-                    && ((Pet) this.player).master != null && ((Pet) this.player).master.getSession() != null
-                    && ((Pet) this.player).master.getSession().vip > 0) {
-                tiemNang += tn * 3;
+            if ((this.player.getSession() != null && this.player.getSession().vip > 0)
+                    || (this.player.isPet && ((Pet) this.player).master != null
+                            && ((Pet) this.player).master.getSession() != null
+                            && ((Pet) this.player).master.getSession().vip > 0)) {
+                tiemNang += tn * 3L;
             }
             if (this.player.itemTime != null && this.player.itemTime.isUseDK) {
-                tiemNang += tn * 2;
+                tiemNang += tn * 2L;
             }
             if (player.zone != null && player.zone.map != null
                     && player.zone.map.mapId >= 135 && player.zone.map.mapId <= 138) {
                 if (this.player.itemTime != null && this.player.itemTime.isUseKhoBauX2) {
-                    tiemNang += tn * 2;
+                    tiemNang += tn * 2L;
                 }
             }
             if (this.player.satellite != null && this.player.satellite.isIntelligent) {
-                tiemNang += tn / 5;
+                tiemNang += tn / 5L;
             }
-            if (this.intrinsic != null && this.intrinsic.id == 24) {
-                tiemNang += ((long) tiemNang * this.intrinsic.param1 / 100);
+            if (this.player.isPet && ((Pet) this.player).master != null
+                    && ((Pet) this.player).master.itemTime != null
+                    && ((Pet) this.player).master.itemTime.isUseBuaSanta) {
+                tiemNang += tn * 2L;
             }
             if (this.power >= 60_000_000_000L) {
-                tiemNang -= ((long) tiemNang * 80 / 100);
+                tiemNang -= (tiemNang * 80L / 100L);
             }
-            if (this.player.isPet && ((Pet) this.player).master != null) {
-                if (((Pet) this.player).master.itemTime != null && ((Pet) this.player).master.itemTime.isUseBuaSanta) {
-                    tiemNang += tn * 2;
-                }
-                if (((Pet) this.player).master.nPoint != null && ((Pet) this.player).master.nPoint.tlTNSMPet > 0) {
-                    tiemNang += (tn * ((Pet) this.player).master.nPoint.tlTNSMPet) / 100L;
-                }
-            }
-            if (this.player.zone != null && this.player.zone.map != null) {
-                if (MapService.gI().isMapNguHanhSon(this.player.zone.map.mapId)) {
-                    tiemNang *= 1;
-                }
-                if (MapService.gI().AllMap(this.player.zone.map.mapId)) {
-                    //  tiemNang *= 10; //x x3 tiềm năng toàn server
-                }
-                if (MapService.gI().isMapBanDoKhoBau(this.player.zone.map.mapId)) {
-                    tiemNang *= 1.5;
-                }
-            }
-            if (this.player.cFlag != 0) {
-                if (this.player.cFlag == 8) {
-                    tiemNang += ((long) tiemNang * 10 / 100);
-                } else {
-                    tiemNang += ((long) tiemNang * 5 / 100);
-                }
+            if (this.player.zone != null && this.player.zone.map != null
+                    && MapService.gI().isMapBanDoKhoBau(this.player.zone.map.mapId)) {
+                tiemNang = tiemNang * 3L / 2L;
             }
             tiemNang *= Manager.RATE_EXP_SERVER;
             tiemNang = calSubTNSM(tiemNang);
@@ -690,13 +657,14 @@ public class NPoint {
         return this.tlHutMp;
     }
 
-    public int subDameInjureWithDeff(long dame) {
-        long def = this.def;
-        dame -= def;
-        if (dame < 0) {
-            dame = 1;
-        }
-        return (int) dame;
+    public long subDameInjureWithDeff(long dame) {
+        return subDameInjureWithDeff(dame, 0);
+    }
+
+    public long subDameInjureWithDeff(long dame, int armorPenPct) {
+        long defEff = CombatFormula.calcEffectiveDefense(this.def, armorPenPct);
+        long result = dame - defEff;
+        return result <= 0L ? 1L : result;
     }
 
     /*------------------------------------------------------------------------*/
@@ -1061,12 +1029,6 @@ public class NPoint {
     public void dispose() {
         this.intrinsic = null;
         this.player = null;
-        this.tlHp = null;
-        this.tlMp = null;
-        this.tlDef = null;
-        this.tlDame = null;
-        this.tlDameAttMob = null;
-        this.tlTNSM = null;
     }
 
     public long calPercent(long param, int percent) {

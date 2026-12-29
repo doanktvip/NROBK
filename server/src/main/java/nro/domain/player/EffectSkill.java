@@ -140,7 +140,6 @@ public class EffectSkill {
     public int tileDameBuff;
 
     public boolean isBodyChangeTechnique;
-    boolean isXinbato;
 
     public EffectSkill(Player player) {
         this.player = player;

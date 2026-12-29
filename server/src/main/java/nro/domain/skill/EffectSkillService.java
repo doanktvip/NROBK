@@ -4,6 +4,7 @@ package nro.domain.skill;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.item.ItemTimeService;
+import nro.domain.player.CombatFormula;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
 import nro.domain.world.mob.Mob;
@@ -132,11 +133,10 @@ public class EffectSkillService {
     }
 
     private int applyCcDurationReduction(Player player, int baseTimeMs) {
-        if (player == null || player.nPoint == null || player.nPoint.tlGiamKhongChe <= 0 || baseTimeMs <= 0) {
+        if (player == null || player.nPoint == null) {
             return baseTimeMs;
         }
-        int pct = Math.min(player.nPoint.tlGiamKhongChe, 80);
-        return Math.max(500, (int) (baseTimeMs * (100L - pct) / 100L));
+        return CombatFormula.applyCcReduction(baseTimeMs, player.nPoint.tlGiamKhongChe);
     }
 
     public void setThoiMien(Player player, long lastTimeThoiMien, int timeThoiMien) {
@@ -255,14 +255,15 @@ public class EffectSkillService {
     public void setIsMonkey(Player player) {
         EffectSkillService.gI().sendEffectMonkey(player);
         int timeMonkey = SkillUtil.getTimeMonkey(player.playerSkill.skillSelect.point);
-        if (player.setClothes.cadic == 5) {
-            timeMonkey *= 5;
+        if (player.setClothes != null && player.setClothes.cadic == 5) {
+            int cadicMult = player.setClothes.cadicBonus > 0 ? player.setClothes.cadicBonus : 5;
+            timeMonkey *= cadicMult;
         }
         player.effectSkill.isMonkey = true;
         player.effectSkill.timeMonkey = timeMonkey;
         player.effectSkill.lastTimeUpMonkey = System.currentTimeMillis();
         player.effectSkill.levelMonkey = (byte) player.playerSkill.skillSelect.point;
-        player.nPoint.setHp(((int) player.nPoint.hp * 2));
+        player.nPoint.setHp(player.nPoint.hp * 2L);
         Service.gI().Send_Caitrang(player);
         if (!player.isPet) {
             PlayerService.gI().sendInfoHpMp(player);
