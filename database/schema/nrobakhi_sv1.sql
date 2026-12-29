@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 28, 2026 lúc 04:34 PM
+-- Thời gian đã tạo: Th12 29, 2026 lúc 08:15 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -100,7 +100,7 @@ CREATE TABLE `player` (
   `data_learn_skill` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Trạng thái học bí kíp và danh sách bí kíp đã mua (JSON)' CHECK (`data_learn_skill` is null or json_valid(`data_learn_skill`)),
   `data_intrinsic` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Nội tại nhân vật' CHECK (json_valid(`data_intrinsic`)),
   `data_charm` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}' COMMENT 'JSON thời hạn bùa cá nhân (key = item_template.id, value = expireAtMillis)' CHECK (json_valid(`data_charm`)),
-  `data_item_time` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Thời gian bùa, nước phép, bình hút' CHECK (json_valid(`data_item_time`)),
+  `data_item_time` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}' COMMENT 'JSON Object 2 nhánh {"buffs":{"item_id":remainingMs},"sys":{"key":remainingMs}}' CHECK (json_valid(`data_item_time`)),
   `pet` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Dữ liệu đệ tử' CHECK (json_valid(`pet`)),
   `data_magic_tree` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Cây đậu thần' CHECK (json_valid(`data_magic_tree`)),
   `data_mabu_egg` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Trứng Mabu' CHECK (json_valid(`data_mabu_egg`)),

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 28, 2026 lúc 04:34 PM
+-- Thời gian đã tạo: Th12 29, 2026 lúc 08:15 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-28 15:32:32', 0, 1, '2026-12-28 14:28:22', '2026-12-28 14:29:23', '::1', 1, 278100, 0, 6500000, 10000000, '933e9abcdabe2ea278ba35e7b93250d8f0482d0e7ae813cd8f3d344574d42d0c|1799076752', '46b174e33fc6abca19af54be19c7d6453d1f98019d0909cb4f6372fdf91a8ee7', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-29 06:45:46', 0, 1, '2026-12-28 14:28:22', '2026-12-28 14:29:23', '::1', 1, 278100, 0, 6500000, 10000000, 'b6da706205b23390051091a0ffa2fd55c9c0dd86c36df896cf212a16556f1bfe|1799131546', '2089bb82772f4f2f2b36a6688416d205779d2752cb89b128aa484fd5985374c6', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-28 10:00:48', 0, 0, '2026-12-28 09:56:44', '2026-12-28 10:00:48', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
 (3, 'doankt', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-27 20:53:12', 0, 0, '2026-12-27 20:49:40', '2026-12-27 20:53:12', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
@@ -220,7 +220,8 @@ INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `t
 (91, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:10:47'),
 (92, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":0,\"total\":1}', '::1', '2026-12-28 10:12:16'),
 (93, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"map_mobs\",\"ok\":1,\"total\":1}', '::1', '2026-12-28 10:16:51'),
-(94, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"npcs,mob_drops,map_mobs\",\"ok\":3,\"total\":3}', '::1', '2026-12-28 14:28:48');
+(94, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"npcs,mob_drops,map_mobs\",\"ok\":3,\"total\":3}', '::1', '2026-12-28 14:28:48'),
+(95, 1, 'admin', 'item_option.delete', 'item_template_option', '2042', '{\"item_id\":384}', '::1', '2026-12-28 15:41:37');
 
 -- --------------------------------------------------------
 
@@ -3236,6 +3237,72 @@ INSERT INTO `item_box_drop_template` (`id`, `box_item_id`, `group_code`, `reward
 -- --------------------------------------------------------
 
 --
+-- Cấu trúc bảng cho bảng `item_buff_template`
+--
+
+DROP TABLE IF EXISTS `item_buff_template`;
+CREATE TABLE `item_buff_template` (
+  `item_id` smallint(6) NOT NULL,
+  `buff_group` varchar(32) NOT NULL DEFAULT 'NONE',
+  `duration_sec` int(11) NOT NULL DEFAULT 600,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `item_buff_template`
+--
+
+INSERT INTO `item_buff_template` (`item_id`, `buff_group`, `duration_sec`, `is_active`) VALUES
+(381, 'NONE', 600, 1),
+(382, 'NONE', 600, 1),
+(383, 'NONE', 600, 1),
+(384, 'NONE', 600, 1),
+(465, 'MOONCAKE', 1800, 1),
+(466, 'MOONCAKE', 1800, 1),
+(472, 'MOONCAKE', 1800, 1),
+(473, 'MOONCAKE', 1800, 1),
+(638, 'NONE', 600, 1),
+(663, 'MEAL', 600, 1),
+(664, 'MEAL', 600, 1),
+(665, 'MEAL', 600, 1),
+(666, 'MEAL', 600, 1),
+(667, 'MEAL', 600, 1),
+(752, 'TET_CAKE', 1800, 1),
+(753, 'TET_CAKE', 1800, 1),
+(757, 'NONE', 600, 1),
+(764, 'NONE', 1800, 1),
+(880, 'SEAFOOD', 600, 1),
+(881, 'SEAFOOD', 600, 1),
+(882, 'SEAFOOD', 600, 1),
+(899, 'HALLOWEEN', 600, 1),
+(900, 'HALLOWEEN', 600, 1),
+(902, 'HALLOWEEN', 600, 1),
+(903, 'HALLOWEEN', 600, 1),
+(1016, 'IPANA', 600, 1),
+(1017, 'IPANA', 600, 1),
+(1150, 'NONE', 600, 1),
+(1151, 'NONE', 600, 1),
+(1152, 'NONE', 600, 1),
+(1153, 'NONE', 600, 1),
+(1306, 'BUNNY_CAKE', 600, 1),
+(1307, 'BUNNY_CAKE', 600, 1),
+(1308, 'BUNNY_CAKE', 600, 1),
+(1517, 'NONE', 600, 1),
+(1518, 'NONE', 600, 1),
+(1532, 'NONE', 1800, 1),
+(1552, 'MEAL', 600, 1),
+(1614, 'SUGARCANE', 600, 1),
+(1615, 'SUGARCANE', 600, 1),
+(1616, 'SUGARCANE', 600, 1),
+(1628, 'NONE', 1800, 1),
+(1672, 'MEAL', 600, 1),
+(1758, 'PHO', 600, 1),
+(1759, 'PHO', 600, 1),
+(1760, 'PHO', 600, 1);
+
+-- --------------------------------------------------------
+
+--
 -- Cấu trúc bảng cho bảng `item_option_template`
 --
 
@@ -3346,7 +3413,7 @@ INSERT INTO `item_option_template` (`id`, `name`, `type`) VALUES
 (92, 'Thời gian sử dụng # phút', 2),
 (93, 'Biến Cà rốt mọi người xung quanh mỗi 30 giây', 5),
 (94, 'Kháng thái dương hạ san', 5),
-(95, 'Cute: Hồi #% HP, KI cho bản thân và xung quanh', 5),
+(95, 'Cute: Hồi #% HP, KI/30s cho bản thân và xung quanh', 5),
 (96, 'Biến Sôcôla mọi người xung quanh mỗi 30 giây', 5),
 (97, 'Hôi, giảm #% HP của mọi người xung quanh', 5),
 (98, 'Tinh ấn', 3),
@@ -7676,8 +7743,7 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (2038, 1017, 1, 15),
 (2039, 1017, 19, 15),
 (2040, 1017, 20, 15),
-(2041, 1153, 111, 60),
-(2042, 384, 111, 30),
+(2041, 1153, 111, 30),
 (2043, 1517, 27, 10),
 (2044, 1518, 27, 20),
 (2045, 1533, 53, 100),
@@ -12848,7 +12914,7 @@ INSERT INTO `shop` (`id`, `npc_id`, `tag_name`, `type_shop`, `is_active`) VALUES
 (49, 96, 'BLACK_FRIDAY_EVENT2', 3, 1),
 (50, 96, 'BLACK_FRIDAY_SALE', 3, 1),
 (51, 68, 'SHOP_BIEU_TUONG_BANG', 3, 1),
-(52, 68, 'SHOP_BUA_BANG', 3, 1),
+(52, 47, 'SHOP_BUA_BANG', 3, 1),
 (53, 100, '20_10_EVENT', 3, 1),
 (54, 100, '20_10_EVENT_2', 3, 1),
 (74, 49, 'shophotong', 3, 1),
@@ -13864,6 +13930,12 @@ ALTER TABLE `item_box_drop_template`
   ADD KEY `idx_reward_item` (`item_id`);
 
 --
+-- Chỉ mục cho bảng `item_buff_template`
+--
+ALTER TABLE `item_buff_template`
+  ADD PRIMARY KEY (`item_id`);
+
+--
 -- Chỉ mục cho bảng `item_option_template`
 --
 ALTER TABLE `item_option_template`
@@ -14106,7 +14178,7 @@ ALTER TABLE `account`
 -- AUTO_INCREMENT cho bảng `admin_audit_logs`
 --
 ALTER TABLE `admin_audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=95;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=96;
 
 --
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`
