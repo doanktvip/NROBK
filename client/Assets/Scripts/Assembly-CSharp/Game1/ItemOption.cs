@@ -26,11 +26,19 @@ namespace Game1
 		public ItemOption(int optionTemplateId, int param)
 		{
 			this.param = param;
-			optionTemplate = GameScr.gI().iOptionTemplates[optionTemplateId];
+			ItemOptionTemplate[] templates = GameScr.gI().iOptionTemplates;
+			if (templates != null && optionTemplateId >= 0 && optionTemplateId < templates.Length)
+			{
+				optionTemplate = templates[optionTemplateId];
+			}
 		}
 
 		public string getOptionString()
 		{
+			if (optionTemplate == null || optionTemplate.name == null)
+			{
+				return string.Empty;
+			}
 			return NinjaUtil.Replace(optionTemplate.name, "#", param + string.Empty);
 		}
 

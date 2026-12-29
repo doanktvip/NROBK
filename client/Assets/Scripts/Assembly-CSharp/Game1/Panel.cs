@@ -5800,11 +5800,11 @@ else
                     g.fillRect(num2, num3, num4, h);
                     Item item = arrItemBox[i];
                     g.setColor((i != selected) ? 9993045 : 9541120);
-                    if (item != null)
+                    if (item != null && item.itemOption != null)
                     {
                         for (int j = 0; j < item.itemOption.Length; j++)
                         {
-                            if (item.itemOption[j].optionTemplate.id == 72 && item.itemOption[j].param > 0)
+                            if (item.itemOption[j] != null && item.itemOption[j].optionTemplate != null && item.itemOption[j].optionTemplate.id == 72 && item.itemOption[j].param > 0)
                             {
                                 sbyte color_Item_Upgrade = GetColor_Item_Upgrade(item.itemOption[j].param);
                                 int color_ItemBg = GetColor_ItemBg(color_Item_Upgrade);
@@ -5825,7 +5825,7 @@ else
                     {
                         for (int k = 0; k < item.itemOption.Length; k++)
                         {
-                            if (item.itemOption[k].optionTemplate.id == 72)
+                            if (item.itemOption[k] != null && item.itemOption[k].optionTemplate != null && item.itemOption[k].optionTemplate.id == 72)
                             {
                                 text = " [+" + item.itemOption[k].getOptionString() + "]";
                             }
@@ -5848,7 +5848,7 @@ else
                         {
                             for (int l = 1; l < item.itemOption.Length; l++)
                             {
-                                if (item.itemOption[l] != null && item.itemOption[l].optionTemplate.id != 102 && item.itemOption[l].optionTemplate.id != 107)
+                                if (item.itemOption[l] != null && item.itemOption[l].optionTemplate != null && item.itemOption[l].optionTemplate.id != 102 && item.itemOption[l].optionTemplate.id != 107)
                                 {
                                     text2 = text2 + "," + item.itemOption[l].getOptionString();
                                 }
@@ -5861,7 +5861,10 @@ else
                     {
                         for (int m = 0; m < item.itemOption.Length; m++)
                         {
-                            paintOptItem(g, item.itemOption[m].optionTemplate.id, item.itemOption[m].param, num5, num6, num7, num8);
+                            if (item.itemOption[m] != null && item.itemOption[m].optionTemplate != null)
+                            {
+                                paintOptItem(g, item.itemOption[m].optionTemplate.id, item.itemOption[m].param, num5, num6, num7, num8);
+                            }
                         }
                     }
                     if (item.quantity > 1)

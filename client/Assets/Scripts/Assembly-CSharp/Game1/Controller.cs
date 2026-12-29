@@ -2446,17 +2446,14 @@ namespace Game1
 							Char.myCharz().arrItemBox[num52].info = msg.reader().readUTF();
 							Char.myCharz().arrItemBox[num52].content = msg.reader().readUTF();
 							int num54 = msg.reader().readUnsignedByte();
-							if (num54 != 0)
+							Char.myCharz().arrItemBox[num52].itemOption = new ItemOption[num54];
+							for (int num55 = 0; num55 < Char.myCharz().arrItemBox[num52].itemOption.Length; num55++)
 							{
-								Char.myCharz().arrItemBox[num52].itemOption = new ItemOption[num54];
-								for (int num55 = 0; num55 < Char.myCharz().arrItemBox[num52].itemOption.Length; num55++)
+								int num56 = msg.reader().readUnsignedByte();
+								int param3 = msg.reader().readInt();
+								if (num56 != -1)
 								{
-									int num56 = msg.reader().readUnsignedByte();
-									int param3 = msg.reader().readInt();
-									if (num56 != -1)
-									{
-										Char.myCharz().arrItemBox[num52].itemOption[num55] = new ItemOption(num56, param3);
-									}
+									Char.myCharz().arrItemBox[num52].itemOption[num55] = new ItemOption(num56, param3);
 								}
 							}
 							GameCanvas.panel.hasUse++;

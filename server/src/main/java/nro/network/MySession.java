@@ -168,6 +168,8 @@ public class MySession extends Session {
         AccountLockManager.withAccountLock(this.userId, () -> {
             DataGame.sendSmallVersion(this);
             DataGame.sendBgItemVersion(this);
+            DataGame.sendVersionGame(this);
+            DataGame.sendDataItemBG(this);
 
             this.timeWait = 0;
             this.joinedGame = true;
@@ -185,8 +187,6 @@ public class MySession extends Session {
             Client.gI().put(pl);
             this.player = pl;
             this.sentInfo = false;
-            DataGame.sendVersionGame(this);
-            DataGame.sendDataItemBG(this);
             Logger.log("[" + TimeUtil.getCurrHour() + ":" + TimeUtil.getCurrMin() + "] - Player Login: "
                     + this.player.name + ": " + (System.currentTimeMillis() - startTimeMs) + " ms\n");
             if (this.player.notify != null && !this.player.notify.equals("null") && !this.player.notify.isEmpty()) {
