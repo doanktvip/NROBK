@@ -115,6 +115,8 @@ public class MagicTree {
                 return icons[g * 7 + IMAGE_STAGE_BY_LEVEL[lvl - 1]];
             }
         }
+        Logger.error("MagicTree: npc_template id=4 icon_ids_json missing or invalid (len="
+                + (icons == null ? 0 : icons.length) + ")\n");
         return 0;
     }
 
@@ -325,6 +327,7 @@ public class MagicTree {
         if (this.player == null || this.player.getSession() == null) {
             return;
         }
+        this.update();
         if (this.player.idMark != null) {
             this.player.idMark.clearActiveMenu();
         }
@@ -484,7 +487,20 @@ public class MagicTree {
         if (this.player == null || !this.isUpgrade || this.level >= MAX_LEVEL) {
             return;
         }
+        this.update();
+        if (!this.isUpgrade) {
+            this.loadMagicTree();
+            return;
+        }
         int upgradeGemCost = getRemainingUpgradeGemCost();
+        if (upgradeGemCost <= 0) {
+            this.level++;
+            this.isUpgrade = false;
+            this.currPeas = this.getMaxPea();
+            this.lastTimeHarvest = System.currentTimeMillis();
+            this.loadMagicTree();
+            return;
+        }
         if (this.player.inventory.gem >= upgradeGemCost) {
             this.player.inventory.gem -= upgradeGemCost;
             this.level++;
@@ -566,7 +582,7 @@ public class MagicTree {
         if (pea.quantity > 0) {
             InventoryService.gI().addItemBox(player, pea);
             if (pea.quantity < afterBag && this.player.getSession() != null) {
-                InventoryService.gI().sendItemBox(player);
+                InventoryService.gI().syncItemBox(player);
             }
         }
         if (pea.quantity < quantity && this.player.getSession() != null) {

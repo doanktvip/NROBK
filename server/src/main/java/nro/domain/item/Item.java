@@ -3,6 +3,7 @@ package nro.domain.item;
 import nro.consts.ConstOption;
 import nro.domain.player.system.Template;
 import nro.domain.player.system.Template.ItemTemplate;
+import nro.domain.world.npc.MagicTree;
 import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -149,6 +150,9 @@ public class Item {
     }
 
     public boolean isNoTrade() {
+        if (MagicTree.isPeaItem(this)) {
+            return true;
+        }
         if (itemOptions == null) {
             return false;
         }
@@ -566,7 +570,6 @@ public class Item {
                 || isConsignGem()
                 || this.template.type == 14
                 || this.template.type == 15
-                || this.template.type == 6
                 || (this.template.id >= 14 && this.template.id <= 20);
     }
 

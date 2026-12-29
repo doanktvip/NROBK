@@ -27,6 +27,7 @@ import nro.network.Message;
 import nro.consts.ConstTask;
 import nro.app.Client;
 import nro.app.Manager;
+import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.NpcMenu;
 import nro.domain.world.npc.NpcService;
 import nro.utils.Logger;
@@ -187,15 +188,21 @@ public class ClanService {
                         if (plReceive != null) {
                             Item pea = null;
                             for (Item item : plGive.inventory.itemsBox) {
-                                if (item.isNotNullItem() && item.template.type == 6) {
+                                if (MagicTree.isPeaItem(item)) {
                                     pea = item;
                                     break;
                                 }
                             }
                             if (pea != null) {
                                 InventoryService.gI().subQuantityItem(plGive.inventory.itemsBox, pea, 1);
+                                InventoryService.gI().syncItemBox(plGive);
                                 Item peaCopy = ItemService.gI().createNewItem(pea.template.id);
-                                peaCopy.itemOptions = pea.itemOptions;
+                                peaCopy.itemOptions = new ArrayList<>();
+                                for (Item.ItemOption io : pea.itemOptions) {
+                                    if (io != null && io.optionTemplate != null) {
+                                        peaCopy.itemOptions.add(new Item.ItemOption(io.optionTemplate.id, io.param));
+                                    }
+                                }
                                 InventoryService.gI().addItemBag(plReceive, peaCopy);
                                 InventoryService.gI().sendItemBags(plReceive);
                                 Service.gI().sendThongBao(plReceive, plGive.name + " đã cho bạn " + peaCopy.template.name);

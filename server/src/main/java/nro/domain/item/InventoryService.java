@@ -9,6 +9,7 @@ import nro.domain.player.PlayerService;
 import nro.utils.Logger;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.world.npc.MabuEgg;
+import nro.domain.world.npc.MagicTree;
 import nro.domain.player.Inventory;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
@@ -656,6 +657,11 @@ public class InventoryService {
     }
 
     public void sendItemBox(Player player) {
+        syncItemBox(player);
+        this.openBox(player);
+    }
+
+    public void syncItemBox(Player player) {
         if (player == null || player.inventory == null || player.inventory.itemsBox == null) {
             return;
         }
@@ -694,9 +700,8 @@ public class InventoryService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            Logger.logException(InventoryService.class, e, "sendItemBox error");
+            Logger.logException(InventoryService.class, e, "syncItemBox error");
         }
-        this.openBox(player);
     }
 
     public void openBox(Player player) {
@@ -1100,7 +1105,7 @@ public class InventoryService {
 
     public boolean findSenzu(Player player) {
         for (Item item : player.inventory.itemsBag) {
-            if (item.isNotNullItem() && item.template.type == 6) {
+            if (MagicTree.isPeaItem(item)) {
                 return true;
             }
         }

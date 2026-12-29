@@ -1134,7 +1134,7 @@ public class ShopService {
                 item = pl.inventory.itemsBag.get(index);
             }
             if (item != null && item.isNotNullItem()) {
-                if (item.template.id == 570 || item.isNoSellOrDrop()) {
+                if (item.template.id == 570 || item.isNoSellOrDrop() || MagicTree.isPeaItem(item)) {
                     Service.gI().sendThongBao(pl, "Bạn không thể bán vật phẩm này");
                     return;
                 }

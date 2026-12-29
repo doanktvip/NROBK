@@ -13,6 +13,11 @@ import nro.domain.player.Player;
 import nro.domain.player.system.Template.ItemOptionTemplate;
 import nro.domain.player.system.Template.ItemTemplate;
 import nro.domain.player.system.Template.NpcTemplate;
+import nro.domain.shop.TabShop;
+import nro.domain.shop.TabShopHangDoc;
+import nro.domain.shop.TabShopMuaAvatar;
+import nro.domain.shop.TabShopSanta;
+import nro.domain.shop.TabShopUron;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -186,5 +191,62 @@ class MagicTreeAndPeaTest {
         // Đang 0/13 vừa thu hoạch xong -> phải bằng full 15 ngọc
         MagicTree emptyTree = new MagicTree(player, (byte) 7, (byte) 0, now, false, 0L);
         assertEquals(15, emptyTree.getRemainingHarvestGemCost());
+    }
+
+    @Test
+    void tabShopsHandleMagicTreeLevel11WithoutThrowing() {
+        Player player = new Player();
+        player.magicTree = new MagicTree(player, MagicTree.MAX_LEVEL, (byte) 17, System.currentTimeMillis(), false, 0L);
+
+        TabShop emptyTab = new TabShop();
+        emptyTab.itemShops = new ArrayList<>();
+
+        assertDoesNotThrow(() -> new TabShopUron(emptyTab, player));
+        assertDoesNotThrow(() -> new TabShopSanta(emptyTab, player));
+        assertDoesNotThrow(() -> new TabShopHangDoc(emptyTab, player));
+        assertDoesNotThrow(() -> new TabShopMuaAvatar(emptyTab, player));
+    }
+
+    @Test
+    void all11PeasType17AreBlockedFromTradeAndConsign() {
+        for (short peaId : MagicTree.PEA_TEMP) {
+            Item pea = new Item();
+            pea.template = new ItemTemplate();
+            pea.template.id = peaId;
+            pea.template.type = 17;
+            pea.quantity = 1;
+
+            assertTrue(MagicTree.isPeaItem(pea), "Phải nhận diện đậu id=" + peaId);
+            assertTrue(pea.isNoTrade(), "Đậu id=" + peaId + " (type 17) phải bị khóa giao dịch trực tiếp");
+            assertFalse(pea.isDoKyGui(), "Đậu id=" + peaId + " không được phép ký gửi");
+        }
+    }
+
+    @Test
+    void resolveTreeIconIdReturnsZeroSafelyWhenDbMissing() {
+        savedNpcTemplates = new ArrayList<>(Manager.NPC_TEMPLATES);
+        Manager.NPC_TEMPLATES.clear();
+        MagicTree.invalidateIconCache();
+
+        for (byte g = 0; g < 3; g++) {
+            for (byte l = 1; l <= MagicTree.MAX_LEVEL; l++) {
+                assertEquals(0, MagicTree.resolveTreeIconId(g, l),
+                        "Phải trả về 0 an toàn khi thiếu icon_ids_json (gender=" + g + ", level=" + l + ")");
+            }
+        }
+    }
+
+    @Test
+    void fastUpgradeWhenTimerExpiredCompletesWithoutChargingGems() {
+        Player player = new Player();
+        player.inventory.gem = 500;
+        long expiredStart = System.currentTimeMillis() - (2L * 60L * 60L * 1000L); // quá 10 phút của cấp 1
+        MagicTree tree = new MagicTree(player, (byte) 1, (byte) 0, expiredStart, true, expiredStart);
+
+        tree.fastUpgradeMagicTree();
+
+        assertEquals(2, tree.level, "Hết giờ nâng cấp phải tự tăng cấp 1 -> 2");
+        assertFalse(tree.isUpgrade, "Sau khi hoàn tất nâng cấp isUpgrade phải về false");
+        assertEquals(500, player.inventory.gem, "Hết giờ nâng cấp không được trừ ngọc");
     }
 }
