@@ -73,6 +73,10 @@ namespace Game1
 			vx = xEnd - x >> 2;
 			vy = 5;
 			Res.outz("playerid=  " + playerId + " myid= " + Char.myCharz().charID);
+			if (isAuraItem())
+			{
+				setAuraItem();
+			}
 		}
 
 		public ItemMap(int playerId, short itemMapID, short itemTemplateID, int x, int y, short r)
@@ -156,26 +160,27 @@ namespace Game1
 
 		public void paint(mGraphics g)
 		{
+			if (template == null)
+			{
+				return;
+			}
 			if (!isAuraItem())
 			{
-				if (!isAuraItem())
+				if (GameCanvas.gameTick % 4 == 0)
 				{
-					if (GameCanvas.gameTick % 4 == 0)
-					{
-						g.drawImage(imageFlare, x, y + status + 13, mGraphics.BOTTOM | mGraphics.HCENTER);
-					}
-					if (status <= 0)
-					{
-						SmallImage.drawSmallImage(g, template.iconID, x, y + status + 3, 0, mGraphics.BOTTOM | mGraphics.HCENTER);
-					}
-					else
-					{
-						SmallImage.drawSmallImage(g, template.iconID, x, y + 3, 0, mGraphics.BOTTOM | mGraphics.HCENTER);
-					}
-					if (Char.myCharz().itemFocus != null && Char.myCharz().itemFocus.Equals(this) && status != 2)
-					{
-						g.drawRegion(Mob.imgHP, 0, 24, 9, 6, 0, x, y - 17, 3);
-					}
+					g.drawImage(imageFlare, x, y + status + 13, mGraphics.BOTTOM | mGraphics.HCENTER);
+				}
+				if (status <= 0)
+				{
+					SmallImage.drawSmallImage(g, template.iconID, x, y + status + 3, 0, mGraphics.BOTTOM | mGraphics.HCENTER);
+				}
+				else
+				{
+					SmallImage.drawSmallImage(g, template.iconID, x, y + 3, 0, mGraphics.BOTTOM | mGraphics.HCENTER);
+				}
+				if (Char.myCharz().itemFocus != null && Char.myCharz().itemFocus.Equals(this) && status != 2)
+				{
+					g.drawRegion(Mob.imgHP, 0, 24, 9, 6, 0, x, y - 17, 3);
 				}
 				return;
 			}
@@ -203,7 +208,7 @@ namespace Game1
 
 		private bool isAuraItem()
 		{
-			return template.type == 22;
+			return template != null && template.id >= 342 && template.id <= 345;
 		}
 
 		private void setAuraItem()
@@ -243,7 +248,7 @@ namespace Game1
 
 		public void paintAuraItemEff(mGraphics g)
 		{
-			if (GameCanvas.lowGraphic || !isAuraItem())
+			if (GameCanvas.lowGraphic || !isAuraItem() || yArg == null || xDot == null || yDot == null)
 			{
 				return;
 			}

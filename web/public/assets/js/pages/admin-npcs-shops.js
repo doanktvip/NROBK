@@ -442,14 +442,33 @@
 
     // Load base options from item_template_option
     const tempInput = document.getElementById('si-temp-id');
+    const baseOptStatus = document.getElementById('si-base-opt-status');
     document.getElementById('btn-load-base-opt')?.addEventListener('click', () => {
-        const tid = Number(tempInput?.value || -1);
-        if (tid < 0 || !optWrap) return;
+        const rawTid = (tempInput?.value ?? '').trim();
+        const tid = rawTid !== '' && /^\d+$/.test(rawTid) ? Number(rawTid) : -1;
+        if (tid < 0 || !optWrap) {
+            if (baseOptStatus) baseOptStatus.textContent = 'Vui lòng nhập Item ID hợp lệ trước.';
+            return;
+        }
+        if (baseOptStatus) baseOptStatus.textContent = 'Đang tải...';
         fetch(`${baseOptUrl}/${tid}`, { credentials: 'same-origin' })
-            .then(r => r.ok ? r.json() : { options: [] })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
             .then(res => {
+                const list = Array.isArray(res.options) ? res.options : [];
+                if (!list.length) {
+                    if (baseOptStatus) baseOptStatus.textContent = `Item #${tid} chưa có option gốc trong item_template_option.`;
+                    return;
+                }
                 optWrap.innerHTML = '';
-                (res.options || []).forEach(op => appendOpt(op[0], op[1] ?? 0, op[2] ?? op[1] ?? 0, 100));
+                list.forEach(op => appendOpt(op[0], op[1] ?? 0, op[2] ?? op[1] ?? 0, 100));
+                if (baseOptStatus) baseOptStatus.textContent = `Đã nạp ${list.length} option gốc cho #${tid}.`;
+            })
+            .catch(err => {
+                console.error('[admin-npcs-shops] Lỗi nạp option gốc:', err);
+                if (baseOptStatus) baseOptStatus.textContent = `Không nạp được option gốc (${err.message}).`;
             });
     });
 
@@ -466,6 +485,7 @@
         if (submit) submit.textContent = '+ Lưu món bán';
         cancel.hidden = true; form.reset(); setV('si-search', '');
         if (optWrap) optWrap.innerHTML = '';
+        if (baseOptStatus) baseOptStatus.textContent = '';
     });
     shopRoot.addEventListener('click', e => {
         const btn = e.target.closest('.js-edit-shop-item');
@@ -475,11 +495,13 @@
         if (title) title.textContent = `Sửa món #${d.id}`;
         if (submit) submit.textContent = 'Cập nhật món';
         if (cancel) cancel.hidden = false;
-        setV('si-temp-id', d.temp_id ?? '');
-        setV('si-search', d.temp_id ? `#${d.temp_id} ${d.item_name || ''}`.trim() : '');
+        const hasTempId = d.temp_id !== undefined && d.temp_id !== null && d.temp_id !== '';
+        setV('si-temp-id', hasTempId ? d.temp_id : '');
+        setV('si-search', hasTempId ? `#${d.temp_id} ${d.item_name || ''}`.trim() : '');
         setV('si-qty', d.quantity ?? 1); setV('si-cost', d.cost ?? 0);
         setV('si-type-sell', d.type_sell ?? 1); setV('si-icon-spec', d.icon_spec ?? 0);
         setV('si-is-new', d.is_new ?? 0); setV('si-is-sell', d.is_sell ?? 1);
+        if (baseOptStatus) baseOptStatus.textContent = '';
         if (optWrap) {
             optWrap.innerHTML = '';
             (d.options || []).forEach(op => { if (Array.isArray(op) && op.length >= 1) appendOpt(op[0], op[1] ?? 0, op[2] ?? op[1] ?? 0, op[3] ?? 100); });
@@ -491,23 +513,45 @@
     const sIn = document.getElementById('si-search'), sRes = document.getElementById('si-results');
     if (sIn && sRes && tempInput) {
         let t = null;
+        const runSearch = () => {
+            const q = sIn.value.trim();
+            fetch(`${searchUrl}?q=${encodeURIComponent(q)}`, { credentials: 'same-origin' })
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(res => {
+                    const list = res.items || [];
+                    if (!list.length) {
+                        sRes.innerHTML = '<div class="u-muted" style="padding:8px 10px;font-size:.85em;">Không tìm thấy vật phẩm phù hợp.</div>';
+                        sRes.hidden = false;
+                        return;
+                    }
+                    sRes.innerHTML = list.map(it => `<div data-id="${it.id}" data-name="${esc(it.name)}" style="display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06);">${it.icon_id ? `<img src="${iconBase}${it.icon_id}" width="22" height="22" style="image-rendering:pixelated;">` : ''}<span><strong>#${it.id}</strong> ${esc(it.name)}</span></div>`).join('');
+                    sRes.hidden = false;
+                })
+                .catch(err => {
+                    console.error('[admin-npcs-shops] Lỗi tìm vật phẩm:', err);
+                    sRes.innerHTML = `<div class="u-muted" style="padding:8px 10px;font-size:.85em;">Lỗi tìm kiếm (${esc(err.message)}).</div>`;
+                    sRes.hidden = false;
+                });
+        };
         sIn.addEventListener('input', () => {
             clearTimeout(t);
-            t = setTimeout(() => {
-                fetch(`${searchUrl}?q=${encodeURIComponent(sIn.value.trim())}`, { credentials: 'same-origin' })
-                    .then(r => r.ok ? r.json() : { items: [] })
-                    .then(res => {
-                        const list = res.items || [];
-                        if (!list.length) { sRes.hidden = true; return; }
-                        sRes.innerHTML = list.map(it => `<div data-id="${it.id}" data-name="${esc(it.name)}" style="display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06);">${it.icon_id ? `<img src="${iconBase}${it.icon_id}" width="22" height="22" style="image-rendering:pixelated;">` : ''}<span><strong>#${it.id}</strong> ${esc(it.name)}</span></div>`).join('');
-                        sRes.hidden = false;
-                    }).catch(() => { sRes.hidden = true; });
-            }, 220);
+            t = setTimeout(runSearch, 200);
+        });
+        sIn.addEventListener('focus', () => {
+            if (sRes.hidden) runSearch();
         });
         sRes.addEventListener('click', e => {
             const p = e.target.closest('[data-id]');
             if (!p) return;
             tempInput.value = p.dataset.id; sIn.value = `#${p.dataset.id} ${p.dataset.name}`; sRes.hidden = true;
+        });
+        document.addEventListener('click', e => {
+            if (e.target !== sIn && !sRes.contains(e.target)) {
+                sRes.hidden = true;
+            }
         });
     }
 })();

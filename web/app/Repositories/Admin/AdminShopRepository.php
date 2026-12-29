@@ -10,11 +10,10 @@ use PDO;
 class AdminShopRepository
 {
     public const TYPE_SELLS = [
-        0 => '0 — Vàng',
-        1 => '1 — Vàng / mặc định',
-        2 => '2 — Ngọc xanh',
-        3 => '3 — Hồng ngọc',
-        4 => '4 — Đổi vật phẩm (icon_spec)',
+        0 => '0 — Vàng (Shop thường)',
+        1 => '1 — Ngọc xanh (Shop thường) / mặc định SPEC_SHOP',
+        3 => '3 — Hồng ngọc (Shop thường)',
+        4 => '4 — Coupon (Shop thường)',
     ];
 
     /**

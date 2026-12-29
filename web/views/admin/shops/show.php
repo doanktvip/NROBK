@@ -238,6 +238,7 @@ $shopId     = (int) $shop['id'];
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                     <label class="form-label" style="margin:0;">Option riêng (<code>options_json</code> — độc lập, <code>[id, min, max, rate%]</code>)</label>
                     <button type="button" class="btn btn--ghost" id="btn-load-base-opt" style="padding:3px 9px;font-size:.8em;">Lấy option gốc từ item_template_option</button>
+                    <span id="si-base-opt-status" class="u-muted" style="font-size:.8em;"></span>
                 </div>
                 <div id="si-opt-wrap" style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px;"></div>
                 <button type="button" class="btn btn--ghost" id="btn-add-si-opt">+ Thêm option</button>

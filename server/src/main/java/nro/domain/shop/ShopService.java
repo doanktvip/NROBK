@@ -1,7 +1,10 @@
 package nro.domain.shop;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import nro.consts.ConstOption;
+import nro.domain.player.system.Template;
 import nro.domain.charm.CharmScope;
 import nro.domain.charm.CharmService;
 import nro.domain.charm.CharmType;
@@ -109,6 +112,78 @@ public class ShopService {
             }
         }
         throw new Exception("Shop " + tagName + " không tồn tại!");
+    }
+
+    /**
+     * Đồng bộ giá vàng/ngọc gốc từ {@code item_shop} vào {@link Template.ItemTemplate}
+     * để tính đúng giá bán vào shop ({@code gold / 4}) và giá mua lại ({@code gold / 2} hoặc {@code gem / 2}).
+     * Luôn lấy mức giá dương thấp nhất nếu 1 vật phẩm xuất hiện ở nhiều shop để tránh khai thác chênh lệch giá.
+     */
+    public static void syncTemplatePricesFromShops(List<Template.ItemTemplate> templates, List<Shop> shops) {
+        if (templates == null || templates.isEmpty()) {
+            return;
+        }
+        Map<Integer, Template.ItemTemplate> byId = new HashMap<>(templates.size() * 2);
+        Map<Integer, Short> itemIdByIcon = new HashMap<>(templates.size() * 2);
+        for (Template.ItemTemplate tpl : templates) {
+            if (tpl != null) {
+                tpl.gold = 0;
+                tpl.gem = 0;
+                byId.put((int) tpl.id, tpl);
+                itemIdByIcon.putIfAbsent((int) tpl.iconID, tpl.id);
+            }
+        }
+        if (shops == null || shops.isEmpty()) {
+            return;
+        }
+        for (Shop shop : shops) {
+            if (shop == null || shop.tabShops == null) {
+                continue;
+            }
+            for (TabShop tab : shop.tabShops) {
+                if (tab == null || tab.itemShops == null) {
+                    continue;
+                }
+                for (ItemShop itemShop : tab.itemShops) {
+                    if (itemShop == null || itemShop.temp == null || itemShop.cost <= 0) {
+                        continue;
+                    }
+                    Template.ItemTemplate target = byId.get((int) itemShop.temp.id);
+                    if (target == null) {
+                        continue;
+                    }
+                    int unitCost = itemShop.cost / Math.max(1, itemShop.quantity);
+                    if (unitCost <= 0) {
+                        continue;
+                    }
+                    if (shop.typeShop == SPEC_SHOP) {
+                        Short specItemId = itemIdByIcon.get(itemShop.iconSpec);
+                        if (specItemId == null) {
+                            continue;
+                        }
+                        if (specItemId == 76 || specItemId == 188 || specItemId == 189 || specItemId == 190) {
+                            if (target.gold == 0 || unitCost < target.gold) {
+                                target.gold = unitCost;
+                            }
+                        } else if (specItemId == 77) {
+                            if (target.gem == 0 || unitCost < target.gem) {
+                                target.gem = unitCost;
+                            }
+                        }
+                    } else if (shop.typeShop == NORMAL_SHOP) {
+                        if (itemShop.typeSell == COST_GOLD) {
+                            if (target.gold == 0 || unitCost < target.gold) {
+                                target.gold = unitCost;
+                            }
+                        } else if (itemShop.typeSell == COST_GEM) {
+                            if (target.gem == 0 || unitCost < target.gem) {
+                                target.gem = unitCost;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private boolean isCharmShopTag(String tagName) {

@@ -43,6 +43,7 @@ import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.Npc;
 import nro.domain.world.npc.NpcFactory;
 import nro.domain.shop.Shop;
+import nro.domain.shop.ShopService;
 import nro.domain.skill.NClass;
 import nro.domain.skill.Skill;
 import nro.domain.task.SideTaskTemplate;
@@ -373,6 +374,7 @@ public final class Manager {
 
             // 16. Load shop / tab_shop / item_shop
             SHOPS = ShopRepository.loadShops(commonCon);
+            ShopService.syncTemplatePricesFromShops(ITEM_TEMPLATES, SHOPS);
             Logger.success(Logger.RED + "Successfully loaded shop (" + SHOPS.size() + ")\n");
 
             // 17. Load notify & event states
@@ -675,6 +677,7 @@ public final class Manager {
             Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> freshBoxes = ItemRepository.loadItemBoxDropTemplates(con);
             ITEM_BOX_DROP_TEMPLATES.clear();
             ITEM_BOX_DROP_TEMPLATES.putAll(freshBoxes);
+            ShopService.syncTemplatePricesFromShops(ITEM_TEMPLATES, SHOPS);
             Map<Integer, ItemBuffTemplate> freshBuffs = ItemBuffRepository.loadActiveTemplates(con);
             ITEM_BUFF_TEMPLATES.clear();
             ITEM_BUFF_TEMPLATES.putAll(freshBuffs);
@@ -689,6 +692,7 @@ public final class Manager {
     public static synchronized void reloadShops() {
         try (Connection con = CommonDataSource.getConnection()) {
             SHOPS = ShopRepository.loadShops(con);
+            ShopService.syncTemplatePricesFromShops(ITEM_TEMPLATES, SHOPS);
             Logger.success("Hot-reloaded shops (" + SHOPS.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading shops");
