@@ -461,12 +461,8 @@ public class EffectSkin {
                     if (refreshed) {
                         pl.nPoint.timeAuraBuff = now;
                     }
-                    if (damePct > 0 && refreshed) {
-                        if (player.nPoint.isThoBulma) {
-                            Service.gI().chat(pl, textThoBulma[Util.nextInt(0, textThoBulma.length - 1)]);
-                        } else if (changed) {
-                            Service.gI().chat(pl, textBuffSD[Util.nextInt(0, textBuffSD.length - 1)]);
-                        }
+                    if (damePct > 0 && changed) {
+                        Service.gI().chat(pl, textBuffSD[Util.nextInt(0, textBuffSD.length - 1)]);
                     }
                     if (changed) {
                         pl.nPoint.setBasePoint();

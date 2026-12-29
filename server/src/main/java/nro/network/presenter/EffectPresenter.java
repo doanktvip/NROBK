@@ -371,9 +371,6 @@ public class EffectPresenter {
                     || pl.setClothes.pikkoroDaimao >= 5
                     || pl.setClothes.picolo >= 5) {
                 Service.gI().sendEffAllPlayer(pl, 10277, 1, -1, 1);
-            } else if (pl.setClothes.thanVuTruKaio >= 5) {
-                Service.gI().sendEffAllPlayer(pl, 10277, 1, -1, 1);
-                Service.gI().sendEffAllPlayer(pl, 5017, 1, -1, 1);
             } else if (pl.setClothes.kakarot >= 5
                     || pl.setClothes.nappa >= 5
                     || pl.setClothes.cadic >= 5) {

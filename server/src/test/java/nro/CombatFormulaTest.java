@@ -64,18 +64,17 @@ class CombatFormulaTest {
         assertTrue(player.nPoint.isNhatAn, "Đủ 5 món Nhật Ấn phải bật ngay ở lần calPoint đầu tiên");
         assertEquals(16_500L, player.nPoint.hpMax, "10_000 * (100 + 20 + 30 + 15) / 100 = 16_500");
 
-        // Lớp đặc biệt 1 (Hợp thể) -> Lớp 2 (Bổ Huyết x2) -> Lớp 3 (opt 52 chia đôi HP, KI, SĐ)
+        // Hợp thể (cộng HP đệ) -> Lớp chia đôi (opt 52 chia đôi HP, KI, SĐ)
         Pet pet = new Pet(player);
         pet.nPoint.hpg = 3_500L;
         pet.nPoint.mpg = 1_000L;
         pet.nPoint.dameg = 500L;
         player.pet = pet;
         player.fusion.typeFusion = ConstPlayer.HOP_THE_PORATA;
-        player.itemTime.isUseBoHuyet = true;
 
-        // Sau hợp thể: 16_500 + 3_500 = 20_000 -> Bổ Huyết x2 = 40_000
+        // Sau hợp thể: 16_500 + 3_500 = 20_000
         player.nPoint.calPoint();
-        assertEquals(40_000L, player.nPoint.hpMax);
+        assertEquals(20_000L, player.nPoint.hpMax);
 
         // Đeo thêm item có opt 52 (giảm 50% HP/KI/SĐ, +100% TNSM chỉ khi đánh quái)
         Item halfStatItem = itemWithTemplate((short) 50, (byte) 5);
@@ -83,8 +82,8 @@ class CombatFormulaTest {
         player.inventory.itemsBody.add(halfStatItem);
         player.nPoint.calPoint();
 
-        // HP: 40_000 / 2 = 20_000; KI: (5_000 + 1_000) / 2 = 3_000; SĐ: (2_000 + 500) / 2 = 1_250
-        assertEquals(20_000L, player.nPoint.hpMax);
+        // HP: 20_000 / 2 = 10_000; KI: (5_000 + 1_000) / 2 = 3_000; SĐ: (2_000 + 500) / 2 = 1_250
+        assertEquals(10_000L, player.nPoint.hpMax);
         assertEquals(3_000L, player.nPoint.mpMax);
         assertEquals(1_250L, player.nPoint.dame);
 
@@ -271,23 +270,20 @@ class CombatFormulaTest {
         player.nPoint.tlTnsmPct = 50;
         assertEquals(4_500_000_000L, player.nPoint.calSucManhTiemNang(3_000_000_000L, true));
 
-        // Sửa bug setCrit (10 / 100 = 0), setMpMax (stale np.mpMax) và setClothes.nail >= 2 (+10 tlSDCM idempotent)
+        // Kiểm tra tính idempotent của setBasePoint() và cộng crit tuyến tính chuẩn
         player.nPoint.mpg = 10_000L;
         player.nPoint.critg = 5;
-        player.setClothes.thanVuTruKaio = 1;
-        player.setClothes.nail = 2;
-        Item wc1 = itemWithTemplate((short) 966, (byte) 0);
-        Item wc2 = itemWithTemplate((short) 982, (byte) 1);
-        player.inventory.itemsBody.add(wc1);
-        player.inventory.itemsBody.add(wc2);
+        Item critRing = itemWithTemplate((short) 966, (byte) 4);
+        critRing.itemOptions.add(opt(ConstOption.CRIT_RATE, 10));
+        critRing.itemOptions.add(opt(ConstOption.CRIT_DAMAGE_PERCENT, 15));
+        player.inventory.itemsBody.add(critRing);
 
         player.nPoint.calPoint();
-        assertEquals(15, player.nPoint.crit, "Set Thần Vũ Trụ Kaio phải cộng +10 chí mạng (không phải 10 / 100 = 0)");
-        assertEquals(11_000L, player.nPoint.mpMax, "Set Worldcup == 2 phải tính +10% trên mpMax cục bộ ngay lần đầu");
-        assertEquals(10, player.nPoint.tlSDCM, "Set Nail >= 2 phải cộng +10 vào tlSDCM");
+        assertEquals(15, player.nPoint.crit);
+        assertEquals(15, player.nPoint.tlSDCM);
 
         // Gọi setBasePoint() lặp lại không được cộng đúp tlSDCM
         player.nPoint.setBasePoint();
-        assertEquals(10, player.nPoint.tlSDCM, "setBasePoint() phải idempotent, không cộng đúp tlSDCM");
+        assertEquals(15, player.nPoint.tlSDCM, "setBasePoint() phải idempotent, không cộng đúp tlSDCM");
     }
 }

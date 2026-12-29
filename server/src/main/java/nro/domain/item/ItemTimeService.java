@@ -1,23 +1,28 @@
 package nro.domain.item;
 
+import java.io.IOException;
+import java.util.Map;
 import nro.consts.ConstPlayer;
-import static nro.domain.item.ItemTime.*;
+import nro.domain.dungeon.BanDoKhoBau;
+import nro.domain.dungeon.DestronGas;
+import nro.domain.dungeon.RedRibbonHQ;
+import nro.domain.dungeon.SnakeWay;
 import nro.domain.player.Fusion;
 import nro.domain.player.Player;
 import nro.network.Message;
-import java.io.IOException;
-import nro.domain.dungeon.BanDoKhoBau;
-import nro.domain.dungeon.SnakeWay;
-import nro.domain.dungeon.DestronGas;
-import nro.domain.dungeon.RedRibbonHQ;
 import nro.utils.Logger;
+import static nro.domain.item.ItemTime.*;
 
 /**
- *
- * @author By Mr Blue
- *
+ * Sends timed buff icons ({@code -106}), dungeon/event text timers ({@code 65}),
+ * and auto-play flag ({@code -116}) to the Unity client.
  */
 public class ItemTimeService {
+
+    private static final int ICON_OPEN_POWER = 3783;
+    private static final int ICON_TDLT = 4387;
+    private static final int ICON_KILIS = 15359;
+    private static final int ICON_GTPT = 3778;
 
     private static ItemTimeService i;
 
@@ -29,151 +34,99 @@ public class ItemTimeService {
     }
 
     public void sendAllItemTime(Player player) {
-        ItemTimeService.gI().sendTextBanDoKhoBau(player);
-        ItemTimeService.gI().sendTextDoanhTrai(player);
-        ItemTimeService.gI().sendTextConDuongRanDoc(player);
-        ItemTimeService.gI().sendTextKhiGasHuyDiet(player);
-        ItemTimeService.gI().sendTextTimePickDoanhTrai(player);
-        if (player.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
-            sendItemTime(player, player.gender == ConstPlayer.NAMEC ? 3901 : 3790,
-                    (int) ((Fusion.TIME_FUSION - (System.currentTimeMillis() - player.fusion.lastTimeFusion)) / 1000));
+        if (player == null || player.itemTime == null) {
+            return;
         }
-        if (player.itemTime.isUseBoHuyet) {
-            sendItemTime(player, 2755, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoHuyet)) / 1000));
-        }
-        if (player.itemTime.isUseBoKhi) {
-            sendItemTime(player, 2756, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoKhi)) / 1000));
-        }
-        if (player.itemTime.isUseGiapXen) {
-            sendItemTime(player, 2757, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeGiapXen)) / 1000));
-        }
-        if (player.itemTime.isUseCuongNo) {
-            sendItemTime(player, 2754, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeCuongNo)) / 1000));
-        }
+        sendTextBanDoKhoBau(player);
+        sendTextDoanhTrai(player);
+        sendTextConDuongRanDoc(player);
+        sendTextKhiGasHuyDiet(player);
+        sendTextTimePickDoanhTrai(player);
 
-        if (player.itemTime.isUseAnDanh) {
-            sendItemTime(player, 2760, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeAnDanh)) / 1000));
-        }
-        if (player.itemTime.isUseBoHuyet2) {
-            sendItemTime(player, 10714, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoHuyet2)) / 1000));
-        }
-        if (player.itemTime.isUseBoKhi2) {
-            sendItemTime(player, 10715, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoKhi2)) / 1000));
-        }
-        if (player.itemTime.isUseGiapXen2) {
-            sendItemTime(player, 10712, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeGiapXen2)) / 1000));
-        }
-        if (player.itemTime.isUseCuongNo2) {
-            sendItemTime(player, 10716, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeCuongNo2)) / 1000));
-        }
-
-        if (player.itemTime.isUseAnDanh2) {
-            sendItemTime(player, 10717, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeAnDanh2)) / 1000));
-        }
-        if (player.itemTime.isUseCMS) {
-            sendItemTime(player, 5829, (int) ((TIME_CMS - (System.currentTimeMillis() - player.itemTime.lastTimeUseCMS)) / 1000));
-        }
-        if (player.itemTime.isUseNCD) {
-            sendItemTime(player, 11173, (int) ((TIME_NCD - (System.currentTimeMillis() - player.itemTime.lastTimeUseNCD)) / 1000));
-        }
-        if (player.itemTime.isUseGTPT) {
-            sendItemTime(player, 3778, (int) ((TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeUseGTPT)) / 1000));
-        }
-        if (player.itemTime.isUseDK) {
-            sendItemTime(player, 5072, (int) ((TIME_DK - (System.currentTimeMillis() - player.itemTime.lastTimeUseDK)) / 1000));
-        }
-        if (player.itemTime.isOpenPower) {
-            sendItemTime(player, 3783, (int) ((TIME_OPEN_POWER - (System.currentTimeMillis() - player.itemTime.lastTimeOpenPower)) / 1000));
-        }
-        if (player.itemTime.isUseMayDo) {
-            sendItemTime(player, 2758, (int) ((TIME_MAY_DO - (System.currentTimeMillis() - player.itemTime.lastTimeUseMayDo)) / 1000));
-        }
-        if (player.itemTime.isUseCoBonLa) {
-            sendItemTime(player, 13618, (int) ((TIME_CO_BON_LA - (System.currentTimeMillis() - player.itemTime.lastTimeUseCoBonLa)) / 1000));
-        }
-        if (player.itemTime.isUseNuocMia1) {
-            sendItemTime(player, 13462, (int) ((TIME_NUOC_MIA1 - (System.currentTimeMillis() - player.itemTime.lastTimeUseNuocMia1)) / 1000));
-        }
-        if (player.itemTime.isUseNuocMia2) {
-            sendItemTime(player, 13463, (int) ((TIME_NUOC_MIA2 - (System.currentTimeMillis() - player.itemTime.lastTimeUseNuocMia2)) / 1000));
-        }
-        if (player.itemTime.isUseNuocMia2) {
-            sendItemTime(player, 13464, (int) ((TIME_NUOC_MIA3 - (System.currentTimeMillis() - player.itemTime.lastTimeUseNuocMia3)) / 1000));
-        }
-        if (player.itemTime.isUseKilis) {
-            long remainingTime = (player.itemTime.lastTimeUseKilis + player.itemTime.timeLengthKilis) - System.currentTimeMillis();
-            if (remainingTime > 0) {
-                sendItemTime(player, 15359, (int) (remainingTime / 1000));
+        long now = System.currentTimeMillis();
+        if (player.fusion != null && player.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
+            int fusionSec = (int) ((Fusion.TIME_FUSION - (now - player.fusion.lastTimeFusion)) / 1000L);
+            if (fusionSec > 0) {
+                sendItemTime(player, player.gender == ConstPlayer.NAMEC ? 3901 : 3790, fusionSec);
             }
         }
-        if (player.itemTime.isUseKhoBauX2) {
-        //    sendItemTime(player, 12834, (int) ((TIME_MAY_DO - (System.currentTimeMillis() - player.itemTime.lastTimeUseKhoBauX2)) / 1000));
+
+        // Branch "buffs": dynamic icon from item_template.icon_id
+        for (Map.Entry<Integer, Long> entry : player.itemTime.getActiveBuffsSnapshot().entrySet()) {
+            long remMs = entry.getValue() - now;
+            if (remMs <= 0L) {
+                continue;
+            }
+            int iconId = ItemTimeEffectService.resolveIconId(entry.getKey());
+            if (iconId > 0) {
+                sendItemTime(player, iconId, toClientSeconds(remMs));
+            }
         }
-        if (player.itemTime.isUseBuaSanta) {
-            sendItemTime(player, 13540, (int) ((TIME_BUA_SANTA - (System.currentTimeMillis() - player.itemTime.lastTimeBuaSanta)) / 1000));
+
+        // Branch "sys": open_power, tdlt, kilis, gtpt
+        sendSystemTimerIcon(player, SYS_OPEN_POWER, ICON_OPEN_POWER, now);
+        sendSystemTimerIcon(player, SYS_TDLT, ICON_TDLT, now);
+        sendSystemTimerIcon(player, SYS_KILIS, ICON_KILIS, now);
+        sendSystemTimerIcon(player, SYS_GTPT, ICON_GTPT, now);
+    }
+
+    private void sendSystemTimerIcon(Player player, String key, int iconId, long now) {
+        long remMs = player.itemTime.getSystemTimerRemainingMs(key, now);
+        if (remMs > 0L) {
+            sendItemTime(player, iconId, toClientSeconds(remMs));
         }
-        if (player.itemTime.isEatMeal) {
-            sendItemTime(player, player.itemTime.iconMeal, (int) ((TIME_EAT_MEAL - (System.currentTimeMillis() - player.itemTime.lastTimeEatMeal)) / 1000));
-        }
-        if (player.itemTime.isEatMeal2) {
-            sendItemTime(player, player.itemTime.iconMeal2, (int) ((TIME_EAT_MEAL - (System.currentTimeMillis() - player.itemTime.lastTimeEatMeal2)) / 1000));
-        }
-        if (player.itemTime.isUseTDLT) {
-            sendItemTime(player, 4387, player.itemTime.timeTDLT / 1000);
-        }
-        if (player.itemTime.isUseRX) {
-            sendItemTime(player, 8579, player.itemTime.timeRX / 1000);
-        }
+    }
+
+    private static int toClientSeconds(long remMs) {
+        long sec = Math.max(1L, remMs / 1000L);
+        return (int) Math.min(Short.MAX_VALUE, sec);
     }
 
     public void turnOnTDLT(Player player, Item item) {
         int min = 0;
         int minleft = 0;
         for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 1) {
+            if (io.optionTemplate != null && io.optionTemplate.id == 1) {
                 min = io.param;
                 minleft = Math.max((min * 60 - 30000) / 60, 0);
-                io.param = minleft > 0 ? minleft : 0;
+                io.param = Math.max(minleft, 0);
                 break;
             }
         }
 
-        player.itemTime.isUseTDLT = true;
-
-        int timeTDLTInMinutes = min - minleft;
-        int timeTDLTInSeconds = timeTDLTInMinutes * 60;
-        int maxTimeInSeconds = 30000;
-        int timeTDLTInSecondsLimited = Math.min(timeTDLTInSeconds, maxTimeInSeconds);
-
-        player.itemTime.timeTDLT = timeTDLTInSecondsLimited * 1000;
-
-        player.itemTime.lastTimeUseTDLT = System.currentTimeMillis();
+        int timeTDLTInSeconds = Math.min((min - minleft) * 60, 30000);
+        player.itemTime.setSystemTimer(SYS_TDLT, timeTDLTInSeconds * 1000L);
         sendCanAutoPlay(player);
-        sendItemTime(player, 4387, timeTDLTInSecondsLimited);
+        sendItemTime(player, ICON_TDLT, timeTDLTInSeconds);
         InventoryService.gI().sendItemBags(player);
     }
 
     public void turnOffTDLT(Player player, Item item) {
-        player.itemTime.isUseTDLT = false;
+        long remMs = player.itemTime.getSystemTimerRemainingMs(SYS_TDLT);
+        player.itemTime.removeSystemTimer(SYS_TDLT);
         for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 1) {
-                io.param += (short) ((player.itemTime.timeTDLT - (System.currentTimeMillis() - player.itemTime.lastTimeUseTDLT)) / 60 / 1000);
+            if (io.optionTemplate != null && io.optionTemplate.id == 1) {
+                io.param += (short) (remMs / 60_000L);
                 break;
             }
         }
         sendCanAutoPlay(player);
-        removeItemTime(player, 4387);
+        removeItemTime(player, ICON_TDLT);
         InventoryService.gI().sendItemBags(player);
     }
 
     public void sendCanAutoPlay(Player player) {
-        Message msg;
+        Message msg = null;
         try {
             msg = new Message(-116);
-            msg.writer().writeByte(player.itemTime.isUseTDLT ? 1 : 0);
+            msg.writer().writeByte(player.itemTime != null && player.itemTime.hasSystemTimer(SYS_TDLT) ? 1 : 0);
             player.sendMessage(msg);
         } catch (IOException e) {
             Logger.logException(ItemTimeService.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
@@ -265,32 +218,39 @@ public class ItemTimeService {
     }
 
     public void sendTextTime(Player player, byte id, String text, int seconds) {
-        Message msg;
+        Message msg = null;
         try {
             msg = new Message(65);
             msg.writer().writeByte(id);
             msg.writer().writeUTF(text == null ? "" : text);
             msg.writer().writeShort(seconds);
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (IOException e) {
+            Logger.logException(ItemTimeService.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
-    public void sendItemTime(Player player, int itemId, int time) {
-        Message msg;
+    public void sendItemTime(Player player, int iconId, int seconds) {
+        Message msg = null;
         try {
             msg = new Message(-106);
-            msg.writer().writeShort(itemId);
-            msg.writer().writeShort(time);
+            msg.writer().writeShort(iconId);
+            msg.writer().writeShort(seconds);
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (IOException e) {
+            Logger.logException(ItemTimeService.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
-    public void removeItemTime(Player player, int itemTime) {
-        sendItemTime(player, itemTime, 0);
+    public void removeItemTime(Player player, int iconId) {
+        sendItemTime(player, iconId, 0);
     }
-
 }

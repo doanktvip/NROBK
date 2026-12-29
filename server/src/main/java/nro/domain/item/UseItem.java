@@ -219,6 +219,11 @@ public class UseItem {
                 if (BoxAndGiftUseHandler.gI().tryOpenDbItemBox(pl, item)) {
                     return;
                 }
+                if (item.template.type == 17 && ItemTimeEffectService.isRegisteredBuff(item.template.id)) {
+                    BuffAndCharmUseHandler.gI().useItemTime(pl, item);
+                    TaskService.gI().checkDoneTaskUseItem(pl, item);
+                    return;
+                }
                 switch (item.template.type) {
                     case 33: //card
                         EquipmentUseHandler.gI().UseCard(pl, item);
@@ -667,9 +672,6 @@ public class UseItem {
                             case 1821:
                                 TeleportAndCapsuleUseHandler.gI().OpenTrungRongNhi(pl, item.template.id);
                                 break;
-                            case 1635: // co bon la
-                                BuffAndCharmUseHandler.gI().useItemTime(pl, item);
-                                break;
                             case 1505:
                                 Item gm = null;
                                 if (item.isNotNullItem()) {
@@ -718,44 +720,6 @@ public class UseItem {
                                 break;
                             case 380: //cskb
                                 BoxAndGiftUseHandler.gI().openCSKB(pl, item);
-                                break;
-                            case 1614:
-                            case 1615:
-                            case 1616:
-                            case 381: //cuồng nộ
-                            case 382: //bổ huyết
-                            case 383: //bổ khí
-                            case 384: //giáp xên
-                            case 385: //ẩn danh
-                            case 379: //máy dò capsule
-                            case 638: //commeson                           
-                            case 579:
-                            case 1045: //đuôi khỉ
-                            case 663: //bánh pudding
-                            case 664: //xúc xíc
-                            case 665: //kem dâu
-                            case 666: //mì ly
-                            case 667: //sushi
-                            case 764: //Khau Trang
-                            case 1150:
-                            case 1151:
-                            case 1152:
-                            case 1153:
-                            case 1154:
-                            case 1233:
-                            case 1532:
-                            case 1628:
-
-                                BuffAndCharmUseHandler.gI().useItemTime(pl, item);
-                                break;
-                            case 880:
-                            case 881:
-                            case 882:
-                                if (pl.itemTime.isEatMeal2) {
-                                    Service.gI().sendThongBao(pl, "Chỉ được sử dụng 1 cái");
-                                    break;
-                                }
-                                BuffAndCharmUseHandler.gI().useItemTime(pl, item);
                                 break;
                             case 521: //tdlt
                                 BuffAndCharmUseHandler.gI().useTDLT(pl, item);
@@ -833,57 +797,9 @@ public class UseItem {
                             case 2006:
                                 Input.gI().createFormChangeNameByItem(pl);
                                 break;
-                            case 1758: {
-                                Player player = pl;
-                                if (player.pet != null) {
-                                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                                    if (player.pet.playerSkill.skills.get(1).skillId != -1) {
-                                        player.pet.openSkill2();
-                                    } else {
-                                        Service.gI().sendThongBao(player, "Ít nhất đệ tử ngươi phải có chiêu 2 chứ!");
-                                        return;
-                                    }
-                                } else {
-                                    Service.gI().sendThongBao(player, "Ngươi làm gì có đệ tử?");
-                                    return;
-                                }
-                            }
-                            break;
-                            case 1759: {
-                                Player player = pl;
-                                if (player.pet != null) {
-                                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                                    if (player.pet.playerSkill.skills.get(2).skillId != -1) {
-                                        player.pet.openSkill3();
-                                    } else {
-                                        Service.gI().sendThongBao(player, "Ít nhất đệ tử ngươi phải có chiêu 3 chứ!");
-                                        return;
-                                    }
-                                } else {
-                                    Service.gI().sendThongBao(player, "Ngươi làm gì có đệ tử?");
-                                    return;
-                                }
-                            }
-                            break;
                             case 1795: //đổi đệ tử
                                 BuffAndCharmUseHandler.gI().changePetRamdom(pl, item);
                                 break;
-                            case 1760: {
-                                Player player = pl;
-                                if (player.pet != null) {
-                                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                                    if (player.pet.playerSkill.skills.get(3).skillId != -1) {
-                                        player.pet.openSkill4();
-                                    } else {
-                                        Service.gI().sendThongBao(player, "Ít nhất đệ tử ngươi phải có chiêu 4 chứ!");
-                                        return;
-                                    }
-                                } else {
-                                    Service.gI().sendThongBao(player, "Ngươi làm gì có đệ tử?");
-                                    return;
-                                }
-                            }
-                            break;
                         }
                         break;
                 }

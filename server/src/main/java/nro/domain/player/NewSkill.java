@@ -92,11 +92,7 @@ public class NewSkill {
     }
 
     public void setSkillSpecial(byte dir, short _xPlayer, short _yPlayer, short _xObjTaget, short _yObjTaget) {
-        if (player.itemTime != null && player.itemTime.isUseNCD) {
-            typeItem = 2;
-        } else {
-            typeItem = 0;
-        }
+        typeItem = 0;
         this.skillSelect = this.player.playerSkill.skillSelect;
         if (this.player.isPl() && skillSelect.currLevel < 1000) {
             skillSelect.currLevel++;

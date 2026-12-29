@@ -414,11 +414,6 @@ public class SkillService {
         switch (player.playerSkill.skillSelect.template.id) {
             case Skill.KAIOKEN:
                 long hpUse = player.nPoint.hpMax / 100 * 10;
-                if (player.setClothes.thanVuTruKaio == 4) {
-                    hpUse = player.nPoint.hpMax / 100 * 5;
-                } else if (player.setClothes.thanVuTruKaio == 5) {
-                    hpUse = player.nPoint.hpMax / 100 * 3;
-                }
                 if (player.nPoint.hp <= hpUse) {
                     break;
                 } else {
@@ -758,15 +753,7 @@ public class SkillService {
                     //nổ
                     player.playerSkill.prepareTuSat = !player.playerSkill.prepareTuSat;
                     int rangeBom = SkillUtil.getRangeBom(player.playerSkill.skillSelect.point);
-                    if (player.setClothes.cadicM == 2) {
-                        rangeBom = SkillUtil.getRangeBom(player.playerSkill.skillSelect.point) + 200;
-                    }
                     long dame = player.nPoint.hp;
-                    if (player.setClothes.cadicM == 4) {
-                        dame += player.nPoint.hpMax * 20 / 100;
-                    } else if (player.setClothes.cadicM == 5) {
-                        dame += player.nPoint.hpMax * 50 / 100;
-                    }
                     if (!player.isBoss) {
                         for (Mob mob : player.zone.mobs) {
                             if (Util.getDistance(player, mob) <= rangeBom) { //khoảng cách có tác dụng bom
@@ -1179,13 +1166,6 @@ public class SkillService {
             case Skill.MASENKO -> {
                 if (intrinsic.id == 9) {
                     subTimeParam = intrinsic.param1;
-                }
-                if (player.setClothes.nail == 4) {
-                    subTimeParam = subTimeParam + 20; // Nếu nail = 4, cộng thêm 20
-                }
-
-                if (player.setClothes.nail == 5) {
-                    subTimeParam = subTimeParam + 50; // Nếu nail = 5, cộng thêm 50
                 }
             }
         }

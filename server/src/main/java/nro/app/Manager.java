@@ -11,6 +11,8 @@ import nro.db.repository.common.CombineRepository;
 import nro.db.repository.common.EventRepository;
 import nro.domain.event.EventManager;
 import nro.db.repository.common.GiftCodeRepository;
+import java.util.concurrent.ConcurrentHashMap;
+import nro.db.repository.common.ItemBuffRepository;
 import nro.db.repository.common.ItemRepository;
 import nro.db.repository.common.MapRepository;
 import nro.db.repository.common.MobRepository;
@@ -34,6 +36,7 @@ import nro.domain.event.giftcode.GiftCodeManager;
 import nro.domain.player.intrinsic.Intrinsic;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
+import nro.domain.item.ItemBuffTemplate;
 import nro.domain.world.map.WayPoint;
 import nro.domain.world.npc.Npc;
 import nro.domain.world.npc.NpcFactory;
@@ -132,6 +135,7 @@ public final class Manager {
     public static final Map<Integer, TaskRepository.KolMonthlyBox> KOL_MONTHLY_BOXES = new HashMap<>();
     public static final List<MobRepository.MobDropTemplate> MOB_DROP_TEMPLATES = new ArrayList<>();
     public static final Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> ITEM_BOX_DROP_TEMPLATES = new HashMap<>();
+    public static final Map<Integer, ItemBuffTemplate> ITEM_BUFF_TEMPLATES = new ConcurrentHashMap<>();
     public static final List<CombineRepository.CombineRecipeTemplate> COMBINE_RECIPES = new ArrayList<>();
     public static final Map<Integer, List<BossData>> BOSS_TEMPLATES = new ConcurrentHashMap<>();
     public static final Map<Integer, List<BossRepository.BossDropTemplate>> BOSS_DROP_TEMPLATES = new ConcurrentHashMap<>();
@@ -428,10 +432,12 @@ public final class Manager {
             // 29. Load Group C common templates: mob_drop_template, item_box_drop_template, combine_recipes + tiers
             MOB_DROP_TEMPLATES.addAll(MobRepository.loadMobDropTemplates(commonCon));
             ITEM_BOX_DROP_TEMPLATES.putAll(ItemRepository.loadItemBoxDropTemplates(commonCon));
+            ITEM_BUFF_TEMPLATES.putAll(ItemBuffRepository.loadActiveTemplates(commonCon));
             COMBINE_RECIPES.addAll(CombineRepository.loadCombineRecipes(commonCon));
             Logger.success(Logger.PURPLE + "Successfully loaded mob_drop_template (" + MOB_DROP_TEMPLATES.size()
                     + "), item_box_drop_template (" + ITEM_BOX_DROP_TEMPLATES.size()
-                    + " boxes), combine_recipes (" + COMBINE_RECIPES.size() + ")\n");
+                    + " boxes), item_buff_template (" + ITEM_BUFF_TEMPLATES.size()
+                    + "), combine_recipes (" + COMBINE_RECIPES.size() + ")\n");
 
             // 30. Load Group D common templates: boss_template & boss_drop_template
             BOSS_TEMPLATES.putAll(BossRepository.loadBossTemplates(commonCon));
@@ -636,8 +642,12 @@ public final class Manager {
             ITEM_OPTION_TEMPLATE_MAP.clear();
             ITEM_OPTION_TEMPLATE_MAP.putAll(freshMap);
             int templateOptionCount = ItemRepository.loadItemTemplateOptions(con, ITEM_TEMPLATE_MAP, ITEM_OPTION_TEMPLATE_MAP);
+            Map<Integer, ItemBuffTemplate> freshBuffs = ItemBuffRepository.loadActiveTemplates(con);
+            ITEM_BUFF_TEMPLATES.clear();
+            ITEM_BUFF_TEMPLATES.putAll(freshBuffs);
             Logger.success("Hot-reloaded item_option_template (" + ITEM_OPTION_TEMPLATES.size()
-                    + "), item_template_option (" + templateOptionCount + ")\n");
+                    + "), item_template_option (" + templateOptionCount
+                    + "), item_buff_template (" + ITEM_BUFF_TEMPLATES.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading item_option_template");
         }
@@ -654,7 +664,12 @@ public final class Manager {
             Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> freshBoxes = ItemRepository.loadItemBoxDropTemplates(con);
             ITEM_BOX_DROP_TEMPLATES.clear();
             ITEM_BOX_DROP_TEMPLATES.putAll(freshBoxes);
-            Logger.success("Hot-reloaded item_template (" + ITEM_TEMPLATES.size() + "), item_box_drop (" + ITEM_BOX_DROP_TEMPLATES.size() + ")\n");
+            Map<Integer, ItemBuffTemplate> freshBuffs = ItemBuffRepository.loadActiveTemplates(con);
+            ITEM_BUFF_TEMPLATES.clear();
+            ITEM_BUFF_TEMPLATES.putAll(freshBuffs);
+            Logger.success("Hot-reloaded item_template (" + ITEM_TEMPLATES.size()
+                    + "), item_box_drop (" + ITEM_BOX_DROP_TEMPLATES.size()
+                    + "), item_buff_template (" + ITEM_BUFF_TEMPLATES.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading item_template");
         }

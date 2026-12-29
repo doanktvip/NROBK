@@ -746,9 +746,7 @@ public class Player implements Runnable {
         } else if (effectSkill != null && effectSkill.isSocola) {
             return 412;
         } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
-            if (nPoint != null && nPoint.isGogeta) {
-                return 2100;
-            } else if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
+            if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
                 return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][0];
             } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
 //                if (this.pet.typePet == 1) {
@@ -805,9 +803,7 @@ public class Player implements Runnable {
         } else if (isPhuHoMapMabu && fusion != null && fusion.typeFusion == ConstPlayer.NON_FUSION) {
             return idOutfitGod[this.gender][1];
         } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
-            if (nPoint != null && nPoint.isGogeta) {
-                return 2101;
-            } else if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
+            if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
                 return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][1];
             } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
 //                if (this.pet.typePet == 1) {
@@ -867,9 +863,7 @@ public class Player implements Runnable {
         } else if (isPhuHoMapMabu && fusion != null && fusion.typeFusion == ConstPlayer.NON_FUSION) {
             return idOutfitGod[this.gender][2];
         } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
-            if (nPoint != null && nPoint.isGogeta) {
-                return 2102;
-            } else if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
+            if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
                 return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][2];
             } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
 //                if (this.pet.typePet == 1) {
@@ -1037,22 +1031,6 @@ public class Player implements Runnable {
                     this.nPoint.tlGiamSatThuongQuai,
                     isMobAttack);
 
-            boolean isUseGX = false;
-            if (!piercing && plAtt != null && plAtt.playerSkill.skillSelect != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN, Skill.QUA_CAU_KENH_KHI, Skill.MAKANKOSAPPO, Skill.DICH_CHUYEN_TUC_THOI ->
-                        isUseGX = true;
-                }
-            }
-            if ((isUseGX || isMobAttack) && this.itemTime != null) {
-                if (this.itemTime.isUseGiapXen && !this.itemTime.isUseGiapXen2) {
-                    damage /= 2;
-                }
-                if (this.itemTime.isUseGiapXen2) {
-                    damage = damage / 100 * 40;
-                }
-            }
-
             if (!piercing && effectSkill.isShielding && !isMobAttack) {
                 if (this.idMark != null) {
                     this.idMark.setDamePST(Util.maxIntValue(damage));
@@ -1176,9 +1154,7 @@ public class Player implements Runnable {
         }
         Service.gI().charDie(this);
         if (!this.isPet && !this.isBot && !this.isNewPet && !this.isBoss && plAtt != null && !plAtt.isPet && !plAtt.isNewPet && !plAtt.isBoss) {
-            if (!plAtt.itemTime.isUseAnDanh) {
-                FriendAndEnemyService.gI().addEnemy(this, plAtt);
-            }
+            FriendAndEnemyService.gI().addEnemy(this, plAtt);
         }
         this.typePk = 0;
         if (this.pvp != null && this.zone.map.mapId != 140) {

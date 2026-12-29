@@ -162,20 +162,9 @@ public class ShenronEvent {
                         }
                         break;
                     case 2:// Tăng hp, ki, sd
-                        int timeRX = player.itemTime.timeRX / 1000 + 1800;
-                        int maxTimeInSeconds = 32767;
-                        if (timeRX >= maxTimeInSeconds) {
-                            Service.gI().sendThongBao(player, "Ước ít thôi con :v");
-                            sendWhishesShenron();
-                            return;
-                        }
-                        player.itemTime.isUseRX = true;
-                        player.itemTime.timeRX = timeRX * 1000;
-                        player.itemTime.lastTimeUseRX = System.currentTimeMillis();
-                        ItemTimeService.gI().sendItemTime(player, 6581, timeRX);
                         player.nPoint.calPoint();
-                        player.nPoint.setHp((int) player.nPoint.hpMax);
-                        player.nPoint.setMp((int) player.nPoint.mpMax);
+                        player.nPoint.setHp(player.nPoint.hpMax);
+                        player.nPoint.setMp(player.nPoint.mpMax);
                         Service.gI().point(player);
                         Service.gI().Send_Info_NV(player);
                         break;

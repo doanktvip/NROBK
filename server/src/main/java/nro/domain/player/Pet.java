@@ -360,7 +360,6 @@ public class Pet extends Player {
                             if ((this.typePet == 2 || this.typePet == 4 || this.typePet == 5)
                                     && Util.isTrue(1, 5)
                                     && playerAttack.nPoint.hp < 1_000_000_000
-                                    && !playerAttack.nPoint.islinhthuydanhbac
                                     && !playerAttack.isBoss) {
                                 playerAttack.setDie(this);
                                 Service.gI().chat(this, "HAKAI " + playerAttack.name + "!");

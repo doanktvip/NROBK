@@ -14,6 +14,7 @@ import nro.consts.ConstTask;
 import nro.app.Manager;
 import nro.domain.item.DropRateResolver;
 import nro.domain.item.Item;
+import nro.domain.item.ItemTime;
 import nro.domain.world.map.ItemMap;
 import java.util.List;
 import nro.domain.world.map.Zone;
@@ -229,7 +230,7 @@ public class Mob {
             }
         }
         if (hasMap && MapService.gI().isMapCadic(currentMapId) && plAtt != null) {
-            boolean hasKilisBuff = plAtt.itemTime != null && plAtt.itemTime.isUseKilis;
+            boolean hasKilisBuff = plAtt.itemTime != null && plAtt.itemTime.hasSystemTimer(ItemTime.SYS_KILIS);
             int successRate = hasKilisBuff ? 10 : 1;
 
             if (Util.isTrue(successRate, 333)) {
@@ -445,7 +446,7 @@ public class Mob {
             dameMob -= dameMob / 5;
         }
 
-        if (player.itemTime != null && player.itemTime.isUseCMS) {
+        if (player.itemTime != null && player.itemTime.hasBuff(638)) {
             dameMob = (int) Math.round(dameMob * 0.1);
         }
 
@@ -635,7 +636,7 @@ public class Mob {
         }
         int mapid = player.zone.map.mapId;
         //========================Capsul Kì Bí========================
-        if (player.itemTime.isUseMayDo
+        if (player.itemTime != null && player.itemTime.hasBuff(379)
                 && (Util.isTrue(20, 100))
                 && this.tempId > 57 && this.tempId < 66) {
             list.add(new ItemMap(zone, 380, 1, x, yEnd, player.id));
@@ -655,7 +656,7 @@ public class Mob {
             int dropRate2 = 5;
             int dropRate3 = 1;
 
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 dropRate1 += 5;
                 dropRate2 += 3;
                 dropRate3 += 1;
@@ -768,7 +769,7 @@ public class Mob {
         if (MapService.gI().isMapPhoBan(mapid)) {
             if (Util.isTrue(1, 100)) {
                 int vang = Util.nextInt(80000, 200000);
-                if (player.itemTime.isUseCoBonLa) {
+                if (player.itemTime.hasBuff(1635)) {
                     vang = (int) (vang * 1.15);
                 }
                 if (vang < 6000) {
@@ -787,7 +788,7 @@ public class Mob {
         if (MapService.gI().isMapUpSKH(mapid)) {
             int baseTileDrop = 1;
             int tileDrop = baseTileDrop;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 tileDrop = (int) (baseTileDrop * 1.15);
             }
 
@@ -799,7 +800,7 @@ public class Mob {
         if (MapService.gI().isMapDoanhTrai(mapid)) {
             int baseTileDrop = 20;
             int tileDrop = baseTileDrop;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 tileDrop = (int) (baseTileDrop * 1.15);
             }
 
@@ -811,7 +812,7 @@ public class Mob {
         if (MapService.gI().isMapRiengTu(mapid)) {
             int baseTileDrop = 1;
             int tileDrop = baseTileDrop;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 tileDrop = (int) (baseTileDrop * 1.15);
             }
 
@@ -842,7 +843,7 @@ public class Mob {
             double percentFromOption236 = Math.pow(totalOption236Param / 100.0, 1.5) * 20.0; // max 20%
             tileDrop *= (1 + percentFromOption236 / 100.0);
 
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 tileDrop *= 1.5;
             }
 
@@ -889,7 +890,7 @@ public class Mob {
             double percentFromOption236 = Math.pow(totalOption236Param / 100.0, 1.5) * 20.0; // max 20%
             tileDrop *= (1 + percentFromOption236 / 100.0);
 
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 tileDrop *= 1.5;
             }
 
@@ -918,7 +919,7 @@ public class Mob {
         //========================Đồ Sao Khác Vải Thô========================
         if (((Util.isTrue(1, 8000))) && MapService.gI().isMapUpSKH(mapid)) {
             int baseDropRate = 1;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 baseDropRate = 1;
                 int coBonLaBonus = 15;
                 baseDropRate = (int) (baseDropRate * (1 + coBonLaBonus / 100.0));
@@ -959,7 +960,7 @@ public class Mob {
         //========================Đồ Sao 3 Map Đầu========================
         if (((Util.isTrue(50, 50000))) && MapService.gI().isMapUpSKH(mapid)) {
             int baseRate = 50;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 baseRate = (int) (baseRate * (1 + 0.15));
             }
 
@@ -1002,7 +1003,7 @@ public class Mob {
                 player = ((Pet) player).master;
             }
             int rate = 1;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 rate = (int) (rate * 0.85);
             }
             if (Util.isTrue(1, 50000)) {
@@ -1012,7 +1013,7 @@ public class Mob {
             }
         }
         int rate1 = 100;
-        if (player.itemTime.isUseCoBonLa) {
+        if (player.itemTime.hasBuff(1635)) {
             rate1 = (int) (rate1 * 1.15);
         }
         if (Util.isTrue(3, 333)) {
@@ -1045,7 +1046,7 @@ public class Mob {
 
         if (MapService.gI().isMap3Planets(mapid) || MapService.gI().isMapNappa(mapid) || MapService.gI().isMapTuongLai(mapid) || MapService.gI().isMapCold(mapid)) {
             int dropRate = 10;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime.hasBuff(1635)) {
                 dropRate = (int) (dropRate * 1.15);
             }
 
@@ -1070,7 +1071,7 @@ public class Mob {
 
         if (this.zone.map.mapId >= 0) {
             int dropRate = 1;
-            if (player.itemTime != null && player.itemTime.isUseCoBonLa) {
+            if (player.itemTime != null && player.itemTime.hasBuff(1635)) {
                 dropRate = (int) (dropRate * 1.15);
             }
             if (player.nPoint != null && player.nPoint.tlDropItem > 0) {
@@ -1084,7 +1085,7 @@ public class Mob {
 
         if (this.zone.map.mapId >= 0) {
             int dropRate = 10;
-            if (player.itemTime != null && player.itemTime.isUseCoBonLa) {
+            if (player.itemTime != null && player.itemTime.hasBuff(1635)) {
                 dropRate = (int) (dropRate * 1.15);
             }
             if (player.nPoint != null && player.nPoint.tlDropItem > 0) {

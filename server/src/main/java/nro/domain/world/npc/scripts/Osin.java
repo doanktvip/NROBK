@@ -6,6 +6,7 @@ import nro.domain.dungeon.MajinBuu14HService;
 import nro.domain.dungeon.MajinBuuService;
 import nro.domain.world.npc.Npc;
 import nro.domain.player.Player;
+import nro.domain.item.ItemTime;
 import nro.domain.item.ItemTimeService;
 import nro.domain.world.npc.NpcService;
 import nro.domain.common.Service;
@@ -83,7 +84,7 @@ public class Osin extends Npc {
                     String npcSay = "Đừng vội xem thường Babiđây, ngay đến cha hắn là thần ma đạo sĩ Bibiđây khi còn sống cũng phải sợ hắn đấy!";
                     ArrayList<String> menuAL = new ArrayList<>();
                     menuAL.add("Hướng\ndẫn\nthêm");
-                    if (!player.itemTime.isUseGTPT) {
+                    if (!player.itemTime.hasSystemTimer(ItemTime.SYS_GTPT)) {
                         menuAL.add("Giải trừ\nphép thuật\n1 ngọc");
                     }
                     if (player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && this.mapId != 120) {
@@ -195,9 +196,8 @@ public class Osin extends Npc {
                             case 0 ->
                                 NpcService.gI().createTutorial(player, tempId, 4388, ConstNpc.HUONG_DAN_MAP_MA_BU);
                             case 1 -> {
-                                if (!player.itemTime.isUseGTPT) {
-                                    player.itemTime.lastTimeUseGTPT = System.currentTimeMillis();
-                                    player.itemTime.isUseGTPT = true;
+                                if (!player.itemTime.hasSystemTimer(ItemTime.SYS_GTPT)) {
+                                    player.itemTime.setSystemTimer(ItemTime.SYS_GTPT, ItemTime.TIME_GTPT);
                                     ItemTimeService.gI().sendAllItemTime(player);
                                     Service.gI().sendThongBao(player, "Phép thuật đã được giải trừ, sức đánh của bạn đã tăng theo điểm tích lũy");
                                 } else if (player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && mapId != 120) {
@@ -205,7 +205,7 @@ public class Osin extends Npc {
                                 }
                             }
                             case 2 -> {
-                                if (!player.itemTime.isUseGTPT && player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && mapId != 120) {
+                                if (!player.itemTime.hasSystemTimer(ItemTime.SYS_GTPT) && player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && mapId != 120) {
                                     ChangeMapService.gI().changeMap(player, map.mapIdNextMabu((short) mapId), -1, cx, cy);
                                 }
                             }
@@ -267,16 +267,9 @@ public class Osin extends Npc {
                                 long addedTime = 10 * 60 * 1000;
                                 long maxTime = 60 * 60 * 1000; 
 
-                                if (!player.itemTime.isUseKilis || currentTime > (player.itemTime.lastTimeUseKilis + player.itemTime.timeLengthKilis)) {
-                                    player.itemTime.lastTimeUseKilis = currentTime;
-                                    player.itemTime.timeLengthKilis = addedTime;
-                                    player.itemTime.isUseKilis = true;
-                                } else {
-                                    long remainingTime = (player.itemTime.lastTimeUseKilis + player.itemTime.timeLengthKilis) - currentTime;
-                                    long newDuration = Math.min(remainingTime + addedTime, maxTime);
-                                    player.itemTime.lastTimeUseKilis = currentTime;
-                                    player.itemTime.timeLengthKilis = newDuration;
-                                }
+                                long remainingTime = player.itemTime.getSystemTimerRemainingMs(ItemTime.SYS_KILIS);
+                                long newDuration = Math.min(remainingTime + addedTime, maxTime);
+                                player.itemTime.setSystemTimer(ItemTime.SYS_KILIS, newDuration);
 
                                 ItemTimeService.gI().sendAllItemTime(player);
                             } else {

@@ -144,7 +144,6 @@ public class NPoint {
     public short tlTNSMPet;
     public short xChuong;
 
-    public short setltdb;
     public short setTinhAn;
     public short setNhatAn;
     public short setNguyetAn;
@@ -187,7 +186,6 @@ public class NPoint {
     public boolean isBayKhongTonKi;
     public boolean isBayHoiKi;
     public boolean isBayHoiHpKi;
-    public boolean islinhthuydanhbac;
     public boolean isTinhAn;
     public boolean isNhatAn;
     public boolean isNguyetAn;
@@ -195,11 +193,8 @@ public class NPoint {
     public boolean isHoaDa;
     public boolean isLamCham;
     public boolean isDoSPL;
-    public boolean isThoBulma;
 
     public short tlHpGiamODo;
-
-    public boolean isGogeta;
 
     public int tlSpeed;
 
@@ -355,11 +350,6 @@ public class NPoint {
                 break;
             case Skill.TU_SAT:
                 percentDameSkill = skillSelect.damage;
-                if (this.player.setClothes.cadicM == 4) {
-                    percentXDame = 20;
-                } else if (this.player.setClothes.cadicM == 5) {
-                    percentXDame = 50;
-                }
                 break;
             case Skill.DEMON:
                 if (intrinsic != null && intrinsic.id == 8) {
@@ -370,9 +360,6 @@ public class NPoint {
             case Skill.MASENKO:
                 if (intrinsic != null && intrinsic.id == 9) {
                     percentXDame += intrinsic.param1;
-                }
-                if (this.player.setClothes.nail == 5) {
-                    percentXDame += 80;
                 }
 
                 percentDameSkill = skillSelect.damage + percentXDame;
@@ -391,8 +378,6 @@ public class NPoint {
                 percentDameSkill = skillSelect.damage;
                 if (player.setClothes.kaioken == 5) {
                     percentXDame = player.setClothes.kaiokenBonus > 0 ? player.setClothes.kaiokenBonus : 100;
-                } else if (player.setClothes.thanVuTruKaio == 5) {
-                    percentXDame = 30;
                 }
                 break;
             case Skill.DICH_CHUYEN_TUC_THOI:
@@ -595,22 +580,8 @@ public class NPoint {
                             && ((Pet) this.player).master.getSession().vip > 0)) {
                 tiemNang += tn * 3L;
             }
-            if (this.player.itemTime != null && this.player.itemTime.isUseDK) {
-                tiemNang += tn * 2L;
-            }
-            if (player.zone != null && player.zone.map != null
-                    && player.zone.map.mapId >= 135 && player.zone.map.mapId <= 138) {
-                if (this.player.itemTime != null && this.player.itemTime.isUseKhoBauX2) {
-                    tiemNang += tn * 2L;
-                }
-            }
             if (this.player.satellite != null && this.player.satellite.isIntelligent) {
                 tiemNang += tn / 5L;
-            }
-            if (this.player.isPet && ((Pet) this.player).master != null
-                    && ((Pet) this.player).master.itemTime != null
-                    && ((Pet) this.player).master.itemTime.isUseBuaSanta) {
-                tiemNang += tn * 2L;
             }
             if (this.power >= 60_000_000_000L) {
                 tiemNang -= (tiemNang * 80L / 100L);

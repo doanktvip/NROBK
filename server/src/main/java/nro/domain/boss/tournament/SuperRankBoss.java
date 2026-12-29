@@ -192,10 +192,6 @@ public abstract class SuperRankBoss extends Boss {
                 this.precentMabuHold++;
                 damage = 1;
             }
-            if (plAtt != null && this.nPoint.islinhthuydanhbac) {
-                Service.gI().sendThongBao(plAtt, "Không thể tấn công! Vì người chơi này đã nạp lần đầu!");
-                return 0;
-            }
 
             if (plAtt != null && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null) {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
@@ -260,33 +256,6 @@ public abstract class SuperRankBoss extends Boss {
                     this.nPoint.tlGiamSatThuong,
                     this.nPoint.tlGiamSatThuongQuai,
                     isMobAttack);
-
-            boolean isUseGX = false;
-            if (!piercing && plAtt != null && plAtt.playerSkill.skillSelect != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO:
-                    case Skill.MASENKO:
-                    case Skill.ANTOMIC:
-                    case Skill.DRAGON:
-                    case Skill.DEMON:
-                    case Skill.GALICK:
-                    case Skill.LIEN_HOAN:
-                    case Skill.KAIOKEN:
-                    case Skill.QUA_CAU_KENH_KHI:
-                    case Skill.MAKANKOSAPPO:
-                    case Skill.DICH_CHUYEN_TUC_THOI:
-                        isUseGX = true;
-                        break;
-                }
-            }
-            if (isUseGX && this.itemTime != null) {
-                if (this.itemTime.isUseGiapXen && !this.itemTime.isUseGiapXen2) {
-                    damage /= 2;
-                }
-                if (this.itemTime.isUseGiapXen2) {
-                    damage = damage / 100 * 40;
-                }
-            }
 
             if (!piercing && effectSkill.isShielding && !isMobAttack) {
                 if (this.idMark != null) {

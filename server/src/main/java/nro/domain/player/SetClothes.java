@@ -21,13 +21,11 @@ public class SetClothes {
     public byte thienXinHang;
     public byte kirin;
     public byte kaioken;
-    public byte thanVuTruKaio;
 
     public byte ocTieu;
     public byte pikkoroDaimao;
     public byte picolo;
     public byte lienHoan;
-    public byte nail;
 
     public byte kakarot;
     public byte cadic;
@@ -35,7 +33,6 @@ public class SetClothes {
     public byte gohan;
     public byte goten;
     public byte giamSatThuong;
-    public byte cadicM;
 
     public byte tinhAn;
     public byte nguyetAn;
@@ -53,7 +50,6 @@ public class SetClothes {
     public int gohanBonus;
     public int gotenBonus;
 
-    public byte worldcup;
     public byte setDHD;
 
     public boolean godClothes;
@@ -256,9 +252,6 @@ public class SetClothes {
         this.gohan = 0;
         this.goten = 0;
         this.giamSatThuong = 0;
-        this.thanVuTruKaio = 0;
-        this.nail = 0;
-        this.cadicM = 0;
         this.tinhAn = 0;
         this.nguyetAn = 0;
         this.nhatAn = 0;
@@ -274,7 +267,6 @@ public class SetClothes {
         this.gohanBonus = 0;
         this.gotenBonus = 0;
         this.setDHD = 0;
-        this.worldcup = 0;
         this.godClothes = false;
         this.ctHaiTac = -1;
     }

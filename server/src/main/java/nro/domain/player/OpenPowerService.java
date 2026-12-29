@@ -2,6 +2,7 @@ package nro.domain.player;
 
 import nro.app.Manager;
 import nro.domain.common.Service;
+import nro.domain.item.ItemTime;
 import nro.domain.item.ItemTimeService;
 
 /**
@@ -35,9 +36,8 @@ public class OpenPowerService {
     public boolean openPowerBasic(Player player) {
         byte curLimit = player.nPoint.limitPower;
         if (curLimit < getMaxPowerLimitLevel()) {
-            if (!player.itemTime.isOpenPower && player.nPoint.canOpenPower()) {
-                player.itemTime.isOpenPower = true;
-                player.itemTime.lastTimeOpenPower = System.currentTimeMillis();
+            if (!player.itemTime.hasSystemTimer(ItemTime.SYS_OPEN_POWER) && player.nPoint.canOpenPower()) {
+                player.itemTime.setSystemTimer(ItemTime.SYS_OPEN_POWER, ItemTime.TIME_OPEN_POWER);
                 ItemTimeService.gI().sendAllItemTime(player);
                 return true;
             } else {
