@@ -92,6 +92,20 @@ public class ItemService {
         return item;
     }
 
+    public void copyTemplateOptions(Item item) {
+        if (item == null || item.template == null || item.template.itemOptions == null) {
+            return;
+        }
+        if (item.itemOptions == null) {
+            item.itemOptions = new ArrayList<>();
+        }
+        for (Item.ItemOption io : item.template.itemOptions) {
+            if (io != null && io.optionTemplate != null) {
+                item.itemOptions.add(new Item.ItemOption(io));
+            }
+        }
+    }
+
     public Item otpts(short tempId, int quantity) {
         Item item = new Item();
         item.template = getTemplate(tempId);

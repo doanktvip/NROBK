@@ -3,11 +3,14 @@ package nro.domain.world.npc;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import nro.app.Manager;
 import nro.consts.ConstNpc;
 import nro.consts.ConstOption;
 import nro.domain.item.Item;
+import nro.domain.item.ItemService;
 import nro.domain.item.use.BuffAndCharmUseHandler;
 import nro.domain.player.Player;
 import nro.domain.player.system.Template.ItemOptionTemplate;
@@ -24,6 +27,8 @@ import org.junit.jupiter.api.Test;
 class MagicTreeAndPeaTest {
 
     private List<NpcTemplate> savedNpcTemplates;
+    private List<ItemTemplate> savedItemTemplates;
+    private Map<Integer, ItemTemplate> savedItemTemplateMap;
 
     @AfterEach
     void restoreManagerState() {
@@ -31,6 +36,16 @@ class MagicTreeAndPeaTest {
             Manager.NPC_TEMPLATES.clear();
             Manager.NPC_TEMPLATES.addAll(savedNpcTemplates);
             savedNpcTemplates = null;
+        }
+        if (savedItemTemplates != null) {
+            Manager.ITEM_TEMPLATES.clear();
+            Manager.ITEM_TEMPLATES.addAll(savedItemTemplates);
+            savedItemTemplates = null;
+        }
+        if (savedItemTemplateMap != null) {
+            Manager.ITEM_TEMPLATE_MAP.clear();
+            Manager.ITEM_TEMPLATE_MAP.putAll(savedItemTemplateMap);
+            savedItemTemplateMap = null;
         }
         MagicTree.invalidateIconCache();
     }
@@ -248,5 +263,123 @@ class MagicTreeAndPeaTest {
         assertEquals(2, tree.level, "Hết giờ nâng cấp phải tự tăng cấp 1 -> 2");
         assertFalse(tree.isUpgrade, "Sau khi hoàn tất nâng cấp isUpgrade phải về false");
         assertEquals(500, player.inventory.gem, "Hết giờ nâng cấp không được trừ ngọc");
+    }
+
+    @Test
+    void addPeaHarvestCopiesTemplateOption109IndependentlyForAll11Levels() {
+        savedItemTemplates = new ArrayList<>(Manager.ITEM_TEMPLATES);
+        savedItemTemplateMap = new HashMap<>(Manager.ITEM_TEMPLATE_MAP);
+        Manager.ITEM_TEMPLATES.clear();
+        Manager.ITEM_TEMPLATE_MAP.clear();
+
+        int[] expectedHeals = {
+            2_000, 4_000, 8_000, 16_000, 32_000, 64_000,
+            128_000, 256_000, 512_000, 1_024_000, 2_048_000
+        };
+        ItemOptionTemplate opt109 = new ItemOptionTemplate();
+        opt109.id = ConstOption.RESTORE_HP_KI_FLAT;
+
+        for (int i = 0; i < MagicTree.PEA_TEMP.length; i++) {
+            ItemTemplate tpl = new ItemTemplate();
+            tpl.id = MagicTree.PEA_TEMP[i];
+            tpl.type = 17;
+            tpl.name = "Đậu thần cấp " + (i + 1);
+            tpl.isUpToUp = true;
+            Item.ItemOption tplOpt = new Item.ItemOption();
+            tplOpt.optionTemplate = opt109;
+            tplOpt.param = expectedHeals[i];
+            tpl.itemOptions.add(tplOpt);
+            Manager.ITEM_TEMPLATES.add(tpl);
+            Manager.ITEM_TEMPLATE_MAP.put((int) tpl.id, tpl);
+        }
+
+        for (byte lvl = 1; lvl <= MagicTree.MAX_LEVEL; lvl++) {
+            Player player = new Player();
+            player.inventory.itemsBag.add(ItemService.gI().createItemNull());
+            MagicTree tree = new MagicTree(player, lvl, (byte) 5, System.currentTimeMillis(), false, 0L);
+
+            int remain = tree.addPeaHarvest(lvl, 3);
+            assertEquals(0, remain, "Phải thu hoạch hết 3 hạt vào hành trang ở cấp " + lvl);
+
+            Item harvested = player.inventory.itemsBag.get(0);
+            assertTrue(harvested.isNotNullItem());
+            assertEquals(MagicTree.PEA_TEMP[lvl - 1], harvested.template.id);
+            assertEquals(1, harvested.itemOptions.size(), "Hạt đậu thu hoạch phải có option 109 từ template");
+            assertNotSame(harvested.template.itemOptions, harvested.itemOptions, "Không được dùng chung list với template");
+            assertNotSame(harvested.template.itemOptions.get(0), harvested.itemOptions.get(0),
+                    "Phải clone ItemOption độc lập");
+            assertEquals(expectedHeals[lvl - 1], BuffAndCharmUseHandler.resolvePeaHealAmount(harvested),
+                    "Lượng hồi HP/KI sai ở cấp " + lvl);
+        }
+    }
+
+    @Test
+    void resolvePeaHealAmountFallsBackToTemplateOptionsWhenItemOptionsEmpty() {
+        ItemOptionTemplate opt109 = new ItemOptionTemplate();
+        opt109.id = ConstOption.RESTORE_HP_KI_FLAT;
+
+        ItemTemplate tpl = new ItemTemplate();
+        tpl.id = 1715;
+        tpl.type = 17;
+        Item.ItemOption tplOpt = new Item.ItemOption();
+        tplOpt.optionTemplate = opt109;
+        tplOpt.param = 2_048_000;
+        tpl.itemOptions.add(tplOpt);
+
+        Item oldPea = new Item();
+        oldPea.template = tpl;
+        oldPea.quantity = 1;
+        assertTrue(oldPea.itemOptions.isEmpty());
+
+        assertEquals(2_048_000, BuffAndCharmUseHandler.resolvePeaHealAmount(oldPea),
+                "Đậu cũ có itemOptions rỗng phải fallback sang template.itemOptions");
+    }
+
+    @Test
+    void fastRespawnPeaDoesNotChargeGemWhenAlreadyFullAfterUpdate() {
+        Player player = new Player();
+        player.inventory.gem = 100;
+        long longAgo = System.currentTimeMillis() - (2L * 60L * 60L * 1000L); // 2 giờ đủ mọc đầy 5 hạt cấp 1
+        MagicTree tree = new MagicTree(player, (byte) 1, (byte) 0, longAgo, false, 0L);
+
+        tree.fastRespawnPea();
+
+        assertEquals(5, tree.currPeas, "Cây phải tự cập nhật đầy 5 hạt");
+        assertEquals(100, player.inventory.gem, "Khi đã đủ hạt trước lúc bấm không được trừ ngọc");
+    }
+
+    @Test
+    void unupgradeWhenTimerExpiredCompletesLevelUpWithoutRefundingGold() {
+        Player player = new Player();
+        player.inventory.gold = 1_000_000L;
+        long expiredStart = System.currentTimeMillis() - (2L * 60L * 60L * 1000L); // quá 10 phút cấp 1
+        MagicTree tree = new MagicTree(player, (byte) 1, (byte) 0, expiredStart, true, expiredStart);
+
+        tree.unupgradeMagicTree();
+
+        assertEquals(2, tree.level, "Hết giờ nâng cấp phải tự lên cấp 2");
+        assertFalse(tree.isUpgrade);
+        assertEquals(1_000_000L, player.inventory.gold, "Đã nâng cấp xong không được hoàn 50% vàng");
+    }
+
+    @Test
+    void magicTreeConfigSpecPreservesAll11LevelValues() {
+        long[] expectedGold = {
+            5_000_000L, 10_000_000L, 20_000_000L, 50_000_000L, 100_000_000L,
+            200_000_000L, 400_000_000L, 800_000_000L, 1_200_000_000L, 2_000_000_000L, 0L
+        };
+        int[] expectedUpgradeGem = {10, 50, 100, 200, 500, 1_000, 2_000, 4_000, 7_500, 10_000, 0};
+        int[] expectedHarvestGem = {1, 2, 5, 7, 9, 12, 15, 20, 25, 30, 35};
+        int[] expectedMinsPerPea = {1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50};
+        byte[] expectedMaxPeas = {5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+
+        for (int lvl = 1; lvl <= MagicTreeConfig.MAX_LEVEL; lvl++) {
+            MagicTreeConfig.LevelSpec spec = MagicTreeConfig.spec(lvl);
+            assertEquals(expectedGold[lvl - 1], spec.gold(), "gold sai ở cấp " + lvl);
+            assertEquals(expectedUpgradeGem[lvl - 1], spec.upgradeGem(), "upgradeGem sai ở cấp " + lvl);
+            assertEquals(expectedHarvestGem[lvl - 1], spec.harvestGem(), "harvestGem sai ở cấp " + lvl);
+            assertEquals(expectedMinsPerPea[lvl - 1], spec.minsPerPea(), "minsPerPea sai ở cấp " + lvl);
+            assertEquals(expectedMaxPeas[lvl - 1], spec.maxPeas(), "maxPeas sai ở cấp " + lvl);
+        }
     }
 }

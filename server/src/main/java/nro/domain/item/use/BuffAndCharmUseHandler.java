@@ -192,11 +192,25 @@ public class BuffAndCharmUseHandler {
     }
 
     public static int resolvePeaHealAmount(Item pea) {
-        if (pea == null || pea.itemOptions == null) {
+        if (pea == null) {
+            return 0;
+        }
+        int heal = findPeaHealInOptions(pea.itemOptions);
+        if (heal > 0) {
+            return heal;
+        }
+        if (pea.template != null) {
+            return findPeaHealInOptions(pea.template.itemOptions);
+        }
+        return 0;
+    }
+
+    private static int findPeaHealInOptions(List<Item.ItemOption> options) {
+        if (options == null || options.isEmpty()) {
             return 0;
         }
         int legacyFallback = 0;
-        for (Item.ItemOption io : pea.itemOptions) {
+        for (Item.ItemOption io : options) {
             if (io == null || io.optionTemplate == null) {
                 continue;
             }

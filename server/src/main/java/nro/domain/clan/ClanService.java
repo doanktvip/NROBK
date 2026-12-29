@@ -203,6 +203,9 @@ public class ClanService {
                                         peaCopy.itemOptions.add(new Item.ItemOption(io.optionTemplate.id, io.param));
                                     }
                                 }
+                                if (peaCopy.itemOptions.isEmpty()) {
+                                    ItemService.gI().copyTemplateOptions(peaCopy);
+                                }
                                 InventoryService.gI().addItemBag(plReceive, peaCopy);
                                 InventoryService.gI().sendItemBags(plReceive);
                                 Service.gI().sendThongBao(plReceive, plGive.name + " đã cho bạn " + peaCopy.template.name);
