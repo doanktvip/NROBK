@@ -8,6 +8,7 @@ import nro.domain.player.Player;
 import nro.domain.world.npc.NpcService;
 import nro.network.Message;
 import nro.utils.Logger;
+import nro.utils.Util;
 
 /**
  * Renders planet-aware text and sends binary packets for Main Task progression.
@@ -48,6 +49,24 @@ public final class MainTaskPresenter {
         return text;
     }
 
+    public String transformSubTaskText(Player player, SubTaskMain stm, String text) {
+        String resolved = transformName(player, text);
+        if (stm == null || resolved.isEmpty()) {
+            return resolved;
+        }
+        long displayMaxCount = stm.rawMaxCount > 0L ? stm.rawMaxCount : stm.maxCount;
+        if (resolved.contains("{max_count}")) {
+            resolved = resolved.replace("{max_count}", Util.formatNumber(displayMaxCount));
+        }
+        if (stm.requiredPower > 0L && resolved.contains("{power}")) {
+            resolved = resolved.replace("{power}", Util.formatNumber(stm.requiredPower));
+        }
+        if (stm.requiredDamage > 0L && resolved.contains("{damage}")) {
+            resolved = resolved.replace("{damage}", Util.formatNumber(stm.requiredDamage));
+        }
+        return resolved;
+    }
+
     public void sendCurrentSubTaskTutorial(Player player) {
         SubTaskMain current = MainTaskService.gI().getCurrentSubTask(player);
         if (current == null || current.notify == null || current.notify.isBlank()) {
@@ -61,7 +80,38 @@ public final class MainTaskPresenter {
         if (text.isEmpty()) {
             return;
         }
-        NpcService.gI().createTutorial(player, -1, transformName(player, text));
+        NpcService.gI().createTutorial(player, -1, transformSubTaskText(player, current, text));
+    }
+
+    public String buildTaskDetailWithRewards(TaskMain taskMain) {
+        String baseDetail = (taskMain != null && taskMain.detail != null) ? taskMain.detail.trim() : "";
+        if (taskMain == null || taskMain.rewards == null || taskMain.rewards.isEmpty()) {
+            return baseDetail;
+        }
+        StringBuilder rewardLines = new StringBuilder();
+        for (TaskMain.TaskReward reward : taskMain.rewards) {
+            if (reward == null || reward.rewardType == null || reward.amount <= 0) {
+                continue;
+            }
+            String label = switch (reward.rewardType.toUpperCase()) {
+                case "POWER" -> "sức mạnh";
+                case "POTENTIAL" -> "tiềm năng";
+                case "GOLD" -> "vàng";
+                case "GEM" -> "ngọc xanh";
+                case "RUBY" -> "hồng ngọc";
+                default -> null;
+            };
+            if (label != null) {
+                rewardLines.append("\n+").append(Util.formatNumber(reward.amount)).append(" ").append(label);
+            }
+        }
+        if (rewardLines.isEmpty()) {
+            return baseDetail;
+        }
+        if (baseDetail.isEmpty()) {
+            return "Phần thưởng:" + rewardLines;
+        }
+        return baseDetail + "\n\nPhần thưởng:" + rewardLines;
     }
 
     public void sendTaskMain(Player player) {
@@ -71,7 +121,7 @@ public final class MainTaskPresenter {
             msg.writer().writeShort(player.playerTask.taskMain.id);
             msg.writer().writeByte(player.playerTask.taskMain.index);
             msg.writer().writeUTF(player.playerTask.taskMain.name);
-            msg.writer().writeUTF(player.playerTask.taskMain.detail);
+            msg.writer().writeUTF(buildTaskDetailWithRewards(player.playerTask.taskMain));
             msg.writer().writeByte(player.playerTask.taskMain.subTasks.size());
             for (SubTaskMain stm : player.playerTask.taskMain.subTasks) {
                 msg.writer().writeUTF(stm.name);

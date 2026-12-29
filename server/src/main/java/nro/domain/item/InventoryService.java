@@ -8,7 +8,6 @@ import nro.domain.charm.CharmType;
 import nro.domain.player.PlayerService;
 import nro.utils.Logger;
 import nro.domain.item.Item.ItemOption;
-import nro.domain.world.npc.MabuEgg;
 import nro.domain.world.npc.MagicTree;
 import nro.domain.player.Inventory;
 import nro.domain.player.Pet;

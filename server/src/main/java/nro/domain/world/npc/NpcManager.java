@@ -53,6 +53,11 @@ public class NpcManager {
                 if (npc.tempId == ConstNpc.DUA_HAU && player.DuaHauEgg == null && player.zone.map.mapId == (21 + player.gender)) {
                     continue;
                 }
+                // Điều kiện loại trừ NPC shop hành tinh (Bulma, Dende, Appule) cho đến NV #5 Bước 2 (Nói chuyện với {shop_npc})
+                else if ((npc.tempId == ConstNpc.BUNMA || npc.tempId == ConstNpc.DENDE || npc.tempId == ConstNpc.APPULE)
+                        && !TaskService.gI().hasReachedTaskStep(player, "MAIN_05_RESCUE", 2)) {
+                    continue;
+                }
                 // Điều kiện loại trừ NPC CALICK dựa vào nhiệm vụ
                 else if (npc.tempId == ConstNpc.CALICK && !TaskService.gI().hasReachedTaskCode(player, "MAIN_26_FUTURE_TRUNKS")) {
                     continue;

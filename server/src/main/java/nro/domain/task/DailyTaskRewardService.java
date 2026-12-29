@@ -71,6 +71,16 @@ public final class DailyTaskRewardService {
                         InventoryService.gI().sendItemBags(player);
                     }
                 }
+                case "MABU_EGG_TIME" -> {
+                    if (player.mabuEgg != null && !player.mabuEgg.isReadyToOpen() && amount > 0) {
+                        int minutes = (int) Math.min(amount, Integer.MAX_VALUE);
+                        player.mabuEgg.subTimeDone(0, 0, minutes, 0);
+                        if (player.getSession() != null) {
+                            Service.gI().sendThongBao(player,
+                                    "Trứng Ma Bư giảm thời gian nở đi " + minutes + " phút");
+                        }
+                    }
+                }
                 default -> {
                 }
             }

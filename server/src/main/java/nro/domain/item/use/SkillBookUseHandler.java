@@ -51,7 +51,6 @@ import nro.domain.world.map.ItemMapService;
 import nro.domain.world.map.MapService;
 import nro.domain.world.map.Zone;
 import nro.domain.world.npc.DuaHauEgg;
-import nro.domain.world.npc.MabuEgg;
 import nro.domain.world.npc.NpcService;
 import nro.network.Message;
 import nro.network.MySession;

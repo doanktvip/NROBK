@@ -11,6 +11,7 @@ import nro.db.repository.common.EventRepository.EventTemplate;
 import nro.domain.event.EventManager;
 import nro.domain.player.Player;
 import nro.domain.player.system.Template.NpcTemplate;
+import nro.domain.task.TaskMain;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.Zone;
 import org.junit.jupiter.api.AfterEach;
@@ -174,5 +175,52 @@ class NpcTest {
         assertDoesNotThrow(() -> MenuController.gI().doSelectMenu(null, ConstNpc.ONG_GOHAN, 0));
         assertDoesNotThrow(() -> MenuController.gI().doSelectMenu(noZonePlayer, ConstNpc.ONG_GOHAN, 0));
         assertDoesNotThrow(() -> MenuController.gI().doSelectMenu(noZonePlayer, ConstNpc.CALICK, 0));
+    }
+
+    @Test
+    void planetShopNpcsAppearStartingAtMain05RescueStep2() {
+        List<TaskMain> savedTasks = new ArrayList<>(Manager.TASKS);
+        try {
+            Manager.TASKS.clear();
+            TaskMain rescueTask = new TaskMain();
+            rescueTask.id = 5;
+            rescueTask.code = "MAIN_05_RESCUE";
+            Manager.TASKS.add(rescueTask);
+
+            Zone villageZone = createTestZone(0);
+            StubNpc bulma = new StubNpc(0, 228, 432, ConstNpc.BUNMA);
+            StubNpc dende = new StubNpc(0, 300, 432, ConstNpc.DENDE);
+            StubNpc appule = new StubNpc(0, 396, 408, ConstNpc.APPULE);
+            villageZone.map.npcs.add(bulma);
+            villageZone.map.npcs.add(dende);
+            villageZone.map.npcs.add(appule);
+
+            Player player = new Player();
+            player.zone = villageZone;
+            player.playerTask.taskMain = new TaskMain();
+
+            // NV #4 -> ẩn
+            player.playerTask.taskMain.id = 4;
+            player.playerTask.taskMain.index = 0;
+            assertTrue(NpcManager.getNpcsByMapPlayer(player).isEmpty());
+
+            // NV #5 Bước 1 (chưa xong đánh quái bay) -> vẫn ẩn
+            player.playerTask.taskMain.id = 5;
+            player.playerTask.taskMain.index = 1;
+            assertTrue(NpcManager.getNpcsByMapPlayer(player).isEmpty());
+
+            // NV #5 Bước 2 (Nói chuyện với {shop_npc}) -> hiện cả 3
+            player.playerTask.taskMain.id = 5;
+            player.playerTask.taskMain.index = 2;
+            assertEquals(3, NpcManager.getNpcsByMapPlayer(player).size());
+
+            // NV #6 trở đi -> luôn hiện
+            player.playerTask.taskMain.id = 6;
+            player.playerTask.taskMain.index = 0;
+            assertEquals(3, NpcManager.getNpcsByMapPlayer(player).size());
+        } finally {
+            Manager.TASKS.clear();
+            Manager.TASKS.addAll(savedTasks);
+        }
     }
 }

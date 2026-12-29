@@ -786,14 +786,14 @@ public class UseItem {
                             case 987:
                                 Service.gI().sendThongBao(pl, "Bảo vệ trang bị không bị rớt cấp"); //đá bảo vệ
                                 break;
-                            case 568: //quả trứng
+                            case ConstItem.TRUNG_MABU: //quả trứng
                                 if (pl.mabuEgg == null) {
                                     MabuEgg.createMabuEgg(pl);
                                     InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                                    if (pl.zone.map.mapId == (21 + pl.gender)) {
-                                        if (pl.mabuEgg != null) {
-                                            pl.mabuEgg.sendMabuEgg();
-                                        }
+                                    InventoryService.gI().sendItemBags(pl);
+                                    Service.gI().sendThongBao(pl, "Bạn vừa nhận được trứng Ma Bư ở nhà");
+                                    if (pl.zone != null && pl.zone.map != null && pl.zone.map.mapId == (21 + pl.gender)) {
+                                        ChangeMapService.gI().changeMapInYard(pl, pl.zone.map.mapId, -1, pl.location.x);
                                     }
                                 } else {
                                     Service.gI().sendThongBao(pl, "Bạn đã có quả trứng nên không thể sử dụng");

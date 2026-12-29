@@ -29,6 +29,7 @@ public class TaskService {
     public SubTaskMain getCurrentSubTask(Player player) { return MainTaskService.gI().getCurrentSubTask(player); }
     public boolean isAtTask(Player player, String taskCode, int step) { return MainTaskService.gI().isAtTask(player, taskCode, step); }
     public boolean hasReachedTaskCode(Player player, String taskCode) { return MainTaskService.gI().hasReachedTaskCode(player, taskCode); }
+    public boolean hasReachedTaskStep(Player player, String taskCode, int minStep) { return MainTaskService.gI().hasReachedTaskStep(player, taskCode, minStep); }
     public boolean hasCompletedTaskCode(Player player, String taskCode) { return MainTaskService.gI().hasCompletedTaskCode(player, taskCode); }
 
     public void sendCurrentSubTaskTutorial(Player player) { MainTaskPresenter.gI().sendCurrentSubTaskTutorial(player); }

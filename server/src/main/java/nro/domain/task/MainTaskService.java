@@ -62,9 +62,9 @@ public final class MainTaskService {
                     if (planetNpc >= 0) {
                         stm.npcId = (byte) planetNpc;
                     }
-                    stm.notify = MainTaskPresenter.gI().transformName(player, stm.notify);
-                    stm.npcSay = stm.npcSay != null ? MainTaskPresenter.gI().transformName(player, stm.npcSay) : null;
-                    stm.name = MainTaskPresenter.gI().transformName(player, stm.name);
+                    stm.notify = MainTaskPresenter.gI().transformSubTaskText(player, stm, stm.notify);
+                    stm.npcSay = stm.npcSay != null ? MainTaskPresenter.gI().transformSubTaskText(player, stm, stm.npcSay) : null;
+                    stm.name = MainTaskPresenter.gI().transformSubTaskText(player, stm, stm.name);
                 }
                 return newTaskMain;
             }
@@ -100,6 +100,22 @@ public final class MainTaskService {
         for (TaskMain tm : Manager.TASKS) {
             if (tm.code != null && tm.code.equalsIgnoreCase(taskCode)) {
                 return player.playerTask.taskMain.id >= tm.id;
+            }
+        }
+        return false;
+    }
+
+    public boolean hasReachedTaskStep(Player player, String taskCode, int minStep) {
+        if (player == null || taskCode == null || player.playerTask == null || player.playerTask.taskMain == null) {
+            return false;
+        }
+        for (TaskMain tm : Manager.TASKS) {
+            if (tm.code != null && tm.code.equalsIgnoreCase(taskCode)) {
+                if (player.playerTask.taskMain.id > tm.id) {
+                    return true;
+                }
+                return player.playerTask.taskMain.id == tm.id
+                        && player.playerTask.taskMain.index >= minStep;
             }
         }
         return false;

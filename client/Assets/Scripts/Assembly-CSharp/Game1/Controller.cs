@@ -4801,7 +4801,7 @@ namespace Game1
 					short num2 = msg.reader().readShort();
 					sbyte b3 = msg.reader().readByte();
 					short num3 = msg.reader().readShort();
-					if (b3 != 6 && ((Char.myCharz().taskMaint.taskId >= 7 && (Char.myCharz().taskMaint.taskId != 7 || Char.myCharz().taskMaint.index > 1)) || (b3 != 7 && b3 != 8 && b3 != 9)) && (Char.myCharz().taskMaint.taskId >= 6 || b3 != 16))
+					if (b3 != 6)
 					{
 						if (b3 == 4)
 						{
