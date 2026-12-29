@@ -45,6 +45,20 @@ public class PlayerSaver {
 
     ; 
 
+    public static JsonList buildDataInventoryArray(Inventory inv) {
+        JsonList arr = new JsonList();
+        long limitGold = inv.getLimitGold();
+        arr.add(Math.max(0L, Math.min(inv.gold, limitGold)));
+        arr.add(inv.gem);
+        arr.add(inv.ruby);
+        arr.add(inv.coupon);
+        arr.add(inv.event);
+        arr.add(inv.capsuleBang);
+        arr.add(inv.diemNap);
+        arr.add(inv.diemSanBoss);
+        return arr;
+    }
+
     public static boolean createNewPlayer(int userId, String name, byte gender, int hair) {
         try {
             JsonList dataArray = new JsonList();
@@ -52,8 +66,11 @@ public class PlayerSaver {
             dataArray.add(2000); //vàng
             dataArray.add(greenGem); //ngọc xanh
             dataArray.add(0); //hồng ngọc
-            dataArray.add(0); //point
+            dataArray.add(0); //coupon
             dataArray.add(0); //event
+            dataArray.add(0); //capsule bang
+            dataArray.add(0); //điểm nạp
+            dataArray.add(0); //điểm săn boss
             String inventory = dataArray.toJSONString();
             dataArray.clear();
             dataArray.add(39 + gender); //map
@@ -333,15 +350,8 @@ public class PlayerSaver {
             try {
                 JsonList dataArray = new JsonList();
 
-                //data kim lượng
-                long limitGold = player.inventory.getLimitGold();
-                dataArray.add(Math.max(0L, Math.min(player.inventory.gold, limitGold)));
-                dataArray.add(player.inventory.gem);
-                dataArray.add(player.inventory.ruby);
-                dataArray.add(player.inventory.coupon);
-                dataArray.add(player.inventory.event);
-                String inventory = dataArray.toJSONString();
-                dataArray.clear();
+                //data kim lượng (8 phần tử: gold, gem, ruby, coupon, event, capsuleBang, diemNap, diemSanBoss)
+                String inventory = buildDataInventoryArray(player.inventory).toJSONString();
 
                 int mapId = player.mapIdBeforeLogout;
                 int x = player.location.x;

@@ -35,6 +35,23 @@ public class GiftCodeManager {
         return null;
     }
 
+    /**
+     * Chỉ đếm các phần thưởng là vật phẩm thật ({@code itemId >= 0}),
+     * bỏ qua 6 ID tiền tệ âm ({@code -1..-6}) để không chặn người chơi khi đầy hành trang.
+     */
+    public static int countRequiredBagSlots(GiftCode giftCode) {
+        if (giftCode == null || giftCode.detail == null || giftCode.detail.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (Integer itemId : giftCode.detail.keySet()) {
+            if (itemId != null && itemId >= 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public GiftCode checkUseGiftCode(Player player, String code) {
         if (player == null || player.inventory == null || code == null) {
             return null;
@@ -57,8 +74,9 @@ public class GiftCodeManager {
                     Service.gI().sendThongBaoOK(player, "Tham lam!");
                     return null;
                 }
-                if (InventoryService.gI().getCountEmptyBag(player) < giftCode.detail.size()) {
-                    Service.gI().sendThongBaoOK(player, "Cần tối thiểu " + giftCode.detail.size() + " ô hành trang trống");
+                int requiredBagSlots = countRequiredBagSlots(giftCode);
+                if (requiredBagSlots > 0 && InventoryService.gI().getCountEmptyBag(player) < requiredBagSlots) {
+                    Service.gI().sendThongBaoOK(player, "Cần tối thiểu " + requiredBagSlots + " ô hành trang trống");
                     return null;
                 }
                 if (giftCode.countLeft != -1) {

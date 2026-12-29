@@ -18,6 +18,7 @@ import nro.domain.task.BadgesTaskService;
 public class Inventory {
 
     public static final long LIMIT_GOLD = 200_000_000_000L;
+    public static final int LIMIT_GEM_RUBY = 200_000_000;
     public static final int MAX_ITEMS_BAG = 80;
     public static final int MAX_ITEMS_BOX = 100;
     public Item trainArmor;
@@ -35,6 +36,9 @@ public class Inventory {
     public int ruby;
     public int coupon;
     public int event;
+    public int capsuleBang;
+    public int diemNap;
+    public int diemSanBoss;
     public Iterable<Item> items;
 
     public Inventory() {
@@ -109,6 +113,69 @@ public class Inventory {
 
     public void addGold(int gold) {
         addGoldClamped(gold);
+    }
+
+    public int addGemClamped(int amount) {
+        if (this.gem < 0) {
+            this.gem = 0;
+        }
+        if (amount <= 0) {
+            return this.gem;
+        }
+        this.gem = (int) Math.min((long) this.gem + amount, LIMIT_GEM_RUBY);
+        return this.gem;
+    }
+
+    public boolean canAddRuby(int amount) {
+        if (amount <= 0) {
+            return false;
+        }
+        long current = Math.max(0L, this.ruby);
+        return current + amount <= LIMIT_GEM_RUBY;
+    }
+
+    public int addRubyClamped(int amount) {
+        if (this.ruby < 0) {
+            this.ruby = 0;
+        }
+        if (amount <= 0) {
+            return this.ruby;
+        }
+        this.ruby = (int) Math.min((long) this.ruby + amount, LIMIT_GEM_RUBY);
+        return this.ruby;
+    }
+
+    public int addCapsuleBang(int amount) {
+        if (this.capsuleBang < 0) {
+            this.capsuleBang = 0;
+        }
+        if (amount <= 0) {
+            return this.capsuleBang;
+        }
+        this.capsuleBang = (int) Math.min((long) this.capsuleBang + amount, Integer.MAX_VALUE);
+        return this.capsuleBang;
+    }
+
+    public int addDiemNap(int amount) {
+        if (this.diemNap < 0) {
+            this.diemNap = 0;
+        }
+        if (amount <= 0) {
+            return this.diemNap;
+        }
+        this.diemNap = (int) Math.min((long) this.diemNap + amount, Integer.MAX_VALUE);
+        return this.diemNap;
+    }
+
+    public int addDiemSanBoss(int amount) {
+        if (this.diemSanBoss < 0) {
+            this.diemSanBoss = 0;
+        }
+        if (amount <= 0) {
+            return this.diemSanBoss;
+        }
+        this.diemSanBoss = (int) Math.min((long) this.diemSanBoss + amount, Integer.MAX_VALUE);
+        return this.diemSanBoss;
     }
 
     public void dispose() {

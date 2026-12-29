@@ -192,6 +192,7 @@ public class LocalAdminApi {
                 case "/api/admin/reload/map-mobs" -> handlePostReload(exchange, method, "map_mobs", Manager::reloadMapMobs);
                 case "/api/admin/reload/clan-flags" -> handlePostReload(exchange, method, "clan_flags", Manager::reloadClanFlags);
                 case "/api/admin/reload/power-limits" -> handlePostReload(exchange, method, "power_limits", Manager::reloadPowerLimits);
+                case "/api/admin/reload/settings" -> handlePostReload(exchange, method, "settings", Manager::reloadSettings);
 
                 default -> sendJson(exchange, 404, false, "Endpoint not found: " + path, null);
             }

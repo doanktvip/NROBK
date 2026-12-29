@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 29, 2026 lúc 08:15 AM
+-- Thời gian đã tạo: Th12 29, 2026 lúc 09:36 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,9 +58,9 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-29 06:45:46', 0, 1, '2026-12-28 14:28:22', '2026-12-28 14:29:23', '::1', 1, 278100, 0, 6500000, 10000000, 'b6da706205b23390051091a0ffa2fd55c9c0dd86c36df896cf212a16556f1bfe|1799131546', '2089bb82772f4f2f2b36a6688416d205779d2752cb89b128aa484fd5985374c6', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
-(2, 'doan', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-28 10:00:48', 0, 0, '2026-12-28 09:56:44', '2026-12-28 10:00:48', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
-(3, 'doankt', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-27 20:53:12', 0, 0, '2026-12-27 20:49:40', '2026-12-27 20:53:12', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
+(1, '1', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-29 07:59:14', 0, 1, '2026-12-29 07:58:39', '2026-12-29 07:59:14', '127.0.0.1', 1, 278100, 0, 6500000, 10000000, 'b6da706205b23390051091a0ffa2fd55c9c0dd86c36df896cf212a16556f1bfe|1799131546', '2089bb82772f4f2f2b36a6688416d205779d2752cb89b128aa484fd5985374c6', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(2, '2', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-29 08:18:51', 0, 0, '2026-12-29 07:59:21', '2026-12-29 07:59:30', '127.0.0.1', 0, 124123, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
+(3, '3', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-29 08:28:33', 0, 0, '2026-12-29 08:00:01', '2026-12-29 08:00:41', '127.0.0.1', 0, 0, 0, 0, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -12837,6 +12837,8 @@ CREATE TABLE `settings` (
   `topup_prefix` varchar(20) NOT NULL DEFAULT 'NROBK',
   `topup_min_amount` int(10) UNSIGNED NOT NULL DEFAULT 10000,
   `topup_promo_percent` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `membership_activation_cost` int(10) UNSIGNED NOT NULL DEFAULT 10000,
+  `membership_free_task_id` smallint(6) NOT NULL DEFAULT 24,
   `vietqr_template` varchar(30) NOT NULL DEFAULT 'compact2',
   `downloads_json` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -12845,8 +12847,8 @@ CREATE TABLE `settings` (
 -- Đang đổ dữ liệu cho bảng `settings`
 --
 
-INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `SecretKey`, `ServerName`, `Fanpage`, `Group`, `Zalo`, `EmailSupport`, `status`, `link_android`, `link_ios`, `link_windows`, `link_java`, `bank_name`, `bank_account`, `bank_owner`, `topup_prefix`, `topup_min_amount`, `topup_promo_percent`, `vietqr_template`, `downloads_json`) VALUES
-(1, 'Ngọc Rồng Bá Khí', 'Máy chủ Ngọc Rồng Bá Khí', 'nro, ngọc rồng, ngoc rong ba khi, chu be rong', '', '', 'Ngọc Rồng Bá Khí', 'https://facebook.com/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'admin@nrobakhi.com', 1, '/download/NroBaKhi.apk', '/download/NroBaKhi.ipa', '/download/NroBaKhi_PC.zip', '/download/NroBaKhi.jar', 'Agribank', '5109281001943', 'NGUYEN VAN DOAN', 'NROBK', 10000, 0, 'compact2', NULL);
+INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `SecretKey`, `ServerName`, `Fanpage`, `Group`, `Zalo`, `EmailSupport`, `status`, `link_android`, `link_ios`, `link_windows`, `link_java`, `bank_name`, `bank_account`, `bank_owner`, `topup_prefix`, `topup_min_amount`, `topup_promo_percent`, `membership_activation_cost`, `membership_free_task_id`, `vietqr_template`, `downloads_json`) VALUES
+(1, 'Ngọc Rồng Bá Khí', 'Máy chủ Ngọc Rồng Bá Khí', 'nro, ngọc rồng, ngoc rong ba khi, chu be rong', '', '', 'Ngọc Rồng Bá Khí', 'https://facebook.com/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'admin@nrobakhi.com', 1, '/download/NroBaKhi.apk', '/download/NroBaKhi.ipa', '/download/NroBaKhi_PC.zip', '/download/NroBaKhi.jar', 'Agribank', '5109281001943', 'NGUYEN VAN DOAN', 'NROBK', 10000, 0, 10000, 24, 'compact2', NULL);
 
 -- --------------------------------------------------------
 

@@ -12,8 +12,11 @@ class GiftcodeRepository
 {
     private const SPECIAL_CURRENCY = [
         -1 => ['name' => 'Vàng', 'icon_id' => 0],
-        -2 => ['name' => 'Ngọc', 'icon_id' => 0],
+        -2 => ['name' => 'Ngọc xanh', 'icon_id' => 0],
         -3 => ['name' => 'Hồng ngọc', 'icon_id' => 0],
+        -4 => ['name' => 'Capsule bang', 'icon_id' => 0],
+        -5 => ['name' => 'Điểm nạp', 'icon_id' => 0],
+        -6 => ['name' => 'Điểm săn Boss', 'icon_id' => 0],
     ];
 
     /** @return array<int, array<string, mixed>> */

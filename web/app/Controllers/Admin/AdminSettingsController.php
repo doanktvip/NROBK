@@ -11,6 +11,7 @@ use App\Core\Request;
 use App\Core\Settings;
 use App\Repositories\Admin\AdminSettingsRepository;
 use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 use App\Services\TopupService;
 
 class AdminSettingsController extends Controller
@@ -47,9 +48,11 @@ class AdminSettingsController extends Controller
         $bankAccount       = trim((string) Request::post('bank_account', ''));
         $bankOwner         = trim((string) Request::post('bank_owner', ''));
         $topupPrefix       = strtoupper(trim((string) Request::post('topup_prefix', 'NROBK')));
-        $topupMinAmount    = (int) Request::post('topup_min_amount', 10000);
-        $topupPromoPercent = (int) Request::post('topup_promo_percent', 0);
-        $vietqrTemplate    = trim((string) Request::post('vietqr_template', 'compact2'));
+        $topupMinAmount           = (int) Request::post('topup_min_amount', 10000);
+        $topupPromoPercent        = (int) Request::post('topup_promo_percent', 0);
+        $membershipActivationCost = (int) Request::post('membership_activation_cost', 10000);
+        $membershipFreeTaskId     = (int) Request::post('membership_free_task_id', 24);
+        $vietqrTemplate           = trim((string) Request::post('vietqr_template', 'compact2'));
 
         $siteKey      = trim((string) Request::post('SiteKey', ''));
         $secretKey    = trim((string) Request::post('SecretKey', ''));
@@ -69,6 +72,16 @@ class AdminSettingsController extends Controller
         }
         if ($topupPromoPercent < 0 || $topupPromoPercent > 200) {
             Flash::error('Khuyến mãi quy đổi Hồng Ngọc phải nằm trong khoảng 0% đến 200%.');
+            $this->redirect('/admin/settings');
+            return;
+        }
+        if ($membershipActivationCost < 0 || $membershipActivationCost > 100000000) {
+            Flash::error('Phí mở thành viên phải nằm trong khoảng 0 đến 100.000.000 VNĐ.');
+            $this->redirect('/admin/settings');
+            return;
+        }
+        if ($membershipFreeTaskId < 0 || $membershipFreeTaskId > 1000) {
+            Flash::error('ID nhiệm vụ mở thành viên miễn phí phải nằm trong khoảng 0 đến 1000.');
             $this->redirect('/admin/settings');
             return;
         }
@@ -112,9 +125,11 @@ class AdminSettingsController extends Controller
             'bank_account'        => $bankAccount,
             'bank_owner'          => $bankOwner,
             'topup_prefix'        => $topupPrefix,
-            'topup_min_amount'    => $topupMinAmount,
-            'topup_promo_percent' => $topupPromoPercent,
-            'vietqr_template'     => $vietqrTemplate,
+            'topup_min_amount'           => $topupMinAmount,
+            'topup_promo_percent'        => $topupPromoPercent,
+            'membership_activation_cost' => $membershipActivationCost,
+            'membership_free_task_id'    => $membershipFreeTaskId,
+            'vietqr_template'            => $vietqrTemplate,
             'SiteKey'             => $siteKey,
             'SecretKey'           => $secretKey,
         ]);
@@ -122,20 +137,26 @@ class AdminSettingsController extends Controller
         $downloadsSaved = AdminSettingsRepository::updateDownloads($downloadItems);
 
         Settings::clearCache();
+        $syncResult = GameSyncQueue::syncOrQueue('settings', (string) (auth()['username'] ?? 'Admin'));
         Logger::warning('Admin cập nhật cấu hình web', [
-            'admin'           => auth()['username'] ?? '',
-            'downloads_count' => count($downloadItems),
+            'admin'                      => auth()['username'] ?? '',
+            'downloads_count'            => count($downloadItems),
+            'membership_activation_cost' => $membershipActivationCost,
+            'membership_free_task_id'    => $membershipFreeTaskId,
         ]);
         AdminAuditService::record('settings.update', 'settings', 1, [
-            'status'          => $status,
-            'downloads_count' => count($downloadItems),
-            'downloads_saved' => $downloadsSaved ? 1 : 0,
+            'status'                     => $status,
+            'downloads_count'            => count($downloadItems),
+            'downloads_saved'            => $downloadsSaved ? 1 : 0,
+            'membership_activation_cost' => $membershipActivationCost,
+            'membership_free_task_id'    => $membershipFreeTaskId,
         ]);
 
+        $syncNote = $syncResult['synced'] ? ' Đã đồng bộ sang Game Server.' : ($syncResult['queued'] ? ' (Đã đưa vào hàng đợi Đồng bộ Game).' : '');
         if (!$downloadsSaved) {
-            Flash::success('Đã lưu cấu hình web (riêng danh sách link tải cần chạy migration bổ sung cột settings.downloads_json).');
+            Flash::success('Đã lưu cấu hình web (riêng danh sách link tải cần chạy migration bổ sung cột settings.downloads_json).' . $syncNote);
         } else {
-            Flash::success('Đã lưu cấu hình web và danh sách link tải thành công.');
+            Flash::success('Đã lưu cấu hình web và danh sách link tải thành công.' . $syncNote);
         }
         $this->redirect('/admin/settings');
     }

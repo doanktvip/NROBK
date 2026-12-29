@@ -24,6 +24,7 @@ import nro.domain.world.npc.MagicTree;
 import nro.domain.player.Enemy;
 import nro.domain.player.Friend;
 import nro.domain.player.Fusion;
+import nro.domain.player.Inventory;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
 import nro.domain.skill.Skill;
@@ -72,6 +73,20 @@ public class PlayerLoader {
             + "dataTaskBadges, data_badges, kol_task_data, data_card, data_luyentap, "
             + "data_daily_limit, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, "
             + "giftcode, notify, have_tennis_space_ship, vip, time_vip";
+
+    public static void applyDataInventory(Inventory inv, JsonList dataArray) {
+        if (inv == null || dataArray == null || dataArray.size() < 3) {
+            return;
+        }
+        inv.gold = getLong(dataArray, 0, 2000L);
+        inv.gem = getInt(dataArray, 1, 0);
+        inv.ruby = getInt(dataArray, 2, 0);
+        inv.coupon = getInt(dataArray, 3, 0);
+        inv.event = getInt(dataArray, 4, 0);
+        inv.capsuleBang = getInt(dataArray, 5, 0);
+        inv.diemNap = getInt(dataArray, 6, 0);
+        inv.diemSanBoss = getInt(dataArray, 7, 0);
+    }
 
     public static Player login(MySession session, String password, AntiLogin al) {
         return login(session, password, al, false);
@@ -263,15 +278,9 @@ public class PlayerLoader {
                 }
             }
 
-            //data kim lượng
+            //data kim lượng (tương thích ngược 5 phần tử cũ & 8 phần tử mới)
             dataArray = parseArray(rs.getString("data_inventory"));
-            if (dataArray.size() >= 3) {
-                player.inventory.gold = getLong(dataArray, 0, 2000L);
-                player.inventory.gem = getInt(dataArray, 1, 0);
-                player.inventory.ruby = getInt(dataArray, 2, 0);
-                player.inventory.coupon = getInt(dataArray, 3, 0);
-                player.inventory.event = 0;
-            }
+            applyDataInventory(player.inventory, dataArray);
             dataArray.clear();
 
             // Legacy column `checkNhanQua` removed from nrobakhi_sv1.player

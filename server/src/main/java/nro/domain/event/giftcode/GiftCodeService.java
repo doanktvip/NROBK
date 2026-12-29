@@ -49,41 +49,58 @@ public class GiftCodeService {
             return;
         }
         synchronized (player.inventory) {
-            Set<Integer> keySet = giftcode.detail.keySet();
-            StringBuilder textGift = new StringBuilder("|0|Bạn vừa nhận được:\b");
-            for (Integer key : keySet) {
-                int idItem = key;
-                int quantity = giftcode.detail.get(key);
+            String textGift = applyGiftRewards(player, giftcode);
+            Service.gI().sendMoney(player);
+            InventoryService.gI().sendItemBags(player);
+            NpcService.gI().createTutorial(player, 1139, textGift);
+        }
+    }
 
-                switch (idItem) {
-                    case -1 -> {
-                        player.inventory.addGoldClamped(quantity);
-                        textGift.append("|2|").append(quantity).append(" vàng\b");
-                    }
-                    case -2 -> {
-                        player.inventory.gem = (int) Math.min((long) player.inventory.gem + quantity, 200_000_000L);
-                        textGift.append("|3|").append(quantity).append(" ngọc\b");
-                    }
-                    case -3 -> {
-                        player.inventory.ruby = (int) Math.min((long) player.inventory.ruby + quantity, 200_000_000L);
-                        textGift.append("|4|").append(quantity).append(" ngọc khóa\b");
-                    }
-                    default -> {
-                        Item itemGiftTemplate = ItemService.gI().createNewItem((short) idItem);
-                        if (itemGiftTemplate != null) {
-                            Item itemGift = new Item((short) idItem);
+    /**
+     * Cộng thưởng từ {@link GiftCode} vào {@code player.inventory} (gồm 6 loại tiền tệ âm {@code -1..-6}
+     * và vật phẩm thật {@code >= 0}), trả về chuỗi mô tả hiển thị cho người chơi.
+     */
+    public String applyGiftRewards(Player player, GiftCode giftcode) {
+        Set<Integer> keySet = giftcode.detail.keySet();
+        StringBuilder textGift = new StringBuilder("|0|Bạn vừa nhận được:\b");
+        for (Integer key : keySet) {
+            int idItem = key;
+            int quantity = giftcode.detail.get(key);
 
-                            if (itemGift.template.type == 0 || itemGift.template.type == 1 || itemGift.template.type == 2 || itemGift.template.type == 3
-                                    || itemGift.template.type == 4 || itemGift.template.type == 5) {
-                                if (itemGift.template.id == 457) {
-                                    itemGift.itemOptions.add(new Item.ItemOption(30, 0));
-                                } else {
-                                    if (giftcode.option.get(key) != null) {
-                                        itemGift.itemOptions = new ArrayList<>(giftcode.option.get(key));
-                                    }
-                                    itemGift.quantity = quantity;
-                                    InventoryService.gI().addItemBag(player, itemGift);
-                                }
+            switch (idItem) {
+                case -1 -> {
+                    player.inventory.addGoldClamped(quantity);
+                    textGift.append("|2|").append(quantity).append(" vàng\b");
+                }
+                case -2 -> {
+                    player.inventory.addGemClamped(quantity);
+                    textGift.append("|3|").append(quantity).append(" ngọc xanh\b");
+                }
+                case -3 -> {
+                    player.inventory.addRubyClamped(quantity);
+                    textGift.append("|4|").append(quantity).append(" hồng ngọc\b");
+                }
+                case -4 -> {
+                    player.inventory.addCapsuleBang(quantity);
+                    textGift.append("|5|").append(quantity).append(" capsule bang\b");
+                }
+                case -5 -> {
+                    player.inventory.addDiemNap(quantity);
+                    textGift.append("|6|").append(quantity).append(" điểm nạp\b");
+                }
+                case -6 -> {
+                    player.inventory.addDiemSanBoss(quantity);
+                    textGift.append("|7|").append(quantity).append(" điểm săn Boss\b");
+                }
+                default -> {
+                    Item itemGiftTemplate = ItemService.gI().createNewItem((short) idItem);
+                    if (itemGiftTemplate != null) {
+                        Item itemGift = new Item((short) idItem);
+
+                        if (itemGift.template.type == 0 || itemGift.template.type == 1 || itemGift.template.type == 2 || itemGift.template.type == 3
+                                || itemGift.template.type == 4 || itemGift.template.type == 5) {
+                            if (itemGift.template.id == 457) {
+                                itemGift.itemOptions.add(new Item.ItemOption(30, 0));
                             } else {
                                 if (giftcode.option.get(key) != null) {
                                     itemGift.itemOptions = new ArrayList<>(giftcode.option.get(key));
@@ -91,15 +108,19 @@ public class GiftCodeService {
                                 itemGift.quantity = quantity;
                                 InventoryService.gI().addItemBag(player, itemGift);
                             }
-                            textGift.append("|1|x").append(quantity).append(" ").append(itemGift.template.name).append("\b");
+                        } else {
+                            if (giftcode.option.get(key) != null) {
+                                itemGift.itemOptions = new ArrayList<>(giftcode.option.get(key));
+                            }
+                            itemGift.quantity = quantity;
+                            InventoryService.gI().addItemBag(player, itemGift);
                         }
+                        textGift.append("|1|x").append(quantity).append(" ").append(itemGift.template.name).append("\b");
                     }
                 }
             }
-            Service.gI().sendMoney(player);
-            InventoryService.gI().sendItemBags(player);
-            NpcService.gI().createTutorial(player, 1139, textGift.toString());
         }
+        return textGift.toString();
     }
 
 }

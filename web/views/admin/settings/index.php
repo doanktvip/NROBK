@@ -129,6 +129,22 @@
         </div>
     </div>
 
+    <div class="card">
+        <h2 class="card__title">Mở thành viên (Web &amp; Game)</h2>
+        <div class="grid grid--2" style="gap: 14px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="membership_activation_cost">Phí mở thành viên (VNĐ)</label>
+                <input id="membership_activation_cost" class="form-input" type="number" name="membership_activation_cost" min="0" max="100000000" step="1000" value="<?= (int) ($settings['membership_activation_cost'] ?? 10000) ?>">
+                <p class="u-muted u-text-sm" style="margin: 4px 0 0;">Dùng chung cho trang Tài khoản Web và NPC nhà khởi đầu trong game. Đặt <code>0</code> để tắt mở có phí trong game.</p>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="membership_free_task_id">ID Nhiệm vụ mở thành viên miễn phí</label>
+                <input id="membership_free_task_id" class="form-input" type="number" name="membership_free_task_id" min="0" max="1000" step="1" value="<?= (int) ($settings['membership_free_task_id'] ?? 24) ?>">
+                <p class="u-muted u-text-sm" style="margin: 4px 0 0;">Người chơi cần hoàn thành xong nhiệm vụ này mới được mở miễn phí tại NPC nhà khởi đầu. Đặt <code>0</code> để tắt mở miễn phí.</p>
+            </div>
+        </div>
+    </div>
+
     <?php $downloadItems = is_array($downloads ?? null) ? $downloads : []; ?>
     <div class="card">
         <div class="u-flex-wrap u-justify-between u-items-center u-gap-sm u-mb-md">

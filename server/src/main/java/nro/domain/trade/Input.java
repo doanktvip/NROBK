@@ -23,6 +23,7 @@ import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
 import nro.domain.world.npc.NpcMenu;
 import nro.domain.world.npc.NpcService;
+import nro.domain.world.npc.scripts.OngGohan;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,7 @@ public class Input {
 
     public static final int CHANGE_PASSWORD = 500;
     public static final int GIFT_CODE = 501;
+    public static final int RUT_HONG_NGOC = 540;
     public static final int FIND_PLAYER = 502;
     public static final int FIND_PLAYER_NAME = 502992;
     public static final int CHANGE_NAME = 503;
@@ -339,6 +341,18 @@ public class Input {
                     Service.gI().changePassword(player, text[0], text[1], text[2]);
                 case GIFT_CODE ->
                     GiftCodeService.gI().giftCode(player, text[0]);
+                case RUT_HONG_NGOC -> {
+                    try {
+                        int amount = Integer.parseInt(text[0].trim());
+                        if (amount <= 0) {
+                            Service.gI().sendThongBao(player, "Vui lòng nhập số hồng ngọc lớn hơn 0.");
+                        } else {
+                            OngGohan.executeWithdrawRuby(player, amount);
+                        }
+                    } catch (NumberFormatException e) {
+                        Service.gI().sendThongBao(player, "Số lượng không hợp lệ.");
+                    }
+                }
                 case FIND_PLAYER -> {
                     Player pl = Client.gI().getPlayer(text[0]);
                     if (pl != null) {
@@ -685,6 +699,10 @@ public class Input {
 
     public void createFormGiftCode(Player pl) {
         createForm(pl, GIFT_CODE, "Giftcode", new SubInput("Gift-code", ANY));
+    }
+
+    public void createFormRutHongNgoc(Player pl) {
+        createForm(pl, RUT_HONG_NGOC, "Rút Hồng Ngọc", new SubInput("Nhập số lượng hồng ngọc muốn rút", NUMERIC));
     }
 
     public void createFormMBV(Player pl) {

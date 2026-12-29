@@ -112,6 +112,12 @@ class GameSyncQueue
             'payload'     => [],
             'description' => 'power_limit, reward_black_ball và caption',
         ],
+        'settings' => [
+            'label'       => 'Cấu hình chung (Settings)',
+            'endpoint'    => '/api/admin/reload/settings',
+            'payload'     => [],
+            'description' => 'Cấu hình mở thành viên (phí VNĐ, mốc nhiệm vụ miễn phí)',
+        ],
     ];
 
     private ?FileCache $cache;

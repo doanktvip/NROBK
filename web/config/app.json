@@ -11,9 +11,6 @@
         "favicon_count": 7,
         "favicon_interval_ms": 1000
     },
-    "membership": {
-        "activation_cost": 10000
-    },
     "session": {
         "lifetime_sec": 7200
     },

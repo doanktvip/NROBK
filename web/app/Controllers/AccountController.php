@@ -10,6 +10,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Session;
+use App\Core\Settings;
 use App\Core\Validator;
 use App\Repositories\AccountRepository;
 use App\Repositories\PlayerRepository;
@@ -21,7 +22,7 @@ class AccountController extends Controller
 {
     private function activationCost(): int
     {
-        return max(0, (int) config('membership.activation_cost', 10000));
+        return max(0, (int) Settings::get('membership_activation_cost', 10000));
     }
 
     public function index(): void

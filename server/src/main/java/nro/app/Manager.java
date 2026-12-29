@@ -17,6 +17,7 @@ import nro.db.repository.common.ItemRepository;
 import nro.db.repository.common.MapRepository;
 import nro.db.repository.common.MobRepository;
 import nro.db.repository.common.NpcRepository;
+import nro.db.repository.common.SettingsRepository;
 import nro.db.repository.common.ShopRepository;
 import nro.db.repository.common.SkillRepository;
 import nro.db.repository.common.TaskRepository;
@@ -101,6 +102,8 @@ public final class Manager {
     public static int ADMIN_API_PORT = 14446;
     public static String ADMIN_API_SECRET = "";
     public static String WELCOME_NOTICE = "";
+    public static volatile int MEMBERSHIP_ACTIVATION_COST = SettingsRepository.DEFAULT_MEMBERSHIP_ACTIVATION_COST;
+    public static volatile int MEMBERSHIP_FREE_TASK_ID = SettingsRepository.DEFAULT_MEMBERSHIP_FREE_TASK_ID;
     public static MapTemplate[] MAP_TEMPLATES;
     public static final List<nro.domain.world.map.Map> MAPS = new ArrayList<>();
     private final ScheduledExecutorService mapUpdater = Executors.newSingleThreadScheduledExecutor();
@@ -299,6 +302,13 @@ public final class Manager {
         long st = System.currentTimeMillis();
         try (Connection commonCon = CommonDataSource.getConnection();
              Connection serverCon = ServerDataSource.getConnection()) {
+            // 0. Load common settings (nrobakhi_common.settings)
+            SettingsRepository.GameSettings gameSettings = SettingsRepository.load(commonCon);
+            MEMBERSHIP_ACTIVATION_COST = gameSettings.membershipActivationCost();
+            MEMBERSHIP_FREE_TASK_ID = gameSettings.membershipFreeTaskId();
+            Logger.success(Logger.PURPLE + "Successfully loaded settings (membership_cost="
+                    + MEMBERSHIP_ACTIVATION_COST + ", membership_free_task_id=" + MEMBERSHIP_FREE_TASK_ID + ")\n");
+
             // 1. Load part (nrobakhi_common)
             List<Part> parts = ItemRepository.loadAndWriteParts(commonCon);
             Logger.success(Logger.PURPLE + "Successfully loaded part (" + parts.size() + ")\n");
@@ -950,6 +960,18 @@ public final class Manager {
                     + "), caption (" + CAPTIONS.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading power_limit");
+        }
+    }
+
+    public static synchronized void reloadSettings() {
+        try (Connection con = CommonDataSource.getConnection()) {
+            SettingsRepository.GameSettings gameSettings = SettingsRepository.load(con);
+            MEMBERSHIP_ACTIVATION_COST = gameSettings.membershipActivationCost();
+            MEMBERSHIP_FREE_TASK_ID = gameSettings.membershipFreeTaskId();
+            Logger.success("Hot-reloaded settings (membership_cost=" + MEMBERSHIP_ACTIVATION_COST
+                    + ", membership_free_task_id=" + MEMBERSHIP_FREE_TASK_ID + ")\n");
+        } catch (Exception e) {
+            Logger.logException(Manager.class, e, "Error hot-reloading settings");
         }
     }
 }
