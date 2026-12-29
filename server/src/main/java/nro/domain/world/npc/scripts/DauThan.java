@@ -1,6 +1,7 @@
 package nro.domain.world.npc.scripts;
 
 import nro.consts.ConstNpc;
+import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.Npc;
 import nro.domain.player.Player;
 import nro.domain.task.TaskService;
@@ -34,7 +35,7 @@ public class DauThan extends Npc {
                         case 0 ->
                             player.magicTree.harvestPea();
                         case 1 -> {
-                            if (player.magicTree.level == 10) {
+                            if (player.magicTree.level >= MagicTree.MAX_LEVEL) {
                                 player.magicTree.fastRespawnPea();
                             } else {
                                 player.magicTree.showConfirmUpgradeMagicTree();
@@ -54,21 +55,11 @@ public class DauThan extends Npc {
                         player.magicTree.showConfirmUpgradeMagicTree();
                     }
                 }
-                case ConstNpc.MAGIC_TREE_CONFIRM_UPGRADE -> {
-                    if (select == 0) {
-                        player.magicTree.upgradeMagicTree();
-                    }
-                }
                 case ConstNpc.MAGIC_TREE_UPGRADE -> {
                     if (select == 0) {
                         player.magicTree.fastUpgradeMagicTree();
                     } else if (select == 1) {
                         player.magicTree.showConfirmUnuppgradeMagicTree();
-                    }
-                }
-                case ConstNpc.MAGIC_TREE_CONFIRM_UNUPGRADE -> {
-                    if (select == 0) {
-                        player.magicTree.unupgradeMagicTree();
                     }
                 }
             }

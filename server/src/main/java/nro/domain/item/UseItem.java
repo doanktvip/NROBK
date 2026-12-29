@@ -36,6 +36,7 @@ import nro.consts.ConstTaskBadges;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Inventory;
+import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.NpcService;
 import nro.domain.player.Inventory;
 import nro.domain.player.Player;
@@ -217,6 +218,10 @@ public class UseItem {
             }
             if (item.template.strRequire <= pl.nPoint.power) {
                 if (BoxAndGiftUseHandler.gI().tryOpenDbItemBox(pl, item)) {
+                    return;
+                }
+                if (MagicTree.isPeaItem(item)) {
+                    BuffAndCharmUseHandler.gI().eatPea(pl);
                     return;
                 }
                 if (item.template.type == 17 && ItemTimeEffectService.isRegisteredBuff(item.template.id)) {

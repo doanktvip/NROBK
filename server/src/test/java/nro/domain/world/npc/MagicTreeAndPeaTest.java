@@ -1,0 +1,190 @@
+package nro.domain.world.npc;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import nro.app.Manager;
+import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
+import nro.domain.item.Item;
+import nro.domain.item.use.BuffAndCharmUseHandler;
+import nro.domain.player.Player;
+import nro.domain.player.system.Template.ItemOptionTemplate;
+import nro.domain.player.system.Template.ItemTemplate;
+import nro.domain.player.system.Template.NpcTemplate;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+class MagicTreeAndPeaTest {
+
+    private List<NpcTemplate> savedNpcTemplates;
+
+    @AfterEach
+    void restoreManagerState() {
+        if (savedNpcTemplates != null) {
+            Manager.NPC_TEMPLATES.clear();
+            Manager.NPC_TEMPLATES.addAll(savedNpcTemplates);
+            savedNpcTemplates = null;
+        }
+        MagicTree.invalidateIconCache();
+    }
+
+    @Test
+    void elevenLevelsMaxPeasAnd33ElementIconIdsJson() {
+        byte[] expectedMaxPeas = {5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+        Player player = new Player();
+        for (byte lvl = 1; lvl <= MagicTree.MAX_LEVEL; lvl++) {
+            MagicTree tree = new MagicTree(player, lvl, (byte) 0, System.currentTimeMillis(), false, 0L);
+            assertEquals(expectedMaxPeas[lvl - 1], tree.getMaxPea(), "getMaxPea sai ở cấp " + lvl);
+        }
+
+        // Mock npc_template id=4 với mảng 33 phần tử (3 hành tinh x 11 cấp)
+        savedNpcTemplates = new ArrayList<>(Manager.NPC_TEMPLATES);
+        Manager.NPC_TEMPLATES.clear();
+        StringBuilder json = new StringBuilder("[");
+        for (int g = 0; g < 3; g++) {
+            for (int l = 1; l <= 11; l++) {
+                if (g > 0 || l > 1) {
+                    json.append(',');
+                }
+                json.append(1000 + g * 100 + l);
+            }
+        }
+        json.append(']');
+
+        NpcTemplate dauThan = new NpcTemplate();
+        dauThan.id = ConstNpc.DAU_THAN;
+        dauThan.iconIdsJson = json.toString();
+        Manager.NPC_TEMPLATES.add(dauThan);
+        MagicTree.invalidateIconCache();
+
+        for (byte g = 0; g < 3; g++) {
+            for (byte l = 1; l <= 11; l++) {
+                short expected = (short) (1000 + g * 100 + l);
+                assertEquals(expected, MagicTree.resolveTreeIconId(g, l),
+                        "Sai iconId cho gender=" + g + ", level=" + l);
+            }
+        }
+    }
+
+    @Test
+    void unupgradeMagicTreePreventsGoldDupAndRefundsExactlyHalf() {
+        Player player = new Player();
+        long costLv4 = MagicTree.getUpgradeGoldCost((byte) 4);
+        long initialGold = costLv4 * 2L;
+        player.inventory.gold = initialGold;
+        MagicTree tree = new MagicTree(player, (byte) 4, (byte) 5, System.currentTimeMillis(), false, 0L);
+
+        // Chưa nâng cấp -> không được cộng vàng
+        tree.unupgradeMagicTree();
+        assertEquals(initialGold, player.inventory.gold, "Chưa nâng cấp không được hoàn vàng");
+
+        // Nâng cấp cấp 4 -> trừ đúng costLv4
+        tree.upgradeMagicTree();
+        assertTrue(tree.isUpgrade);
+        assertEquals(initialGold - costLv4, player.inventory.gold);
+
+        // Hủy nâng cấp hoàn đúng 50%
+        tree.unupgradeMagicTree();
+        assertFalse(tree.isUpgrade);
+        assertEquals(initialGold - costLv4 + (costLv4 / 2L), player.inventory.gold, "Phải hoàn đúng 50% vàng");
+
+        // Gọi lặp lần 2 -> không cộng thêm (chống dup vàng)
+        tree.unupgradeMagicTree();
+        assertEquals(initialGold - costLv4 + (costLv4 / 2L), player.inventory.gold, "Gọi lặp unupgradeMagicTree không được dup vàng");
+    }
+
+    @Test
+    void upgradeMagicTreeBlocksDoubleChargeAndMaxLevel() {
+        Player player = new Player();
+        long costLv5 = MagicTree.getUpgradeGoldCost((byte) 5);
+        long initialGold = costLv5 * 3L;
+        player.inventory.gold = initialGold;
+        MagicTree tree = new MagicTree(player, (byte) 5, (byte) 5, System.currentTimeMillis(), false, 0L);
+
+        tree.upgradeMagicTree();
+        assertTrue(tree.isUpgrade);
+        assertEquals(initialGold - costLv5, player.inventory.gold);
+
+        // Gọi lại khi đang isUpgrade == true -> không trừ thêm vàng
+        tree.upgradeMagicTree();
+        assertEquals(initialGold - costLv5, player.inventory.gold, "Đang nâng cấp không được trừ thêm vàng");
+
+        // Ở cấp 11 (MAX_LEVEL) -> không trừ vàng, không bật isUpgrade
+        MagicTree maxTree = new MagicTree(player, MagicTree.MAX_LEVEL, (byte) 17, System.currentTimeMillis(), false, 0L);
+        maxTree.upgradeMagicTree();
+        assertFalse(maxTree.isUpgrade);
+        assertEquals(initialGold - costLv5, player.inventory.gold, "Cấp tối đa không được trừ vàng");
+    }
+
+    @Test
+    void updateOfflineOver30DaysDoesNotOverflowAndClampsMaxPeas() {
+        Player player = new Player();
+        long over30DaysAgo = System.currentTimeMillis() - (40L * 24L * 60L * 60L * 1000L);
+        MagicTree tree = new MagicTree(player, (byte) 11, (byte) 0, over30DaysAgo, false, 0L);
+
+        tree.update();
+
+        assertEquals(17, tree.currPeas, "Offline > 30 ngày phải đầy đúng getMaxPea() = 17, không tràn int");
+    }
+
+    @Test
+    void recognizesAll11PeasIncludingType17AndReadsOption109() {
+        assertEquals(11, MagicTree.getPeaLevel(1715));
+        assertEquals(-1, MagicTree.getPeaLevel(9999));
+
+        for (int i = 0; i < MagicTree.PEA_TEMP.length; i++) {
+            Item pea = new Item();
+            pea.template = new ItemTemplate();
+            pea.template.id = MagicTree.PEA_TEMP[i];
+            pea.template.type = 17; // type = 17 như trong item_template DB
+            pea.template.name = "Đậu thần cấp " + (i + 1);
+            pea.quantity = 1;
+
+            assertEquals(i + 1, MagicTree.getPeaLevel(pea.template.id));
+            assertTrue(MagicTree.isPeaItem(pea), "Phải nhận diện đậu cấp " + (i + 1) + " dù type = 17");
+        }
+
+        // Kiểm tra đọc hồi HP/KI theo option 109 (ConstOption.RESTORE_HP_KI_FLAT)
+        Item pea11 = new Item();
+        pea11.template = new ItemTemplate();
+        pea11.template.id = 1715;
+        pea11.template.type = 17;
+        pea11.quantity = 1;
+
+        ItemOptionTemplate opt109 = new ItemOptionTemplate();
+        opt109.id = ConstOption.RESTORE_HP_KI_FLAT;
+        Item.ItemOption io109 = new Item.ItemOption();
+        io109.optionTemplate = opt109;
+        io109.param = 2_048_000;
+        pea11.itemOptions.add(io109);
+
+        assertEquals(2_048_000, BuffAndCharmUseHandler.resolvePeaHealAmount(pea11));
+    }
+
+    @Test
+    void fastUpgradeAndFastHarvestGemCostsScaleByRemainingTime() {
+        Player player = new Player();
+        long now = System.currentTimeMillis();
+
+        // Nâng cấp 9 -> 10: tổng 21d4h (508h), full 7.500 ngọc.
+        // Nếu chỉ còn đúng 1 ngày (24h) -> ceil(7500 * 24 / 508) = 355 ngọc
+        long totalLv9Ms = (21L * 24L + 4L) * 60L * 60L * 1000L;
+        long oneDayMs = 24L * 60L * 60L * 1000L;
+        MagicTree upgradeTree = new MagicTree(player, (byte) 9, (byte) 15, now, true, now - (totalLv9Ms - oneDayMs));
+        int remainUpgradeGem = upgradeTree.getRemainingUpgradeGemCost();
+        assertTrue(remainUpgradeGem >= 354 && remainUpgradeGem <= 356,
+                "Cấp 9 còn 1 ngày phải tốn khoảng 355 ngọc thay vì 7.500, thực tế=" + remainUpgradeGem);
+
+        // Kết hạt nhanh cấp 7: maxPea=13, full=15 ngọc.
+        // Đang có 12/13 hạt (chỉ thiếu 1 hạt, mới bắt đầu mọc) -> ceil(15 * 1 / 13) = 2 ngọc
+        MagicTree harvestTree = new MagicTree(player, (byte) 7, (byte) 12, now, false, 0L);
+        int remainHarvestGem = harvestTree.getRemainingHarvestGemCost();
+        assertEquals(2, remainHarvestGem, "Thiếu 1/13 hạt phải giảm xuống còn 2 ngọc thay vì 15");
+
+        // Đang 0/13 vừa thu hoạch xong -> phải bằng full 15 ngọc
+        MagicTree emptyTree = new MagicTree(player, (byte) 7, (byte) 0, now, false, 0L);
+        assertEquals(15, emptyTree.getRemainingHarvestGemCost());
+    }
+}

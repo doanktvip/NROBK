@@ -10,6 +10,7 @@ import nro.app.Manager;
 import nro.consts.ConstItem;
 import nro.consts.ConstMap;
 import nro.consts.ConstNpc;
+import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTaskBadges;
 import nro.db.repository.common.ItemRepository;
@@ -51,6 +52,7 @@ import nro.domain.world.map.MapService;
 import nro.domain.world.map.Zone;
 import nro.domain.world.npc.DuaHauEgg;
 import nro.domain.world.npc.MabuEgg;
+import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.NpcService;
 import nro.network.Message;
 import nro.network.MySession;
@@ -189,6 +191,29 @@ public class BuffAndCharmUseHandler {
         }
     }
 
+    public static int resolvePeaHealAmount(Item pea) {
+        if (pea == null || pea.itemOptions == null) {
+            return 0;
+        }
+        int legacyFallback = 0;
+        for (Item.ItemOption io : pea.itemOptions) {
+            if (io == null || io.optionTemplate == null) {
+                continue;
+            }
+            if (io.optionTemplate.id == ConstOption.RESTORE_HP_KI_FLAT) {
+                return io.param;
+            }
+            if (legacyFallback == 0) {
+                if (io.optionTemplate.id == 2) {
+                    legacyFallback = io.param * 1000;
+                } else if (io.optionTemplate.id == 48) {
+                    legacyFallback = io.param;
+                }
+            }
+        }
+        return legacyFallback;
+    }
+
     public void eatPea(Player player) {
         if (!Util.canDoWithTime(player.lastTimeEatPea, 1000)) {
             return;
@@ -196,29 +221,22 @@ public class BuffAndCharmUseHandler {
         player.lastTimeEatPea = System.currentTimeMillis();
         Item pea = null;
         for (Item item : player.inventory.itemsBag) {
-            if (item.isNotNullItem() && item.template.type == 6) {
+            if (MagicTree.isPeaItem(item)) {
                 pea = item;
                 break;
             }
         }
         if (pea != null) {
-            int hpKiHoiPhuc = 0;
-            int lvPea = Integer.parseInt(pea.template.name.substring(13));
-            for (Item.ItemOption io : pea.itemOptions) {
-                if (io.optionTemplate.id == 2) {
-                    hpKiHoiPhuc = io.param * 1000;
-                    break;
-                }
-                if (io.optionTemplate.id == 48) {
-                    hpKiHoiPhuc = io.param;
-                    break;
-                }
+            int hpKiHoiPhuc = resolvePeaHealAmount(pea);
+            int lvPea = MagicTree.getPeaLevel(pea.template.id);
+            if (lvPea <= 0) {
+                lvPea = 1;
             }
             player.nPoint.setHp(player.nPoint.hp + hpKiHoiPhuc);
             player.nPoint.setMp(player.nPoint.mp + hpKiHoiPhuc);
             PlayerService.gI().sendInfoHpMp(player);
             Service.gI().sendInfoPlayerEatPea(player);
-            if (player.pet != null && player.zone.equals(player.pet.zone) && !player.pet.isDie()) {
+            if (player.pet != null && player.zone != null && player.zone.equals(player.pet.zone) && !player.pet.isDie()) {
                 int statima = 100 * lvPea;
                 player.pet.nPoint.stamina += statima;
                 if (player.pet.nPoint.stamina > player.pet.nPoint.maxStamina) {

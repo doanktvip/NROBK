@@ -365,7 +365,7 @@ public class PlayerLoader {
 
             //data đậu thần
             dataArray = parseArray(rs.getString("data_magic_tree"));
-            byte level = (byte) Math.max(1, getInt(dataArray, 0, 1));
+            byte level = MagicTree.clampLevel(getInt(dataArray, 0, 1));
             byte currPea = (byte) getInt(dataArray, 1, 5);
             boolean isUpgrade = getInt(dataArray, 2, 0) == 1;
             long lastTimeHarvest = getLong(dataArray, 3, System.currentTimeMillis());

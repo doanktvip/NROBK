@@ -39,6 +39,7 @@ import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.item.ItemBuffTemplate;
 import nro.domain.world.map.WayPoint;
+import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.Npc;
 import nro.domain.world.npc.NpcFactory;
 import nro.domain.shop.Shop;
@@ -801,6 +802,7 @@ public final class Manager {
             List<NpcTemplate> fresh = NpcRepository.loadNpcTemplates(con);
             NPC_TEMPLATES.clear();
             NPC_TEMPLATES.addAll(fresh);
+            MagicTree.invalidateIconCache();
             Logger.success("Hot-reloaded npc_template (" + NPC_TEMPLATES.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading npcs");

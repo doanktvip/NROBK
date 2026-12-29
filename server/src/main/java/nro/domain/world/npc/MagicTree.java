@@ -1,23 +1,42 @@
 package nro.domain.world.npc;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import nro.app.Manager;
+import nro.consts.ConstItem;
 import nro.consts.ConstNpc;
-import nro.domain.item.Item;
-import nro.domain.player.Player;
+import nro.db.codec.JsonCodec;
 import nro.domain.common.Service;
-import nro.utils.Util;
-import nro.network.Message;
-import nro.domain.item.ItemService;
-import nro.domain.player.PlayerService;
 import nro.domain.item.InventoryService;
+import nro.domain.item.Item;
+import nro.domain.item.ItemService;
+import nro.domain.player.Player;
+import nro.domain.player.PlayerService;
+import nro.domain.player.system.Template.NpcTemplate;
 import nro.domain.task.MainTaskService;
+import nro.network.Message;
 import nro.utils.Logger;
+import nro.utils.Util;
 
 public class MagicTree {
 
-    public static final byte MAX_LEVEL = 10;
+    public static final byte MAX_LEVEL = 11;
 
-    public static final short[] PEA_TEMP = {13, 60, 61, 62, 63, 64, 65, 352, 523, 595};
-    public static final int[] PEA_PARAM = {100, 500, 2, 4, 8, 16, 32, 64, 128, 256};
+    public static final short[] PEA_TEMP = {
+        ConstItem.DAU_THAN_CAP_1,
+        ConstItem.DAU_THAN_CAP_2,
+        ConstItem.DAU_THAN_CAP_3,
+        ConstItem.DAU_THAN_CAP_4,
+        ConstItem.DAU_THAN_CAP_5,
+        ConstItem.DAU_THAN_CAP_6,
+        ConstItem.DAU_THAN_CAP_7,
+        ConstItem.DAU_THAN_CAP_8,
+        ConstItem.DAU_THAN_CAP_9,
+        ConstItem.DAU_THAN_CAP_10,
+        ConstItem.DAU_THAN_CAP_11
+    };
+
+    private static final byte[] IMAGE_STAGE_BY_LEVEL = {0, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6};
 
     private static final int[][][] POS_PEAS = {
         {{19, 22}, {-1, 16}, {3, 10}, {19, 8}, {9, 0}},
@@ -26,29 +45,29 @@ public class MagicTree {
         {{3, 44}, {21, 49}, {25, 39}, {4, 30}, {29, 25}, {0, 18}, {21, 15}, {14, 39}, {18, 25}, {4, 7}, {15, 0}},
         {{21, 58}, {0, 56}, {18, 48}, {10, 0}, {25, 38}, {0, 26}, {14, 28}, {25, 16}, {1, 14}, {22, 7}, {10, 14}, {28, 23}, {15, 16}},
         {{25, 63}, {0, 66}, {21, 52}, {3, 55}, {14, 60}, {3, 45}, {22, 43}, {10, 35}, {22, 28}, {3, 28}, {18, 17}, {3, 14}, {17, 6}, {11, 22}, {6, 1}},
-        {{32, 86}, {5, 77}, {25, 77}, {8, 89}, {29, 68}, {4, 63}, {18, 61}, {33, 53}, {8, 48}, {26, 39}, {11, 36}, {33, 23}, {18, 25}, {4, 20}, {26, 12}, {12, 7}, {19, 0}},
-        {{32, 86}, {5, 77}, {25, 77}, {8, 89}, {29, 68}, {4, 63}, {18, 61}, {33, 53}, {8, 48}, {26, 39}, {11, 36}, {33, 23}, {18, 25}, {4, 20}, {26, 12}, {12, 7}, {19, 0}, {19, 0}, {19, 0}},
-        {{32, 86}, {5, 77}, {25, 77}, {8, 89}, {29, 68}, {4, 63}, {18, 61}, {33, 53}, {8, 48}, {26, 39}, {11, 36}, {33, 23}, {18, 25}, {4, 20}, {26, 12}, {12, 7}, {19, 0}, {19, 0}, {19, 0}, {19, 0}, {19, 0}},
-        {{32, 86}, {5, 77}, {25, 77}, {8, 89}, {29, 68}, {4, 63}, {18, 61}, {33, 53}, {8, 48}, {26, 39}, {11, 36}, {33, 23}, {18, 25}, {4, 20}, {26, 12}, {12, 7}, {19, 0}, {19, 0}, {19, 0}, {19, 0}, {19, 0}, {19, 0}, {19, 0}}};
-
-    //days - hours - mins - gold
-    private static final short[][] PEA_UPGRADE = {
-        {0, 0, 10, 5}, {0, 1, 40, 10}, {0, 16, 40, 100}, {6, 22, 0, 1},
-        {13, 21, 0, 10}, {27, 18, 0, 20}, {55, 13, 0, 50}, {69, 10, 0, 100},
-        {104, 4, 0, 300}, {0, 0, 0, 0}
+        {{32, 86}, {5, 77}, {25, 77}, {8, 89}, {29, 68}, {4, 63}, {18, 61}, {33, 53}, {8, 48}, {26, 39}, {11, 36}, {33, 23}, {18, 25}, {4, 20}, {26, 12}, {12, 7}, {19, 0}}
     };
 
-    //icon magic tree [gender][level]
-    private static final short[][] ID_MAGIC_TREE = {
-        {84, 85, 86, 87, 88, 89, 90, 90, 90, 90},
-        {371, 372, 373, 374, 375, 376, 377, 377, 377, 377},
-        {378, 379, 380, 381, 382, 383, 384, 384, 384, 384}};
+    // days - hours - mins - gold - upgradeGem - harvestGem - minsPerPea - maxPeas
+    private static final int[][] PEA_UPGRADE = {
+        {0, 0, 10, 5_000_000, 10, 1, 1, 5},
+        {0, 1, 40, 10_000_000, 50, 2, 5, 7},
+        {0, 16, 40, 20_000_000, 100, 5, 10, 9},
+        {1, 13, 0, 50_000_000, 200, 7, 15, 10},
+        {2, 21, 0, 100_000_000, 500, 9, 20, 11},
+        {4, 18, 0, 200_000_000, 1_000, 12, 25, 12},
+        {7, 13, 0, 400_000_000, 2_000, 15, 30, 13},
+        {12, 10, 0, 800_000_000, 4_000, 20, 35, 14},
+        {21, 4, 0, 1_200_000_000, 7_500, 25, 40, 15},
+        {30, 15, 0, 2_000_000_000, 10_000, 30, 45, 16},
+        {0, 0, 0, 0, 0, 35, 50, 17}
+    };
+
     private static final short[][] POS_MAGIC_TREE = {{348, 336}, {372, 336}, {348, 336}};
 
-    private static final int[] UPGRADE_GEM = {20, 50, 120, 300, 800, 1500, 3000, 6000, 7500, 10000};
-    private static final int[] HARVEST_GEM = {1, 2, 5, 7, 9, 12, 15, 20, 25, 30};
+    private static volatile short[] cachedTreeIcons;
+    private static volatile String cachedTreeIconsRaw;
 
-    private boolean loadedMagicTreeToPlayer;
     private Player player;
 
     public byte level;
@@ -59,28 +78,199 @@ public class MagicTree {
 
     public MagicTree(Player player, byte level, byte currPeas, long lastTimeHarvest, boolean isUpgrade, long lastTimeUpgrade) {
         this.player = player;
-        this.level = level;
-        this.currPeas = currPeas;
+        this.level = clampLevel(level);
+        this.currPeas = Math.max(0, currPeas);
         if (this.currPeas > this.getMaxPea()) {
             this.currPeas = this.getMaxPea();
         }
-        this.isUpgrade = isUpgrade;
+        this.isUpgrade = isUpgrade && this.level < MAX_LEVEL;
         this.lastTimeHarvest = lastTimeHarvest;
         this.lastTimeUpgrade = lastTimeUpgrade;
     }
 
+    public static byte clampLevel(int rawLevel) {
+        if (rawLevel < 1) {
+            return 1;
+        }
+        if (rawLevel > MAX_LEVEL) {
+            return MAX_LEVEL;
+        }
+        return (byte) rawLevel;
+    }
+
+    public static void invalidateIconCache() {
+        cachedTreeIcons = null;
+        cachedTreeIconsRaw = null;
+    }
+
+    public static short resolveTreeIconId(byte gender, byte level) {
+        int g = (gender >= 0 && gender <= 2) ? gender : 0;
+        int lvl = clampLevel(level);
+        short[] icons = getConfiguredTreeIcons();
+        if (icons != null) {
+            if (icons.length >= 3 * MAX_LEVEL) {
+                return icons[g * MAX_LEVEL + (lvl - 1)];
+            }
+            if (icons.length >= 21) {
+                return icons[g * 7 + IMAGE_STAGE_BY_LEVEL[lvl - 1]];
+            }
+        }
+        return 0;
+    }
+
+    private static short[] getConfiguredTreeIcons() {
+        String raw = null;
+        for (int i = 0; i < Manager.NPC_TEMPLATES.size(); i++) {
+            NpcTemplate tpl = Manager.NPC_TEMPLATES.get(i);
+            if (tpl != null && tpl.id == ConstNpc.DAU_THAN) {
+                raw = tpl.iconIdsJson;
+                break;
+            }
+        }
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        if (raw.equals(cachedTreeIconsRaw) && cachedTreeIcons != null) {
+            return cachedTreeIcons;
+        }
+        JsonArray arr = JsonCodec.parseArray(raw);
+        if (arr == null || arr.isEmpty()) {
+            return null;
+        }
+        short[] parsed = new short[arr.size()];
+        for (int i = 0; i < arr.size(); i++) {
+            JsonElement el = arr.get(i);
+            if (el != null && el.isJsonPrimitive()) {
+                parsed[i] = (short) JsonCodec.getInt(el, 0);
+            }
+        }
+        cachedTreeIconsRaw = raw;
+        cachedTreeIcons = parsed;
+        return parsed;
+    }
+
+    public static int getPeaLevel(int itemTemplateId) {
+        for (int i = 0; i < PEA_TEMP.length; i++) {
+            if (PEA_TEMP[i] == itemTemplateId) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    public static boolean isPeaItem(Item item) {
+        return item != null
+                && item.isNotNullItem()
+                && (item.template.type == 6 || getPeaLevel(item.template.id) > 0);
+    }
+
+    public static long getUpgradeGoldCost(byte level) {
+        byte lvl = clampLevel(level);
+        if (lvl >= MAX_LEVEL) {
+            return 0L;
+        }
+        return PEA_UPGRADE[lvl - 1][3];
+    }
+
+    public static int getUpgradeGemCost(byte level) {
+        byte lvl = clampLevel(level);
+        if (lvl >= MAX_LEVEL) {
+            return 0;
+        }
+        return PEA_UPGRADE[lvl - 1][4];
+    }
+
+    public static int getHarvestGemCost(byte level) {
+        return PEA_UPGRADE[clampLevel(level) - 1][5];
+    }
+
+    public int getRemainingUpgradeGemCost() {
+        byte lvl = clampLevel(this.level);
+        if (!this.isUpgrade || lvl >= MAX_LEVEL) {
+            return 0;
+        }
+        int fullCost = getUpgradeGemCost(lvl);
+        if (fullCost <= 0) {
+            return 0;
+        }
+        long totalMs = getTimeUpgrade();
+        if (totalMs <= 0L) {
+            return 0;
+        }
+        long remainMs = (this.lastTimeUpgrade + totalMs) - System.currentTimeMillis();
+        if (remainMs <= 0L) {
+            return 0;
+        }
+        int scaled = (int) Math.ceil((double) fullCost * (double) remainMs / (double) totalMs);
+        return Math.max(1, Math.min(fullCost, scaled));
+    }
+
+    public int getRemainingHarvestGemCost() {
+        byte lvl = clampLevel(this.level);
+        int maxPea = getMaxPea();
+        int missingPeas = maxPea - this.currPeas;
+        if (this.isUpgrade || missingPeas <= 0 || maxPea <= 0) {
+            return 0;
+        }
+        int fullCost = getHarvestGemCost(lvl);
+        if (fullCost <= 0) {
+            return 0;
+        }
+        long secPerPea = getSecondPerPea();
+        long totalSec = (long) maxPea * secPerPea;
+        long remainSec = (long) (missingPeas - 1) * secPerPea + getSecondPea();
+        if (remainSec <= 0L) {
+            return 1;
+        }
+        int scaled = (int) Math.ceil((double) fullCost * (double) remainSec / (double) totalSec);
+        return Math.max(1, Math.min(fullCost, scaled));
+    }
+
+    public static String formatGoldShort(long gold) {
+        if (gold >= 1_000_000_000L) {
+            if (gold % 1_000_000_000L == 0) {
+                return (gold / 1_000_000_000L) + " Tỷ";
+            }
+            if (gold % 100_000_000L == 0) {
+                return (gold / 1_000_000_000L) + "." + ((gold % 1_000_000_000L) / 100_000_000L) + " Tỷ";
+            }
+        }
+        if (gold >= 1_000_000L) {
+            if (gold % 1_000_000L == 0) {
+                return (gold / 1_000_000L) + " Tr";
+            }
+            if (gold % 100_000L == 0) {
+                return (gold / 1_000_000L) + "." + ((gold % 1_000_000L) / 100_000L) + " Tr";
+            }
+        }
+        if (gold >= 1_000L) {
+            if (gold % 1_000L == 0) {
+                return (gold / 1_000L) + " k";
+            }
+            if (gold % 100L == 0) {
+                return (gold / 1_000L) + "." + ((gold % 1_000L) / 100L) + " k";
+            }
+        }
+        return String.valueOf(gold);
+    }
+
     public void update() {
         if (!isUpgrade) {
-            if (this.currPeas < this.getMaxPea()) {
-                int timeThrow = (int) ((System.currentTimeMillis() - lastTimeHarvest) / 1000);
-                int numPeaRelease = timeThrow / getSecondPerPea();
-                if (numPeaRelease > 0) {
-                    this.currPeas += numPeaRelease;
-                    if (this.currPeas >= this.getMaxPea()) {
-                        this.currPeas = this.getMaxPea();
-                        this.lastTimeHarvest = System.currentTimeMillis();
-                    } else {
-                        this.lastTimeHarvest += (numPeaRelease * getSecondPerPea()) * 1000;
+            byte maxPea = this.getMaxPea();
+            if (this.currPeas < maxPea) {
+                long elapsedSec = (System.currentTimeMillis() - lastTimeHarvest) / 1000L;
+                if (elapsedSec > 0L) {
+                    long secondPerPea = getSecondPerPea();
+                    long numPeaRelease = elapsedSec / secondPerPea;
+                    if (numPeaRelease > 0L) {
+                        long updatedPeas = (long) this.currPeas + numPeaRelease;
+                        if (updatedPeas >= maxPea) {
+                            this.currPeas = maxPea;
+                            this.lastTimeHarvest = System.currentTimeMillis();
+                        } else {
+                            this.currPeas = (int) updatedPeas;
+                            this.lastTimeHarvest += numPeaRelease * secondPerPea * 1000L;
+                        }
                     }
                 }
             }
@@ -90,61 +280,74 @@ public class MagicTree {
                     this.level++;
                 }
                 this.isUpgrade = false;
+                this.currPeas = this.getMaxPea();
+                this.lastTimeHarvest = System.currentTimeMillis();
             }
         }
     }
 
     public void loadMagicTree() {
+        if (this.player == null || this.player.getSession() == null) {
+            return;
+        }
         Message msg;
         try {
+            byte lvl = clampLevel(this.level);
+            byte g = (player.gender >= 0 && player.gender <= 2) ? player.gender : 0;
+            int[][] stagePos = POS_PEAS[IMAGE_STAGE_BY_LEVEL[lvl - 1]];
+            int maxPeas = Math.min(getMaxPea(), stagePos.length);
+
             msg = new Message(-34);
             msg.writer().writeByte(0);
-
-            msg.writer().writeShort(ID_MAGIC_TREE[player.gender][level - 1]);
-
-            msg.writer().writeUTF("Đậu thần cấp " + level);
-            msg.writer().writeShort(POS_MAGIC_TREE[player.gender][0]);
-            msg.writer().writeShort(POS_MAGIC_TREE[player.gender][1]);
-            msg.writer().writeByte(level);
+            msg.writer().writeShort(resolveTreeIconId(g, lvl));
+            msg.writer().writeUTF("Đậu thần cấp " + lvl);
+            msg.writer().writeShort(POS_MAGIC_TREE[g][0]);
+            msg.writer().writeShort(POS_MAGIC_TREE[g][1]);
+            msg.writer().writeByte(lvl);
             msg.writer().writeShort(this.currPeas);
-            msg.writer().writeShort(getMaxPea());
+            msg.writer().writeShort(maxPeas);
             msg.writer().writeUTF("Đang kết hạt\nCây lớn sinh nhiều hạt hơn");
-            msg.writer().writeInt(this.isUpgrade ? getSecondUpgrade() : getSecondPea()); //seconds
-            msg.writer().writeByte(POS_PEAS[this.level - 1].length); //pos pea
-            for (int i = 0; i < POS_PEAS[this.level - 1].length; i++) {
-                msg.writer().writeByte(POS_PEAS[this.level - 1][i][0]);
-                msg.writer().writeByte(POS_PEAS[this.level - 1][i][1]);
+            msg.writer().writeInt(this.isUpgrade ? getSecondUpgrade() : getSecondPea());
+            msg.writer().writeByte(maxPeas);
+            for (int i = 0; i < maxPeas; i++) {
+                msg.writer().writeByte(stagePos[i][0]);
+                msg.writer().writeByte(stagePos[i][1]);
             }
             msg.writer().writeBoolean(this.isUpgrade);
             player.sendMessage(msg);
             msg.cleanup();
-            if (!loadedMagicTreeToPlayer) {
-                loadedMagicTreeToPlayer = true;
-            }
         } catch (Exception e) {
             Logger.logException(MagicTree.class, e);
         }
     }
 
     public void openMenuTree() {
+        if (this.player == null || this.player.getSession() == null) {
+            return;
+        }
+        if (this.player.idMark != null) {
+            this.player.idMark.clearActiveMenu();
+        }
         Message msg;
         try {
+            byte lvl = clampLevel(this.level);
             msg = new Message(-34);
             msg.writer().writeByte(1);
             if (!isUpgrade) {
                 msg.writer().writeUTF("Thu\nhoạch");
-                if (this.level < MAX_LEVEL) {
+                if (lvl < MAX_LEVEL) {
                     msg.writer().writeUTF(getTextMenuUpgrade());
                 }
                 if (this.currPeas < this.getMaxPea()) {
-                    msg.writer().writeUTF("Kết hạt\nnhanh\n" + HARVEST_GEM[this.level - 1] + " ngọc");
+                    msg.writer().writeUTF("Kết hạt\nnhanh\n" + getRemainingHarvestGemCost() + " ngọc");
                     this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_NON_UPGRADE_LEFT_PEA);
                 } else {
                     this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_NON_UPGRADE_FULL_PEA);
                 }
             } else {
-                msg.writer().writeUTF("Nâng cấp\nnhanh\n" + UPGRADE_GEM[this.level - 1] + " ngọc");
-                msg.writer().writeUTF("Hủy\nnâng cấp\nhồi " + (PEA_UPGRADE[this.level - 1][3] / 2 + (this.level <= 3 ? " k" : " Tr")) + "\nvàng");
+                long goldReturn = getUpgradeGoldCost(lvl) / 2L;
+                msg.writer().writeUTF("Nâng cấp\nnhanh\n" + getRemainingUpgradeGemCost() + " ngọc");
+                msg.writer().writeUTF("Hủy\nnâng cấp\nhồi " + formatGoldShort(goldReturn) + "\nvàng");
                 this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_UPGRADE);
             }
             player.sendMessage(msg);
@@ -155,149 +358,200 @@ public class MagicTree {
     }
 
     public void harvestPea() {
-        if (this.currPeas > 0) {
-            byte currPeasTemp = (byte) this.currPeas;
-            this.currPeas = (byte) this.addPeaHarvest(this.level, this.currPeas);
-            if (this.currPeas == currPeasTemp) {
-                return;
+        if (this.player == null || this.currPeas <= 0) {
+            return;
+        }
+        int currPeasTemp = this.currPeas;
+        this.currPeas = this.addPeaHarvest(this.level, this.currPeas);
+        if (this.currPeas == currPeasTemp) {
+            if (this.player.getSession() != null) {
+                Service.gI().sendThongBao(player, "Hành trang và rương đồ đã đầy, không thể thu hoạch đậu!");
             }
-            this.lastTimeHarvest = System.currentTimeMillis();
-            InventoryService.gI().sendItemBags(player);
-            MainTaskService.gI().checkDoneTaskHarvestBean(this.player);
-            Message msg;
-            try {
-                msg = new Message(-34);
-                msg.writer().writeByte(2);
-                msg.writer().writeShort(this.currPeas);
-                msg.writer().writeInt(getSecondPea());
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(MagicTree.class, e);
-            }
+            return;
+        }
+        this.lastTimeHarvest = System.currentTimeMillis();
+        InventoryService.gI().sendItemBags(player);
+        MainTaskService.gI().checkDoneTaskHarvestBean(this.player);
+        if (this.player.getSession() == null) {
+            return;
+        }
+        Message msg;
+        try {
+            msg = new Message(-34);
+            msg.writer().writeByte(2);
+            msg.writer().writeShort(this.currPeas);
+            msg.writer().writeInt(getSecondPea());
+            player.sendMessage(msg);
+            msg.cleanup();
+        } catch (Exception e) {
+            Logger.logException(MagicTree.class, e);
         }
     }
 
     public void showConfirmUpgradeMagicTree() {
-        NpcManager.getByIdAndMap(ConstNpc.DAU_THAN, this.player.zone.map.mapId).
-                createOtherMenu(player, ConstNpc.MAGIC_TREE_CONFIRM_UPGRADE, "Bạn có chắc chắn nâng cấp cây đậu?", "OK", "Từ chối");
+        if (this.isUpgrade || this.level >= MAX_LEVEL
+                || this.player == null || this.player.zone == null || this.player.zone.map == null) {
+            return;
+        }
+        Npc dauThan = NpcManager.getByIdAndMap(ConstNpc.DAU_THAN, this.player.zone.map.mapId);
+        if (dauThan == null) {
+            return;
+        }
+        NpcMenu.of(dauThan, "Bạn có chắc chắn nâng cấp cây đậu?")
+                .add("OK", p -> {
+                    if (p.magicTree != null) {
+                        p.magicTree.upgradeMagicTree();
+                    }
+                })
+                .addClose("Từ chối")
+                .send(player);
     }
 
     public void showConfirmUnuppgradeMagicTree() {
-        NpcManager.getByIdAndMap(ConstNpc.DAU_THAN, this.player.zone.map.mapId).
-                createOtherMenu(player, ConstNpc.MAGIC_TREE_CONFIRM_UNUPGRADE, "Bạn có chắc chắn hủy nâng cấp cây đậu?", "OK", "Từ chối");
+        if (!this.isUpgrade
+                || this.player == null || this.player.zone == null || this.player.zone.map == null) {
+            return;
+        }
+        Npc dauThan = NpcManager.getByIdAndMap(ConstNpc.DAU_THAN, this.player.zone.map.mapId);
+        if (dauThan == null) {
+            return;
+        }
+        NpcMenu.of(dauThan, "Bạn có chắc chắn hủy nâng cấp cây đậu?")
+                .add("OK", p -> {
+                    if (p.magicTree != null) {
+                        p.magicTree.unupgradeMagicTree();
+                    }
+                })
+                .addClose("Từ chối")
+                .send(player);
     }
 
     public void upgradeMagicTree() {
-        short gold = PEA_UPGRADE[this.level - 1][3];
-        int goldRequire = gold * (this.level <= 3 ? 1000 : 1000000);
+        if (this.player == null || this.isUpgrade || this.level >= MAX_LEVEL) {
+            return;
+        }
+        long goldRequire = getUpgradeGoldCost(this.level);
         if (this.player.inventory.gold < goldRequire) {
-            Service.gI().sendThongBao(player, "Bạn không đủ vàng để nâng cấp, còn thiếu "
-                    + (goldRequire - this.player.inventory.gold) + " vàng nữa");
-        } else {
-            this.player.inventory.gold -= goldRequire;
+            if (this.player.getSession() != null) {
+                Service.gI().sendThongBao(player, "Bạn không đủ vàng để nâng cấp, còn thiếu "
+                        + Util.formatNumber(goldRequire - this.player.inventory.gold) + " vàng nữa");
+            }
+            return;
+        }
+        this.player.inventory.gold -= goldRequire;
+        this.isUpgrade = true;
+        this.lastTimeUpgrade = System.currentTimeMillis();
+        if (this.player.getSession() != null) {
             PlayerService.gI().sendInfoHpMpMoney(this.player);
-            this.isUpgrade = true;
-            this.lastTimeUpgrade = System.currentTimeMillis();
             this.loadMagicTree();
         }
     }
 
     public void unupgradeMagicTree() {
-        short gold = PEA_UPGRADE[this.level - 1][3];
-        int goldReturn = (gold * (this.level <= 3 ? 1000 : 1000000));
-        this.player.inventory.gold += goldReturn;
-        PlayerService.gI().sendInfoHpMpMoney(this.player);
+        if (this.player == null || !this.isUpgrade) {
+            return;
+        }
+        long goldCost = getUpgradeGoldCost(this.level);
+        long goldReturn = goldCost / 2L;
         this.isUpgrade = false;
-        this.loadMagicTree();
+        this.player.inventory.addGoldClamped(goldReturn);
+        if (this.player.getSession() != null) {
+            PlayerService.gI().sendInfoHpMpMoney(this.player);
+            this.loadMagicTree();
+        }
     }
 
     public void fastRespawnPea() {
-        // Sử dụng mảng HARVEST_GEM để lấy số gem theo cấp độ
-        int gemRequired = HARVEST_GEM[this.level - 1];  // Lấy số gem theo cấp độ cây
-
-        // Kiểm tra xem người chơi có đủ gem không
+        if (this.player == null || this.isUpgrade || this.currPeas >= this.getMaxPea()) {
+            return;
+        }
+        int gemRequired = getRemainingHarvestGemCost();
         if (this.player.inventory.gem >= gemRequired) {
-            // Trừ số gem yêu cầu từ túi đồ người chơi
             this.player.inventory.gem -= gemRequired;
-            // Cập nhật lại thông tin gem của người chơi
-            Service.gI().sendMoney(player);
-
-            // Cập nhật số hạt đậu
             this.currPeas = this.getMaxPea();
-            this.loadMagicTree();
-        } else {
-            // Thông báo nếu người chơi không đủ gem
-            Service.gI().sendThongBao(player, "Bạn không đủ gem để kết hạt nhanh, còn thiếu "
-                    + (gemRequired - this.player.inventory.gem) + " gem.");
+            this.lastTimeHarvest = System.currentTimeMillis();
+            if (this.player.getSession() != null) {
+                Service.gI().sendMoney(player);
+                this.loadMagicTree();
+            }
+        } else if (this.player.getSession() != null) {
+            Service.gI().sendThongBao(player, "Bạn không đủ ngọc để kết hạt nhanh, còn thiếu "
+                    + (gemRequired - this.player.inventory.gem) + " ngọc.");
         }
     }
 
     public void fastUpgradeMagicTree() {
-        // Lấy số ngọc yêu cầu để nâng cấp
-        int upgradeGemCost = UPGRADE_GEM[this.level - 1];
-
-        // Kiểm tra nếu cấp độ cây còn dưới MAX_LEVEL và người chơi đủ ngọc
-        if (this.level < MAX_LEVEL && this.player.inventory.gem >= upgradeGemCost) {
-            // Lấy số ngọc trước khi nâng cấp
-            int currentGem = this.player.inventory.gem;
-           this.player.inventory.gem -= upgradeGemCost;
-            this.level++;  // Tăng cấp độ cây
+        if (this.player == null || !this.isUpgrade || this.level >= MAX_LEVEL) {
+            return;
+        }
+        int upgradeGemCost = getRemainingUpgradeGemCost();
+        if (this.player.inventory.gem >= upgradeGemCost) {
+            this.player.inventory.gem -= upgradeGemCost;
+            this.level++;
             this.isUpgrade = false;
-            Service.gI().sendMoney(player);
-             this.loadMagicTree();
-
-            // Thông báo số ngọc đã mất
-            Service.gI().sendThongBao(player, "Nâng cấp nhanh thành công! Bạn đã mất " + upgradeGemCost + " ngọc.");
-        } else {
-            // Thông báo nếu người chơi không đủ ngọc hoặc cây đã đạt cấp tối đa
-            Service.gI().sendThongBao(player, "Bạn không đủ ngọc để nâng cấp nhanh hoặc cây đã đạt cấp tối đa.");
+            this.currPeas = this.getMaxPea();
+            this.lastTimeHarvest = System.currentTimeMillis();
+            if (this.player.getSession() != null) {
+                Service.gI().sendMoney(player);
+                this.loadMagicTree();
+                Service.gI().sendThongBao(player, "Nâng cấp nhanh thành công! Bạn đã mất " + upgradeGemCost + " ngọc.");
+            }
+        } else if (this.player.getSession() != null) {
+            Service.gI().sendThongBao(player, "Bạn không đủ ngọc để nâng cấp nhanh, còn thiếu "
+                    + (upgradeGemCost - this.player.inventory.gem) + " ngọc.");
         }
     }
 
-    private byte getMaxPea() {
-        return (byte) ((this.level - 1) * 2 + 5);
+    public byte getMaxPea() {
+        return (byte) PEA_UPGRADE[clampLevel(this.level) - 1][7];
     }
 
-    private short getSecondPerPea() {
-        return (short) (this.level * 60);
+    public int getSecondPerPea() {
+        return Math.max(1, PEA_UPGRADE[clampLevel(this.level) - 1][6]) * 60;
     }
 
     private int getSecondPea() {
-        short secondPerPea = (short) getSecondPerPea();
-        long timePeaRelease = lastTimeHarvest + secondPerPea * 1000;
-        int secondLeft = (int) ((timePeaRelease - System.currentTimeMillis()) / 1000);
-        return secondLeft < 0 ? 0 : secondLeft;
+        long timePeaRelease = lastTimeHarvest + getSecondPerPea() * 1000L;
+        long secondLeft = (timePeaRelease - System.currentTimeMillis()) / 1000L;
+        if (secondLeft <= 0L) {
+            return 0;
+        }
+        return (int) Math.min(secondLeft, Integer.MAX_VALUE);
     }
 
     private int getSecondUpgrade() {
-        return (int) ((lastTimeUpgrade + getTimeUpgrade() - System.currentTimeMillis()) / 1000);
+        long secondLeft = (lastTimeUpgrade + getTimeUpgrade() - System.currentTimeMillis()) / 1000L;
+        if (secondLeft <= 0L) {
+            return 0;
+        }
+        return (int) Math.min(secondLeft, Integer.MAX_VALUE);
     }
 
     private String getTextMenuUpgrade() {
-        String text = "Nâng cấp\n";
-        short d = PEA_UPGRADE[this.level - 1][0];
-        short h = PEA_UPGRADE[this.level - 1][1];
-        short m = PEA_UPGRADE[this.level - 1][2];
-        short gold = PEA_UPGRADE[this.level - 1][3];
+        byte lvl = clampLevel(this.level);
+        StringBuilder text = new StringBuilder("Nâng cấp\n");
+        int d = PEA_UPGRADE[lvl - 1][0];
+        int h = PEA_UPGRADE[lvl - 1][1];
+        int m = PEA_UPGRADE[lvl - 1][2];
         if (d != 0) {
-            text += d + "d";
+            text.append(d).append('d');
         }
         if (h != 0) {
-            text += h + "h";
+            text.append(h).append('h');
         }
         if (m != 0) {
-            text += m + "'";
+            text.append(m).append('\'');
         }
-        text += "\n" + gold + (this.level <= 3 ? " k" : " Tr") + "\nvàng";
-        return text;
+        text.append('\n').append(formatGoldShort(getUpgradeGoldCost(lvl))).append("\nvàng");
+        return text.toString();
     }
 
     private long getTimeUpgrade() {
-        short d = PEA_UPGRADE[this.level - 1][0];
-        short h = PEA_UPGRADE[this.level - 1][1];
-        short m = PEA_UPGRADE[this.level - 1][2];
-        return d * 24 * 60 * 60 * 1000L + h * 60 * 60 * 1000L + m * 60 * 1000L;
+        byte lvl = clampLevel(this.level);
+        int d = PEA_UPGRADE[lvl - 1][0];
+        int h = PEA_UPGRADE[lvl - 1][1];
+        int m = PEA_UPGRADE[lvl - 1][2];
+        return d * 24L * 60L * 60L * 1000L + h * 60L * 60L * 1000L + m * 60L * 1000L;
     }
 
     public void dispose() {
@@ -305,16 +559,19 @@ public class MagicTree {
     }
 
     public int addPeaHarvest(byte level, int quantity) {
-        Item pea = ItemService.gI().createNewItem(MagicTree.PEA_TEMP[level - 1], quantity);
-        pea.itemOptions.add(new Item.ItemOption(level - 1 > 1 ? 2 : 48, MagicTree.PEA_PARAM[level - 1]));
+        byte lvl = clampLevel(level);
+        Item pea = ItemService.gI().createNewItem(PEA_TEMP[lvl - 1], quantity);
         InventoryService.gI().addItemBag(player, pea);
+        int afterBag = pea.quantity;
         if (pea.quantity > 0) {
             InventoryService.gI().addItemBox(player, pea);
+            if (pea.quantity < afterBag && this.player.getSession() != null) {
+                InventoryService.gI().sendItemBox(player);
+            }
         }
-        if (pea.quantity < quantity) {
+        if (pea.quantity < quantity && this.player.getSession() != null) {
             Service.gI().sendThongBao(player, "Bạn vừa thu hoạch được " + (quantity - pea.quantity) + " hạt " + pea.template.name);
         }
         return pea.quantity;
     }
-
 }

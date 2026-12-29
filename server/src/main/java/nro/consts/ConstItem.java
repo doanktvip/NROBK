@@ -606,6 +606,7 @@ public class ConstItem {
     public static final int CAI_TRANG_YARDRAT_593 = 593;
     public static final int CAI_TRANG_YARDRAT_594 = 594;
     public static final int DAU_THAN_CAP_10 = 595;
+    public static final int DAU_THAN_CAP_11 = 1715;
     public static final int GOI_30_DAU_THAN_CAP_8 = 596;
     public static final int GOI_30_DAU_THAN_CAP_9 = 597;
     public static final int AVATAR_598 = 598;
