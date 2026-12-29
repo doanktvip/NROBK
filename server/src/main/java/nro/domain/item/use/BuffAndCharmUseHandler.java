@@ -228,8 +228,13 @@ public class BuffAndCharmUseHandler {
         return legacyFallback;
     }
 
+    private static final long EAT_PEA_COOLDOWN_MS = 20_000L;
+
     public void eatPea(Player player) {
-        if (!Util.canDoWithTime(player.lastTimeEatPea, 1000)) {
+        if (!Util.canDoWithTime(player.lastTimeEatPea, EAT_PEA_COOLDOWN_MS)) {
+            long remainMs = (player.lastTimeEatPea + EAT_PEA_COOLDOWN_MS) - System.currentTimeMillis();
+            long remainSec = Math.max(1L, (remainMs + 999L) / 1000L);
+            Service.gI().sendThongBao(player, "Vui lòng chờ " + remainSec + " giây nữa để dùng đậu thần.");
             return;
         }
         player.lastTimeEatPea = System.currentTimeMillis();

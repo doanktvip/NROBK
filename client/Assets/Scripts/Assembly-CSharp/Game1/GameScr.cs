@@ -3512,7 +3512,7 @@ namespace Game1
 				return;
 			}
 			long num = mSystem.currentTimeMillis();
-			if (num - lastUsePotion >= 10000)
+			if (num - lastUsePotion >= 20000)
 			{
 				if (!Char.myCharz().doUsePotion())
 				{
@@ -5684,9 +5684,9 @@ namespace Game1
             }
             long num = mSystem.currentTimeMillis() - this.lastUsePotion;
             int num2 = 0;
-            if (num < 10000L)
+            if (num < 20000L)
             {
-                num2 = (int)(num * 20L / 10000L);
+                num2 = (int)(num * 20L / 20000L);
             }
             if (!GameCanvas.isTouch)
             {

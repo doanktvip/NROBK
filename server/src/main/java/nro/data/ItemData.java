@@ -1,6 +1,7 @@
 package nro.data;
 
 import java.nio.charset.StandardCharsets;
+import nro.domain.world.npc.MagicTreeConfig;
 import nro.network.Message;
 import nro.network.MySession;
 import nro.domain.player.system.Template;
@@ -93,7 +94,7 @@ public class ItemData {
             msg.writer().writeShort(count);
             for (int i = 0; i < count; i++) {
                 Template.ItemTemplate itemTemplate = Manager.ITEM_TEMPLATES.get(i);
-                msg.writer().writeByte(itemTemplate.type);
+                msg.writer().writeByte(resolveClientItemType(itemTemplate));
                 msg.writer().writeByte(itemTemplate.gender);
                 msg.writer().writeUTF(itemTemplate.name);
                 msg.writer().writeUTF(itemTemplate.description);
@@ -125,7 +126,7 @@ public class ItemData {
             msg.writer().writeShort(end);
             for (int i = start; i < end; i++) {
                 Template.ItemTemplate itemTemplate = Manager.ITEM_TEMPLATES.get(i);
-                msg.writer().writeByte(itemTemplate.type);
+                msg.writer().writeByte(resolveClientItemType(itemTemplate));
                 msg.writer().writeByte(itemTemplate.gender);
                 msg.writer().writeUTF(itemTemplate.name);
                 msg.writer().writeUTF(itemTemplate.description);
@@ -143,6 +144,13 @@ public class ItemData {
             LOG.error("Error sending updateItemTemplate", e);
             return -1;
         }
+    }
+
+    private static byte resolveClientItemType(Template.ItemTemplate itemTemplate) {
+        if (itemTemplate == null) {
+            return 0;
+        }
+        return MagicTreeConfig.getPeaLevel(itemTemplate.id) > 0 ? (byte) 6 : itemTemplate.type;
     }
 
     private static void updateItemArrHead2FTemplate(MySession session) {
