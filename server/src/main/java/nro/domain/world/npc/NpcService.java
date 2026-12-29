@@ -1,16 +1,11 @@
 package nro.domain.world.npc;
 
-import nro.consts.ConstNpc;
-import nro.domain.item.Item;
-import nro.domain.player.Player;
 import nro.app.Manager;
-import nro.network.Message;
+import nro.consts.ConstNpc;
 import nro.domain.player.IDMark;
-import nro.domain.item.ItemService;
-import nro.domain.item.ItemTimeService;
-import nro.domain.common.Service;
-import nro.domain.item.InventoryService;
-import nro.domain.event.shenron.SummonDragon;
+import nro.domain.player.Player;
+import nro.domain.player.system.Template;
+import nro.network.Message;
 import nro.utils.Logger;
 
 public class NpcService {
@@ -33,7 +28,14 @@ public class NpcService {
     }
 
     public void createMenuConMeo(Player player, int indexMenu, int avatar, String npcSay, String[] menuSelect, Object object) {
-        NpcFactory.PLAYERID_OBJECT.put(player.id, object);
+        if (player == null) {
+            return;
+        }
+        if (object != null) {
+            NpcFactory.PLAYERID_OBJECT.put(player.id, object);
+        } else {
+            NpcFactory.PLAYERID_OBJECT.remove(player.id);
+        }
         createMenuConMeo(player, indexMenu, avatar, npcSay, menuSelect);
     }
 
@@ -41,7 +43,7 @@ public class NpcService {
         if (player == null || !player.isPl()) {
             return;
         }
-        Message msg;
+        Message msg = null;
         try {
             if (player.idMark == null) {
                 player.idMark = new IDMark();
@@ -60,14 +62,20 @@ public class NpcService {
                 msg.writer().writeShort(avatar);
             }
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (Exception e) {
             Logger.logException(NpcService.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     public void createTutorial(Player player, int avatar, String npcSay) {
-        Message msg;
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(38);
             msg.writer().writeShort(ConstNpc.CON_MEO);
@@ -76,13 +84,20 @@ public class NpcService {
                 msg.writer().writeShort(avatar);
             }
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(NpcService.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     public void createTutorial(Player player, int tempId, int avatar, String npcSay) {
-        Message msg;
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(38);
             msg.writer().writeShort(tempId);
@@ -91,14 +106,22 @@ public class NpcService {
                 msg.writer().writeShort(avatar);
             }
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(NpcService.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 
     public int getAvatar(int npcId) {
+        Template.NpcTemplate tpl = NpcManager.getTemplateById(npcId);
+        if (tpl != null) {
+            return tpl.avatar;
+        }
         for (Npc npc : Manager.NPCS) {
-            if (npc.tempId == npcId) {
+            if (npc != null && npc.tempId == npcId) {
                 return npc.avartar;
             }
         }
@@ -106,7 +129,10 @@ public class NpcService {
     }
 
     public void createBigMessage(Player player, int avatar, String npcSay, byte type, String select, String confirm) {
-        Message msg;
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
         try {
             msg = new Message(-70);
             msg.writer().writeShort(avatar);
@@ -117,9 +143,12 @@ public class NpcService {
                 msg.writer().writeUTF(select);
             }
             player.sendMessage(msg);
-            msg.cleanup();
         } catch (Exception ex) {
             Logger.logException(NpcService.class, ex);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
         }
     }
 }

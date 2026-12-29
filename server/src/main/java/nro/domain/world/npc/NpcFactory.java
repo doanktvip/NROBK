@@ -101,7 +101,8 @@ public class NpcFactory {
     public static final java.util.Map<Long, Object> PLAYERID_OBJECT = new ConcurrentHashMap<>();
 
     public static Npc createNPC(int mapId, int status, int cx, int cy, int tempId) {
-        int avatar = Manager.NPC_TEMPLATES.get(tempId).avatar;
+        var tpl = NpcManager.getTemplateById(tempId);
+        int avatar = tpl != null ? tpl.avatar : 0;
         try {
             return switch (tempId) {
                 case ConstNpc.GHI_DANH ->

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 import java.util.List;
 import nro.app.Manager;
+import nro.app.MenuController;
 import nro.consts.ConstNpc;
 import nro.db.repository.common.EventRepository.EventTemplate;
 import nro.domain.event.EventManager;
@@ -146,5 +147,32 @@ class NpcTest {
         assertDoesNotThrow(() -> globalNpc.npcChat("Hello"));
         assertDoesNotThrow(() -> globalNpc.npcChat((Player) null, "Hello"));
         assertDoesNotThrow(() -> globalNpc.npcChat((Zone) null, "Hello"));
+    }
+
+    @Test
+    void npcServiceGetAvatarAndManagerGetTemplateByIdHandleNonContiguousIds() {
+        NpcTemplate tpl50 = new NpcTemplate();
+        tpl50.id = 50;
+        tpl50.avatar = 4321;
+        Manager.NPC_TEMPLATES.add(tpl50); // index 0, id = 50 (nhảy cóc)
+
+        assertSame(tpl50, NpcManager.getTemplateById(50), "Phải tra đúng theo tpl.id kể cả khi ID nhảy cóc");
+        assertNull(NpcManager.getTemplateById(0));
+
+        // Không cần nằm trong Manager.NPCS vẫn lấy đúng avatar từ NPC_TEMPLATES
+        assertEquals(4321, NpcService.gI().getAvatar(50));
+        // Không tồn tại trong cả NPC_TEMPLATES lẫn NPCS -> fallback 1139
+        assertEquals(1139, NpcService.gI().getAvatar(9999));
+    }
+
+    @Test
+    void menuControllerHandlesNullPlayerAndNullZoneSafely() {
+        Player noZonePlayer = new Player();
+        assertDoesNotThrow(() -> MenuController.gI().openMenuNPC(null, ConstNpc.ONG_GOHAN, null));
+        assertDoesNotThrow(() -> MenuController.gI().openMenuNPC(null, ConstNpc.ONG_GOHAN, noZonePlayer));
+        assertDoesNotThrow(() -> MenuController.gI().openMenuNPC(null, ConstNpc.CALICK, noZonePlayer));
+        assertDoesNotThrow(() -> MenuController.gI().doSelectMenu(null, ConstNpc.ONG_GOHAN, 0));
+        assertDoesNotThrow(() -> MenuController.gI().doSelectMenu(noZonePlayer, ConstNpc.ONG_GOHAN, 0));
+        assertDoesNotThrow(() -> MenuController.gI().doSelectMenu(noZonePlayer, ConstNpc.CALICK, 0));
     }
 }

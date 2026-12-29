@@ -30,23 +30,34 @@ public class MenuController {
     }
 
     public void openMenuNPC(MySession session, int idnpc, Player player) {
+        if (player == null) {
+            return;
+        }
         TransactionService.gI().cancelTrade(player);
-        Npc npc;
-        if (idnpc == ConstNpc.CALICK && player.zone.map.mapId != 102) {
-            npc = NpcManager.getNpc(ConstNpc.CALICK);
-        } else if (idnpc == ConstNpc.LY_TIEU_NUONG) {
+        Npc npc = null;
+        if (idnpc == ConstNpc.LY_TIEU_NUONG) {
             npc = NpcManager.getNpc(ConstNpc.LY_TIEU_NUONG);
+        } else if (player.zone == null || player.zone.map == null) {
+            if (player.getSession() != null) {
+                Service.gI().hideWaitDialog(player);
+            }
+            return;
+        } else if (idnpc == ConstNpc.CALICK && player.zone.map.mapId != 102) {
+            npc = NpcManager.getNpc(ConstNpc.CALICK);
         } else {
             npc = player.zone.map.getNpc(player, idnpc);
         }
         if (npc != null) {
             npc.openBaseMenu(player);
-        } else {
+        } else if (player.getSession() != null) {
             Service.gI().hideWaitDialog(player);
         }
     }
 
     public void doSelectMenu(Player player, int npcId, int select) throws IOException {
+        if (player == null) {
+            return;
+        }
         TransactionService.gI().cancelTrade(player);
         ActiveMenu active = (player.idMark != null) ? player.idMark.getActiveMenu() : null;
         if (active != null) {
@@ -71,16 +82,18 @@ public class MenuController {
             }
             default -> {
                 Npc npc = null;
-                if (npcId == ConstNpc.CALICK && player.zone.map.mapId != 102) {
-                    npc = NpcManager.getNpc(ConstNpc.CALICK);
-                } else if (npcId == ConstNpc.LY_TIEU_NUONG) {
+                if (npcId == ConstNpc.LY_TIEU_NUONG) {
                     npc = NpcManager.getNpc(ConstNpc.LY_TIEU_NUONG);
-                } else if (player.zone != null) {
-                    npc = player.zone.map.getNpc(player, npcId);
+                } else if (player.zone != null && player.zone.map != null) {
+                    if (npcId == ConstNpc.CALICK && player.zone.map.mapId != 102) {
+                        npc = NpcManager.getNpc(ConstNpc.CALICK);
+                    } else {
+                        npc = player.zone.map.getNpc(player, npcId);
+                    }
                 }
                 if (npc != null) {
                     npc.confirmMenu(player, select);
-                } else {
+                } else if (player.getSession() != null) {
                     Service.gI().hideWaitDialog(player);
                 }
             }

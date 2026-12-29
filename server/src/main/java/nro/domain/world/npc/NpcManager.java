@@ -1,22 +1,28 @@
 package nro.domain.world.npc;
 
-import nro.consts.ConstNpc;
-import nro.consts.ConstTask;
-import nro.domain.player.Player;
-import nro.app.Manager;
-import nro.domain.task.TaskService;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import nro.app.Manager;
+import nro.consts.ConstNpc;
+import nro.domain.player.Player;
+import nro.domain.player.system.Template;
+import nro.domain.task.TaskService;
 
 public class NpcManager {
 
+    public static Template.NpcTemplate getTemplateById(int tempId) {
+        for (int i = 0; i < Manager.NPC_TEMPLATES.size(); i++) {
+            Template.NpcTemplate tpl = Manager.NPC_TEMPLATES.get(i);
+            if (tpl != null && tpl.id == tempId) {
+                return tpl;
+            }
+        }
+        return null;
+    }
+
     public static Npc getByIdAndMap(int id, int mapId) {
         for (Npc npc : Manager.NPCS) {
-            if (npc.tempId == id && npc.mapId == mapId) {
+            if (npc != null && npc.tempId == id && npc.mapId == mapId) {
                 return npc;
             }
         }
@@ -25,7 +31,7 @@ public class NpcManager {
 
     public static Npc getNpc(byte tempId) {
         for (Npc npc : Manager.NPCS) {
-            if (npc.tempId == tempId) {
+            if (npc != null && npc.tempId == tempId) {
                 return npc;
             }
         }
@@ -33,32 +39,31 @@ public class NpcManager {
     }
 
     public static List<Npc> getNpcsByMapPlayer(Player player) {
-    List<Npc> list = new ArrayList<>();
-    if (player.zone != null) {
-        for (Npc npc : player.zone.map.npcs) {
-            if (npc == null || !npc.isActiveForEvent()) {
-                continue;
+        List<Npc> list = new ArrayList<>();
+        if (player != null && player.zone != null && player.zone.map != null) {
+            for (Npc npc : player.zone.map.npcs) {
+                if (npc == null || !npc.isActiveForEvent()) {
+                    continue;
+                }
+                // Điều kiện loại trừ NPC QUẢ TRỨNG
+                if (npc.tempId == ConstNpc.QUA_TRUNG && player.mabuEgg == null && player.zone.map.mapId == (21 + player.gender)) {
+                    continue;
+                }
+                // Điều kiện loại trừ NPC dưa hấu
+                if (npc.tempId == ConstNpc.DUA_HAU && player.DuaHauEgg == null && player.zone.map.mapId == (21 + player.gender)) {
+                    continue;
+                }
+                // Điều kiện loại trừ NPC CALICK dựa vào nhiệm vụ
+                else if (npc.tempId == ConstNpc.CALICK && !TaskService.gI().hasReachedTaskCode(player, "MAIN_26_FUTURE_TRUNKS")) {
+                    continue;
+                }
+                // Điều kiện loại trừ NPC QUOC_VUONG nếu sức mạnh của người chơi nhỏ hơn 17 tỷ
+                else if (npc.tempId == ConstNpc.QUOC_VUONG && player.nPoint.power < 17000000000L) {
+                    continue;
+                }
+                list.add(npc);
             }
-            // Điều kiện loại trừ NPC QUẢ TRỨNG
-            if (npc.tempId == ConstNpc.QUA_TRUNG && player.mabuEgg == null && player.zone.map.mapId == (21 + player.gender)) {
-                continue;
-            } 
-            // Điều kiện loại trừ NPC dưa hấu
-            if (npc.tempId == ConstNpc.DUA_HAU && player.DuaHauEgg == null && player.zone.map.mapId == (21 + player.gender)) {
-                continue;
-            } 
-            // Điều kiện loại trừ NPC CALICK dựa vào nhiệm vụ
-            else if (npc.tempId == ConstNpc.CALICK && !TaskService.gI().hasReachedTaskCode(player, "MAIN_26_FUTURE_TRUNKS")) {
-                continue;
-            } 
-            // Điều kiện loại trừ NPC QUOC_VUONG nếu sức mạnh của người chơi nhỏ hơn 17 tỷ
-            else if (npc.tempId == ConstNpc.QUOC_VUONG && player.nPoint.power < 17000000000L) {
-                continue;
-            }
-            list.add(npc);
         }
+        return list;
     }
-    return list;
-}
-
 }
