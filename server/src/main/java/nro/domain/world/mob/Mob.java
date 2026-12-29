@@ -436,8 +436,6 @@ public class Mob {
 
         long dameMob = this.point.getDameAttack();
 
-        dameMob = CharmEffectService.applyMobIncomingDamageReduction(player, dameMob);
-
         if (this.lvMob > 0 && !MapService.gI().isMapPhoBan(this.zone.map.mapId)
                 && !CharmEffectService.isLeaderMobFeared(player)) {
             dameMob = (int) (player.nPoint.hpMax * 0.1);

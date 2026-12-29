@@ -1058,8 +1058,7 @@ public class Player implements Runnable {
             // Tách phần sát thương chuẩn (ConstOption 27) bỏ qua giáp & giảm % ST
             long trueDamageBonus = 0L;
             if (plAtt != null && plAtt.nPoint != null && plAtt.nPoint.tlSatThuongChuan > 0 && damage > 0) {
-                int truePct = Math.min(plAtt.nPoint.tlSatThuongChuan, 100);
-                trueDamageBonus = damage * truePct / 100L;
+                trueDamageBonus = damage * plAtt.nPoint.tlSatThuongChuan / 100L;
             }
 
             damage -= ((damage / 100) * tlGiap);
@@ -1068,16 +1067,14 @@ public class Player implements Runnable {
                 damage = this.nPoint.subDameInjureWithDeff(damage);
             }
 
-            // Giảm #% sát thương chung (ConstOption 26)
+            // Giảm #% sát thương chung (ConstOption 26 — đã áp trần tại StatCalculator.applyStatCaps)
             if (!piercing && this.nPoint.tlGiamSatThuong > 0 && damage > 0) {
-                int reducePct = Math.min(this.nPoint.tlGiamSatThuong, 80);
-                damage = Math.max(1L, damage * (100L - reducePct) / 100L);
+                damage = Math.max(1L, damage * (100L - this.nPoint.tlGiamSatThuong) / 100L);
             }
 
-            // Giảm #% sát thương từ quái (ConstOption 111)
+            // Giảm #% sát thương từ quái (ConstOption 111 — đã áp trần tại StatCalculator.applyStatCaps)
             if (isMobAttack && this.nPoint.tlGiamSatThuongQuai > 0 && damage > 0) {
-                int reduceMobPct = Math.min(this.nPoint.tlGiamSatThuongQuai, 80);
-                damage = Math.max(1L, damage * (100L - reduceMobPct) / 100L);
+                damage = Math.max(1L, damage * (100L - this.nPoint.tlGiamSatThuongQuai) / 100L);
             }
 
             if (trueDamageBonus > 0) {

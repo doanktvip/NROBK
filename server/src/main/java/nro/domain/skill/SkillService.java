@@ -1001,8 +1001,6 @@ public class SkillService {
             }
         }
 
-        dameHit = CharmEffectService.applyMobAttackBonus(plAtt, dameHit);
-
         if (miss) {
             dameHit = 0;
         }

@@ -36,6 +36,13 @@ import nro.utils.TimeUtil;
  */
 public class StatCalculator {
 
+    // ==================== TRẦN CHỈ SỐ TẬP TRUNG (STAT CAPS) ====================
+    public static final int MAX_REDUCE_DAMAGE_PERCENT = 80;
+    public static final int MAX_REDUCE_MOB_DAMAGE_PERCENT = 80;
+    public static final int MAX_TRUE_DAMAGE_PERCENT = 100;
+    public static final int MAX_DODGE_PERCENT = 90;
+    public static final int MAX_CC_REDUCE_PERCENT = 80;
+
     private final NPoint np;
 
     public StatCalculator(NPoint np) {
@@ -75,7 +82,22 @@ public class StatCalculator {
         if (np.tlNeDonBuffXinbato > 0) {
             total += np.tlNeDonBuffXinbato;
         }
-        return Math.min(total, 90);
+        return Math.min(total, MAX_DODGE_PERCENT);
+    }
+
+    /**
+     * Áp toàn bộ trần chỉ số (Stat Cap) tập trung cho tổng chỉ số cuối cùng
+     * từ trang bị + cải trang + danh hiệu + radar + bùa + nội tại.
+     */
+    public static void applyStatCaps(NPoint np) {
+        if (np == null) {
+            return;
+        }
+        np.tlGiamSatThuong = (short) Math.min(Math.max(0, np.tlGiamSatThuong), MAX_REDUCE_DAMAGE_PERCENT);
+        np.tlGiamSatThuongQuai = (short) Math.min(Math.max(0, np.tlGiamSatThuongQuai), MAX_REDUCE_MOB_DAMAGE_PERCENT);
+        np.tlSatThuongChuan = (short) Math.min(Math.max(0, np.tlSatThuongChuan), MAX_TRUE_DAMAGE_PERCENT);
+        np.tlNeDon = (short) Math.min(Math.max(0, np.tlNeDon), MAX_DODGE_PERCENT);
+        np.tlGiamKhongChe = (short) Math.min(Math.max(0, np.tlGiamKhongChe), MAX_CC_REDUCE_PERCENT);
     }
 
     void setPointWhenWearClothes() {
@@ -167,7 +189,13 @@ public class StatCalculator {
                 }
             }
         }
+        // Option từ toàn bộ bùa đang bật (cá nhân + bang hội)
+        List<ItemOption> charmOptions = CharmEffectService.getActiveCharmOptions(np.player);
+        if (!charmOptions.isEmpty()) {
+            applyItemOptions(np, charmOptions, isFused);
+        }
         setDameTrainArmor();
+        applyStatCaps(np);
         setBasePoint();
         setOutfitFusion();
         setSpeed();
@@ -529,9 +557,6 @@ public class StatCalculator {
             }
         }
 
-        // Bùa Sinh Lực Bang Hội (799): +10% HP cho toàn bộ thành viên
-        hpMax = CharmEffectService.applyHpBonus(np.player, hpMax);
-
         // Xử lý set nappa
         if (np.player.setClothes != null && np.player.setClothes.nappa == 5) {
             int nappaPct = np.player.setClothes.nappaBonus > 0 ? np.player.setClothes.nappaBonus : 80;
@@ -681,9 +706,6 @@ public class StatCalculator {
                 }
             }
         }
-        // Bùa Nội Lực Bang Hội (1691): +10% KI cho toàn bộ thành viên
-        mpMax = CharmEffectService.applyKiBonus(np.player, mpMax);
-
         // Xử lý set Picolo (ConstOption 76/77)
         if (np.player.setClothes != null && np.player.setClothes.picolo == 5) {
             int picoloPct = np.player.setClothes.picoloBonus > 0 ? np.player.setClothes.picoloBonus : 100;
@@ -789,9 +811,6 @@ public class StatCalculator {
                 }
             }
         }
-        // Bùa Sức Đánh Bang Hội (798): +10% sức đánh cho toàn bộ thành viên
-        dame = CharmEffectService.applyDameBonus(np.player, dame);
-
         // Xử lý pet pic
         if (np.player.isPet && ((Pet) np.player).typePet == 3 && (((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || ((Pet) np.player).master.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
             dame += (dame * 20 / 100L);
@@ -935,8 +954,6 @@ public class StatCalculator {
         np.crit = np.critg;
         np.crit += np.critAdd;
         np.crit += np.critdragon;
-        // Bùa Chí Mạng Bang Hội (1692): +5% chí mạng cho toàn bộ thành viên
-        np.crit += CharmEffectService.getCritBonus(np.player);
         //biến khỉ
         if (np.player.effectSkill != null && np.player.effectSkill.isMonkey) {
             np.crit = 110;

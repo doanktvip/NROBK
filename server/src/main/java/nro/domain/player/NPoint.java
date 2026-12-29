@@ -6,7 +6,6 @@ import nro.app.Manager;
 import nro.db.repository.common.ItemRepository;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
-import nro.domain.charm.CharmEffectService;
 import nro.domain.player.intrinsic.Intrinsic;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -526,7 +525,6 @@ public class NPoint {
             for (Integer tl : this.tlDameAttMob) {
                 dameAttack += (dameAttack * tl / 100);
             }
-            dameAttack = CharmEffectService.applyPetBaseDameBonus(this.player, dameAttack);
         }
 
         dameAfter = 0;
@@ -599,7 +597,6 @@ public class NPoint {
                 tiemNang += (tiemNang * gotenPct / 100L);
             }
             long tn = tiemNang;
-            tiemNang = CharmEffectService.applyPowerBonus(this.player, tn);
             if (this.player.timevip > System.currentTimeMillis()) {
                 tiemNang += tn * 3;
             }
@@ -634,7 +631,7 @@ public class NPoint {
                     tiemNang += tn * 2;
                 }
                 if (((Pet) this.player).master.nPoint != null && ((Pet) this.player).master.nPoint.tlTNSMPet > 0) {
-                    tiemNang += tn / 100 * (((Pet) this.player).master.nPoint.tlTNSMPet + 100);
+                    tiemNang += (tn * ((Pet) this.player).master.nPoint.tlTNSMPet) / 100L;
                 }
             }
             if (this.player.zone != null && this.player.zone.map != null) {

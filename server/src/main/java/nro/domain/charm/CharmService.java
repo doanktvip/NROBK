@@ -45,7 +45,12 @@ public final class CharmService {
             if (player.charms == null) {
                 return false;
             }
-            return player.charms.addMinutes(type, minutes);
+            boolean ok = player.charms.addMinutes(type, minutes);
+            if (ok && player.nPoint != null) {
+                player.nPoint.calPoint();
+                Service.gI().point(player);
+            }
+            return ok;
         }
 
         // Bùa bang hội (CLAN)

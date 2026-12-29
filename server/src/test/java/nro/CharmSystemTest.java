@@ -2,6 +2,7 @@ package nro;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -16,10 +17,14 @@ import nro.domain.charm.CharmScope;
 import nro.domain.charm.CharmService;
 import nro.domain.charm.CharmType;
 import nro.domain.clan.Clan;
+import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
+import nro.domain.player.NPoint;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
+import nro.domain.player.StatCalculator;
 import nro.domain.player.system.Template.ItemOptionTemplate;
+import nro.domain.player.system.Template.ItemTemplate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +49,37 @@ class CharmSystemTest {
         tpl.id = optionId;
         tpl.name = "Option_" + optionId + "_#";
         return new ItemOption(tpl, param);
+    }
+
+    private static Item itemWithTemplate(short id, byte type) {
+        Item item = new Item();
+        ItemTemplate tpl = new ItemTemplate();
+        tpl.id = id;
+        tpl.type = type;
+        tpl.name = "Item_" + id;
+        item.template = tpl;
+        return item;
+    }
+
+    private static Map<Integer, List<ItemOption>> sampleDbCharmOptions() {
+        Map<Integer, List<ItemOption>> db = new HashMap<>();
+        db.put(CharmType.TRI_TUE.itemId, List.of(opt(ConstOption.TNSM_PERCENT, 100), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.MANH_ME.itemId, List.of(opt(ConstOption.ATTACK_MOB_PERCENT, 150), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 25), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.OAI_HUNG.itemId, List.of(opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.BAT_TU.itemId, List.of(opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.DEO_DAI.itemId, List.of(opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.THU_HUT.itemId, List.of(opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.DE_TU.itemId, List.of(opt(ConstOption.PET_TNSM_PERCENT, 100), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.DE_TU_X2.itemId, List.of(opt(ConstOption.PET_TNSM_PERCENT, 200), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.TRI_TUE_X2.itemId, List.of(opt(ConstOption.TNSM_PERCENT, 200), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.CLAN_TRI_TUE.itemId, List.of(opt(ConstOption.TNSM_PERCENT, 50), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.CLAN_SUC_DANH.itemId, List.of(opt(ConstOption.ATTACK_PERCENT, 10), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.CLAN_SINH_LUC.itemId, List.of(opt(ConstOption.HP_PERCENT, 10), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.CLAN_DE_TU.itemId, List.of(opt(ConstOption.PET_TNSM_PERCENT, 50), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.CLAN_NOI_LUC.itemId, List.of(opt(ConstOption.KI_PERCENT, 10), opt(ConstOption.EMPTY_OPTION, 0)));
+        db.put(CharmType.CLAN_CHI_MANG.itemId, List.of(opt(ConstOption.CRIT_RATE, 5), opt(ConstOption.EMPTY_OPTION, 0)));
+        return db;
     }
 
     @Test
@@ -88,19 +124,16 @@ class CharmSystemTest {
         CharmHolder personal = new CharmHolder(CharmScope.PERSONAL);
         CharmHolder clan = new CharmHolder(CharmScope.CLAN);
 
-        // Từ chối gắn bùa CLAN vào holder PERSONAL
         assertFalse(personal.addMinutes(CharmType.CLAN_TRI_TUE, 60));
         assertFalse(personal.setExpireAt(CharmType.CLAN_SUC_DANH, System.currentTimeMillis() + 60_000L));
         assertFalse(personal.isActive(CharmType.CLAN_TRI_TUE));
         assertEquals(0L, personal.getExpireAt(CharmType.CLAN_SUC_DANH));
 
-        // Từ chối gắn bùa PERSONAL vào holder CLAN
         assertFalse(clan.addMinutes(CharmType.TRI_TUE, 60));
         assertFalse(clan.setExpireAt(CharmType.BAT_TU, System.currentTimeMillis() + 60_000L));
         assertFalse(clan.isActive(CharmType.TRI_TUE));
         assertEquals(0L, clan.getExpireAt(CharmType.BAT_TU));
 
-        // loadFromJson cũng phải bỏ qua ID khác scope và ID rác
         long future = System.currentTimeMillis() + 3_600_000L;
         personal.loadFromJson("{\"213\":" + future + ",\"797\":" + future + ",\"3000\":" + future + "}");
         assertTrue(personal.isActive(CharmType.TRI_TUE));
@@ -116,7 +149,6 @@ class CharmSystemTest {
         CharmHolder holder = new CharmHolder(CharmScope.PERSONAL);
         long now = 1_750_000_000_000L;
 
-        // Trường hợp bùa đã hết hạn -> cộng từ thời điểm hiện tại (now)
         long expiredTs = now - 120 * 60_000L;
         assertTrue(holder.setExpireAt(CharmType.TRI_TUE, expiredTs));
         assertFalse(holder.isActiveAt(CharmType.TRI_TUE, now));
@@ -128,7 +160,6 @@ class CharmSystemTest {
         assertTrue(holder.isActiveAt(CharmType.TRI_TUE, now));
         assertEquals(60L, holder.getRemainingMinutesAt(CharmType.TRI_TUE, now));
 
-        // Trường hợp bùa đang còn hạn -> cộng dồn nối tiếp vào mốc hiện tại
         assertTrue(holder.addMinutesAt(CharmType.TRI_TUE, 30, now + 10 * 60_000L));
         long expectedStacked = expectedFirst + 30 * 60_000L;
         assertEquals(expectedStacked, holder.getExpireAt(CharmType.TRI_TUE));
@@ -141,7 +172,6 @@ class CharmSystemTest {
         long t2 = 1_800_000_120_000L;
         long t3 = 1_800_000_240_000L;
 
-        // Mảng JSON cũ [...] hoặc chuỗi lỗi phải bị bỏ qua an toàn, giữ holder rỗng
         CharmHolder personal = new CharmHolder(CharmScope.PERSONAL);
         personal.loadFromJson("[100,200]");
         assertEquals("{}", personal.toJson());
@@ -153,21 +183,13 @@ class CharmSystemTest {
         personal.loadFromJson("not-json");
         assertEquals("{}", personal.toJson());
 
-        // Định dạng JSON object chuẩn cho PERSONAL
         personal.loadFromJson("{\"213\":" + t1 + ",\"671\":" + t2 + ",\"672\":" + t3 + "}");
-        assertEquals(t1, personal.getExpireAt(CharmType.TRI_TUE));
-        assertEquals(t2, personal.getExpireAt(CharmType.DE_TU_X2));
-        assertEquals(t3, personal.getExpireAt(CharmType.TRI_TUE_X2));
-
-        String serializedPersonal = personal.toJson();
-        assertTrue(serializedPersonal.startsWith("{") && serializedPersonal.endsWith("}"));
         CharmHolder reloadedPersonal = new CharmHolder(CharmScope.PERSONAL);
-        reloadedPersonal.loadFromJson(serializedPersonal);
+        reloadedPersonal.loadFromJson(personal.toJson());
         assertEquals(t1, reloadedPersonal.getExpireAt(CharmType.TRI_TUE));
         assertEquals(t2, reloadedPersonal.getExpireAt(CharmType.DE_TU_X2));
         assertEquals(t3, reloadedPersonal.getExpireAt(CharmType.TRI_TUE_X2));
 
-        // Định dạng JSON object chuẩn cho CLAN (và bỏ qua mảng cũ)
         CharmHolder clan = new CharmHolder(CharmScope.CLAN);
         clan.loadFromJson("[100,200]");
         assertEquals("{}", clan.toJson());
@@ -185,97 +207,72 @@ class CharmSystemTest {
     }
 
     @Test
-    void charmEffectServiceAppliesAll16CharmEffectsAccurately() {
+    void activeCharmOptionsCollectsPersonalAndClanOptionsAndFiltersEmpty() {
+        Map<Integer, List<ItemOption>> db = sampleDbCharmOptions();
+        CharmEffectService.setOptionProvider(id -> db.getOrDefault(id, Collections.emptyList()));
+
         Player player = new Player();
         player.nPoint.hp = 1_000L;
         Clan clan = new Clan();
         player.clan = clan;
         Pet pet = new Pet(player);
 
-        // Mặc định khi chưa bật bùa
-        assertEquals(10_000L, CharmEffectService.applyHpBonus(player, 10_000L));
-        assertEquals(5_000L, CharmEffectService.applyKiBonus(player, 5_000L));
-        assertEquals(1_000L, CharmEffectService.applyDameBonus(player, 1_000L));
-        assertEquals(0, CharmEffectService.getCritBonus(player));
-        assertEquals(1_000L, CharmEffectService.applyPowerBonus(player, 1_000L));
-        assertEquals(1_000L, CharmEffectService.applyPowerBonus(pet, 1_000L));
-        assertEquals(1_000L, CharmEffectService.applyPetBaseDameBonus(pet, 1_000L));
-        assertEquals(1_000L, CharmEffectService.applyMobAttackBonus(player, 1_000L));
-        assertEquals(1_000L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
-        assertEquals(1_500L, CharmEffectService.applyImmortalClamp(player, true, 1_500L));
-        assertFalse(CharmEffectService.isImmortalAtOneHp(player));
+        // Chưa bật bùa -> rỗng, kể cả với null và Pet
+        assertTrue(CharmEffectService.getActiveCharmOptions(null).isEmpty());
+        assertTrue(CharmEffectService.getActiveCharmOptions(player).isEmpty());
+        assertTrue(CharmEffectService.getActiveCharmOptions(pet).isEmpty());
+
+        // Bật bùa cá nhân + bùa bang hội (đều có kèm EMPTY_OPTION 102 trong DB)
+        player.charms.addMinutes(CharmType.DA_TRAU, 60);
+        player.charms.addMinutes(CharmType.OAI_HUNG, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_SINH_LUC, 60);
+        clan.clanCharms.addMinutes(CharmType.CLAN_CHI_MANG, 60);
+
+        List<ItemOption> collected = CharmEffectService.getActiveCharmOptions(player);
+        assertEquals(3, collected.size(), "Phải gom 3 option hợp lệ và tự lọc bỏ EMPTY_OPTION (102)");
+        assertTrue(collected.stream().noneMatch(o -> o.optionTemplate.id == ConstOption.EMPTY_OPTION));
+        assertTrue(collected.stream().anyMatch(o -> o.optionTemplate.id == ConstOption.REDUCE_MOB_DAMAGE_PERCENT && o.param == 25));
+        assertTrue(collected.stream().anyMatch(o -> o.optionTemplate.id == ConstOption.HP_PERCENT && o.param == 10));
+        assertTrue(collected.stream().anyMatch(o -> o.optionTemplate.id == ConstOption.CRIT_RATE && o.param == 5));
+
+        // Pet luôn trả về rỗng dù sư phụ đang bật bùa
+        assertTrue(CharmEffectService.getActiveCharmOptions(pet).isEmpty());
+
+        // Kiểm tra các hàm cơ chế boolean đặc biệt
+        assertTrue(CharmEffectService.isLeaderMobFeared(player));
         assertFalse(CharmEffectService.hasUnlimitedStamina(player));
         assertFalse(CharmEffectService.hasUnlimitedStamina(pet));
-        assertFalse(CharmEffectService.isLeaderMobFeared(player));
         assertFalse(CharmEffectService.canAutoLoot(player));
         assertFalse(CharmEffectService.canAutoLoot(pet));
         assertFalse(CharmEffectService.canPetAutoAttackWhenMasterIdle(player));
 
-        // Bật đủ 6 bùa bang hội
-        clan.clanCharms.addMinutes(CharmType.CLAN_SINH_LUC, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_NOI_LUC, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_SUC_DANH, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_CHI_MANG, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_TRI_TUE, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_DE_TU, 60);
-
-        assertEquals(11_000L, CharmEffectService.applyHpBonus(player, 10_000L));
-        assertEquals(5_500L, CharmEffectService.applyKiBonus(player, 5_000L));
-        assertEquals(1_100L, CharmEffectService.applyDameBonus(player, 1_000L));
-        assertEquals(5, CharmEffectService.getCritBonus(player));
-        assertEquals(1_500L, CharmEffectService.applyPowerBonus(player, 1_000L));
-        assertEquals(1_500L, CharmEffectService.applyPowerBonus(pet, 1_000L));
-
-        // Cộng dồn TNSM cá nhân + bang hội
-        player.charms.addMinutes(CharmType.TRI_TUE, 60);
-        player.charms.addMinutes(CharmType.TRI_TUE_X2, 60);
-        assertEquals(4_500L, CharmEffectService.applyPowerBonus(player, 1_000L));
-
-        // Cộng dồn TNSM đệ tử + bang hội & hiệu ứng Bùa Đệ Tử
-        player.charms.addMinutes(CharmType.DE_TU, 60);
-        player.charms.addMinutes(CharmType.DE_TU_X2, 60);
-        assertEquals(4_500L, CharmEffectService.applyPowerBonus(pet, 1_000L));
-        assertEquals(2_000L, CharmEffectService.applyPetBaseDameBonus(pet, 1_000L));
-        assertEquals(2_000L, CharmEffectService.applyMobAttackBonus(pet, 1_000L));
-        assertEquals(500L, CharmEffectService.applyMobIncomingDamageReduction(pet, 1_000L));
-        assertTrue(CharmEffectService.hasUnlimitedStamina(pet));
-        assertTrue(CharmEffectService.canPetAutoAttackWhenMasterIdle(player));
-
-        // Bùa Mạnh Mẽ (+150% đánh quái) & Da Trâu (-25% sát thương từ quái theo DB mặc định)
-        player.charms.addMinutes(CharmType.MANH_ME, 60);
-        player.charms.addMinutes(CharmType.DA_TRAU, 60);
-        assertEquals(2_500L, CharmEffectService.applyMobAttackBonus(player, 1_000L));
-        assertEquals(750L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
-
-        // Bùa Bất Tử: giữ tối thiểu 1 HP khi bị quái đánh, không chặn PvP
         player.charms.addMinutes(CharmType.BAT_TU, 60);
+        player.charms.addMinutes(CharmType.DEO_DAI, 60);
+        player.charms.addMinutes(CharmType.THU_HUT, 60);
+        player.charms.addMinutes(CharmType.DE_TU_X2, 60);
+
         assertEquals(999L, CharmEffectService.applyImmortalClamp(player, true, 1_500L));
         assertEquals(1_500L, CharmEffectService.applyImmortalClamp(player, false, 1_500L));
         player.nPoint.hp = 1L;
         assertEquals(0L, CharmEffectService.applyImmortalClamp(player, true, 500L));
         assertTrue(CharmEffectService.isImmortalAtOneHp(player));
-
-        // Bùa Dẻo Dai, Oai Hùng, Thu Hút (cả player & pet qua master)
-        player.charms.addMinutes(CharmType.DEO_DAI, 60);
-        player.charms.addMinutes(CharmType.OAI_HUNG, 60);
-        player.charms.addMinutes(CharmType.THU_HUT, 60);
         assertTrue(CharmEffectService.hasUnlimitedStamina(player));
-        assertTrue(CharmEffectService.isLeaderMobFeared(player));
+        assertTrue(CharmEffectService.hasUnlimitedStamina(pet));
         assertTrue(CharmEffectService.canAutoLoot(player));
         assertTrue(CharmEffectService.canAutoLoot(pet));
+        assertTrue(CharmEffectService.canPetAutoAttackWhenMasterIdle(player));
     }
 
     @Test
-    void clanAndPersonalCharmsApplyCorrectStatAndTnsmBonuses() {
-        Manager.RATE_EXP_SERVER = 1;
+    void statCalculatorPipelineAppliesCharmOptionsAndStatCaps() {
+        Map<Integer, List<ItemOption>> db = sampleDbCharmOptions();
+        CharmEffectService.setOptionProvider(id -> db.getOrDefault(id, Collections.emptyList()));
 
         Player player = new Player();
         player.nPoint.hpg = 10_000L;
         player.nPoint.mpg = 5_000L;
         player.nPoint.dameg = 1_000L;
         player.nPoint.critg = 10;
-        player.nPoint.power = 1_000L;
-        player.nPoint.limitPower = 1;
         player.fusion.typeFusion = ConstPlayer.NON_FUSION;
 
         Clan clan = new Clan();
@@ -283,8 +280,6 @@ class CharmSystemTest {
         clan.clanCharms.addMinutes(CharmType.CLAN_NOI_LUC, 60);
         clan.clanCharms.addMinutes(CharmType.CLAN_SUC_DANH, 60);
         clan.clanCharms.addMinutes(CharmType.CLAN_CHI_MANG, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_TRI_TUE, 60);
-        clan.clanCharms.addMinutes(CharmType.CLAN_DE_TU, 60);
 
         // Chưa vào bang -> chỉ số gốc
         player.nPoint.calPoint();
@@ -294,7 +289,7 @@ class CharmSystemTest {
         assertEquals(10, player.nPoint.crit);
         assertEquals(0L, CharmService.gI().getRemainingMinutes(player, CharmType.CLAN_SINH_LUC.itemId));
 
-        // Sau khi vào bang -> nhận đủ 4 bùa chỉ số (+10% HP, +10% KI, +10% SD, +5% Crit)
+        // Vào bang -> nhận đủ 4 bùa chỉ số qua pipeline StatCalculator
         player.clan = clan;
         player.nPoint.calPoint();
         assertEquals(11_000L, player.nPoint.hpMax);
@@ -303,65 +298,108 @@ class CharmSystemTest {
         assertEquals(15, player.nPoint.crit);
         assertTrue(CharmService.gI().getRemainingMinutes(player, CharmType.CLAN_SINH_LUC.itemId) >= 59L);
 
-        // Kiểm tra TNSM bản thân: 1000 gốc + 50% CLAN_TRI_TUE = 1500
-        assertEquals(1_500L, player.nPoint.calSucManhTiemNang(1_000L));
-        player.charms.addMinutes(CharmType.TRI_TUE, 60);
-        assertEquals(2_500L, player.nPoint.calSucManhTiemNang(1_000L));
-        player.charms.addMinutes(CharmType.TRI_TUE_X2, 60);
-        assertEquals(4_500L, player.nPoint.calSucManhTiemNang(1_000L));
+        // Gắn động thêm HP_PERCENT = 15% vào Bùa Oai Hùng (216) -> tự cộng với CLAN_SINH_LUC (+10%) = +25% HP
+        db.put(CharmType.OAI_HUNG.itemId, List.of(opt(ConstOption.HP_PERCENT, 15)));
+        player.charms.addMinutes(CharmType.OAI_HUNG, 60);
+        player.nPoint.calPoint();
+        assertEquals(12_500L, player.nPoint.hpMax);
 
-        // Kiểm tra TNSM đệ tử: DE_TU (+100%) + DE_TU_X2 (+200%) + CLAN_DE_TU (+50%)
-        Pet pet = new Pet(player);
-        pet.nPoint.power = 1_000L;
-        pet.nPoint.limitPower = 1;
-        assertEquals(1_500L, pet.nPoint.calSucManhTiemNang(1_000L));
-        player.charms.addMinutes(CharmType.DE_TU, 60);
-        assertEquals(2_500L, pet.nPoint.calSucManhTiemNang(1_000L));
-        player.charms.addMinutes(CharmType.DE_TU_X2, 60);
-        assertEquals(4_500L, pet.nPoint.calSucManhTiemNang(1_000L));
+        // Kiểm tra Bùa Mạnh Mẽ (opt 6) & Bùa Da Trâu (opt 111) nạp vào NPoint + cap trần 80% khi cộng trang bị
+        player.charms.addMinutes(CharmType.MANH_ME, 60);
+        player.charms.addMinutes(CharmType.DA_TRAU, 60);
+        Item mobResistArmor = itemWithTemplate((short) 1, (byte) 0);
+        mobResistArmor.itemOptions.add(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 65));
+        player.inventory.itemsBody.add(mobResistArmor);
+
+        player.nPoint.calPoint();
+        assertEquals(List.of(150), player.nPoint.tlDameAttMob);
+        assertEquals((short) StatCalculator.MAX_REDUCE_MOB_DAMAGE_PERCENT, player.nPoint.tlGiamSatThuongQuai,
+                "Tổng trang bị (65%) + Bùa Da Trâu (25%) = 90% phải bị cap về trần 80% bởi StatCalculator.applyStatCaps");
+
+        // Kiểm tra trực tiếp StatCalculator.applyStatCaps(nPoint)
+        NPoint raw = new NPoint(player);
+        raw.tlGiamSatThuong = 120;
+        raw.tlGiamSatThuongQuai = 135;
+        raw.tlSatThuongChuan = 150;
+        raw.tlNeDon = 110;
+        raw.tlGiamKhongChe = 95;
+        StatCalculator.applyStatCaps(raw);
+        assertEquals((short) StatCalculator.MAX_REDUCE_DAMAGE_PERCENT, raw.tlGiamSatThuong);
+        assertEquals((short) StatCalculator.MAX_REDUCE_MOB_DAMAGE_PERCENT, raw.tlGiamSatThuongQuai);
+        assertEquals((short) StatCalculator.MAX_TRUE_DAMAGE_PERCENT, raw.tlSatThuongChuan);
+        assertEquals((short) StatCalculator.MAX_DODGE_PERCENT, raw.tlNeDon);
+        assertEquals((short) StatCalculator.MAX_CC_REDUCE_PERCENT, raw.tlGiamKhongChe);
 
         // Rời bang -> mất toàn bộ bùa bang hội
         player.clan = null;
+        player.inventory.itemsBody.clear();
+        player.charms.clear();
         player.nPoint.calPoint();
         assertEquals(10_000L, player.nPoint.hpMax);
         assertEquals(5_000L, player.nPoint.mpMax);
         assertEquals(1_000L, player.nPoint.dame);
         assertEquals(10, player.nPoint.crit);
+        assertEquals(0, player.nPoint.tlGiamSatThuongQuai);
     }
 
     @Test
-    void charmEffectServiceReadsOptionsDynamicallyAndCapsMobDamageReduction() {
-        Player player = new Player();
+    void petAndPlayerTnsmFormulasUsePipelineAndFixedTlTnsmPet() {
+        Manager.RATE_EXP_SERVER = 1;
+        Map<Integer, List<ItemOption>> db = sampleDbCharmOptions();
+        CharmEffectService.setOptionProvider(id -> db.getOrDefault(id, Collections.emptyList()));
+
+        Player master = new Player();
+        master.nPoint.power = 1_000L;
+        master.nPoint.limitPower = 1;
         Clan clan = new Clan();
-        player.clan = clan;
+        master.clan = clan;
 
-        Map<Integer, List<ItemOption>> dynamicDb = new HashMap<>();
-        dynamicDb.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 25)));
-        dynamicDb.put(CharmType.OAI_HUNG.itemId, List.of(opt(ConstOption.HP_PERCENT, 15)));
-        dynamicDb.put(CharmType.CLAN_SINH_LUC.itemId, List.of(opt(ConstOption.HP_PERCENT, 10)));
-        CharmEffectService.setOptionProvider(dynamicDb::get);
+        Pet pet = new Pet(master);
+        pet.nPoint.power = 1_000L;
+        pet.nPoint.limitPower = 1;
 
-        // 1. Bùa Da Trâu (215) đọc động 25% -> 1000 giảm còn 750
-        player.charms.addMinutes(CharmType.DA_TRAU, 60);
-        assertEquals(750L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+        // 1. TNSM nhân vật qua pipeline tlTNSM (opt 50)
+        clan.clanCharms.addMinutes(CharmType.CLAN_TRI_TUE, 60);
+        master.nPoint.calPoint();
+        assertEquals(1_500L, master.nPoint.calSucManhTiemNang(1_000L));
 
-        // Giả lập admin sửa param trong DB từ 25% -> 40% rồi reload -> cập nhật tức thì
-        dynamicDb.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 40)));
-        assertEquals(600L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
+        master.charms.addMinutes(CharmType.TRI_TUE, 60);
+        master.nPoint.calPoint();
+        assertEquals(2_500L, master.nPoint.calSucManhTiemNang(1_000L));
 
-        // 2. Gắn thêm HP_PERCENT = 15% cho bùa cơ chế đặc biệt (Oai Hùng 216) đang active
-        player.charms.addMinutes(CharmType.OAI_HUNG, 60);
-        assertEquals(11_500L, CharmEffectService.applyHpBonus(player, 10_000L));
-        // Cộng dồn với Bùa Sinh Lực Bang Hội (+10%) -> tổng +25% HP
-        clan.clanCharms.addMinutes(CharmType.CLAN_SINH_LUC, 60);
-        assertEquals(12_500L, CharmEffectService.applyHpBonus(player, 10_000L));
+        master.charms.addMinutes(CharmType.TRI_TUE_X2, 60);
+        master.nPoint.calPoint();
+        assertEquals(4_500L, master.nPoint.calSucManhTiemNang(1_000L));
 
-        // 3. Giới hạn trần 90% cho giảm sát thương từ quái và giữ tối thiểu 1 sát thương khi dame > 0
-        dynamicDb.put(CharmType.DA_TRAU.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 60)));
-        dynamicDb.put(CharmType.OAI_HUNG.itemId, List.of(opt(ConstOption.REDUCE_MOB_DAMAGE_PERCENT, 60)));
-        assertEquals(120, CharmEffectService.sumActiveCharmOption(player, ConstOption.REDUCE_MOB_DAMAGE_PERCENT));
-        assertEquals(100L, CharmEffectService.applyMobIncomingDamageReduction(player, 1_000L));
-        assertEquals(1L, CharmEffectService.applyMobIncomingDamageReduction(player, 5L));
-        assertEquals(0L, CharmEffectService.applyMobIncomingDamageReduction(player, 0L));
+        // 2. TNSM đệ tử qua master.nPoint.tlTNSMPet (opt 51) — kiểm chứng đã sửa bug +100% cũ
+        master.charms.clear();
+        clan.clanCharms.clear();
+
+        // Bùa Đệ Tử (522): +100% -> 1000 thành 2000
+        master.charms.addMinutes(CharmType.DE_TU, 60);
+        master.nPoint.calPoint();
+        assertEquals(100, master.nPoint.tlTNSMPet);
+        assertEquals(2_000L, pet.nPoint.calSucManhTiemNang(1_000L));
+
+        // Bùa Đệ Tử x2 (671): +200% -> 1000 thành 3000
+        master.charms.clear();
+        master.charms.addMinutes(CharmType.DE_TU_X2, 60);
+        master.nPoint.calPoint();
+        assertEquals(200, master.nPoint.tlTNSMPet);
+        assertEquals(3_000L, pet.nPoint.calSucManhTiemNang(1_000L));
+
+        // Bùa Đệ Tử Bang Hội (1522): +50% -> 1000 thành 1500
+        master.charms.clear();
+        clan.clanCharms.addMinutes(CharmType.CLAN_DE_TU, 60);
+        master.nPoint.calPoint();
+        assertEquals(50, master.nPoint.tlTNSMPet);
+        assertEquals(1_500L, pet.nPoint.calSucManhTiemNang(1_000L));
+
+        // Cộng dồn cả 3 bùa đệ tử (522 + 671 + 1522 = +350%) -> 1000 thành 4500
+        master.charms.addMinutes(CharmType.DE_TU, 60);
+        master.charms.addMinutes(CharmType.DE_TU_X2, 60);
+        master.nPoint.calPoint();
+        assertEquals(350, master.nPoint.tlTNSMPet);
+        assertEquals(4_500L, pet.nPoint.calSucManhTiemNang(1_000L));
     }
 }
