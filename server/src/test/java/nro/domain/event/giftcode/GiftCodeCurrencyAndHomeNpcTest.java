@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import nro.db.codec.JsonCodec.JsonList;
 import nro.db.codec.PlayerLoader;
 import nro.db.codec.PlayerSaver;
+import nro.domain.player.AccountFeatureService;
 import nro.domain.player.Inventory;
 import nro.domain.player.Player;
 import nro.domain.player.system.GiftCode;
 import nro.domain.task.SubTaskMain;
 import nro.domain.task.TaskMain;
-import nro.domain.world.npc.scripts.OngGohan;
 import org.junit.jupiter.api.Test;
 
 class GiftCodeCurrencyAndHomeNpcTest {
@@ -115,25 +115,25 @@ class GiftCodeCurrencyAndHomeNpcTest {
     @Test
     void freeMembershipRequiresCompletingConfiguredTask() {
         Player player = new Player();
-        assertFalse(OngGohan.hasCompletedFreeMembershipTask(player, 24), "Chưa có taskMain -> chưa đạt");
+        assertFalse(AccountFeatureService.hasCompletedFreeMembershipTask(player, 24), "Chưa có taskMain -> chưa đạt");
 
         TaskMain task24 = new TaskMain();
         task24.id = 24;
         player.playerTask.taskMain = task24;
-        assertFalse(OngGohan.hasCompletedFreeMembershipTask(player, 24), "Đang làm NV 24 (id == 24) -> chưa đạt");
-        assertTrue(OngGohan.hasCompletedFreeMembershipTask(player, 10), "Đã vượt qua NV 10 -> đạt nếu mốc là 10");
-        assertFalse(OngGohan.hasCompletedFreeMembershipTask(player, 0), "Mốc <= 0 (đang tắt) -> luôn false");
+        assertFalse(AccountFeatureService.hasCompletedFreeMembershipTask(player, 24), "Đang làm NV 24 (id == 24) -> chưa đạt");
+        assertTrue(AccountFeatureService.hasCompletedFreeMembershipTask(player, 10), "Đã vượt qua NV 10 -> đạt nếu mốc là 10");
+        assertFalse(AccountFeatureService.hasCompletedFreeMembershipTask(player, 0), "Mốc <= 0 (đang tắt) -> luôn false");
 
         task24.id = 25;
-        assertTrue(OngGohan.hasCompletedFreeMembershipTask(player, 24), "Đã qua NV 24 (id > 24) -> đạt mở thành viên miễn phí");
+        assertTrue(AccountFeatureService.hasCompletedFreeMembershipTask(player, 24), "Đã qua NV 24 (id > 24) -> đạt mở thành viên miễn phí");
 
         TaskMain finalTask = new TaskMain();
         finalTask.id = 44;
         finalTask.subTasks.add(new SubTaskMain());
         finalTask.index = 0;
         player.playerTask.taskMain = finalTask;
-        assertFalse(OngGohan.hasCompletedFreeMembershipTask(player, 44), "Đang làm bước cuối của NV cuối -> chưa đạt");
+        assertFalse(AccountFeatureService.hasCompletedFreeMembershipTask(player, 44), "Đang làm bước cuối của NV cuối -> chưa đạt");
         finalTask.index = 1;
-        assertTrue(OngGohan.hasCompletedFreeMembershipTask(player, 44), "Đã xong hết subTask của NV cuối -> đạt");
+        assertTrue(AccountFeatureService.hasCompletedFreeMembershipTask(player, 44), "Đã xong hết subTask của NV cuối -> đạt");
     }
 }

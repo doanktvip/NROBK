@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using System.Threading;
 using UnityEngine;
 
@@ -27,6 +28,8 @@ namespace Game1
 		public const sbyte KEY_RIGHT = 15;
 
 		public const sbyte KEY_CLEAR = 19;
+
+		public const int KEY_PASTE = -1001;
 
 		public static int typeXpeed = 2;
 
@@ -434,6 +437,15 @@ namespace Game1
 
 		public bool keyPressed(int keyCode)
 		{
+			if (keyCode == KEY_PASTE)
+			{
+				if (!isFocus)
+				{
+					return false;
+				}
+				pasteFromClipboard();
+				return true;
+			}
 			if (Main.isPC && keyCode == -8)
 			{
 				clearKeyWhenPutText(-8);
@@ -509,6 +521,66 @@ namespace Game1
 				}
 			}
 			return true;
+		}
+
+		private void pasteFromClipboard()
+		{
+			string clip = GUIUtility.systemCopyBuffer;
+			if (string.IsNullOrEmpty(clip))
+			{
+				return;
+			}
+			if (this.text == null)
+			{
+				this.text = string.Empty;
+			}
+			int remain = maxTextLenght - this.text.Length;
+			if (remain <= 0)
+			{
+				return;
+			}
+			StringBuilder sb = new StringBuilder(Mathf.Min(clip.Length, remain));
+			for (int i = 0; i < clip.Length && sb.Length < remain; i++)
+			{
+				char c = clip[i];
+				if (c < 32 || c == 127)
+				{
+					continue;
+				}
+				if (inputType == INPUT_TYPE_NUMERIC)
+				{
+					if (c >= '0' && c <= '9')
+					{
+						sb.Append(c);
+					}
+				}
+				else if (inputType == INPUT_TYPE_PASSWORD || inputType == INPUT_ALPHA_NUMBER_ONLY)
+				{
+					if (c >= 33 && c <= 126)
+					{
+						sb.Append(c);
+					}
+				}
+				else
+				{
+					sb.Append(c);
+				}
+			}
+			if (sb.Length == 0)
+			{
+				return;
+			}
+			string pasted = sb.ToString();
+			caretPos = Mathf.Clamp(caretPos, 0, this.text.Length);
+			this.text = this.text.Insert(caretPos, pasted);
+			caretPos += pasted.Length;
+			setPasswordTest();
+			setOffset(0);
+			showCaretCounter = MAX_SHOW_CARET_COUNER;
+			if (kb != null)
+			{
+				kb.text = this.text;
+			}
 		}
 
 		public void setOffset(int index)

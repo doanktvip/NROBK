@@ -23,7 +23,7 @@ import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
 import nro.domain.world.npc.NpcMenu;
 import nro.domain.world.npc.NpcService;
-import nro.domain.world.npc.scripts.OngGohan;
+import nro.domain.player.AccountFeatureService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -347,7 +347,7 @@ public class Input {
                         if (amount <= 0) {
                             Service.gI().sendThongBao(player, "Vui lòng nhập số hồng ngọc lớn hơn 0.");
                         } else {
-                            OngGohan.executeWithdrawRuby(player, amount);
+                            AccountFeatureService.gI().withdrawHongNgoc(player, amount);
                         }
                     } catch (NumberFormatException e) {
                         Service.gI().sendThongBao(player, "Số lượng không hợp lệ.");

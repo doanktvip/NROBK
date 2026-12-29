@@ -355,22 +355,34 @@ namespace Game1
 			}
 			if (Input.anyKeyDown && Event.current.type == EventType.KeyDown)
 			{
-				int num = MyKeyMap.map(Event.current.keyCode);
-				if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+				if (isPC && (Event.current.control || Event.current.command) && Event.current.keyCode == KeyCode.V)
 				{
-					switch (Event.current.keyCode)
+					if (ChatTextField.gI().isShow || (GameCanvas.panel != null && GameCanvas.panel.chatTField != null && GameCanvas.panel.chatTField.isShow))
 					{
-					case KeyCode.Alpha2:
-						num = 64;
-						break;
-					case KeyCode.Minus:
-						num = 95;
-						break;
+						GameCanvas.keyAsciiPress = TField.KEY_PASTE;
 					}
+					GameMidlet.gameCanvas.keyPressedz(TField.KEY_PASTE);
+					Event.current.Use();
 				}
-				if (num != 0)
+				else
 				{
-					GameMidlet.gameCanvas.keyPressedz(num);
+					int num = MyKeyMap.map(Event.current.keyCode);
+					if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+					{
+						switch (Event.current.keyCode)
+						{
+						case KeyCode.Alpha2:
+							num = 64;
+							break;
+						case KeyCode.Minus:
+							num = 95;
+							break;
+						}
+					}
+					if (num != 0)
+					{
+						GameMidlet.gameCanvas.keyPressedz(num);
+					}
 				}
 			}
 			if (Event.current.type == EventType.KeyUp)
