@@ -27,6 +27,7 @@ import nro.network.Message;
 import nro.consts.ConstTask;
 import nro.app.Client;
 import nro.app.Manager;
+import nro.domain.world.npc.NpcMenu;
 import nro.domain.world.npc.NpcService;
 import nro.utils.Logger;
 import nro.utils.Util;
@@ -748,8 +749,10 @@ public class ClanService {
         if (player.clan.isLeader(player)) {
             ClanMember cm = player.clan.getClanMember(playerId);
             if (cm != null) {
-                NpcService.gI().createMenuConMeo(player, ConstNpc.CONFIRM_NHUONG_PC, -1,
-                        "Bạn có đồng ý nhường chức bang chủ cho " + cm.name + " ?", new String[]{"Đồng ý", "Từ chối"}, playerId);
+                NpcMenu.conMeo(-1, "Bạn có đồng ý nhường chức bang chủ cho " + cm.name + " ?")
+                        .add("Đồng ý", p -> phongPc(p, playerId))
+                        .addClose("Từ chối")
+                        .send(player);
             }
         }
     }

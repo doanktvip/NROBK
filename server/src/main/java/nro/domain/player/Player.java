@@ -9,6 +9,7 @@ import nro.domain.charm.CharmScope;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.world.npc.NonInteractiveNPC;
+import nro.domain.world.npc.NpcFactory;
 import nro.domain.player.radar.Card;
 import nro.domain.player.radar.RadarCard;
 import nro.domain.dungeon.MajinBuuService;
@@ -1508,6 +1509,7 @@ public class Player implements Runnable {
     }
 
     public void dispose() {
+        NpcFactory.PLAYERID_OBJECT.remove(this.id);
         if (pet != null) {
             pet.dispose();
             pet = null;

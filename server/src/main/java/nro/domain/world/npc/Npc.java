@@ -78,6 +78,7 @@ public abstract class Npc implements IAtionNpc {
     public void createOtherMenu(Player player, int indexMenu, String npcSay, String... menuSelect) {
         Message msg;
         try {
+            player.idMark.clearActiveMenu();
             player.idMark.setIndexMenu(indexMenu);
             msg = new Message(32);
             msg.writer().writeShort(tempId);
@@ -97,6 +98,7 @@ public abstract class Npc implements IAtionNpc {
         NpcFactory.PLAYERID_OBJECT.put(player.id, object);
         Message msg;
         try {
+            player.idMark.clearActiveMenu();
             player.idMark.setIndexMenu(indexMenu);
             msg = new Message(32);
             msg.writer().writeShort(tempId);
@@ -115,6 +117,7 @@ public abstract class Npc implements IAtionNpc {
     @Override
     public void openBaseMenu(Player player) {
         if (canOpenNpc(player)) {
+            player.idMark.clearActiveMenu();
             player.idMark.setIndexMenu(ConstNpc.BASE_MENU);
             try {
                 if (baseMenu != null) {

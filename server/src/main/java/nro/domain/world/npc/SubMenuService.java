@@ -3,7 +3,9 @@ package nro.domain.world.npc;
 
 import nro.domain.common.Service;
 import nro.consts.ConstNpc;
+import nro.domain.player.PetService;
 import nro.domain.player.Player;
+import nro.domain.player.PlayerService;
 import nro.app.Client;
 import nro.network.Message;
 import java.util.ArrayList;
@@ -50,16 +52,26 @@ public class SubMenuService {
 //                break;
             case BAN:
                 if (plTarget != null) {
-                    String[] selects = new String[]{"Đồng ý", "Hủy"};
-                    NpcService.gI().createMenuConMeo(player, ConstNpc.BAN_PLAYER, -1,
-                            "Bạn có chắc chắn muốn ban " + plTarget.name, selects, plTarget);
+                    NpcMenu.conMeo(-1, "Bạn có chắc chắn muốn ban " + plTarget.name)
+                            .add("Đồng ý", admin -> {
+                                PlayerService.gI().banPlayer(plTarget);
+                                Service.gI().sendThongBao(admin, "Ban người chơi " + plTarget.name + " thành công");
+                            })
+                            .addClose("Hủy")
+                            .send(player);
                 }
                 break;
             case BUFF_PET:
                 if (plTarget != null) {
-                    String[] selects = new String[]{"Đồng ý", "Hủy"};
-                    NpcService.gI().createMenuConMeo(player, ConstNpc.BUFF_PET, -1,
-                            "Bạn có chắc chắn muốn phát đệ tử cho " + plTarget.name, selects, plTarget);
+                    NpcMenu.conMeo(-1, "Bạn có chắc chắn muốn phát đệ tử cho " + plTarget.name)
+                            .add("Đồng ý", admin -> {
+                                if (plTarget.pet == null) {
+                                    PetService.gI().createNormalPet(plTarget);
+                                    Service.gI().sendThongBao(admin, "Phát đệ tử cho " + plTarget.name + " thành công");
+                                }
+                            })
+                            .addClose("Hủy")
+                            .send(player);
                 }
                 break;
             case OTT:

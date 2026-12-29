@@ -46,6 +46,7 @@ public class NpcService {
             if (player.idMark == null) {
                 player.idMark = new IDMark();
             }
+            player.idMark.clearActiveMenu();
             player.idMark.setIndexMenu(indexMenu);
 
             msg = new Message(32);

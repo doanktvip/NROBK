@@ -1,6 +1,7 @@
 package nro.domain.player;
 
 import nro.consts.ConstNpc;
+import nro.domain.world.npc.ActiveMenu;
 import nro.domain.world.npc.Npc;
 import nro.domain.shop.Shop;
 import lombok.Data;
@@ -18,6 +19,7 @@ public class IDMark {
     private int idItemUpTop;
     private int typeChangeMap; //capsule, ngọc rồng đen...
     private int indexMenu; //menu npc
+    private ActiveMenu activeMenu; //fluent action menu đang mở
     private int typeInput; //input
     private byte typeLuckyRound; //type lucky round
 
@@ -133,11 +135,16 @@ public class IDMark {
         return this.indexMenu == ConstNpc.BASE_MENU;
     }
 
+    public void clearActiveMenu() {
+        this.activeMenu = null;
+    }
+
     public void dispose() {
         if (this.shopOpen != null) {
             this.shopOpen.dispose();
             this.shopOpen = null;
         }
+        this.activeMenu = null;
         this.npcChose = null;
         this.tagNameShop = null;
         this.playerTrade = null;

@@ -21,6 +21,7 @@ import nro.domain.common.Service;
 import nro.domain.event.giftcode.GiftCodeService;
 import nro.domain.item.InventoryService;
 import nro.domain.item.ItemService;
+import nro.domain.world.npc.NpcMenu;
 import nro.domain.world.npc.NpcService;
 import java.util.HashMap;
 import java.util.List;
@@ -341,9 +342,31 @@ public class Input {
                 case FIND_PLAYER -> {
                     Player pl = Client.gI().getPlayer(text[0]);
                     if (pl != null) {
-                        NpcService.gI().createMenuConMeo(player, ConstNpc.MENU_FIND_PLAYER, -1, "Ngài muốn..?",
-                                new String[]{"Đi tới\n" + pl.name, "Gọi " + pl.name + "\ntới đây", "Đổi tên", "Ban", "Kick"},
-                                pl);
+                        NpcMenu.conMeo(-1, "Ngài muốn..?")
+                                .add("Đi tới\n" + pl.name, p -> {
+                                    if (pl.zone != null) {
+                                        ChangeMapService.gI().changeMapYardrat(p, pl.zone, pl.location.x, pl.location.y);
+                                    }
+                                })
+                                .add("Gọi " + pl.name + "\ntới đây", p -> {
+                                    if (pl.zone != null) {
+                                        ChangeMapService.gI().changeMap(pl, p.zone, p.location.x, p.location.y);
+                                    }
+                                })
+                                .add("Đổi tên", p -> Input.gI().createFormChangeName(p, pl))
+                                .add("Ban", p -> NpcMenu.conMeo(-1, "Bạn có chắc chắn muốn ban " + pl.name)
+                                        .add("Đồng ý", admin -> {
+                                            PlayerService.gI().banPlayer(pl);
+                                            Service.gI().sendThongBao(admin, "Ban người chơi " + pl.name + " thành công");
+                                        })
+                                        .addClose("Hủy")
+                                        .send(p))
+                                .add("Kick", p -> {
+                                    Service.gI().sendThongBao(p, "Kik người chơi " + pl.name + " thành công");
+                                    Client.gI().getPlayers().remove(pl);
+                                    Client.gI().kickSession(pl.getSession());
+                                })
+                                .send(player);
                     } else {
                         Service.gI().sendThongBao(player, "Người chơi không tồn tại hoặc đang offline");
                     }

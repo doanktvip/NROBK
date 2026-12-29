@@ -5,6 +5,7 @@ import nro.domain.pvp.PVPService;
 import nro.network.Message;
 import nro.app.Client;
 import nro.domain.world.map.MapService;
+import nro.domain.world.npc.NpcMenu;
 import nro.domain.world.npc.NpcService;
 import nro.domain.common.Service;
 import nro.domain.task.MainTaskService;
@@ -213,7 +214,10 @@ public class FriendAndEnemyService {
                 } else {
                     npcSay = "Bạn có muốn kết bạn với " + pl.name + " ?";
                 }
-                NpcService.gI().createMenuConMeo(player, ConstNpc.MAKE_FRIEND, -1, npcSay, new String[]{"Đồng ý", "Từ chối"}, playerId);
+                NpcMenu.conMeo(-1, npcSay)
+                        .add("Đồng ý", p -> acceptMakeFriend(p, playerId))
+                        .addClose("Từ chối")
+                        .send(player);
             }
         }
     }

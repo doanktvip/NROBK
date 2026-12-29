@@ -87,6 +87,7 @@ import nro.domain.event.shenron.Shenron_Service;
 import java.util.List;
 import nro.domain.world.npc.scripts.ChiChi;
 import nro.domain.world.npc.scripts.DuaHau;
+import java.util.concurrent.ConcurrentHashMap;
 import nro.domain.world.npc.scripts.ToriBot;
 import nro.domain.event.shenron.SummonDragon;
 import static nro.domain.event.shenron.SummonDragon.SHENRON_1_STAR_WISHES_1;
@@ -97,7 +98,7 @@ import nro.domain.shop.consign.ConsignShopService;
 
 public class NpcFactory {
 
-    public static final java.util.Map<Long, Object> PLAYERID_OBJECT = new HashMap<>();
+    public static final java.util.Map<Long, Object> PLAYERID_OBJECT = new ConcurrentHashMap<>();
 
     public static Npc createNPC(int mapId, int status, int cx, int cy, int tempId) {
         int avatar = Manager.NPC_TEMPLATES.get(tempId).avatar;
