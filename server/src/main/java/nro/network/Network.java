@@ -153,12 +153,28 @@ public class Network implements INetwork, Runnable {
                         }
                         continue;
                     }
-                    socket.setTcpNoDelay(true);
-
-                    ISession session = SessionFactory.gI().cloneSession(this.sessionClone, socket);
-                    this.acceptHandler.sessionInit(session);
-                    if (session.isConnected()) {
-                        SessionManager.gI().putSession(session);
+                    ISession session = null;
+                    boolean collectorStarted = false;
+                    try {
+                        socket.setTcpNoDelay(true);
+                        session = SessionFactory.gI().cloneSession(this.sessionClone, socket);
+                        this.acceptHandler.sessionInit(session);
+                        collectorStarted = true;
+                        if (session.isConnected()) {
+                            SessionManager.gI().putSession(session);
+                        }
+                    } catch (Exception initEx) {
+                        Logger.logException(Network.class, initEx, "Error initializing accepted session for IP " + remoteIp);
+                        if (!collectorStarted) {
+                            try {
+                                socket.close();
+                            } catch (IOException closeEx) {
+                                Logger.logException(Network.class, closeEx, "Error closing failed socket");
+                            }
+                            this.acceptHandler.onAcceptFailed(remoteIp);
+                        } else if (session != null) {
+                            session.disconnect();
+                        }
                     }
                 }
             } catch (IOException ex) {

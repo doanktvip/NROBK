@@ -449,10 +449,12 @@ namespace Game1
 		public void OpenMenu()
 		{
 			MyVector myVector = new MyVector();
+#if NRO_DEV_MOD
 			myVector.addElement(new Command("Bản đồ", 883));
 			myVector.addElement(new Command("Luyện tập", 45));
 			myVector.addElement(new Command("Nhặt đồ", 89));
 			myVector.addElement(new Command("Đệ tử", 16));
+#endif
 			myVector.addElement(new Command("BOSS", 32));
 			myVector.addElement(new Command("Khác", 53));
 			GameCanvas.menu.startAt(myVector, 4);
@@ -511,19 +513,23 @@ namespace Game1
 				userOpenZones = true;
 				Service.gI().openUIZone();
 				return true;
+#if NRO_DEV_MOD
 			case 110:
 				PickMob.IsAutoPickItems = !PickMob.IsAutoPickItems;
 				GameScr.info1.addInfo("Tự động nhặt: " + (PickMob.IsAutoPickItems ? "Bật" : "Tắt"), 0);
 				return true;
+#endif
 			case 115:
 				MoveTo(Char.myCharz().cx, Char.myCharz().cy + 100);
 				return true;
 			case 116:
 				UseItem(521);
 				return true;
+#if NRO_DEV_MOD
 			case 117:
 				perform(42, null);
 				return true;
+#endif
 			case 119:
 				MoveTo(Char.myCharz().cx, Char.myCharz().cy - 100);
 				return true;
@@ -952,6 +958,7 @@ namespace Game1
 			case "ts":
 				perform(44, null);
 				return true;
+#if NRO_DEV_MOD
 			case "tsnguoi":
 				perform(48, null);
 				return true;
@@ -960,6 +967,7 @@ namespace Game1
 				isAutoVQMM = !isAutoVQMM;
 				GameScr.info1.addInfo("Auto VQMM: " + (isAutoVQMM ? "Bật" : "Tắt"), 0);
 				return true;
+#endif
 			case "ukhu":
 				isUpdateZones = !isUpdateZones;
 				GameScr.info1.addInfo("Tự động cập nhật khu: " + (isUpdateZones ? "Bật" : "Tắt"), 0);
@@ -973,6 +981,7 @@ namespace Game1
 					}
 					return true;
 				}
+#if NRO_DEV_MOD
 				if (text.StartsWith("s "))
 				{
 					ChangeGameSpeed(text.Replace("s ", ""));
@@ -1000,6 +1009,7 @@ namespace Game1
 					GameScr.info1.addInfo("Tự động dò boss: " + (isdoBoss ? "Bật" : "Tắt"), 0);
 					return true;
 				}
+#endif
 				if (text == "gtv")
 				{
 					isVietnamese = !isVietnamese;
@@ -1108,11 +1118,10 @@ namespace Game1
 		public void Update()
 		{
 			UpdateTouch();
-#if NRO_DEV_MOD
-			AutoItem.Update();
-#endif
 			ShowBoss.UpdateNotifications();
 			long num = mSystem.currentTimeMillis();
+#if NRO_DEV_MOD
+			AutoItem.Update();
 			if (isPeanPet && num - lastPeanPet >= 3000)
 			{
 				Char @char = Char.myPetz();
@@ -1140,15 +1149,19 @@ namespace Game1
 				AutoChatTG();
 				lastAutoChatTG = num;
 			}
-			if (!TileMap.isOfflineMap() && mSystem.currentTimeMillis() - lastUpdateZones >= 1000)
+#endif
+			if (!TileMap.isOfflineMap() && num - lastUpdateZones >= 1000)
 			{
+#if NRO_DEV_MOD
 				UseItemAuto();
+#endif
 				if (isUpdateZones)
 				{
 					Service.gI().openUIZone();
 				}
-				lastUpdateZones = mSystem.currentTimeMillis();
+				lastUpdateZones = num;
 			}
+#if NRO_DEV_MOD
 			if (isAutoVQMM && num - lastVQMM >= 1000)
 			{
 				quayThuongDe();
@@ -1164,13 +1177,13 @@ namespace Game1
 				AutoFocusBoss();
 				lastFocusBoss = num;
 			}
-#if NRO_DEV_MOD
 			if (autoAttack)
 			{
 				AutoAttack();
 			}
 #endif
 			UpdateNotifTichXanh();
+#if NRO_DEV_MOD
 			if (isAutoNoitai && Input.GetKey("q"))
 			{
 				isAutoNoitai = false;
@@ -1188,6 +1201,7 @@ namespace Game1
 				DoBoss();
 				currDoBoss = mSystem.currentTimeMillis();
 			}
+#endif
 		}
 
         public static Image imgCapsule;
@@ -1691,7 +1705,9 @@ namespace Game1
 				myVector3.addElement(new Command(notifBoss ? "Thông báo BOSS [Bật]" : "Thông báo BOSS [Tắt]", 46));
 				myVector3.addElement(new Command(notifKillBoss ? "Thông báo tiêu diệt BOSS [Bật]" : "Thông báo tiêu diệt BOSS [Tắt]", 55));
 				myVector3.addElement(new Command(lineToBoss ? "Kẻ đường tới BOSS [Bật]" : "Đường kẻ tới BOSS [Tắt]", 47));
+#if NRO_DEV_MOD
 				myVector3.addElement(new Command(focusBoss ? "Focus BOSS [Bật]" : "Focus BOSS [Tắt]", 52));
+#endif
 				GameCanvas.menu.startAt(myVector3, 4);
 				break;
 			}

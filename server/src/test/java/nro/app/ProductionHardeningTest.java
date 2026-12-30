@@ -16,6 +16,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import nro.app.admin.LocalAdminApi;
 import nro.db.repository.server.ConsignShopRepository;
 import nro.domain.shop.consign.ConsignItem;
+import nro.network.contract.ISession;
+import nro.network.contract.ISessionAcceptHandler;
 import nro.utils.PasswordUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -78,6 +80,44 @@ class ProductionHardeningTest {
             sm.disconnectByIp(ip);
         }
         assertNull(ServerManager.CLIENTS.get(ip), "IP entry must be evicted when count reaches 0");
+    }
+
+    @Test
+    void onAcceptFailedDecrementsIpCounterAndEvictsKeyAtZero() {
+        ServerManager sm = new ServerManager();
+        Manager.MAX_PER_IP = 5;
+        String ip = "10.0.0.42";
+
+        ISessionAcceptHandler handler = new ISessionAcceptHandler() {
+            @Override
+            public boolean canAccept(String candidateIp) {
+                return sm.canConnectWithIp(candidateIp);
+            }
+
+            @Override
+            public void onAcceptFailed(String failedIp) {
+                sm.disconnectByIp(failedIp);
+            }
+
+            @Override
+            public void sessionInit(ISession session) {
+            }
+
+            @Override
+            public void sessionDisconnect(ISession session) {
+            }
+        };
+
+        assertTrue(handler.canAccept(ip));
+        assertEquals(1, ServerManager.CLIENTS.get(ip).get());
+        assertTrue(handler.canAccept(ip));
+        assertEquals(2, ServerManager.CLIENTS.get(ip).get());
+
+        handler.onAcceptFailed(ip);
+        assertEquals(1, ServerManager.CLIENTS.get(ip).get());
+
+        handler.onAcceptFailed(ip);
+        assertNull(ServerManager.CLIENTS.get(ip), "IP entry must be evicted when onAcceptFailed brings count to 0");
     }
 
     @Test

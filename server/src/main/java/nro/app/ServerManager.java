@@ -187,6 +187,11 @@ public class ServerManager {
                 }
 
                 @Override
+                public void onAcceptFailed(String ip) {
+                    disconnectByIp(ip);
+                }
+
+                @Override
                 public void sessionInit(ISession is) {
                     is.setMessageHandler(Controller.gI())
                             .setSendCollect(new MessageSendCollect())
