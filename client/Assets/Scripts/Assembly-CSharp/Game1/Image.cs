@@ -170,6 +170,10 @@ namespace Game1
 		private static Image __createImage(Image src, int x, int y, int w, int h, int transform)
 		{
 			Image image = new Image();
+			if (image.texture != null)
+			{
+				UnityEngine.Object.Destroy(image.texture);
+			}
 			image.texture = new Texture2D(w, h);
 			y = src.texture.height - y - h;
 			for (int i = 0; i < w; i++)
@@ -199,10 +203,12 @@ namespace Game1
 
 		public static Image __createImage(int w, int h)
 		{
-			Image obj = new Image
+			Image obj = new Image();
+			if (obj.texture != null)
 			{
-				texture = new Texture2D(w, h, TextureFormat.RGBA32, mipChain: false)
-			};
+				UnityEngine.Object.Destroy(obj.texture);
+			}
+			obj.texture = new Texture2D(w, h, TextureFormat.RGBA32, mipChain: false);
 			setTextureQuality(obj);
 			obj.w = w;
 			obj.h = h;

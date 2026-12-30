@@ -16,6 +16,7 @@ namespace Game1.Mod.XMAP
 
 		public static void Update()
 		{
+#if NRO_DEV_MOD
 			if (XmapData.GI().IsLoading)
 			{
 				XmapData.GI().Update();
@@ -24,6 +25,7 @@ namespace Game1.Mod.XMAP
 			{
 				XmapController.Update();
 			}
+#endif
 		}
 
 		public static void Info(string text)
@@ -40,6 +42,7 @@ namespace Game1.Mod.XMAP
 
 		public static void SelectMapTrans(int selected)
 		{
+#if NRO_DEV_MOD
 			if (IsMapTransAsXmap)
 			{
 				XmapController.HideInfoDlg();
@@ -50,6 +53,9 @@ namespace Game1.Mod.XMAP
 				XmapController.SaveIdMapCapsuleReturn();
 				Service.gI().requestMapSelect(selected);
 			}
+#else
+			Service.gI().requestMapSelect(selected);
+#endif
 		}
 
 		public static void ShowPanelMapTrans()

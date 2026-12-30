@@ -59,7 +59,9 @@ namespace Game1
 
 		internal static void Update()
 		{
+#if NRO_DEV_MOD
 			AutoUse();
+#endif
 		}
 
 		private static void AutoUse()

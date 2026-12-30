@@ -12,8 +12,8 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: DefaultCompany
-  productName: NRO QUEEN
+  companyName: NroBaKhi
+  productName: Ngoc Rong Ba Khi
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.12156863, g: 0.12156863, b: 0.1254902, a: 1}
@@ -163,9 +163,9 @@ PlayerSettings:
   androidSupportedAspectRatio: 1
   androidMaxAspectRatio: 2.1
   applicationIdentifier:
-    Android: com.DefaultCompany.DragonBoy002
-    Standalone: com.DefaultCompany.DragonBoy002
-    iPhone: com.DefaultCompany.DragonBoy002
+    Android: com.nrobakhi.client
+    Standalone: com.nrobakhi.client
+    iPhone: com.nrobakhi.client
   buildNumber:
     Standalone: 0
     VisionOS: 0
@@ -558,7 +558,7 @@ PlayerSettings:
   actionOnDotNetUnhandledException: 1
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
-  enableCrashReportAPI: 0
+  enableCrashReportAPI: 1
   cameraUsageDescription: 
   locationUsageDescription: 
   microphoneUsageDescription: 

@@ -111,6 +111,13 @@ namespace Game1
 		{
 			if (cachedTextures.Count > 400)
 			{
+				foreach (object obj in cachedTextures.Values)
+				{
+					if (obj is Texture tex && tex != null)
+					{
+						UnityEngine.Object.Destroy(tex);
+					}
+				}
 				cachedTextures.Clear();
 			}
 			if (value.width * value.height < GameCanvas.w * GameCanvas.h)

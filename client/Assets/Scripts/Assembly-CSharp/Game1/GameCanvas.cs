@@ -2570,12 +2570,23 @@ namespace Game1
 
 		public static Texture2D Resize(Texture2D texture2D, int targetX, int targetY)
 		{
-			RenderTexture dest = (RenderTexture.active = new RenderTexture(targetX, targetY, 24));
-			Graphics.Blit(texture2D, dest);
-			Texture2D texture2D2 = new Texture2D(targetX, targetY);
-			texture2D2.ReadPixels(new Rect(0f, 0f, targetX, targetY), 0, 0);
-			texture2D2.Apply();
-			return texture2D2;
+			RenderTexture prev = RenderTexture.active;
+			RenderTexture dest = new RenderTexture(targetX, targetY, 24);
+			try
+			{
+				RenderTexture.active = dest;
+				Graphics.Blit(texture2D, dest);
+				Texture2D texture2D2 = new Texture2D(targetX, targetY);
+				texture2D2.ReadPixels(new Rect(0f, 0f, targetX, targetY), 0, 0);
+				texture2D2.Apply();
+				return texture2D2;
+			}
+			finally
+			{
+				RenderTexture.active = prev;
+				dest.Release();
+				UnityEngine.Object.Destroy(dest);
+			}
 		}
 
 		public static void resizeImage(Image img)
@@ -2584,7 +2595,12 @@ namespace Game1
 			int num2 = img.h / 4;
 			int targetX = num * mGraphics.zoomLevel;
 			int targetY = num2 * mGraphics.zoomLevel;
-			img.texture = Resize(img.texture, targetX, targetY);
+			Texture2D oldTexture = img.texture;
+			img.texture = Resize(oldTexture, targetX, targetY);
+			if (oldTexture != null && oldTexture != img.texture)
+			{
+				UnityEngine.Object.Destroy(oldTexture);
+			}
 			img.w = img.texture.width;
 			img.h = img.texture.height;
 			Image.setTextureQuality(img.texture);

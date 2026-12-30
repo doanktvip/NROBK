@@ -15,9 +15,9 @@ namespace Game1.Mod.XMAP
 
 		public static bool neSieuQuai = false;
 
-		public static bool vuotDiaHinh = true;
+		public static bool vuotDiaHinh = false;
 
-		public static bool telePem = true;
+		public static bool telePem = false;
 
 		public static bool isGoBack;
 
@@ -35,9 +35,9 @@ namespace Game1.Mod.XMAP
 
 		public static List<sbyte> IdSkillsTanSat = new List<sbyte>(IdSkillsBase);
 
-		public static bool IsAutoPickItems = true;
+		public static bool IsAutoPickItems = false;
 
-		public static bool IsPickItemsAll = true;
+		public static bool IsPickItemsAll = false;
 
 		public static bool IsPickItemsDis = false;
 
@@ -59,11 +59,14 @@ namespace Game1.Mod.XMAP
 
 		public static void Update()
 		{
+#if NRO_DEV_MOD
 			PickMobController.Update();
+#endif
 		}
 
 		public static void GoBack()
 		{
+#if NRO_DEV_MOD
 			Thread.Sleep(5000);
 			if (!GameScr.gI().magicTree.isUpdate && GameScr.gI().magicTree.currPeas > 0 && TileMap.mapID == Char.myCharz().cgender + 21)
 			{
@@ -94,6 +97,7 @@ namespace Game1.Mod.XMAP
 			Thread.Sleep(2000);
 			ModFunc.GI().MoveTo(xGoback, yGoback);
 			GameScr.isAutoPlay = true;
+#endif
 		}
 	}
 }

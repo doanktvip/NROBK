@@ -176,7 +176,7 @@ namespace Game1
 				break;
 			}
 			tfUser.setText(Rms.loadRMSString("acc"));
-			tfPass.setText(Rms.loadRMSString("pass"));
+			tfPass.setText(string.Empty);
 			focus = 0;
 			cmdLogin = new Command((GameCanvas.w <= 200) ? mResources.login2 : mResources.login, GameCanvas.instance, 888393, null);
 			cmdCheck = new Command(mResources.remember, this, 2001, null);
@@ -343,15 +343,17 @@ namespace Game1
 			passRe = tfPass.getText();
 			Service.gI().requestRegister(user, tfPass.getText(), Rms.loadRMSString("userAo" + ServerListScreen.ipSelect), Rms.loadRMSString("passAo" + ServerListScreen.ipSelect), GameMidlet.VERSION);
 			Rms.saveRMSString("acc", user);
-			Rms.saveRMSString("pass", tfPass.getText());
+			Rms.deleteRecord("pass");
 			t = 20;
 			isRegistering = true;
 		}
 
 		public void doLogin()
 		{
-			string text = Rms.loadRMSString("acc");
-			string text2 = Rms.loadRMSString("pass");
+			string text = (tfUser != null && !string.IsNullOrEmpty(tfUser.getText()))
+				? tfUser.getText().Trim()
+				: Rms.loadRMSString("acc");
+			string text2 = (tfPass != null) ? tfPass.getText() : string.Empty;
 			if (text != null && !text.Equals(string.Empty))
 			{
 				isLogin2 = false;
@@ -413,17 +415,17 @@ namespace Game1
 
 		public void savePass()
 		{
+			// TODO: Integrate server-issued session token if "remember login" is needed. Never persist plaintext passwords.
+			Rms.deleteRecord("pass");
 			if (isCheck)
 			{
 				Rms.saveRMSInt("check", 1);
 				Rms.saveRMSString("acc", tfUser.getText().ToLower().Trim());
-				Rms.saveRMSString("pass", tfPass.getText().ToLower().Trim());
 			}
 			else
 			{
 				Rms.saveRMSInt("check", 2);
 				Rms.saveRMSString("acc", string.Empty);
-				Rms.saveRMSString("pass", string.Empty);
 			}
 		}
 
@@ -559,7 +561,7 @@ namespace Game1
 			if (!Main.isPC && !TouchScreenKeyboard.visible && !Main.isMiniApp && !Main.isWindowsPhone)
 			{
 				string text = tfUser.getText().ToLower().Trim();
-				string text2 = tfPass.getText().ToLower().Trim();
+				string text2 = tfPass.getText();
 				if (!text.Equals(string.Empty) && !text2.Equals(string.Empty))
 				{
 					doLogin();
@@ -878,10 +880,10 @@ namespace Game1
 			case 2008:
 			{
 				string text = tfUser.getText().Trim();
-				string text2 = tfPass.getText().Trim();
-				ModFunc.GI().AddAccount(text, text2);
+				string text2 = tfPass.getText();
+				ModFunc.GI().AddAccount(text, string.Empty);
 				Rms.saveRMSString("acc", text);
-				Rms.saveRMSString("pass", text2);
+				Rms.deleteRecord("pass");
 				if (ServerListScreen.loadScreen)
 				{
 					GameCanvas.serverScreen.switchToMe();

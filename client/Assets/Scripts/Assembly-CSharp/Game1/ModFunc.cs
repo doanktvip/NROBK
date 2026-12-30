@@ -31,7 +31,7 @@ namespace Game1
 
 		private static readonly ModFunc Instance = new ModFunc();
 
-		public static string homeUrl = "https://srcnrofree.online/";
+		public static string homeUrl = Management.LinkWeb;
 
 		public static bool ModNotLogo = true;
 		
@@ -542,7 +542,7 @@ namespace Game1
 				InitMusic();
 				loadedMusic = true;
 			}
-			Time.timeScale = 2f;
+			Time.timeScale = 1f;
 			isfpscao = 60;
 			listSkillsAuto.Clear();
 			listItemAuto.Clear();
@@ -1108,7 +1108,9 @@ namespace Game1
 		public void Update()
 		{
 			UpdateTouch();
+#if NRO_DEV_MOD
 			AutoItem.Update();
+#endif
 			ShowBoss.UpdateNotifications();
 			long num = mSystem.currentTimeMillis();
 			if (isPeanPet && num - lastPeanPet >= 3000)
@@ -1162,10 +1164,12 @@ namespace Game1
 				AutoFocusBoss();
 				lastFocusBoss = num;
 			}
+#if NRO_DEV_MOD
 			if (autoAttack)
 			{
 				AutoAttack();
 			}
+#endif
 			UpdateNotifTichXanh();
 			if (isAutoNoitai && Input.GetKey("q"))
 			{
@@ -1615,7 +1619,7 @@ namespace Game1
 					{
 						Account account = (Account)p;
 						Rms.saveRMSString("acc", account.getUsername());
-						Rms.saveRMSString("pass", account.getPassword());
+						Rms.deleteRecord("pass");
 						if (GameCanvas.loginScr != null && GameCanvas.currentScreen == GameCanvas.loginScr)
 						{
 							GameCanvas.loginScr.setUserPass();
@@ -1782,14 +1786,18 @@ namespace Game1
 			{
 				MyVector myVector6 = new MyVector();
 				myVector6.addElement(new Command("FPS\nGame\n[" + Application.targetFrameRate + "]", 60));
+#if NRO_DEV_MOD
 				myVector6.addElement(new Command("Tốc độ\nGame\n[" + Time.timeScale + "]", 54));
+#endif
 				myVector6.addElement(new Command("Giảm\nĐồ Hoạ", 58));
 				myVector6.addElement(new Command("Load ô\nskill", 57));
 				GameCanvas.menu.startAt(myVector6, 4);
 				break;
 			}
 			case 54:
+#if NRO_DEV_MOD
 				MyChatTextField(ChatTextField.gI(), "Nhập tốc độ game", "1 đến 100");
+#endif
 				break;
 			case 57:
 				LoadSkillToScreen();
@@ -1888,6 +1896,7 @@ namespace Game1
 
 		public void ChangeGameSpeed(string strSpeed)
 		{
+#if NRO_DEV_MOD
 			if (int.TryParse(strSpeed, out var result) && result > 0 && result <= 100)
 			{
 				Time.timeScale = result;
@@ -1897,6 +1906,9 @@ namespace Game1
 			{
 				GameScr.info1.addInfo("Chỉ nhập số từ 1 đến 100", 0);
 			}
+#else
+			Time.timeScale = 1f;
+#endif
 		}
 
 		public void Changeisfps(string strSpeed)
@@ -2014,7 +2026,12 @@ namespace Game1
 				for (int i = 0; i < array.Length; i++)
 				{
 					string[] array2 = array[i].Split('$');
-					Account account = new Account(array2[0], array2[1]);
+					string savedUser = array2.Length > 0 ? array2[0] : string.Empty;
+					if (string.IsNullOrEmpty(savedUser))
+					{
+						continue;
+					}
+					Account account = new Account(savedUser, string.Empty);
 					accounts.Add(account);
 					Command command = new Command(account.getUsername(), this, 102, account);
 					command.setType();
@@ -2028,7 +2045,11 @@ namespace Game1
 
 		public void AddAccount(string user, string pass)
 		{
-			Account item = new Account(user, pass);
+			if (string.IsNullOrEmpty(user))
+			{
+				return;
+			}
+			Account item = new Account(user, string.Empty);
 			int num = accounts.IndexOf(item);
 			if (num != -1)
 			{
@@ -2044,11 +2065,14 @@ namespace Game1
 
 		private void SaveAcc()
 		{
+			// Only persist usernames; never store plaintext passwords in PlayerPrefs.
 			string text = "";
 			foreach (Account account in accounts)
 			{
-				text += string.Join('$', account.getUsername(), account.getPassword());
-				text += "|";
+				if (!string.IsNullOrEmpty(account.getUsername()))
+				{
+					text += account.getUsername() + "|";
+				}
 			}
 			Rms.saveRMSString("accManager", text.Trim('|'));
 		}
@@ -2523,6 +2547,7 @@ namespace Game1
 
 		public static bool AutoLogin()
 		{
+#if NRO_DEV_MOD
 			if (autoLogin == null || autoLogin.waitToNextLogin)
 			{
 				return false;
@@ -2558,7 +2583,6 @@ namespace Game1
 				if (accWithUsername.getUsername().Length > 0)
 				{
 					Rms.saveRMSString("acc", accWithUsername.getUsername());
-					Rms.saveRMSString("pass", accWithUsername.getPassword());
 					GameCanvas.loginScr.setUserPass();
 					autoLogin.hasSetUserPass = true;
 				}
@@ -2567,6 +2591,9 @@ namespace Game1
 			GameCanvas.loginScr.doLogin();
 			autoLogin.waitToNextLogin = true;
 			return true;
+#else
+			return false;
+#endif
 		}
 
 		private void SaveButtonPositions()

@@ -11842,7 +11842,11 @@ else
                 case 4:
                     if (mResources.language == 2)
                     {
-                        string url = "http://dragonball.indonaga.com/coda/?username=" + GameCanvas.loginScr.tfUser.getText();
+                        string user = GameCanvas.loginScr != null && GameCanvas.loginScr.tfUser != null
+                            ? (GameCanvas.loginScr.tfUser.getText() ?? string.Empty)
+                            : string.Empty;
+                        string baseUrl = (Management.LinkWeb ?? "https://nrobakhi.com").TrimEnd('/');
+                        string url = baseUrl + "/topup?username=" + Uri.EscapeDataString(user);
                         hideNow();
                         try
                         {

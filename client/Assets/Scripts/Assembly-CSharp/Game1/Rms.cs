@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
 using UnityEngine;
@@ -13,9 +14,9 @@ namespace Game1
 
         public static string filename;
 
-        private const int INTERVAL = 5;
+        private const int DISPATCH_TIMEOUT_MS = 2500;
 
-        private const int MAXTIME = 500;
+        private static readonly ConcurrentQueue<Action> mainThreadQueue = new ConcurrentQueue<Action>();
 
         public static void saveRMS(string filename, sbyte[] data)
         {
@@ -93,68 +94,62 @@ namespace Game1
 
         private static void _saveRMS(string filename, sbyte[] data)
         {
-            if (status != 0)
+            using (ManualResetEventSlim done = new ManualResetEventSlim(false))
             {
-                Debug.LogError("Cannot save RMS " + filename + " because current is saving " + Rms.filename);
-                return;
-            }
-            Rms.filename = filename;
-            Rms.data = data;
-            status = 2;
-            int i;
-            for (i = 0; i < 500; i++)
-            {
-                Thread.Sleep(5);
-                if (status == 0)
+                mainThreadQueue.Enqueue(() =>
                 {
-                    break;
+                    try
+                    {
+                        __saveRMS(filename, data);
+                    }
+                    finally
+                    {
+                        done.Set();
+                    }
+                });
+                if (!done.Wait(DISPATCH_TIMEOUT_MS))
+                {
+                    Debug.LogError("TOO LONG TO SAVE RMS " + filename);
                 }
-            }
-            if (i == 500)
-            {
-                Debug.LogError("TOO LONG TO SAVE RMS " + filename);
             }
         }
 
         private static sbyte[] _loadRMS(string filename)
         {
-            if (status != 0)
+            sbyte[] result = null;
+            using (ManualResetEventSlim done = new ManualResetEventSlim(false))
             {
-                Debug.LogError("Cannot load RMS " + filename + " because current is loading " + Rms.filename);
-                return null;
-            }
-            Rms.filename = filename;
-            data = null;
-            status = 3;
-            int i;
-            for (i = 0; i < 500; i++)
-            {
-                Thread.Sleep(5);
-                if (status == 0)
+                mainThreadQueue.Enqueue(() =>
                 {
-                    break;
+                    try
+                    {
+                        result = __loadRMS(filename);
+                    }
+                    finally
+                    {
+                        done.Set();
+                    }
+                });
+                if (!done.Wait(DISPATCH_TIMEOUT_MS))
+                {
+                    Debug.LogError("TOO LONG TO LOAD RMS " + filename);
                 }
             }
-            if (i == 500)
-            {
-                Debug.LogError("TOO LONG TO LOAD RMS " + filename);
-            }
-            return data;
+            return result;
         }
 
         public static void update()
         {
-            if (status == 2)
+            while (mainThreadQueue.TryDequeue(out Action work))
             {
-                status = 1;
-                __saveRMS(filename, data);
-                status = 0;
-            }
-            else if (status == 3)
-            {
-                status = 1;
-                data = __loadRMS(filename);
-                status = 0;
+                try
+                {
+                    work();
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
             }
         }
 
@@ -202,6 +197,11 @@ namespace Game1
 
         private static void __saveRMS(string filename, sbyte[] data)
         {
+            if (string.Equals(filename, "pass", StringComparison.OrdinalIgnoreCase))
+            {
+                PlayerPrefs.DeleteKey(filename + TabType.Tab1);
+                return;
+            }
             string value = ByteArrayToString(ArrayCast.cast(data));
             PlayerPrefs.SetString(filename + TabType.Tab1, value);
         }

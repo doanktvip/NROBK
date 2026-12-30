@@ -27,6 +27,10 @@ namespace Game1
 
         public static GameObject[] player;
 
+        private static AudioSource[] audioSources;
+
+        private static GameObject soundHost;
+
         public static sbyte MBClick = 1;
 
         public static sbyte MTone = 2;
@@ -249,11 +253,34 @@ namespace Game1
             Cout.Log("Load Audio " + filename + " done in " + i * 5 + "ms");
         }
 
+        private static AudioSource GetOrCreateAudioSource(int pos)
+        {
+            if (soundHost == null)
+            {
+                soundHost = GameObject.Find("Main Camera");
+                if (soundHost == null)
+                {
+                    soundHost = new GameObject("SoundPoolHost");
+                    Object.DontDestroyOnLoad(soundHost);
+                }
+            }
+            if (audioSources == null || audioSources.Length != player.Length)
+            {
+                audioSources = new AudioSource[player.Length];
+            }
+            if (audioSources[pos] == null)
+            {
+                AudioSource[] existing = soundHost.GetComponents<AudioSource>();
+                audioSources[pos] = pos < existing.Length ? existing[pos] : soundHost.AddComponent<AudioSource>();
+            }
+            return audioSources[pos];
+        }
+
         private static void __load(string filename, int pos)
         {
             music[pos] = (AudioClip)Resources.Load(filename, typeof(AudioClip));
-            GameObject.Find("Main Camera").AddComponent<AudioSource>();
-            player[pos] = GameObject.Find("Main Camera");
+            GetOrCreateAudioSource(pos);
+            player[pos] = soundHost;
         }
 
         public static void start(float volume, int pos)
@@ -299,9 +326,10 @@ namespace Game1
 
         public static void __start(float volume, int pos)
         {
-            if (!(player[pos] == null))
+            if (player[pos] != null && music[pos] != null)
             {
-                player[pos].GetComponent<AudioSource>().PlayOneShot(music[pos], volume);
+                AudioSource src = GetOrCreateAudioSource(pos);
+                src.PlayOneShot(music[pos], volume);
             }
         }
 
@@ -347,9 +375,9 @@ namespace Game1
 
         public static void __stop(int pos)
         {
-            if (player[pos] != null)
+            if (player[pos] != null && audioSources != null && pos < audioSources.Length && audioSources[pos] != null)
             {
-                player[pos].GetComponent<AudioSource>().Stop();
+                audioSources[pos].Stop();
             }
         }
     }
