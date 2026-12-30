@@ -3,6 +3,7 @@ package nro.domain.event.minigame;
 import nro.domain.item.Item;
 import java.io.IOException;
 import java.util.ArrayList;
+import nro.domain.player.Inventory;
 import nro.domain.player.Player;
 import nro.network.Message;
 import nro.domain.item.RewardService;
@@ -18,8 +19,6 @@ import nro.domain.item.ItemService;
  */
 
 public class LuckyRound {
-
-    private static final byte MAX_ITEM_IN_BOX = 100;
 
     public static final byte USING_GEM = 7;
     public static final byte USING_GOLD = 0;
@@ -115,7 +114,7 @@ public class LuckyRound {
         if (player.inventory.gem < gemNeed) {
             Service.gI().sendThongBao(player, "Bạn không đủ ngọc để mở");
         } else {
-            if (count + player.inventory.itemsBoxLuckyRound.size() <= MAX_ITEM_IN_BOX) {
+            if (count + player.inventory.itemsBoxLuckyRound.size() <= Inventory.MAX_ITEMS_BOX_LUCKY_ROUND) {
                 player.inventory.gem -= gemNeed;
                 List<Item> list = RewardService.gI().getListItemLuckyRound(player, count, true);
                 addItemToBox(player, list);
@@ -132,7 +131,7 @@ public class LuckyRound {
         if (player.inventory.gold < goldNeed) {
             Service.gI().sendThongBao(player, "Bạn không đủ vàng để mở");
         } else {
-            if (count + player.inventory.itemsBoxLuckyRound.size() <= MAX_ITEM_IN_BOX) {
+            if (count + player.inventory.itemsBoxLuckyRound.size() <= Inventory.MAX_ITEMS_BOX_LUCKY_ROUND) {
                 player.inventory.gold -= goldNeed;
                 List<Item> list = RewardService.gI().getListItemLuckyRound(player, count, false);
                 addItemToBox(player, list);
@@ -151,7 +150,7 @@ public class LuckyRound {
             Service.gI().sendThongBao(player, "Bạn không đủ " + ItemService.gI().createNewItem((short) TICKET).template.name + " để quay");
             sendReward(player, new ArrayList<>());
         } else {
-            if (count + player.inventory.itemsBoxLuckyRound.size() <= MAX_ITEM_IN_BOX) {
+            if (count + player.inventory.itemsBoxLuckyRound.size() <= Inventory.MAX_ITEMS_BOX_LUCKY_ROUND) {
                 InventoryService.gI().subQuantityItemsBag(player, ticket, ticketNeed);
                 InventoryService.gI().sendItemBags(player);
                 List<Item> list = RewardService.gI().getListItemLuckyRound(player, count, true);

@@ -903,28 +903,20 @@ public class Controller implements IMessageHandler {
                     String name = msg.reader().readUTF();
                     int gender = msg.reader().readByte();
                     int hair = msg.reader().readByte();
-                    if (name.length() >= 5 && name.length() <= 10) {
+                    if (name.length() >= 5 && name.length() <= 15) {
                         if (PlayerRepository.existsByName(name)) {
                             Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
                         } else {
                             if (Util.haveSpecialCharacter(name)) {
                                 Service.gI().sendThongBaoOK(session, "Tên nhân vật không được chứa ký tự đặc biệt");
+                            } else if (ConstIgnoreName.isForbiddenName(name)) {
+                                Service.gI().sendThongBaoOK(session, "Tên nhân vật không hợp lệ");
                             } else {
-                                boolean isNotIgnoreName = true;
-                                for (String n : ConstIgnoreName.IGNORE_NAME) {
-                                    if (name.equals(n)) {
-                                        Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
-                                        isNotIgnoreName = false;
-                                        break;
-                                    }
-                                }
-                                if (isNotIgnoreName) {
-                                    created = PlayerRepository.createNewPlayer(session.userId, name.toLowerCase(), (byte) gender, hair);
-                                }
+                                created = PlayerRepository.createNewPlayer(session.userId, name.toLowerCase(), (byte) gender, hair);
                             }
                         }
                     } else {
-                        Service.gI().sendThongBaoOK(session, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 10 ký tự");
+                        Service.gI().sendThongBaoOK(session, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 15 ký tự");
                     }
                 } catch (Exception e) {
                     Logger.logException(Controller.class, e);

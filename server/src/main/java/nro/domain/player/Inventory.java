@@ -18,9 +18,16 @@ import nro.domain.task.BadgesTaskService;
 public class Inventory {
 
     public static final long LIMIT_GOLD = 200_000_000_000L;
-    public static final int LIMIT_GEM_RUBY = 200_000_000;
+    public static final int LIMIT_GEM_RUBY = 2_000_000_000;
+    public static final int BODY_SLOT_COUNT = 17;
+    public static final int DEFAULT_BAG_SLOTS = 20;
+    public static final int DEFAULT_BOX_SLOTS = 20;
+    public static final int DEFAULT_BOX_CAITRANG_SLOTS = 20;
     public static final int MAX_ITEMS_BAG = 80;
     public static final int MAX_ITEMS_BOX = 100;
+    public static final int MAX_ITEMS_BOX_CAITRANG = 100;
+    public static final int MAX_ITEMS_BOX_LUCKY_ROUND = 100;
+    public static final int MAX_ITEMS_DA_BAN = 10;
     public Item trainArmor;
     public List<String> giftCode;
     public List<Item> itemsBody;

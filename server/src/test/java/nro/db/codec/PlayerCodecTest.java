@@ -11,11 +11,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import nro.app.Manager;
+import nro.consts.ConstItem;
 import nro.domain.event.giftcode.DailyGiftData;
 import nro.domain.item.Item;
 import nro.domain.item.ItemService;
 import nro.domain.player.Enemy;
 import nro.domain.player.Friend;
+import nro.domain.player.Inventory;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
 import nro.domain.player.badges.BadgesData;
@@ -420,5 +422,93 @@ class PlayerCodecTest {
         assertEquals(7, dst.pet.inventory.itemsBody.size());
         assertEquals(0, dst.pet.inventory.itemsBody.get(0).template.id);
         assertFalse(dst.pet.inventory.itemsBody.get(1).isNotNullItem());
+    }
+
+    @Test
+    void newPlayerConfigInitializersProduceCleanExpectedDefaults() {
+        long ts = 1798565522119L;
+
+        // 1. Tiền tệ môi trường thường = 0 cho cả 6 loại
+        JsonObject normalInv = PlayerSaver.buildInitialInventory(false);
+        assertEquals(6, normalInv.size());
+        assertEquals(0L, normalInv.get("gold").getAsLong());
+        assertEquals(0, normalInv.get("gem").getAsInt());
+        assertEquals(0, normalInv.get("ruby").getAsInt());
+        assertEquals(0, normalInv.get("capsuleBang").getAsInt());
+        assertEquals(0, normalInv.get("diemNap").getAsInt());
+        assertEquals(0, normalInv.get("diemSanBoss").getAsInt());
+
+        // 2. Tiền tệ môi trường test = 2 tỷ cho cả 6 loại
+        JsonObject testInv = PlayerSaver.buildInitialInventory(true);
+        assertEquals(2_000_000_000L, testInv.get("gold").getAsLong());
+        assertEquals(2_000_000_000, testInv.get("gem").getAsInt());
+        assertEquals(2_000_000_000, testInv.get("ruby").getAsInt());
+        assertEquals(2_000_000_000, testInv.get("capsuleBang").getAsInt());
+        assertEquals(2_000_000_000, testInv.get("diemNap").getAsInt());
+        assertEquals(2_000_000_000, testInv.get("diemSanBoss").getAsInt());
+
+        // 3. Chỉ số mặc định chung 3 hành tinh
+        JsonObject pt = PlayerSaver.buildInitialPoint();
+        assertEquals(100L, pt.get("hpg").getAsLong());
+        assertEquals(100L, pt.get("hp").getAsLong());
+        assertEquals(100L, pt.get("mpg").getAsLong());
+        assertEquals(100L, pt.get("mp").getAsLong());
+        assertEquals(10L, pt.get("dameg").getAsLong());
+        assertEquals(2_000L, pt.get("power").getAsLong());
+        assertEquals(2_000L, pt.get("tiemNang").getAsLong());
+        assertEquals(1_000, pt.get("stamina").getAsInt());
+        assertEquals(1_000, pt.get("maxStamina").getAsInt());
+
+        // 4. Khởi tạo slot rỗng & hộp quà tân thủ #736 ở ô 0 trong rương
+        JsonArray body = PlayerSaver.buildEmptySlots(Inventory.BODY_SLOT_COUNT);
+        assertEquals(17, body.size());
+        for (int i = 0; i < 17; i++) {
+            assertTrue(body.get(i).isJsonNull());
+        }
+
+        JsonArray bag = PlayerSaver.buildEmptySlots(Inventory.DEFAULT_BAG_SLOTS);
+        assertEquals(20, bag.size());
+        assertTrue(bag.get(0).isJsonNull());
+
+        JsonArray caitrang = PlayerSaver.buildEmptySlots(Inventory.DEFAULT_BOX_CAITRANG_SLOTS);
+        assertEquals(20, caitrang.size());
+        assertTrue(caitrang.get(19).isJsonNull());
+
+        JsonArray box = PlayerSaver.buildInitialBox(ts);
+        assertEquals(20, box.size());
+        JsonArray starterItem = box.get(0).getAsJsonArray();
+        assertEquals(ConstItem.HOP_QUA_TAN_THU, starterItem.get(0).getAsInt());
+        assertEquals(1, starterItem.get(1).getAsInt());
+        assertEquals(0, starterItem.get(2).getAsJsonArray().size());
+        assertEquals(ts, starterItem.get(3).getAsLong());
+        for (int i = 1; i < 20; i++) {
+            assertTrue(box.get(i).isJsonNull());
+        }
+
+        // 5. intrinsic[4] là boolean false đồng nhất với serializeCharacter()
+        JsonObject ch = PlayerSaver.buildInitialCharacter(ts);
+        JsonArray intr = ch.getAsJsonArray("intrinsic");
+        assertTrue(intr.get(4).getAsJsonPrimitive().isBoolean());
+        assertFalse(intr.get(4).getAsBoolean());
+    }
+
+    @Test
+    void loadItemsEnforcesMaxCapForLuckyRoundAndDaBan() {
+        long ts = System.currentTimeMillis();
+        JsonArray overLucky = new JsonArray();
+        for (int i = 0; i < 120; i++) {
+            overLucky.add(ItemJsonCodec.encodeRawEntry(0, 1, null, ts));
+        }
+        JsonArray overDaBan = new JsonArray();
+        for (int i = 0; i < 15; i++) {
+            overDaBan.add(ItemJsonCodec.encodeRawEntry(6, 1, null, ts));
+        }
+
+        Player dst = new Player();
+        PlayerLoader.loadItems(dst, "[]", "[]", "[]", "[]", overLucky.toString(), overDaBan.toString());
+
+        assertEquals(Inventory.BODY_SLOT_COUNT, dst.inventory.itemsBody.size());
+        assertEquals(Inventory.MAX_ITEMS_BOX_LUCKY_ROUND, dst.inventory.itemsBoxLuckyRound.size());
+        assertEquals(Inventory.MAX_ITEMS_DA_BAN, dst.inventory.itemsDaBan.size());
     }
 }

@@ -6,6 +6,7 @@ import nro.app.GameScheduler;
 import nro.domain.event.minigame.MiniGame;
 import nro.domain.clan.Clan;
 import nro.domain.clan.ClanMember;
+import nro.consts.ConstIgnoreName;
 import nro.consts.ConstNpc;
 import nro.db.repository.server.PlayerRepository;
 import nro.domain.item.Item;
@@ -464,10 +465,12 @@ public class Input {
                             createFormChangeNameByItem(player);
                         } else if (Util.haveSpecialCharacter(text[0])) {
                             Service.gI().sendThongBaoOK(player, "Tên nhân vật không được chứa ký tự đặc biệt");
+                        } else if (ConstIgnoreName.isForbiddenName(text[0])) {
+                            Service.gI().sendThongBaoOK(player, "Tên nhân vật không hợp lệ");
                         } else if (text[0].length() < 5) {
                             Service.gI().sendThongBaoOK(player, "Tên nhân vật quá ngắn");
-                        } else if (text[0].length() > 10) {
-                            Service.gI().sendThongBaoOK(player, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 10 ký tự");
+                        } else if (text[0].length() > 15) {
+                            Service.gI().sendThongBaoOK(player, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 15 ký tự");
                         } else {
                             Item theDoiTen = InventoryService.gI().findItem(player.inventory.itemsBag, 2006);
                             if (theDoiTen == null) {

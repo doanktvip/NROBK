@@ -1248,7 +1248,7 @@ public class ConstItem {
     public static final int HOP_QUA_GIANG_SINH = 648;
     public static final int MANH_CAI_TRANG = 720;
     public static final int CAPSULE_HONG_VIP = 722;
-    public static final int HOP_QUA_GIO_TO = 736;
+    public static final int HOP_QUA_TAN_THU = 736;
     public static final int CAPSULE_TRUNG_THU = 737;
     public static final int HOP_CAPSULE = 796;
     public static final int CAPSULE_HALLOWEEN = 818;

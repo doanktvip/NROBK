@@ -8,7 +8,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
-import java.util.Date;
 import java.util.List;
 import nro.app.Manager;
 import nro.db.LocalManager;
@@ -36,7 +35,6 @@ import nro.domain.world.map.ChangeMapService;
 import nro.domain.world.map.MapService;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
-import nro.utils.Util;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -44,7 +42,7 @@ import org.slf4j.LoggerFactory;
  */
 public class PlayerSaver {
 
-    public static final int BODY_SLOT_COUNT = 17;
+    public static final int BODY_SLOT_COUNT = Inventory.BODY_SLOT_COUNT;
 
     private static final String INSERT_PLAYER_SQL =
             "INSERT INTO player ("
@@ -480,145 +478,159 @@ public class PlayerSaver {
         return root;
     }
 
+    public static JsonObject buildInitialInventory(boolean isTestEnv) {
+        JsonObject invObj = new JsonObject();
+        long gold = isTestEnv ? NewPlayerConfig.TEST_INITIAL_GOLD : NewPlayerConfig.NORMAL_INITIAL_GOLD;
+        int currency = isTestEnv ? NewPlayerConfig.TEST_INITIAL_CURRENCY : NewPlayerConfig.NORMAL_INITIAL_CURRENCY;
+        invObj.addProperty("gold", gold);
+        invObj.addProperty("gem", currency);
+        invObj.addProperty("ruby", currency);
+        invObj.addProperty("capsuleBang", currency);
+        invObj.addProperty("diemNap", currency);
+        invObj.addProperty("diemSanBoss", currency);
+        return invObj;
+    }
+
+    public static JsonObject buildInitialPoint() {
+        JsonObject pointObj = new JsonObject();
+        pointObj.addProperty("limitPower", NewPlayerConfig.INITIAL_LIMIT_POWER);
+        pointObj.addProperty("power", NewPlayerConfig.INITIAL_POWER);
+        pointObj.addProperty("tiemNang", NewPlayerConfig.INITIAL_TIEM_NANG);
+        pointObj.addProperty("stamina", NewPlayerConfig.INITIAL_STAMINA);
+        pointObj.addProperty("maxStamina", NewPlayerConfig.INITIAL_MAX_STAMINA);
+        pointObj.addProperty("hpg", NewPlayerConfig.INITIAL_HP);
+        pointObj.addProperty("mpg", NewPlayerConfig.INITIAL_MP);
+        pointObj.addProperty("dameg", NewPlayerConfig.INITIAL_DAME);
+        pointObj.addProperty("defg", NewPlayerConfig.INITIAL_DEF);
+        pointObj.addProperty("critg", NewPlayerConfig.INITIAL_CRIT);
+        pointObj.addProperty("critDragon", NewPlayerConfig.INITIAL_CRIT_DRAGON);
+        pointObj.addProperty("nangDong", NewPlayerConfig.INITIAL_NANG_DONG);
+        pointObj.addProperty("hp", NewPlayerConfig.INITIAL_HP);
+        pointObj.addProperty("mp", NewPlayerConfig.INITIAL_MP);
+        return pointObj;
+    }
+
+    public static JsonArray buildEmptySlots(int slotCount) {
+        JsonArray slots = new JsonArray();
+        for (int i = 0; i < slotCount; i++) {
+            slots.add(JsonNull.INSTANCE);
+        }
+        return slots;
+    }
+
+    public static JsonArray buildInitialBox(long nowMs) {
+        JsonArray itemsBox = new JsonArray();
+        itemsBox.add(ItemJsonCodec.encodeRawEntry(
+                NewPlayerConfig.STARTER_BOX_ITEM_ID,
+                NewPlayerConfig.STARTER_BOX_ITEM_QUANTITY,
+                null,
+                nowMs));
+        for (int i = 1; i < Inventory.DEFAULT_BOX_SLOTS; i++) {
+            itemsBox.add(JsonNull.INSTANCE);
+        }
+        return itemsBox;
+    }
+
+    public static JsonObject buildInitialSkills(byte gender) {
+        int[] skillsArr = NewPlayerConfig.getStarterSkillIds(gender);
+        JsonArray skillList = new JsonArray();
+        for (int i = 0; i < skillsArr.length; i++) {
+            JsonArray row = new JsonArray();
+            row.add(skillsArr[i]);
+            row.add(i == 0 ? 1 : 0);
+            row.add(0L);
+            row.add(0);
+            skillList.add(row);
+        }
+
+        JsonArray shortcut = new JsonArray();
+        shortcut.add(NewPlayerConfig.getPrimarySkillId(gender));
+        for (int i = 1; i < NewPlayerConfig.SHORTCUT_SLOT_COUNT; i++) {
+            shortcut.add(NewPlayerConfig.EMPTY_SHORTCUT_VALUE);
+        }
+
+        JsonObject learnObj = new JsonObject();
+        JsonArray learnArr = new JsonArray();
+        learnArr.add(-1L);
+        learnArr.add(-1);
+        learnArr.add(0);
+        learnObj.add("learn", learnArr);
+        learnObj.add("bought", new JsonArray());
+
+        JsonObject skillsObj = new JsonObject();
+        skillsObj.add("list", skillList);
+        skillsObj.add("shortcut", shortcut);
+        skillsObj.add("learn", learnObj);
+        return skillsObj;
+    }
+
+    public static JsonObject buildInitialCharacter(long nowMs) {
+        JsonObject charObj = new JsonObject();
+
+        JsonArray magicTree = new JsonArray();
+        magicTree.add(NewPlayerConfig.INITIAL_MAGIC_TREE_LEVEL);
+        magicTree.add(NewPlayerConfig.INITIAL_MAGIC_TREE_PEAS);
+        magicTree.add(NewPlayerConfig.INITIAL_MAGIC_TREE_UPGRADE_FLAG);
+        magicTree.add(nowMs);
+        magicTree.add(nowMs);
+        charObj.add("magicTree", magicTree);
+
+        JsonArray intrinsic = new JsonArray();
+        intrinsic.add(0);
+        intrinsic.add(0);
+        intrinsic.add(0);
+        intrinsic.add(0);
+        intrinsic.add(false);
+        intrinsic.add(0);
+        intrinsic.add(0);
+        intrinsic.add(0L);
+        charObj.add("intrinsic", intrinsic);
+
+        charObj.add("charm", JsonCodec.parseObject(new CharmHolder(CharmScope.PERSONAL).toJson()));
+        charObj.add("itemTime", defaultItemTimeObject());
+        charObj.add("badges", new JsonArray());
+        charObj.add("cards", new JsonArray());
+        charObj.addProperty("tennis", false);
+        return charObj;
+    }
+
+    public static JsonObject buildInitialEggs() {
+        JsonObject eggsObj = new JsonObject();
+        eggsObj.add("mabu", JsonNull.INSTANCE);
+        eggsObj.add("duahau", JsonNull.INSTANCE);
+        eggsObj.add("linhthu", JsonNull.INSTANCE);
+        return eggsObj;
+    }
+
     public static boolean createNewPlayer(int userId, String name, byte gender, int hair) {
         try {
             long nowMs = System.currentTimeMillis();
-            int greenGem = Manager.TEST ? 1_000_000_000 : 10_000;
 
-            // 1. data_inventory (6 key)
-            JsonObject invObj = new JsonObject();
-            invObj.addProperty("gold", 2000L);
-            invObj.addProperty("gem", greenGem);
-            invObj.addProperty("ruby", 0);
-            invObj.addProperty("capsuleBang", 0);
-            invObj.addProperty("diemNap", 0);
-            invObj.addProperty("diemSanBoss", 0);
+            JsonObject invObj = buildInitialInventory(Manager.TEST);
+            JsonObject locObj = serializeLocation(
+                    NewPlayerConfig.BASE_START_MAP_ID + gender,
+                    NewPlayerConfig.START_X,
+                    NewPlayerConfig.START_Y);
+            JsonObject pointObj = buildInitialPoint();
 
-            // 2. data_location
-            JsonObject locObj = serializeLocation(39 + gender, 100, 384);
+            JsonArray itemsBody = buildEmptySlots(Inventory.BODY_SLOT_COUNT);
+            JsonArray itemsBag = buildEmptySlots(Inventory.DEFAULT_BAG_SLOTS);
+            JsonArray itemsBox = buildInitialBox(nowMs);
+            JsonArray itemsBoxCaiTrang = buildEmptySlots(Inventory.DEFAULT_BOX_CAITRANG_SLOTS);
 
-            // 3. data_point
-            long initHp = gender == 0 ? 200L : 100L;
-            long initMp = gender == 1 ? 200L : 100L;
-            long initDame = gender == 2 ? 15L : 10L;
-            JsonObject pointObj = new JsonObject();
-            pointObj.addProperty("limitPower", 0);
-            pointObj.addProperty("power", 2000L);
-            pointObj.addProperty("tiemNang", 2000L);
-            pointObj.addProperty("stamina", 1000);
-            pointObj.addProperty("maxStamina", 1000);
-            pointObj.addProperty("hpg", initHp);
-            pointObj.addProperty("mpg", initMp);
-            pointObj.addProperty("dameg", initDame);
-            pointObj.addProperty("defg", 0);
-            pointObj.addProperty("critg", 0);
-            pointObj.addProperty("critDragon", 0);
-            pointObj.addProperty("nangDong", 0);
-            pointObj.addProperty("hp", initHp);
-            pointObj.addProperty("mp", initMp);
+            JsonObject skillsObj = buildInitialSkills(gender);
+            JsonObject charObj = buildInitialCharacter(nowMs);
+            JsonObject eggsObj = buildInitialEggs();
 
-            // 4. items_body (17 slot), items_bag (30 slot), items_box (30 slot), items_box_caitrang ([]), lucky/daban ([])
-            int idAo = gender == 0 ? 0 : gender == 1 ? 1 : 2;
-            int idQuan = gender == 0 ? 6 : gender == 1 ? 7 : 8;
-            int def = gender == 2 ? 3 : 2;
-            int hpOpt = gender == 0 ? 30 : 20;
-
-            JsonArray itemsBody = new JsonArray();
-            for (int i = 0; i < BODY_SLOT_COUNT; i++) {
-                switch (i) {
-                    case 0 -> itemsBody.add(ItemJsonCodec.encodeRawEntry(idAo, 1, new int[][]{{47, def}}, nowMs));
-                    case 1 -> itemsBody.add(ItemJsonCodec.encodeRawEntry(idQuan, 1, new int[][]{{6, hpOpt}}, nowMs));
-                    default -> itemsBody.add(JsonNull.INSTANCE);
-                }
-            }
-
-            JsonArray itemsBag = new JsonArray();
-            for (int i = 0; i < 30; i++) {
-                if (i == 0) {
-                    itemsBag.add(ItemJsonCodec.encodeRawEntry(63, 10, new int[][]{{2, 8}}, nowMs));
-                } else {
-                    itemsBag.add(JsonNull.INSTANCE);
-                }
-            }
-
-            JsonArray itemsBox = new JsonArray();
-            for (int i = 0; i < 30; i++) {
-                if (i == 0) {
-                    itemsBox.add(ItemJsonCodec.encodeRawEntry(12, 1, new int[][]{{14, 1}}, nowMs));
-                } else {
-                    itemsBox.add(JsonNull.INSTANCE);
-                }
-            }
-
-            // 5. data_skills
-            int[] skillsArr = gender == 0 ? new int[]{0, 1, 6, 9, 10, 20, 22, 19}
-                    : gender == 1 ? new int[]{2, 3, 7, 11, 12, 17, 18, 19}
-                    : new int[]{4, 5, 8, 13, 14, 21, 23, 19};
-            JsonArray skillList = new JsonArray();
-            for (int i = 0; i < skillsArr.length; i++) {
-                JsonArray row = new JsonArray();
-                row.add(skillsArr[i]);
-                row.add(i == 0 ? 1 : 0);
-                row.add(0L);
-                row.add(0);
-                skillList.add(row);
-            }
-            JsonArray shortcut = new JsonArray();
-            shortcut.add(gender == 0 ? 0 : gender == 1 ? 2 : 4);
-            for (int i = 1; i < 10; i++) {
-                shortcut.add(-1);
-            }
-            JsonObject learnObj = new JsonObject();
-            JsonArray learnArr = new JsonArray();
-            learnArr.add(-1L);
-            learnArr.add(-1);
-            learnArr.add(0);
-            learnObj.add("learn", learnArr);
-            learnObj.add("bought", new JsonArray());
-
-            JsonObject skillsObj = new JsonObject();
-            skillsObj.add("list", skillList);
-            skillsObj.add("shortcut", shortcut);
-            skillsObj.add("learn", learnObj);
-
-            // 6. data_character
-            JsonObject charObj = new JsonObject();
-            JsonArray magicTree = new JsonArray();
-            magicTree.add(1);
-            magicTree.add(5);
-            magicTree.add(0);
-            magicTree.add(nowMs);
-            magicTree.add(nowMs);
-            charObj.add("magicTree", magicTree);
-
-            JsonArray intrinsic = new JsonArray();
-            for (int i = 0; i < 8; i++) {
-                intrinsic.add(0);
-            }
-            charObj.add("intrinsic", intrinsic);
-            charObj.add("charm", JsonCodec.parseObject(new CharmHolder(CharmScope.PERSONAL).toJson()));
-            charObj.add("itemTime", defaultItemTimeObject());
-            charObj.add("badges", new JsonArray());
-            charObj.add("cards", new JsonArray());
-            charObj.addProperty("tennis", false);
-
-            // 7. data_eggs
-            JsonObject eggsObj = new JsonObject();
-            eggsObj.add("mabu", JsonNull.INSTANCE);
-            eggsObj.add("duahau", JsonNull.INSTANCE);
-            eggsObj.add("linhthu", JsonNull.INSTANCE);
-
-            // 8. data_tasks
             Player tempPlayer = new Player();
             JsonObject tasksObj = serializeTasks(tempPlayer);
-
-            // 9. data_activities
             JsonObject actObj = serializeActivities(tempPlayer);
 
             LocalManager.executeServerUpdate(INSERT_PLAYER_SQL,
-                    userId, name, hair, gender, -1, 2000L, nowMs,
+                    userId, name, hair, gender, -1, NewPlayerConfig.INITIAL_POWER, nowMs,
                     0, 0, nowMs, 0, 0L,
-                    itemsBody.toString(), itemsBag.toString(), itemsBox.toString(), "[]", "[]", "[]",
+                    itemsBody.toString(), itemsBag.toString(), itemsBox.toString(),
+                    itemsBoxCaiTrang.toString(), "[]", "[]",
                     invObj.toString(), pointObj.toString(), locObj.toString(), skillsObj.toString(),
                     charObj.toString(), eggsObj.toString(), tasksObj.toString(), actObj.toString(), null);
 
@@ -685,9 +697,8 @@ public class PlayerSaver {
                 totalPower += player.pet.nPoint.power;
             }
             long nowMs = System.currentTimeMillis();
-            String firstLoginStr = player.firstTimeLogin != null
-                    ? Util.toDateString(player.firstTimeLogin)
-                    : Util.toDateString(new Date(nowMs));
+            Timestamp firstLoginTs = new Timestamp(
+                    player.firstTimeLogin != null ? player.firstTimeLogin.getTime() : nowMs);
 
             LocalManager.executeServerUpdate(UPDATE_PLAYER_SQL,
                     player.head,
@@ -699,7 +710,7 @@ public class PlayerSaver {
                     taskTime,
                     player.vip,
                     player.timevip,
-                    firstLoginStr,
+                    firstLoginTs,
                     itemsBody,
                     itemsBag,
                     itemsBox,

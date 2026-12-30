@@ -388,7 +388,7 @@ public class PlayerLoader {
                                  String boxCaiTrangRaw, String luckyRaw, String daBanRaw) {
         player.inventory.itemsBody.addAll(
                 deserializeItemList(JsonCodec.parseArray(bodyRaw), true, true, 0));
-        while (player.inventory.itemsBody.size() < PlayerSaver.BODY_SLOT_COUNT) {
+        while (player.inventory.itemsBody.size() < Inventory.BODY_SLOT_COUNT) {
             player.inventory.itemsBody.add(ItemService.gI().createItemNull());
         }
 
@@ -399,9 +399,9 @@ public class PlayerLoader {
         player.inventory.itemsBoxCaiTrang.addAll(
                 deserializeItemList(JsonCodec.parseArray(boxCaiTrangRaw), true, true, 0));
         player.inventory.itemsBoxLuckyRound.addAll(
-                deserializeItemList(JsonCodec.parseArray(luckyRaw), false, false, 0));
+                deserializeItemList(JsonCodec.parseArray(luckyRaw), false, false, Inventory.MAX_ITEMS_BOX_LUCKY_ROUND));
         player.inventory.itemsDaBan.addAll(
-                deserializeItemList(JsonCodec.parseArray(daBanRaw), false, true, 20));
+                deserializeItemList(JsonCodec.parseArray(daBanRaw), false, true, Inventory.MAX_ITEMS_DA_BAN));
     }
 
     public static void loadLocation(Player player, JsonObject obj) {
@@ -445,9 +445,9 @@ public class PlayerLoader {
     }
 
     public static long[] loadPoint(Player player, JsonObject obj) {
-        long defaultHp = player.gender == ConstPlayer.TRAI_DAT ? 200L : 100L;
-        long defaultMp = player.gender == ConstPlayer.NAMEC ? 200L : 100L;
-        long defaultDame = player.gender == ConstPlayer.XAYDA ? 15L : 12L;
+        long defaultHp = NewPlayerConfig.INITIAL_HP;
+        long defaultMp = NewPlayerConfig.INITIAL_MP;
+        long defaultDame = NewPlayerConfig.INITIAL_DAME;
 
         player.nPoint.limitPower = (byte) JsonCodec.getInt(obj != null ? obj.get("limitPower") : null, 0);
         player.nPoint.power = JsonCodec.getLong(obj != null ? obj.get("power") : null, 2000L);
@@ -890,7 +890,7 @@ public class PlayerLoader {
 
         // notify
         JsonElement notifyEl = obj.get("notify");
-        player.notify = (notifyEl != null && !notifyEl.isJsonNull()) ? notifyEl.getAsString() : null;
+        player.notify = (notifyEl != null && notifyEl.isJsonPrimitive()) ? notifyEl.getAsString() : null;
 
         // pin
         if (obj.has("pin") && obj.get("pin").isJsonObject()) {

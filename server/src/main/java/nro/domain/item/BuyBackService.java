@@ -1,5 +1,6 @@
 package nro.domain.item;
 
+import nro.domain.player.Inventory;
 import nro.domain.player.Player;
 import nro.domain.shop.ShopService;
 
@@ -11,8 +12,6 @@ import nro.domain.shop.ShopService;
 
 public class BuyBackService {
 
-    private static final byte MAX_ITEM_IN_BOX = 10;
-
     private static BuyBackService i;
 
     public static BuyBackService gI() {
@@ -23,12 +22,12 @@ public class BuyBackService {
     }
 
     public void addItem(Player player, Item item) {
-        if (player.inventory.itemsDaBan.size() + 1 > MAX_ITEM_IN_BOX) {
+        if (player.inventory.itemsDaBan.size() + 1 > Inventory.MAX_ITEMS_DA_BAN) {
             player.inventory.itemsDaBan.remove(0);
         }
         Item itemmua = ItemService.gI().copyItem(item);
         player.inventory.itemsDaBan.add(itemmua);
-        if (player.idMark != null && player.idMark.getTagNameShop().equals("ITEMS_DABAN")) {
+        if (player.idMark != null && "ITEMS_DABAN".equals(player.idMark.getTagNameShop())) {
             ShopService.gI().opendShop(player, "ITEMS_DABAN", true);
         }
     }

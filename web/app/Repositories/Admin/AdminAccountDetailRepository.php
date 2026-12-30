@@ -68,7 +68,7 @@ class AdminAccountDetailRepository
                 $power = PlayerJsonParser::extractPower((string) ($row['data_point'] ?? '{}'));
                 $totalPower = max($power, (int) ($row['total_power'] ?? 0));
                 $bagItems = self::parseItemsPreview((string) ($row['items_bag'] ?? '[]'), 18);
-                $bodyItems = self::parseItemsPreview((string) ($row['items_body'] ?? '[]'), 15);
+                $bodyItems = self::parseItemsPreview((string) ($row['items_body'] ?? '[]'), 17);
                 $luckyItems = self::parseItemsPreview((string) ($row['items_box_lucky_round'] ?? '[]'), 12);
 
                 foreach (array_merge($bagItems['items'], $bodyItems['items'], $luckyItems['items']) as $it) {
