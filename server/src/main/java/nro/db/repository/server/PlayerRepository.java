@@ -1,6 +1,5 @@
 package nro.db.repository.server;
 
-import com.google.gson.JsonArray;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import nro.db.LocalManager;
@@ -28,7 +27,7 @@ public final class PlayerRepository {
             "UPDATE player SET clan_id = -1 WHERE id = ?";
 
     private static final String UPDATE_PLAYER_TRAINING =
-            "UPDATE player SET data_luyentap = ? WHERE id = ?";
+            "UPDATE player SET data_activities = JSON_SET(COALESCE(data_activities, '{}'), '$.luyenTap', CAST(? AS JSON)) WHERE id = ?";
 
     private PlayerRepository() {
     }
@@ -90,20 +89,10 @@ public final class PlayerRepository {
             return;
         }
         try {
-            JsonArray arr = new JsonArray();
-            arr.add(player.traning.levelLuyenTap);
-            arr.add(player.traning.dangKyTapTuDong);
-            arr.add(player.traning.mapIdDangTapTuDong);
-            arr.add(player.traning.tnsmLuyenTap);
-            arr.add(player.isOffline ? player.traning.lastTimeOffline : System.currentTimeMillis());
-            arr.add(player.traning.getTop());
-            arr.add(player.traning.getTime());
-            arr.add(player.traning.getLastTime());
-            arr.add(player.traning.getLastTop());
-            arr.add(player.traning.getLastRewardTime());
-            LocalManager.executeServerUpdate(UPDATE_PLAYER_TRAINING, arr.toString(), player.id);
+            String luyenTapJson = PlayerSaver.serializeTraining(player.traning, player.isOffline).toString();
+            LocalManager.executeServerUpdate(UPDATE_PLAYER_TRAINING, luyenTapJson, player.id);
         } catch (Exception e) {
-            Logger.logException(PlayerRepository.class, e, "Error updating data_luyentap");
+            Logger.logException(PlayerRepository.class, e, "Error updating data_activities.luyenTap");
         }
     }
 }

@@ -9,6 +9,7 @@ import java.util.List;
 import nro.db.LocalManager;
 import nro.db.LocalResultSet;
 import nro.db.codec.JsonCodec;
+import nro.db.codec.PlayerSaver;
 import nro.domain.player.Player;
 import nro.domain.pvp.tournament.SuperRankBuilder;
 import nro.domain.pvp.tournament.SuperRankMatch;
@@ -171,14 +172,9 @@ public final class SuperRankRepository {
     public static void updatePlayer(Player player) {
         if (player != null && player.idMark.isLoadedAllDataPlayer()) {
             try {
-                JsonArray inv = new JsonArray();
-                inv.add(player.inventory.gold);
-                inv.add(player.inventory.gem);
-                inv.add(player.inventory.ruby);
-                inv.add(player.inventory.coupon);
-                inv.add(player.inventory.event);
+                String invJson = PlayerSaver.buildDataInventoryObject(player.inventory).toString();
                 updateData(player);
-                LocalManager.executeServerUpdate(UPDATE_PLAYER_INVENTORY, inv.toString(), player.id);
+                LocalManager.executeServerUpdate(UPDATE_PLAYER_INVENTORY, invJson, player.id);
             } catch (Exception e) {
                 Logger.logException(SuperRankRepository.class, e);
             }

@@ -45,7 +45,7 @@ class AdminAccountDetailRepository
                 $stmt = $pdo->prepare(
                     'SELECT id, account_id, name, gender, head, clan_id,
                             data_inventory, data_point, items_bag, items_body,
-                            items_box_lucky_round, total_power, firstTimeLogin
+                            items_box_lucky_round, total_power, first_time_login
                      FROM player
                      WHERE account_id = ?
                      LIMIT 1'
@@ -64,8 +64,8 @@ class AdminAccountDetailRepository
                     continue;
                 }
 
-                $inv = self::parseInventory((string) ($row['data_inventory'] ?? '[]'));
-                $power = PlayerJsonParser::extractPower((string) ($row['data_point'] ?? '[]'));
+                $inv = self::parseInventory((string) ($row['data_inventory'] ?? '{}'));
+                $power = PlayerJsonParser::extractPower((string) ($row['data_point'] ?? '{}'));
                 $totalPower = max($power, (int) ($row['total_power'] ?? 0));
                 $bagItems = self::parseItemsPreview((string) ($row['items_bag'] ?? '[]'), 18);
                 $bodyItems = self::parseItemsPreview((string) ($row['items_body'] ?? '[]'), 15);
@@ -91,14 +91,16 @@ class AdminAccountDetailRepository
                         'gold'            => $inv['gold'],
                         'gem'             => $inv['gem'],
                         'ruby'            => $inv['ruby'],
-                        'coupon'          => $inv['coupon'],
+                        'capsule_bang'    => $inv['capsuleBang'],
+                        'diem_nap'        => $inv['diemNap'],
+                        'diem_san_boss'   => $inv['diemSanBoss'],
                         'bag_used'        => $bagItems['used'],
                         'bag_total'       => $bagItems['total'],
                         'bag_items'       => $bagItems['items'],
                         'body_items'      => $bodyItems['items'],
                         'lucky_count'     => $luckyItems['used'],
                         'lucky_items'     => $luckyItems['items'],
-                        'first_login'     => (string) ($row['firstTimeLogin'] ?? ''),
+                        'first_login'     => (string) ($row['first_time_login'] ?? ''),
                     ],
                 ];
             } catch (Throwable $e) {
@@ -182,25 +184,34 @@ class AdminAccountDetailRepository
     }
 
     /**
-     * @return array{gold: int, gem: int, ruby: int, coupon: int}
+     * @return array{gold: int, gem: int, ruby: int, capsuleBang: int, diemNap: int, diemSanBoss: int}
      */
     private static function parseInventory(string $raw): array
     {
         $decoded = json_decode($raw, true);
         if (!is_array($decoded)) {
-            return ['gold' => 0, 'gem' => 0, 'ruby' => 0, 'coupon' => 0];
+            return [
+                'gold'        => 0,
+                'gem'         => 0,
+                'ruby'        => 0,
+                'capsuleBang' => 0,
+                'diemNap'     => 0,
+                'diemSanBoss' => 0,
+            ];
         }
 
         return [
-            'gold'   => max(0, (int) ($decoded[0] ?? 0)),
-            'gem'    => max(0, (int) ($decoded[1] ?? 0)),
-            'ruby'   => max(0, (int) ($decoded[2] ?? 0)),
-            'coupon' => max(0, (int) ($decoded[3] ?? 0)),
+            'gold'        => max(0, (int) ($decoded['gold'] ?? 0)),
+            'gem'         => max(0, (int) ($decoded['gem'] ?? 0)),
+            'ruby'        => max(0, (int) ($decoded['ruby'] ?? 0)),
+            'capsuleBang' => max(0, (int) ($decoded['capsuleBang'] ?? 0)),
+            'diemNap'     => max(0, (int) ($decoded['diemNap'] ?? 0)),
+            'diemSanBoss' => max(0, (int) ($decoded['diemSanBoss'] ?? 0)),
         ];
     }
 
     /**
-     * Parse các ô vật phẩm từ cột JSON (double-encoded JSON arrays).
+     * Parse các ô vật phẩm từ cột JSON chuẩn [[itemId, quantity, [[optId, param], ...], createTime], ...].
      *
      * @return array{used: int, total: int, items: array<int, array{item_id: int, quantity: int, name: string, icon_id: int}>}
      */
@@ -216,11 +227,10 @@ class AdminAccountDetailRepository
         $items = [];
 
         foreach ($decoded as $slot) {
-            $slotArr = is_string($slot) ? json_decode($slot, true) : $slot;
-            if (!is_array($slotArr) || !isset($slotArr[0])) {
+            if (!is_array($slot) || !isset($slot[0])) {
                 continue;
             }
-            $itemId = (int) $slotArr[0];
+            $itemId = (int) $slot[0];
             if ($itemId < 0) {
                 continue;
             }
@@ -228,7 +238,7 @@ class AdminAccountDetailRepository
             if (count($items) < $maxPreview) {
                 $items[] = [
                     'item_id'  => $itemId,
-                    'quantity' => max(1, (int) ($slotArr[1] ?? 1)),
+                    'quantity' => max(1, (int) ($slot[1] ?? 1)),
                     'name'     => 'Item #' . $itemId,
                     'icon_id'  => 0,
                 ];

@@ -379,7 +379,7 @@ class AdminShopController extends Controller
      */
     private function readItemFromPost(): array
     {
-        $itemIdRaw = trim((string) Request::post('item_id', Request::post('temp_id', '')));
+        $itemIdRaw = trim((string) Request::post('item_id', ''));
         if (!preg_match('/^\d+$/', $itemIdRaw)) {
             return ['error' => 'Item ID (item_id) phải là số nguyên >= 0.'];
         }

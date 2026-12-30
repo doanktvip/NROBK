@@ -617,10 +617,10 @@ public class NpcFactory {
 
                     case ConstNpc.CONFIRM_REMOVE_ALL_ITEM_LUCKY_ROUND -> {
                         if (select == 0) {
-                            for (int i = 0; i < player.inventory.itemsBoxCrackBall.size(); i++) {
-                                player.inventory.itemsBoxCrackBall.set(i, ItemService.gI().createItemNull());
+                            for (int i = 0; i < player.inventory.itemsBoxLuckyRound.size(); i++) {
+                                player.inventory.itemsBoxLuckyRound.set(i, ItemService.gI().createItemNull());
                             }
-                            player.inventory.itemsBoxCrackBall.clear();
+                            player.inventory.itemsBoxLuckyRound.clear();
                             Service.gI().sendThongBao(player, "Đã xóa hết vật phẩm trong rương");
                         }
                     }

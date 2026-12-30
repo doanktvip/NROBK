@@ -302,8 +302,8 @@ class AdminShopRepository
         $stmt = $pdo->prepare(
             'SELECT i.id, i.tab_id, i.item_id, i.quantity, i.currency_item_id, i.cost,
                     i.options_json, i.is_new, i.buy_once, i.is_active, i.sort_order,
-                    it.NAME AS item_name, it.icon_id AS item_icon_id,
-                    cur.NAME AS currency_name, cur.icon_id AS currency_icon_id
+                    it.name AS item_name, it.icon_id AS item_icon_id,
+                    cur.name AS currency_name, cur.icon_id AS currency_icon_id
              FROM item_shop i
              LEFT JOIN item_template it ON it.id = i.item_id
              LEFT JOIN item_template cur ON cur.id = i.currency_item_id
@@ -465,15 +465,15 @@ class AdminShopRepository
         $pdo = Database::getInstance();
         $q = trim($q);
         if ($q === '') {
-            return $pdo->query('SELECT id, NAME AS name, icon_id FROM item_template ORDER BY id ASC LIMIT 25')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return $pdo->query('SELECT id, name, icon_id FROM item_template ORDER BY id ASC LIMIT 25')->fetchAll(PDO::FETCH_ASSOC) ?: [];
         }
         $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
         $like = '%' . $escaped . '%';
         if (ctype_digit($q)) {
-            $stmt = $pdo->prepare("SELECT id, NAME AS name, icon_id FROM item_template WHERE id = ? OR NAME LIKE ? ESCAPE '!' ORDER BY (id = ?) DESC, id ASC LIMIT 25");
+            $stmt = $pdo->prepare("SELECT id, name, icon_id FROM item_template WHERE id = ? OR name LIKE ? ESCAPE '!' ORDER BY (id = ?) DESC, id ASC LIMIT 25");
             $stmt->execute([(int) $q, $like, (int) $q]);
         } else {
-            $stmt = $pdo->prepare("SELECT id, NAME AS name, icon_id FROM item_template WHERE NAME LIKE ? ESCAPE '!' ORDER BY id ASC LIMIT 25");
+            $stmt = $pdo->prepare("SELECT id, name, icon_id FROM item_template WHERE name LIKE ? ESCAPE '!' ORDER BY id ASC LIMIT 25");
             $stmt->execute([$like]);
         }
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

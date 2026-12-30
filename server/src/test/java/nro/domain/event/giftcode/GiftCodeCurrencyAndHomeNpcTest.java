@@ -2,7 +2,7 @@ package nro.domain.event.giftcode;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import nro.db.codec.JsonCodec.JsonList;
+import com.google.gson.JsonObject;
 import nro.db.codec.PlayerLoader;
 import nro.db.codec.PlayerSaver;
 import nro.domain.player.AccountFeatureService;
@@ -67,46 +67,31 @@ class GiftCodeCurrencyAndHomeNpcTest {
     }
 
     @Test
-    void dataInventoryBackwardCompatibleWith5ElementsAndSaves8Elements() {
-        // Mảng 5 phần tử cũ từ DB: [gold, gem, ruby, coupon, event]
-        JsonList legacy5 = new JsonList();
-        legacy5.add(123_456L);
-        legacy5.add(500);
-        legacy5.add(250);
-        legacy5.add(10);
-        legacy5.add(3);
-
+    void dataInventoryUsesSixKeyJsonObjectRoundTrip() {
         Inventory inv = new Inventory();
-        PlayerLoader.applyDataInventory(inv, legacy5);
-
-        assertEquals(123_456L, inv.gold);
-        assertEquals(500, inv.gem);
-        assertEquals(250, inv.ruby);
-        assertEquals(10, inv.coupon);
-        assertEquals(3, inv.event);
-        assertEquals(0, inv.capsuleBang);
-        assertEquals(0, inv.diemNap);
-        assertEquals(0, inv.diemSanBoss);
-
-        // Cộng 3 loại tiền tệ mới và serialize lại -> phải đủ 8 phần tử
+        inv.gold = 123_456L;
+        inv.gem = 500;
+        inv.ruby = 250;
         inv.addCapsuleBang(12);
         inv.addDiemNap(450);
         inv.addDiemSanBoss(88);
 
-        JsonList saved8 = PlayerSaver.buildDataInventoryArray(inv);
-        assertEquals(8, saved8.size());
-        assertEquals(123_456L, ((Number) saved8.get(0)).longValue());
-        assertEquals(500, ((Number) saved8.get(1)).intValue());
-        assertEquals(250, ((Number) saved8.get(2)).intValue());
-        assertEquals(10, ((Number) saved8.get(3)).intValue());
-        assertEquals(3, ((Number) saved8.get(4)).intValue());
-        assertEquals(12, ((Number) saved8.get(5)).intValue());
-        assertEquals(450, ((Number) saved8.get(6)).intValue());
-        assertEquals(88, ((Number) saved8.get(7)).intValue());
+        JsonObject saved = PlayerSaver.buildDataInventoryObject(inv);
+        assertEquals(6, saved.size());
+        assertEquals(123_456L, saved.get("gold").getAsLong());
+        assertEquals(500, saved.get("gem").getAsInt());
+        assertEquals(250, saved.get("ruby").getAsInt());
+        assertEquals(12, saved.get("capsuleBang").getAsInt());
+        assertEquals(450, saved.get("diemNap").getAsInt());
+        assertEquals(88, saved.get("diemSanBoss").getAsInt());
+        assertFalse(saved.has("coupon"));
+        assertFalse(saved.has("event"));
 
-        // Đọc lại mảng 8 phần tử phải khớp 100%
         Inventory reloaded = new Inventory();
-        PlayerLoader.applyDataInventory(reloaded, saved8);
+        PlayerLoader.applyDataInventory(reloaded, saved);
+        assertEquals(123_456L, reloaded.gold);
+        assertEquals(500, reloaded.gem);
+        assertEquals(250, reloaded.ruby);
         assertEquals(12, reloaded.capsuleBang);
         assertEquals(450, reloaded.diemNap);
         assertEquals(88, reloaded.diemSanBoss);

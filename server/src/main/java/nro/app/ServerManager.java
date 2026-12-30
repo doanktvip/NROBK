@@ -42,7 +42,6 @@ import nro.domain.event.minigame.ConSoMayManGem;
 import nro.domain.event.minigame.ConSoMayManGold;
 import nro.domain.clan.ClanService;
 import nro.domain.task.TaskService;
-import nro.domain.shop.ShopTab;
 import nro.domain.shop.consign.ConsignShopManager;
 
 /**
@@ -81,7 +80,6 @@ public class ServerManager {
     public static void main(String[] args) {
         try {
             timeStart = TimeUtil.getTimeNow("dd/MM/yyyy HH:mm:ss");
-            //ShopTab.loadItem();
             GameScheduler.runVirtual("ServerMain", () -> {
                 try {
                     ServerManager.gI().run();

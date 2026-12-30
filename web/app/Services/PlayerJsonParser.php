@@ -7,7 +7,7 @@ namespace App\Services;
 class PlayerJsonParser
 {
     /**
-     * Lấy chỉ số sức mạnh tại index [1] trong player.data_point (14 phần tử).
+     * Lấy chỉ số sức mạnh từ player.data_point (JSON Object key "power", fallback mảng cũ index [1]).
      */
     public static function extractPower(?string $dataPointJson): int
     {
@@ -16,15 +16,22 @@ class PlayerJsonParser
         }
 
         $decoded = json_decode($dataPointJson, true);
-        if (!is_array($decoded) || !isset($decoded[1]) || !is_numeric($decoded[1])) {
+        if (!is_array($decoded)) {
             return 0;
         }
 
-        return max(0, (int) $decoded[1]);
+        if (isset($decoded['power']) && is_numeric($decoded['power'])) {
+            return max(0, (int) $decoded['power']);
+        }
+        if (isset($decoded[1]) && is_numeric($decoded[1])) {
+            return max(0, (int) $decoded[1]);
+        }
+
+        return 0;
     }
 
     /**
-     * Lấy sức mạnh đệ tử tại pet[1][1] trong cột player.pet.
+     * Lấy sức mạnh đệ tử từ cột player.pet (JSON Object pet.point.power).
      */
     public static function extractPetPower(?string $petJson): int
     {
@@ -33,16 +40,15 @@ class PlayerJsonParser
         }
 
         $decoded = json_decode($petJson, true);
-        if (!is_array($decoded) || !isset($decoded[1])) {
+        if (!is_array($decoded)) {
             return 0;
         }
 
-        $petPoint = is_string($decoded[1]) ? json_decode($decoded[1], true) : $decoded[1];
-        if (!is_array($petPoint) || !isset($petPoint[1]) || !is_numeric($petPoint[1])) {
-            return 0;
+        if (isset($decoded['point']) && is_array($decoded['point']) && isset($decoded['point']['power']) && is_numeric($decoded['point']['power'])) {
+            return max(0, (int) $decoded['point']['power']);
         }
 
-        return max(0, (int) $petPoint[1]);
+        return 0;
     }
 
     /**

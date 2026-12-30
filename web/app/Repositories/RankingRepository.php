@@ -36,7 +36,7 @@ class RankingRepository
             try {
                 $stmt = $pdo->prepare(
                     "SELECT id, account_id, name, gender, power_updated_at, total_power,
-                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS self_power
+                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$.power')) AS UNSIGNED) AS self_power
                      FROM player
                      ORDER BY total_power DESC, power_updated_at ASC, id ASC
                      LIMIT ?"
@@ -82,7 +82,7 @@ class RankingRepository
             $pdo = Database::serverConnection($serverId);
             $fetchLimit = $limit + min(500, count($bannedMap));
             $stmt = $pdo->prepare(
-                "SELECT account_id, name, gender, firstTimeLogin, task_id, sub_task, task_time
+                "SELECT account_id, name, gender, first_time_login, task_id, sub_task, task_time
                  FROM player
                  ORDER BY {$orderExpr} DESC, sub_task DESC, task_time ASC, id ASC
                  LIMIT ?"

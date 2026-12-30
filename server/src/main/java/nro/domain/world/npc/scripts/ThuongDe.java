@@ -100,8 +100,8 @@ public class ThuongDe extends Npc {
                                         "Con muốn làm gì nào?", "Quay bằng\nvàng",
                                         "Vòng quay\nđặc biệt",
                                         "Rương phụ\n("
-                                        + (player.inventory.itemsBoxCrackBall.size()
-                                        - InventoryService.gI().getCountEmptyListItem(player.inventory.itemsBoxCrackBall))
+                                        + (player.inventory.itemsBoxLuckyRound.size()
+                                        - InventoryService.gI().getCountEmptyListItem(player.inventory.itemsBoxLuckyRound))
                                         + " món)",
                                         "Xóa hết\ntrong rương", "Đóng");
                         }

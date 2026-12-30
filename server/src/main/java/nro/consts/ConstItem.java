@@ -1316,7 +1316,7 @@ public class ConstItem {
     public static final int HOP_QUA_DUA_TOP_VIP_1840 = 1840;
     public static final int HOP_RONG_THAN_VIP = 1841;
 
-    // ==================== TYPE 19: HỆ THỐNG (VÀNG, NGỌC) (7) ====================
+    // ==================== TYPE 19: HỆ THỐNG (VÀNG, NGỌC) (9) ====================
     public static final int VANG_76 = 76;
     public static final int NGOC = 77;
     public static final int VANG_188 = 188;
@@ -1324,6 +1324,8 @@ public class ConstItem {
     public static final int VANG_190 = 190;
     public static final int CAPSULE_BANG = 360;
     public static final int HONG_NGOC = 861;
+    public static final int DIEM_NAP = 1849;
+    public static final int DIEM_SAN_BOSS = 1850;
 
     // ==================== TYPE 20: BÙA (16) ====================
     public static final int BUA_TRI_TUE = 213;

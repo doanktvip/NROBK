@@ -1,42 +1,29 @@
 package nro.domain.shop;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import nro.app.Manager;
+import nro.consts.ConstItem;
 import nro.consts.ConstOption;
-import nro.domain.player.system.Template;
 import nro.domain.charm.CharmScope;
 import nro.domain.charm.CharmService;
 import nro.domain.charm.CharmType;
-
-
-import org.slf4j.LoggerFactory;
-import nro.consts.ConstAchievement;
-import nro.domain.item.Item;
-import nro.domain.player.Inventory;
-import nro.domain.player.Player;
-import nro.network.Message;
-import nro.domain.item.Item.ItemOption;
-import java.util.ArrayList;
-import nro.app.Manager;
-import nro.domain.item.InventoryService;
-import nro.utils.Logger;
-import nro.utils.Util;
-import java.util.List;
-import nro.domain.world.npc.MagicTree;
-import nro.domain.player.badges.BadgesData;
-import nro.domain.player.badges.BadgesService;
-import nro.domain.player.badges.BagesTemplate;
-import nro.domain.player.AchievementService;
-import nro.domain.item.ItemService;
 import nro.domain.common.Service;
-import nro.domain.trade.Input;
-import nro.domain.item.BuyBackService;
-import nro.domain.item.UseItem;
+import nro.domain.item.InventoryService;
+import nro.domain.item.Item;
+import nro.domain.item.Item.ItemOption;
+import nro.domain.item.ItemService;
+import nro.domain.player.Player;
+import nro.domain.player.badges.BagesTemplate;
+import nro.domain.player.system.Template;
 import nro.domain.world.npc.NpcService;
-import nro.domain.task.BadgesTaskService;
 import nro.utils.SkillUtil;
 import nro.utils.TimeUtil;
+import nro.utils.Util;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -48,12 +35,12 @@ public class ShopService {
     public static final byte KINANG_SHOP = 1;
     public static final byte SPEC_SHOP = 3;
 
-    public static final int CURRENCY_GOLD = 190;
-    public static final int CURRENCY_GEM = 77;
-    public static final int CURRENCY_RUBY = 861;
-    public static final int CURRENCY_CAPSULE_BANG = 360;
-    public static final int CURRENCY_DIEM_NAP = 1849;
-    public static final int CURRENCY_DIEM_SAN_BOSS = 1850;
+    public static final int CURRENCY_GOLD = ConstItem.VANG_190;
+    public static final int CURRENCY_GEM = ConstItem.NGOC;
+    public static final int CURRENCY_RUBY = ConstItem.HONG_NGOC;
+    public static final int CURRENCY_CAPSULE_BANG = ConstItem.CAPSULE_BANG;
+    public static final int CURRENCY_DIEM_NAP = ConstItem.DIEM_NAP;
+    public static final int CURRENCY_DIEM_SAN_BOSS = ConstItem.DIEM_SAN_BOSS;
 
     private static ShopService I;
 
@@ -66,32 +53,19 @@ public class ShopService {
 
     public void opendShop(Player player, String tagName, boolean allGender) {
         if (tagName.equals("ITEMS_LUCKY_ROUND")) {
-            openShopType4(player, tagName, player.inventory.itemsBoxCrackBall);
+            ShopPacketWriter.openShopType4(player, tagName, player.inventory.itemsBoxLuckyRound);
             return;
         } else if (tagName.equals("ITEMS_DABAN")) {
-            openShopType8(player, tagName, player.inventory.itemsDaBan);
+            ShopPacketWriter.openShopType8(player, tagName, player.inventory.itemsDaBan);
             return;
         }
         try {
             Shop shop = this.getShop(tagName);
-            for (TabShop tabShop : shop.tabShops) {
-                for (ItemShop item : tabShop.itemShops) {
-                    switch (item.temp.id) {
-                        case 1627:// hành trang
-                            if (player.inventory.itemsBag.size() >= 35) {
-                                item.cost = ((player.inventory.itemsBag.size() - 35) + 1) * 2;
-                            } else {
-                                item.cost = 1;
-                            }
-                            break;
-                    }
-                }
-            }
             shop = this.resolveShop(player, shop, allGender);
             if (shop.shopType == KINANG_SHOP) {
-                openShopType1(player, shop);
+                ShopPacketWriter.openShopType1(player, shop);
             } else {
-                openShopType3(player, shop);
+                ShopPacketWriter.openShopType3(player, shop);
             }
         } catch (Exception ex) {
             LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", ex);
@@ -166,15 +140,16 @@ public class ShopService {
 
     public static boolean isGoldCurrency(int currencyItemId) {
         return currencyItemId == CURRENCY_GOLD
-                || currencyItemId == 76
-                || currencyItemId == 188
-                || currencyItemId == 189;
+                || currencyItemId == ConstItem.VANG_76
+                || currencyItemId == ConstItem.VANG_188
+                || currencyItemId == ConstItem.VANG_189;
     }
 
     private boolean isCharmShopTag(String tagName) {
         return tagName != null && (tagName.equals("BUA_1H")
                 || tagName.equals("BUA_8H")
                 || tagName.equals("BUA_1M")
+                || tagName.equals("BUA_DETU")
                 || tagName.equals("SHOP_BUA_BANG"));
     }
 
@@ -208,6 +183,12 @@ public class ShopService {
                     continue;
                 }
                 ItemShop copy = new ItemShop(itemShop);
+                if (copy.temp.id == 1627) {
+                    int bagSize = (player != null && player.inventory != null && player.inventory.itemsBag != null)
+                            ? player.inventory.itemsBag.size()
+                            : 0;
+                    copy.cost = bagSize >= 35 ? ((bagSize - 35) + 1) * 2L : 1L;
+                }
                 copy.tabShop = filteredTab;
                 filteredTab.itemShops.add(copy);
             }
@@ -290,187 +271,6 @@ public class ShopService {
         return s;
     }
 
-    private void openShopType1(Player player, Shop shop) {
-        if (shop != null) {
-            player.idMark.setShopOpen(shop);
-            player.idMark.setTagNameShop(shop.tagName);
-            Message msg = null;
-            try {
-                msg = new Message(-44);
-                msg.writer().writeByte(KINANG_SHOP);
-                msg.writer().writeByte(shop.tabShops.size());
-                for (TabShop tab : shop.tabShops) {
-                    msg.writer().writeUTF(tab.name);
-                    msg.writer().writeByte(tab.itemShops.size());
-                    for (ItemShop itemShop : tab.itemShops) {
-                        msg.writer().writeShort(itemShop.temp.id);
-                        String[] subName = itemShop.temp.name.split("");
-                        byte level = Byte.parseByte(subName[subName.length - 1]);
-
-                        var skillTemplateId = SkillUtil.getTempSkillSkillByItemID(itemShop.temp.id);
-                        var costPotential = SkillUtil.findSkillTemplate(skillTemplateId).skillss.stream()
-                                .filter(s -> s.point == level)
-                                .findFirst()
-                                .map(s -> (int) s.powRequire) // Ép kiểu Long -> int
-                                .orElse(0); // Giá trị mặc định là int
-                        msg.writer().writeLong(costPotential);
-
-                        msg.writer().writeByte(itemShop.options.size());
-                        for (Item.ItemOption option : itemShop.options) {
-                            msg.writer().writeByte(option.optionTemplate.id);
-                            msg.writer().writeInt(option.param);
-                        }
-                        msg.writer().writeByte(itemShop.isNew ? 1 : 0);
-
-                        msg.writer().writeByte(0);
-
-                    }
-                }
-                player.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
-        }
-    }
-
-    private void openShopType3(Player player, Shop shop) {
-        player.idMark.setShopOpen(shop);
-        player.idMark.setTagNameShop(shop.tagName);
-        if (shop != null) {
-            Message msg = null;
-            try {
-                msg = new Message(-44);
-                msg.writer().writeByte(SPEC_SHOP);
-                msg.writer().writeByte(shop.tabShops.size());
-                for (TabShop tab : shop.tabShops) {
-                    msg.writer().writeUTF(tab.name);
-                    msg.writer().writeByte(tab.itemShops.size());
-                    for (ItemShop itemShop : tab.itemShops) {
-                        msg.writer().writeShort(itemShop.temp.id);
-                        msg.writer().writeShort(itemShop.getCurrencyIconId());
-                        msg.writer().writeInt((int) Math.min(itemShop.cost, Integer.MAX_VALUE));
-                        msg.writer().writeByte(itemShop.options.size());
-                        for (Item.ItemOption option : itemShop.options) {
-                            msg.writer().writeByte(option.optionTemplate.id);
-                            msg.writer().writeInt(option.param);
-                        }
-                        msg.writer().writeByte(itemShop.isNew ? 1 : 0);
-                        if (itemShop.temp.type == 5) {
-                            msg.writer().writeByte(1);
-                            msg.writer().writeShort(itemShop.temp.head);
-                            msg.writer().writeShort(itemShop.temp.body);
-                            msg.writer().writeShort(itemShop.temp.leg);
-                            msg.writer().writeShort(-1);
-                        } else {
-                            msg.writer().writeByte(0);
-                        }
-                    }
-                }
-                player.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
-        }
-    }
-
-    private void openShopType4(Player player, String tagName, List<Item> items) {
-        if (items == null) {
-            return;
-        }
-        player.idMark.setTagNameShop(tagName);
-        Message msg = null;
-        try {
-            msg = new Message(-44);
-            msg.writer().writeByte(4);
-            msg.writer().writeByte(1);
-            msg.writer().writeUTF("Phần\nthưởng");
-            msg.writer().writeByte(items.size());
-            for (Item item : items) {
-                msg.writer().writeShort(item.template.id);
-                msg.writer().writeUTF("|7| LUCKY REWARD");
-                msg.writer().writeByte(item.itemOptions.size() + 1);
-                for (Item.ItemOption io : item.itemOptions) {
-                    msg.writer().writeByte(io.optionTemplate.id);
-                    msg.writer().writeInt(io.param);
-                }
-                //số lượng
-                msg.writer().writeByte(31);
-                msg.writer().writeInt(item.quantity);
-                //
-                msg.writer().writeByte(1);
-                if (item.template.type == 5) {
-                    msg.writer().writeByte(1);
-                    msg.writer().writeShort(item.template.head);
-                    msg.writer().writeShort(item.template.body);
-                    msg.writer().writeShort(item.template.leg);
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeByte(0);
-                }
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
-    }
-
-    private void openShopType8(Player player, String tagName, List<Item> items) {
-        if (items == null) {
-            return;
-        }
-        player.idMark.setTagNameShop(tagName);
-        Message msg = null;
-        try {
-            msg = new Message(-44);
-            msg.writer().writeByte(8);
-            msg.writer().writeByte(1);
-            msg.writer().writeUTF("Mua lại");
-            msg.writer().writeByte(items.size());
-            for (Item item : items) {
-                int giamualaingoc = item.template.gem / 2;
-                int giamualaivang = giamualaingoc == 0 ? (int) item.template.gold / 2 > 0 ? (int) item.template.gold / 2 : item.quantity * 100 : 0;
-                msg.writer().writeShort(item.template.id);
-                msg.writer().writeInt(giamualaivang);
-                msg.writer().writeInt(giamualaingoc);
-                msg.writer().writeInt(item.quantity);
-                msg.writer().writeByte(item.itemOptions.size());
-                for (Item.ItemOption io : item.itemOptions) {
-                    msg.writer().writeByte(io.optionTemplate.id);
-                    msg.writer().writeInt(io.param);
-                }
-                msg.writer().writeByte(0);
-                if (item.template.type == 5) {
-                    msg.writer().writeByte(1);
-                    msg.writer().writeShort(item.template.head);
-                    msg.writer().writeShort(item.template.body);
-                    msg.writer().writeShort(item.template.leg);
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeByte(0);
-                }
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
-    }
-
     public void takeItem(Player player, byte type, int tempId) {
         if (player == null || player.inventory == null) {
             return;
@@ -481,12 +281,12 @@ public class ShopService {
                 return;
             }
             if (tagName.equals("ITEMS_LUCKY_ROUND")) {
-                getItemSideBoxLuckyRound(player, player.inventory.itemsBoxCrackBall, type, tempId);
+                ShopSellService.getItemSideBoxLuckyRound(player, player.inventory.itemsBoxLuckyRound, type, tempId);
                 return;
             } else if (tagName.equals("ITEMS_REWARD")) {
                 return;
             } else if (tagName.equals("ITEMS_DABAN")) {
-                buyItemDaBan(player, player.inventory.itemsDaBan, type, tempId);
+                ShopSellService.buyItemDaBan(player, player.inventory.itemsDaBan, type, tempId);
                 return;
             } else if (tagName.equals("BILL")) {
                 buyItemHD(player, tempId);
@@ -500,15 +300,25 @@ public class ShopService {
             if (isCharmShopTag(tagName)) {
                 buyItemBua(player, tempId);
             } else if (tagName.equals("SANTA_HEAD")) {
-                Item itS = ItemService.gI().createNewItem((short) tempId);
-                player.head = (short) itS.template.head;
-                Service.gI().Send_Caitrang(player);
-                Service.gI().point(player);
-                Service.gI().sendThongBao(player, "Đổi kiểu tóc thành công");
+                Shop openShop = player.idMark.getShopOpen();
+                ItemShop is = openShop.getItemShop(tempId);
+                if (is == null || is.temp == null) {
+                    notifyIfOnline(player, "Không thể thực hiện");
+                    return;
+                }
+                if (!tryPayItemShop(player, is)) {
+                    return;
+                }
+                player.head = (short) is.temp.head;
+                if (player.getSession() != null) {
+                    Service.gI().Send_Caitrang(player);
+                    Service.gI().point(player);
+                    Service.gI().sendThongBao(player, "Đổi kiểu tóc thành công");
+                }
             } else {
                 buyItemLocked(player, tempId);
             }
-            Service.gI().sendMoney(player);
+            sendMoneyIfOnline(player);
         }
     }
 
@@ -520,8 +330,12 @@ public class ShopService {
             notifyIfOnline(pl, "Giá vật phẩm không hợp lệ");
             return false;
         }
-        if (is.currencyItemId == null || is.cost == 0) {
+        if (is.cost == 0) {
             return true;
+        }
+        if (is.currencyItemId == null) {
+            notifyIfOnline(pl, "Vật phẩm chưa cấu hình loại tiền tệ");
+            return false;
         }
         int cid = is.currencyItemId;
         long cost = is.cost;
@@ -739,47 +553,7 @@ public class ShopService {
         int[][] listDauThan = {{13, 293}, {60, 294}, {61, 295}, {62, 296}, {63, 297}, {64, 298}, {65, 299}, {352, 596}, {523, 597}};
 
         if (is == null) {
-            Service.gI().sendThongBao(player, "Không thể thực hiện");
-            return;
-        }
-
-        // Đổi bằng phiếu giảm giá
-        if (is.tabShop.id == 30) {
-            Item pGG = InventoryService.gI().findItem(player.inventory.itemsBag, 459);
-            if (pGG != null) {
-                Item item = ItemService.gI().createItemFromItemShop(is);
-                InventoryService.gI().subQuantityItemsBag(player, pGG, 1);
-                InventoryService.gI().addItemBag(player, item);
-                InventoryService.gI().sendItemBags(player);
-                Service.gI().sendThongBao(player, "Đổi thành công " + is.temp.name);
-            } else {
-                Service.gI().sendThongBao(player, "Bạn không có phiếu giảm giá!");
-            }
-            return;
-        }
-
-        // Đổi danh hiệu
-        if (is.tabShop.id == 44) {
-            buyDanhHieu(player, is);
-            return;
-        }
-
-        // Đổi danh hiệu khác
-        if (is.tabShop.id == 45) {
-            changeDanhHieu(player, is);
-            return;
-        }
-
-        // Shop chipi
-        if (is.tabShop.id == 49) {
-            Item item = ItemService.gI().createItemFromItemShop(is);
-            if (Util.isTrue(5, 100)) {
-                item.itemOptions.add(new ItemOption(ConstOption.EMPTY_OPTION, 0)); // HSD vĩnh viễn
-            } else {
-                item.itemOptions.add(new ItemOption(ConstOption.EXPIRE_DAYS, Util.nextInt(3, 7))); // HSD 3-7 ngày
-            }
-            InventoryService.gI().addItemBag(player, item);
-            InventoryService.gI().sendItemBags(player);
+            notifyIfOnline(player, "Không thể thực hiện");
             return;
         }
 
@@ -797,13 +571,13 @@ public class ShopService {
 
         // Hành trang đầy
         if (InventoryService.gI().getCountEmptyBag(player) == 0) {
-            Service.gI().sendThongBao(player, "Hành trang đã đầy");
+            notifyIfOnline(player, "Hành trang đã đầy");
             return;
         }
 
         // Yêu cầu có cải trang Quy Lão Kame
         if (itemTempId == 711 && !InventoryService.gI().findItemSkinQuyLaoKame(player)) {
-            Service.gI().sendThongBao(player, "Bạn phải có cải trang thành Quy Lão Kame mới có thể đổi.");
+            notifyIfOnline(player, "Bạn phải có cải trang thành Quy Lão Kame mới có thể đổi.");
             return;
         }
 
@@ -812,136 +586,6 @@ public class ShopService {
             if (!checkAutoTrainPurchase(player, itemTempId)) {
                 return;
             }
-        }
-
-        // Đổi bằng điểm sự kiện
-        if (is.tabShop.id == 59) {
-            int eventPointPrice = 0;
-
-            switch (is.temp.id) {
-                case 1567:
-                case 1731:
-                    eventPointPrice = 999;
-                    break;
-                case 1711:
-                    eventPointPrice = 750;
-                    break;
-                case 1840:
-                    eventPointPrice = 99;
-                    break;
-                case 1713:
-                    eventPointPrice = 499;
-                    break;
-                case 1608:
-                    eventPointPrice = 9;
-                    break;
-                case 1682:
-                    eventPointPrice = 499;
-                    break;
-                case 1698:
-                    eventPointPrice = 499;
-                    break;
-                case 1821:
-                    eventPointPrice = 199;
-                    break;
-                case 1757:
-                    eventPointPrice = 99;
-                    break;
-                case 1592:
-                    eventPointPrice = 99;
-                    break;
-                default:
-            }
-
-            if (player.event.getEventPoint() < eventPointPrice) {
-                Service.gI().sendThongBao(player, "Không đủ điểm sự kiện để mua vật phẩm này!");
-                return;
-            }
-
-            player.event.subEventPoint(eventPointPrice);
-            Item item = ItemService.gI().createItemFromItemShop(is);
-            InventoryService.gI().addItemBag(player, item);
-            InventoryService.gI().sendItemBags(player);
-            Service.gI().sendThongBao(player, "Đã đổi " + is.temp.name + " bằng " + eventPointPrice + " điểm sự kiện.");
-            return;
-        }
-        // Đổi bằng điểm Capsule Bang
-        if (is.tabShop.id == 60 || is.tabShop.id == 61 || is.tabShop.id == 62) {
-            int capsuleClanPointPrice = 0;
-
-            switch (is.temp.id) {
-                case 1794:
-                case 1204:
-                case 1423:
-                case 1438:
-                case 1439:
-                case 987:
-                case 1635:
-                    capsuleClanPointPrice = 1;
-                    break;
-                case 1790:
-                    capsuleClanPointPrice = 2;
-                    break;
-                case 1791:
-                    capsuleClanPointPrice = 3;
-                    break;
-                case 1792:
-                    capsuleClanPointPrice = 4;
-                    break;
-                case 1634:
-                    capsuleClanPointPrice = 10;
-                    break;
-                case 1620:
-                case 1748:
-                case 1750:
-                case 1729:
-                case 1727:
-                case 1714:
-                case 1683:
-                case 1682:
-                case 1668:
-                case 1629:
-                case 1630:
-                case 1631:
-                case 1573:
-                case 1550:
-                case 1551:
-                case 1541:
-                case 1563:
-                case 1724:
-                case 1733:
-                case 1734:
-                case 1749:
-                    capsuleClanPointPrice = 50;
-                    break;
-                default:
-                    capsuleClanPointPrice = -1;
-                    break;
-            }
-
-            if (capsuleClanPointPrice <= 0) {
-                Service.gI().sendThongBao(player, "Vật phẩm này không thể mua bằng điểm Capsule Bang.");
-                return;
-            }
-
-            if (player.clan == null) {
-                Service.gI().sendThongBao(player, "Bạn không có trong bang hội!");
-                return;
-            }
-
-            if (player.clan.capsuleClan < capsuleClanPointPrice) {
-                Service.gI().sendThongBao(player, "Bang hội không đủ điểm Capsule Bang để mua vật phẩm này!");
-                return;
-            }
-
-            player.clan.capsuleClan -= capsuleClanPointPrice;
-
-            Item item = ItemService.gI().createItemFromItemShop(is);
-            InventoryService.gI().addItemBag(player, item);
-            InventoryService.gI().sendItemBags(player);
-
-            Service.gI().sendThongBao(player, "Đã đổi " + is.temp.name + " bằng " + capsuleClanPointPrice + " điểm Capsule Bang của bang hội.");
-            return;
         }
 
         // Thanh toán thống nhất 6 loại tiền tệ + vật phẩm hành trang
@@ -999,287 +643,12 @@ public class ShopService {
         }
     }
 
-    private void buyDanhHieu(Player pl, ItemShop is) {
-        int idEffect = BagesTemplate.fineIdEffectbyIdItem(is.temp.id);
-        int percent = BadgesTaskService.sendPercenBadgesTask(pl, idEffect);
-
-        if (percent < 100) {
-            Service.gI().sendThongBao(pl, "Bạn chưa mở khóa danh hiệu này");
-            return;
-        }
-
-        for (BadgesData badge : pl.dataBadges) {
-            if (badge.idBadGes == idEffect) {
-                Service.gI().sendThongBao(pl, "Bạn đã sở hữu danh hiệu này rồi");
-                return;
-            }
-        }
-
-        BadgesData danhHieu = new BadgesData(pl, idEffect, 30);
-        pl.dataBadges.add(danhHieu);
-
-        BagesTemplate template = BagesTemplate.fineBadgesbyIdItem(is.temp.id);
-        String badgeName = template != null ? template.NAME : "không rõ";
-
-        Service.gI().sendThongBao(pl, "Bạn đã nhận được danh hiệu " + badgeName);
-    }
-
-    private void changeDanhHieu(Player pl, ItemShop is) {
-        if (pl.lastTimeChangeBadges - System.currentTimeMillis() > 0) {
-            Service.gI().sendThongBao(pl, "Vui lòng đợi " + (pl.lastTimeChangeBadges - System.currentTimeMillis()) / 1000 + " giây nữa");
-            return;
-        }
-        if (pl.badges.idBadges == BagesTemplate.fineIdEffectbyIdItem(is.temp.id)) {
-            Service.gI().sendThongBao(pl, "Danh hiệu đang được sữ dụng, hãy chọn danh hiệu khác");
-            pl.lastTimeChangeBadges = System.currentTimeMillis() + 3000;
-            return;
-        }
-        BadgesService.turnOnBadges(pl, BagesTemplate.fineIdEffectbyIdItem(is.temp.id));
-        Service.gI().sendThongBao(pl, "Đã đổi danh hiệu sang " + is.temp.name);
-        pl.lastTimeChangeBadges = System.currentTimeMillis() + 3000;
-        pl.nPoint.calPoint();
-        pl.nPoint.setHp((int) pl.nPoint.hpMax);
-        pl.nPoint.setMp((int) pl.nPoint.mpMax);
-        pl.nPoint.setDame((int) pl.nPoint.dame);
-        Service.gI().point(pl);
-        Service.gI().Send_Info_NV(pl);
-    }
-
     public void showConfirmSellItem(Player pl, int where, int index) {
-        if (pl == null || pl.inventory == null) {
-            return;
-        }
-        synchronized (pl.inventory) {
-            Item item = null;
-            if (where == 0) {
-                if (index < 0 || index >= pl.inventory.itemsBody.size()) {
-                    Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                    return;
-                }
-                item = pl.inventory.itemsBody.get(index);
-            } else {
-                if (pl.getSession() != null && pl.getSession().version < 220) {
-                    index -= (pl.inventory.itemsBody.size() - 7);
-                }
-                if (index < 0 || index >= pl.inventory.itemsBag.size()) {
-                    Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                    return;
-                }
-                item = pl.inventory.itemsBag.get(index);
-            }
-            if (item != null && item.isNotNullItem()) {
-                if (item.template.id == 570) {
-                    Service.gI().sendThongBao(pl, "Bạn không thể bán vật phẩm này");
-                    return;
-                }
-                int quantity = item.quantity;
-                if (quantity <= 0) {
-                    return;
-                }
-                long unitCost = item.template.gold;
-                if (item.template.id == 457) {
-                    if (quantity >= 1) {
-                        Input.gI().createFormBanSLL(pl);
-                        return;
-                    }
-                    quantity = 1;
-                } else {
-                    unitCost /= 4;
-                }
-                if (unitCost <= 0) {
-                    unitCost = 1;
-                }
-                long totalCost = unitCost * (long) quantity;
-
-                String text = "Bạn có muốn bán\nx" + quantity
-                        + " " + item.template.name + "\nvới giá là " + Util.numberToMoney(totalCost) + " vàng?";
-                Message msg = null;
-                try {
-                    msg = new Message(7);
-                    msg.writer().writeByte(where);
-                    msg.writer().writeShort(index);
-                    msg.writer().writeUTF(text);
-                    pl.sendMessage(msg);
-                } catch (Exception e) {
-                    LoggerFactory.getLogger(ShopService.class).error("Unhandled exception", e);
-                } finally {
-                    if (msg != null) {
-                        msg.cleanup();
-                    }
-                }
-            }
-        }
+        ShopSellService.showConfirmSellItem(pl, where, index);
     }
 
     public void sellItem(Player pl, int where, int index) {
-        if (pl == null || pl.inventory == null) {
-            return;
-        }
-        synchronized (pl.inventory) {
-            if (pl.idMark.getShopOpen() == null || pl.idMark.getTagNameShop() == null) {
-                Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                return;
-            }
-            if (index < 0) {
-                Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                return;
-            }
-            Item item = null;
-            if (where == 0) {
-                if (index >= pl.inventory.itemsBody.size()) {
-                    Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                    return;
-                }
-                item = pl.inventory.itemsBody.get(index);
-            } else {
-                if (index >= pl.inventory.itemsBag.size()) {
-                    Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                    return;
-                }
-                item = pl.inventory.itemsBag.get(index);
-            }
-            if (item != null && item.isNotNullItem()) {
-                if (item.template.id == 570 || item.isNoSellOrDrop() || MagicTree.isPeaItem(item)) {
-                    Service.gI().sendThongBao(pl, "Bạn không thể bán vật phẩm này");
-                    return;
-                }
-                if (item.hasExpiry()) {
-                    Service.gI().sendThongBao(pl, "Bạn không thể bán vật phẩm có hạn sử dụng");
-                    return;
-                }
-                int quantity = item.quantity;
-                if (quantity <= 0) {
-                    Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                    return;
-                }
-                long unitCost = item.template.gold;
-                if (item.template.id == 457) {
-                    quantity = 1;
-                } else {
-                    unitCost /= 4;
-                }
-                if (unitCost <= 0) {
-                    unitCost = 1;
-                }
-                long totalCost = unitCost * (long) quantity;
-
-                if (!pl.inventory.canAddGold(totalCost)) {
-                    Service.gI().sendThongBao(pl, "Vàng sau khi bán vượt quá giới hạn");
-                    return;
-                }
-                String soldName = item.template.name;
-                boolean addToBuyBack = item.template.id != 457;
-                if (addToBuyBack) {
-                    BuyBackService.gI().addItem(pl, item);
-                }
-                if (where == 0) {
-                    InventoryService.gI().subQuantityItemsBody(pl, item, quantity);
-                    InventoryService.gI().sendItemBody(pl);
-                    Service.gI().Send_Caitrang(pl);
-                } else {
-                    InventoryService.gI().subQuantityItemsBag(pl, item, quantity);
-                    InventoryService.gI().sendItemBags(pl);
-                }
-                pl.inventory.addGoldClamped(totalCost);
-                Service.gI().sendMoney(pl);
-                Service.gI().sendThongBao(pl, "Đã bán " + soldName
-                        + " thu được " + Util.numberToMoney(totalCost) + " vàng");
-                if ("BUNMA".equals(pl.idMark.getTagNameShop())
-                        || "DENDE".equals(pl.idMark.getTagNameShop())
-                        || "APPULE".equals(pl.idMark.getTagNameShop())) {
-                    AchievementService.gI().checkDoneTask(pl, ConstAchievement.TRUM_NHAT_VE_CHAI);
-                }
-            } else {
-                Service.gI().sendThongBao(pl, "Không thể thực hiện");
-            }
-        }
-    }
-
-    private void getItemSideBoxLuckyRound(Player player, List<Item> items, byte type, int index) {
-        if (items == null) {
-            return;
-        }
-        if (index < 0 || index >= items.size()) {
-            Service.gI().sendThongBao(player, "Không thể thực hiện");
-            return;
-        }
-        Item item = items.get(index);
-        switch (type) {
-            case 0: //nhận
-                if (item.isNotNullItem()) {
-                    if (InventoryService.gI().getCountEmptyBag(player) != 0) {
-                        InventoryService.gI().addItemBag(player, item);
-                        Service.gI().sendThongBao(player,
-                                "Bạn nhận được " + (item.template.id == 189
-                                        ? Util.numberToMoney(item.quantity) + " vàng" : item.template.name));
-                        InventoryService.gI().sendItemBags(player);
-                        items.remove(index);
-                    } else {
-                        Service.gI().sendThongBao(player, "Hành trang đã đầy");
-                    }
-                } else {
-                    Service.gI().sendThongBao(player, "Không thể thực hiện");
-                }
-                break;
-            case 1: //xóa
-                items.remove(index);
-                Service.gI().sendThongBao(player, "Xóa vật phẩm thành công");
-                break;
-            case 2: //nhận hết
-                for (int i = items.size() - 1; i >= 0; i--) {
-                    item = items.get(i);
-                    if (InventoryService.gI().addItemBag(player, item)) {
-                        Service.gI().sendThongBao(player,
-                                "Bạn nhận được " + (item.template.id == 189
-                                        ? Util.numberToMoney(item.quantity) + " vàng" : item.template.name));
-                        items.remove(i);
-                    }
-                }
-                InventoryService.gI().sendItemBags(player);
-                break;
-        }
-        openShopType4(player, player.idMark.getTagNameShop(), items);
-    }
-
-    private void buyItemDaBan(Player player, List<Item> items, byte type, int index) {
-        if (items == null) {
-            return;
-        }
-        if (index < 0 || index >= items.size()) {
-            Service.gI().sendThongBao(player, "Không thể thực hiện");
-            return;
-        }
-        Item item = items.get(index);
-        if (item == null || !item.isNotNullItem()) {
-            Service.gI().sendThongBao(player, "Không thể thực hiện");
-            return;
-        }
-        if (InventoryService.gI().getCountEmptyBag(player) == 0) {
-            Service.gI().sendThongBao(player, "Hành trang đã đầy");
-            return;
-        }
-        long giamualaingoc = item.template.gem / 2L;
-        long giamualaivang = giamualaingoc == 0
-                ? (item.template.gold / 2L > 0 ? item.template.gold / 2L : (long) Math.max(1, item.quantity) * 100L)
-                : 0L;
-        if (giamualaivang > 0 && player.inventory.gold < giamualaivang) {
-            Service.gI().sendThongBao(player, "Bạn không có đủ vàng!");
-            return;
-        }
-        if (giamualaingoc > 0 && player.inventory.gem < giamualaingoc) {
-            Service.gI().sendThongBao(player, "Bạn không có đủ ngọc xanh!");
-            return;
-        }
-        player.inventory.gem -= (int) giamualaingoc;
-        player.inventory.gold -= giamualaivang;
-        Service.gI().sendMoney(player);
-        items.remove(index);
-        InventoryService.gI().addItemBag(player, item);
-        Service.gI().sendThongBao(player,
-                "Bạn nhận được " + (item.template.id == 189
-                        ? Util.numberToMoney(item.quantity) + " vàng" : item.template.name));
-        InventoryService.gI().sendItemBags(player);
-        openShopType8(player, player.idMark.getTagNameShop(), items);
+        ShopSellService.sellItem(pl, where, index);
     }
 
     private void buyItemHD(Player player, int itemTempId) {

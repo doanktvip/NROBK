@@ -28,14 +28,12 @@ public class Inventory {
     public List<Item> itemsBox;
     public List<Item> itemsBoxCaiTrang;
 
-    public List<Item> itemsBoxCrackBall;
+    public List<Item> itemsBoxLuckyRound;
     public List<Item> itemsDaBan;
 
     public long gold;
     public int gem;
     public int ruby;
-    public int coupon;
-    public int event;
     public int capsuleBang;
     public int diemNap;
     public int diemSanBoss;
@@ -46,7 +44,7 @@ public class Inventory {
         itemsBag = new ArrayList<>();
         itemsBox = new ArrayList<>();
         itemsBoxCaiTrang = new ArrayList<>();
-        itemsBoxCrackBall = new ArrayList<>();
+        itemsBoxLuckyRound = new ArrayList<>();
         itemsDaBan = new ArrayList<>();
         giftCode = new ArrayList<>();
     }
@@ -207,11 +205,11 @@ public class Inventory {
             }
             this.itemsBoxCaiTrang.clear();
         }
-        if (this.itemsBoxCrackBall != null) {
-            for (Item it : this.itemsBoxCrackBall) {
+        if (this.itemsBoxLuckyRound != null) {
+            for (Item it : this.itemsBoxLuckyRound) {
                 it.dispose();
             }
-            this.itemsBoxCrackBall.clear();
+            this.itemsBoxLuckyRound.clear();
         }
         if (this.itemsDaBan != null) {
             for (Item it : this.itemsDaBan) {
@@ -223,7 +221,7 @@ public class Inventory {
         this.itemsBag = null;
         this.itemsBox = null;
         this.itemsBoxCaiTrang = null;
-        this.itemsBoxCrackBall = null;
+        this.itemsBoxLuckyRound = null;
         this.itemsDaBan = null;
     }
 

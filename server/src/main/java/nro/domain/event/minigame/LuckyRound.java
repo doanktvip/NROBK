@@ -115,7 +115,7 @@ public class LuckyRound {
         if (player.inventory.gem < gemNeed) {
             Service.gI().sendThongBao(player, "Bạn không đủ ngọc để mở");
         } else {
-            if (count + player.inventory.itemsBoxCrackBall.size() <= MAX_ITEM_IN_BOX) {
+            if (count + player.inventory.itemsBoxLuckyRound.size() <= MAX_ITEM_IN_BOX) {
                 player.inventory.gem -= gemNeed;
                 List<Item> list = RewardService.gI().getListItemLuckyRound(player, count, true);
                 addItemToBox(player, list);
@@ -132,7 +132,7 @@ public class LuckyRound {
         if (player.inventory.gold < goldNeed) {
             Service.gI().sendThongBao(player, "Bạn không đủ vàng để mở");
         } else {
-            if (count + player.inventory.itemsBoxCrackBall.size() <= MAX_ITEM_IN_BOX) {
+            if (count + player.inventory.itemsBoxLuckyRound.size() <= MAX_ITEM_IN_BOX) {
                 player.inventory.gold -= goldNeed;
                 List<Item> list = RewardService.gI().getListItemLuckyRound(player, count, false);
                 addItemToBox(player, list);
@@ -151,7 +151,7 @@ public class LuckyRound {
             Service.gI().sendThongBao(player, "Bạn không đủ " + ItemService.gI().createNewItem((short) TICKET).template.name + " để quay");
             sendReward(player, new ArrayList<>());
         } else {
-            if (count + player.inventory.itemsBoxCrackBall.size() <= MAX_ITEM_IN_BOX) {
+            if (count + player.inventory.itemsBoxLuckyRound.size() <= MAX_ITEM_IN_BOX) {
                 InventoryService.gI().subQuantityItemsBag(player, ticket, ticketNeed);
                 InventoryService.gI().sendItemBags(player);
                 List<Item> list = RewardService.gI().getListItemLuckyRound(player, count, true);
@@ -183,6 +183,6 @@ public class LuckyRound {
     }
 
     private void addItemToBox(Player player, List<Item> items) {
-        player.inventory.itemsBoxCrackBall.addAll(items);
+        player.inventory.itemsBoxLuckyRound.addAll(items);
     }
 }

@@ -487,7 +487,6 @@ public class ItemService {
             InventoryService.gI().subQuantityItemsBag(player, itemUse, 1);
             InventoryService.gI().addItemBag(player, item);
             InventoryService.gI().sendItemBags(player);
-            player.inventory.event++;
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + item.template.name);
             CombineService.gI().sendEffectOpenItem(player, icon[0], icon[1]);
         } catch (Exception e) {
@@ -531,7 +530,6 @@ public class ItemService {
             InventoryService.gI().subQuantityItemsBag(player, itemUse, 1);
             InventoryService.gI().addItemBag(player, item);
             InventoryService.gI().sendItemBags(player);
-            player.inventory.event++;
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + item.template.name);
             CombineService.gI().sendEffectOpenItem(player, icon[0], icon[1]);
         } catch (Exception e) {

@@ -220,4 +220,148 @@ class ShopServiceTest {
         isNull.currencyItemId = null;
         assertEquals(930, isNull.getCurrencyIconId());
     }
+
+    @Test
+    void resolveShopDynamicCostFor1627DoesNotMutateOriginalShop() {
+        Template.ItemTemplate expandBag = registerTemplate(1627, 26, 3, "Mở rộng hành trang", 5000);
+
+        Shop rawShop = new Shop();
+        rawShop.shopType = ShopService.SPEC_SHOP;
+        rawShop.tagName = "TEST_1627";
+        TabShop tab = new TabShop();
+        tab.shop = rawShop;
+        tab.id = 1;
+        tab.name = "Tab 1";
+
+        ItemShop is = new ItemShop();
+        is.tabShop = tab;
+        is.temp = expandBag;
+        is.currencyItemId = ShopService.CURRENCY_GEM;
+        is.cost = 100L;
+        tab.itemShops.add(is);
+        rawShop.tabShops.add(tab);
+
+        Player pl40 = new Player();
+        for (int i = 0; i < 40; i++) {
+            pl40.inventory.itemsBag.add(new Item());
+        }
+        Player pl20 = new Player();
+        for (int i = 0; i < 20; i++) {
+            pl20.inventory.itemsBag.add(new Item());
+        }
+
+        Shop resolved40 = ShopService.gI().resolveShop(pl40, rawShop, true);
+        Shop resolved20 = ShopService.gI().resolveShop(pl20, rawShop, true);
+
+        assertEquals(12L, resolved40.tabShops.get(0).itemShops.get(0).cost);
+        assertEquals(1L, resolved20.tabShops.get(0).itemShops.get(0).cost);
+        assertEquals(100L, is.cost, "Không được ghi đè cost trên Shop gốc trong Manager.SHOPS");
+    }
+
+    @Test
+    void tryPayItemShopRejectsNullCurrencyWhenCostPositiveAndAllowsZeroCost() {
+        Player pl = new Player();
+        pl.inventory.gold = 10_000L;
+        ShopService svc = ShopService.gI();
+
+        ItemShop missingCurrency = new ItemShop();
+        missingCurrency.cost = 500L;
+        missingCurrency.currencyItemId = null;
+        assertFalse(svc.tryPayItemShop(pl, missingCurrency));
+        assertEquals(10_000L, pl.inventory.gold);
+
+        ItemShop freeNullCurrency = new ItemShop();
+        freeNullCurrency.cost = 0L;
+        freeNullCurrency.currencyItemId = null;
+        assertTrue(svc.tryPayItemShop(pl, freeNullCurrency));
+
+        ItemShop freeWithCurrency = new ItemShop();
+        freeWithCurrency.cost = 0L;
+        freeWithCurrency.currencyItemId = ShopService.CURRENCY_GOLD;
+        assertTrue(svc.tryPayItemShop(pl, freeWithCurrency));
+        assertEquals(10_000L, pl.inventory.gold);
+    }
+
+    @Test
+    void buyItemInLegacyTabIdsUsesUnifiedCurrencyPayment() {
+        int[] legacyTabIds = {30, 44, 49, 59, 60};
+        Template.ItemOptionTemplate dummyOpt = new Template.ItemOptionTemplate();
+        dummyOpt.id = 102;
+        dummyOpt.name = "Không có chức năng";
+
+        Shop shop = new Shop();
+        shop.shopType = ShopService.SPEC_SHOP;
+        shop.tagName = "TEST_LEGACY_TABS";
+
+        Player pl = new Player();
+        pl.inventory.gold = 5_000L;
+        for (int i = 0; i < legacyTabIds.length; i++) {
+            pl.inventory.itemsBag.add(new Item());
+            int itemId = 950 + i;
+            Template.ItemTemplate tpl = registerTemplate(itemId, 17, 3, "Item tab " + legacyTabIds[i], 6000 + i);
+            TabShop tab = new TabShop();
+            tab.shop = shop;
+            tab.id = legacyTabIds[i];
+            tab.name = "Tab " + legacyTabIds[i];
+
+            ItemShop is = new ItemShop();
+            is.tabShop = tab;
+            is.temp = tpl;
+            is.quantity = 1;
+            is.currencyItemId = ShopService.CURRENCY_GOLD;
+            is.cost = 1_000L;
+            is.options.add(new Item.ItemOption(dummyOpt, 0));
+            tab.itemShops.add(is);
+            shop.tabShops.add(tab);
+        }
+
+        pl.idMark.setShopOpen(shop);
+        long expectedGold = 5_000L;
+        for (int i = 0; i < legacyTabIds.length; i++) {
+            int itemId = 950 + i;
+            ShopService.gI().buyItem(pl, itemId);
+            expectedGold -= 1_000L;
+            assertEquals(expectedGold, pl.inventory.gold, "Tab " + legacyTabIds[i] + " phải trừ đúng 1000 vàng");
+        }
+        assertEquals(0L, pl.inventory.gold);
+    }
+
+    @Test
+    void santaHeadChargesViaTryPayItemShopAndRejectsInsufficientBalance() {
+        Template.ItemTemplate hairTpl = registerTemplate(800, 5, 3, "Tóc Santa", 7000);
+        hairTpl.head = 555;
+
+        Shop santaShop = new Shop();
+        santaShop.shopType = ShopService.SPEC_SHOP;
+        santaShop.tagName = "SANTA_HEAD";
+        TabShop tab = new TabShop();
+        tab.shop = santaShop;
+        tab.id = 1;
+        tab.name = "Tóc";
+
+        ItemShop is = new ItemShop();
+        is.tabShop = tab;
+        is.temp = hairTpl;
+        is.currencyItemId = ShopService.CURRENCY_GOLD;
+        is.cost = 5_000L;
+        tab.itemShops.add(is);
+        santaShop.tabShops.add(tab);
+
+        Player pl = new Player();
+        pl.head = 10;
+        pl.inventory.gold = 3_000L;
+        pl.idMark.setTagNameShop("SANTA_HEAD");
+        pl.idMark.setShopOpen(santaShop);
+
+        // Không đủ tiền -> từ chối đổi đầu, không trừ vàng
+        ShopService.gI().takeItem(pl, (byte) 0, 800);
+        assertEquals(10, pl.head);
+        assertEquals(3_000L, pl.inventory.gold);
+
+        // Đủ tiền -> trừ đúng 5000 vàng và đổi sang đầu 555
+        pl.inventory.gold = 5_000L;
+        ShopService.gI().takeItem(pl, (byte) 0, 800);
+        assertEquals(555, pl.head);
+        assertEquals(0L, pl.inventory.gold);
+    }
 }
