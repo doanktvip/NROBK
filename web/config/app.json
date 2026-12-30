@@ -32,8 +32,8 @@
         "remember_ttl_days": 7,
         "reset_ttl_sec": 1800,
         "pin_reset_ttl_sec": 1800,
-        "reject_weak_pin": false,
-        "reject_weak_password": false,
+        "reject_weak_pin": true,
+        "reject_weak_password": true,
         "captcha_login_threshold": 3,
         "captcha_fail_window_sec": 900
     },

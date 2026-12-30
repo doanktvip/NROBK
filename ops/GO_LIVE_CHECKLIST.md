@@ -17,7 +17,8 @@ Checklist chuẩn hóa trước khi mở máy chủ công khai (Ubuntu/Debian VP
 
 ## 2. Cơ sở dữ liệu (MySQL 8 / MariaDB 10.6+)
 - [ ] Tạo 2 database `nrobakhi_common` và `nrobakhi_sv1` với charset `utf8mb4` / collation `utf8mb4_unicode_ci`.
-- [ ] Import sạch `database/schema/nrobakhi_common.sql` (58 bảng) và `database/schema/nrobakhi_sv1.sql` (5 bảng).
+- [ ] Import sạch `database/schema/nrobakhi_common.sql` (59 bảng) và `database/schema/nrobakhi_sv1.sql` (5 bảng) — tổng 64 bảng.
+- [ ] Cập nhật cột user/password kết nối DB từng máy chủ trong bảng `servers` (tuyệt đối không để `root` hoặc mật khẩu rỗng).
 - [ ] Áp dụng toàn bộ migration mới trong `database/migrations/` (nếu có) theo thứ tự tên file.
 - [ ] Chạy thử `./ops/db/backup_mysql.sh` (hoặc `ops\db\backup_mysql.ps1`) và xác nhận file nén tạo ra khác 0 byte.
 - [ ] Lên lịch backup tự động hàng ngày (cron / Task Scheduler) + đồng bộ bản sao off-site (S3 / R2 / máy khác).
@@ -76,6 +77,10 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    location ~* ^/(uploads|downloads)/.*\.(php|phtml|php3|php4|php5|php7|php8|phar|pl|py|cgi|sh)$ {
+        deny all;
+    }
+
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/run/php/php8.2-fpm.sock;
@@ -93,9 +98,13 @@ server {
   ```bash
   cd server && mvn clean test package
   ```
-- [ ] Kiểm tra Web Portal:
+- [ ] Kiểm tra chất lượng Web Portal trên CI/staging:
   ```bash
-  cd web && composer install --no-dev --optimize-autoloader && composer analyse && composer test
+  cd web && composer install && composer analyse && composer test
+  ```
+- [ ] Cài đặt phụ thuộc Web Portal trên production (không cài dev dependencies):
+  ```bash
+  cd web && composer install --no-dev --optimize-autoloader
   ```
 - [ ] Khởi động `nrobakhi-server` (systemd hoặc `start_server.bat`) và soi log:
   - Xác nhận nạp đủ toàn bộ bảng `nrobakhi_common` + `nrobakhi_sv1` (0 `SQLException`, 0 `NullPointerException`).

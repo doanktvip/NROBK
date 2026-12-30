@@ -104,30 +104,45 @@ class AdminDailyTaskRepository
     {
         $table = self::resolveTemplateTable($kind);
         $pdo = Database::getInstance();
-        $id = self::nextTemplateId($kind);
-        $stmt = $pdo->prepare(
-            "INSERT INTO {$table} (
-                id, objective_type, name,
-                max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5,
-                is_active
-            ) VALUES (
-                :id, :objective_type, :name,
-                :max_count_lv1, :max_count_lv2, :max_count_lv3, :max_count_lv4, :max_count_lv5,
-                :is_active
-            )"
-        );
-        $stmt->execute([
-            'id'             => $id,
-            'objective_type' => (string) $data['objective_type'],
-            'name'           => (string) $data['name'],
-            'max_count_lv1'  => (string) $data['max_count_lv1'],
-            'max_count_lv2'  => (string) $data['max_count_lv2'],
-            'max_count_lv3'  => (string) $data['max_count_lv3'],
-            'max_count_lv4'  => (string) $data['max_count_lv4'],
-            'max_count_lv5'  => (string) $data['max_count_lv5'],
-            'is_active'      => (int) $data['is_active'],
-        ]);
-        return $id;
+        $startedTx = !$pdo->inTransaction();
+        if ($startedTx) {
+            $pdo->beginTransaction();
+        }
+        try {
+            $max = $pdo->query("SELECT COALESCE(MAX(id), -1) + 1 FROM {$table} FOR UPDATE")->fetchColumn();
+            $id = max(0, (int) $max);
+            $stmt = $pdo->prepare(
+                "INSERT INTO {$table} (
+                    id, objective_type, name,
+                    max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5,
+                    is_active
+                ) VALUES (
+                    :id, :objective_type, :name,
+                    :max_count_lv1, :max_count_lv2, :max_count_lv3, :max_count_lv4, :max_count_lv5,
+                    :is_active
+                )"
+            );
+            $stmt->execute([
+                'id'             => $id,
+                'objective_type' => (string) $data['objective_type'],
+                'name'           => (string) $data['name'],
+                'max_count_lv1'  => (string) $data['max_count_lv1'],
+                'max_count_lv2'  => (string) $data['max_count_lv2'],
+                'max_count_lv3'  => (string) $data['max_count_lv3'],
+                'max_count_lv4'  => (string) $data['max_count_lv4'],
+                'max_count_lv5'  => (string) $data['max_count_lv5'],
+                'is_active'      => (int) $data['is_active'],
+            ]);
+            if ($startedTx) {
+                $pdo->commit();
+            }
+            return $id;
+        } catch (\Throwable $e) {
+            if ($startedTx && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /**

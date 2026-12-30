@@ -13839,7 +13839,8 @@ ALTER TABLE `flag_bag`
 -- Chỉ mục cho bảng `giftcode`
 --
 ALTER TABLE `giftcode`
-  ADD PRIMARY KEY (`id`) USING BTREE;
+  ADD PRIMARY KEY (`id`) USING BTREE,
+  ADD UNIQUE KEY `uk_giftcode_code` (`code`);
 
 --
 -- Chỉ mục cho bảng `guides`
@@ -14343,7 +14344,7 @@ ALTER TABLE `vnd_exchange_logs`
 -- Các ràng buộc cho bảng `bank_transfers`
 --
 ALTER TABLE `bank_transfers`
-  ADD CONSTRAINT `fk_bank_transfers_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `fk_bank_transfers_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE RESTRICT;
 
 --
 -- Các ràng buộc cho bảng `boss_drop_template`

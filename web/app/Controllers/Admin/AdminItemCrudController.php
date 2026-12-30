@@ -11,6 +11,7 @@ use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Session;
 use App\Repositories\Admin\AdminItemRepository;
+use App\Services\Admin\AdminAuditService;
 use App\Services\Admin\GameSyncQueue;
 use App\Services\GameIconService;
 
@@ -140,6 +141,10 @@ class AdminItemCrudController extends Controller
             'name'    => $data['name'],
             'admin'   => auth()['username'] ?? '',
         ]);
+        AdminAuditService::record('item.create', 'item', (int) $data['id'], [
+            'name' => $data['name'],
+            'type' => $data['type'],
+        ]);
         $sync = GameSyncQueue::syncOrQueue('items', (string) (auth()['username'] ?? ''), ['bump_vs_item' => true], ['item_id' => $data['id']]);
         Flash::success('Đã tạo vật phẩm #' . $data['id'] . ' thành công. (' . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/items/' . $data['id'] . '/edit', $returnUrl));
@@ -193,6 +198,10 @@ class AdminItemCrudController extends Controller
             'name'    => $data['name'],
             'admin'   => auth()['username'] ?? '',
         ]);
+        AdminAuditService::record('item.update', 'item', $itemId, [
+            'name' => $data['name'],
+            'type' => $data['type'],
+        ]);
         $sync = GameSyncQueue::syncOrQueue('items', (string) (auth()['username'] ?? ''), ['bump_vs_item' => true], ['item_id' => $itemId]);
         Flash::success('Đã cập nhật vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/items/' . $itemId . '/edit', $returnUrl));
@@ -233,6 +242,10 @@ class AdminItemCrudController extends Controller
             'type'    => $type,
             'level'   => $level,
             'admin'   => auth()['username'] ?? '',
+        ]);
+        AdminAuditService::record('item.quick_update', 'item', $itemId, [
+            'type'  => $type,
+            'level' => $level,
         ]);
         $sync = GameSyncQueue::syncOrQueue('items', (string) (auth()['username'] ?? ''), ['bump_vs_item' => true], ['item_id' => $itemId]);
         Flash::success('Đã lưu nhanh vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');

@@ -57,11 +57,20 @@ if (class_exists(\Dotenv\Dotenv::class)) {
 $cacheStats = (new \App\Core\FileCache())->cleanupExpired(5000);
 $rlDeleted  = (new \App\Core\RateLimiter())->cleanupExpired(3600, 5000);
 
-// Dọn các file log storage/logs/app-*.log cũ hơn 30 ngày
+// Dọn các file log storage/logs/app-*.log cũ hơn N ngày (mặc định 30 ngày, cấu hình qua LOG_RETENTION_DAYS hoặc --log-days=N)
+$logRetentionDays = max(1, (int) (getenv('LOG_RETENTION_DAYS') ?: 30));
+foreach (array_slice($argv ?? [], 1) as $arg) {
+    if (str_starts_with($arg, '--log-days=')) {
+        $parsed = (int) substr($arg, strlen('--log-days='));
+        if ($parsed > 0) {
+            $logRetentionDays = $parsed;
+        }
+    }
+}
 $logsDeleted = 0;
 $logDir = $appRoot . '/storage/logs';
 if (is_dir($logDir)) {
-    $logCutoff = time() - (30 * 86400);
+    $logCutoff = time() - ($logRetentionDays * 86400);
     $handle = @opendir($logDir);
     if ($handle !== false) {
         try {

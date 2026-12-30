@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Logger;
+
 class ForumImageService
 {
     private const MIME_MAP = [
@@ -62,7 +64,7 @@ class ForumImageService
     private static function saveCleanImage(string $tmpPath, string $targetPath, string $ext): bool
     {
         if ($ext === 'gif') {
-            return move_uploaded_file($tmpPath, $targetPath);
+            return self::saveValidatedGif($tmpPath, $targetPath);
         }
 
         if ($ext === 'jpg' && function_exists('imagecreatefromjpeg')) {
@@ -90,6 +92,37 @@ class ForumImageService
             }
         }
 
-        return move_uploaded_file($tmpPath, $targetPath);
+        Logger::error('ForumImageService: fail-closed because GD failed or extension is unavailable', [
+            'ext' => $ext,
+            'gd_loaded' => extension_loaded('gd'),
+        ]);
+        return false;
+    }
+
+    private static function saveValidatedGif(string $tmpPath, string $targetPath): bool
+    {
+        $header = @file_get_contents($tmpPath, false, null, 0, 6);
+        if ($header !== 'GIF87a' && $header !== 'GIF89a') {
+            Logger::warning('ForumImageService: rejected GIF with invalid header');
+            return false;
+        }
+
+        $info = @getimagesize($tmpPath);
+        if (!is_array($info) || $info[2] !== IMAGETYPE_GIF) {
+            Logger::warning('ForumImageService: rejected GIF failing getimagesize check');
+            return false;
+        }
+
+        $raw = @file_get_contents($tmpPath);
+        if ($raw === false || preg_match('/<\?(?:php|=)/i', $raw) === 1) {
+            Logger::warning('ForumImageService: rejected GIF containing embedded script tag');
+            return false;
+        }
+
+        if (is_uploaded_file($tmpPath)) {
+            return move_uploaded_file($tmpPath, $targetPath);
+        }
+
+        return @copy($tmpPath, $targetPath);
     }
 }

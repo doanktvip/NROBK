@@ -1,6 +1,6 @@
 # NgocRongBaKhi Monorepo
 
-Kho mã nguồn thống nhất cho hệ sinh thái **Ngọc Rồng Bá Khí** gồm Java 21 Maven Game Server, PHP 8.x MVC Web Portal/Admin, Unity Client và lược đồ CSDL chuẩn (63 bảng).
+Kho mã nguồn thống nhất cho hệ sinh thái **Ngọc Rồng Bá Khí** gồm Java 21 Maven Game Server, PHP 8.x MVC Web Portal/Admin, Unity Client và lược đồ CSDL chuẩn (64 bảng).
 
 ## Cấu trúc thư mục
 
@@ -10,7 +10,7 @@ NgocRongBaKhi/
 ├── web/         # PHP 8.x MVC Web Portal & Admin (WebBaKhi)
 ├── client/      # Unity C# Client (chỉ đọc khi refactor server/web)
 ├── database/
-│   ├── schema/      # Dump chuẩn gốc (nrobakhi_common.sql — 58 bảng, nrobakhi_sv1.sql — 5 bảng)
+│   ├── schema/      # Dump chuẩn gốc (nrobakhi_common.sql — 59 bảng, nrobakhi_sv1.sql — 5 bảng)
 │   └── migrations/  # Migration tăng dần theo ngày (YYYY_MM_DD_NN_<mo_ta>.sql)
 ├── GEMINI.md    # Bộ quy tắc thực thi cho AI Agent
 └── .gitignore   # Quy tắc chặn build/secret/asset nặng
@@ -42,5 +42,5 @@ node --check public/assets/js/pages/<ten_file>.js
 ```
 
 ### 3. Cơ sở dữ liệu (`database/`)
-- Schema chuẩn gốc nằm tại `database/schema/nrobakhi_common.sql` (58 bảng) và `database/schema/nrobakhi_sv1.sql` (5 bảng) — **Single Source of Truth, không sửa tay**.
+- Schema chuẩn gốc nằm tại `database/schema/nrobakhi_common.sql` (59 bảng) và `database/schema/nrobakhi_sv1.sql` (5 bảng) — **Single Source of Truth, không sửa tay**.
 - Mọi thay đổi schema/dữ liệu tạo file migration idempotent mới trong `database/migrations/` (xem `database/migrations/README.md`).

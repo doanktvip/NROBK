@@ -11,7 +11,7 @@ class Logger
     {
         $logDir = dirname(__DIR__, 2) . '/storage/logs';
         if (!is_dir($logDir)) {
-            @mkdir($logDir, 0777, true);
+            @mkdir($logDir, 0750, true);
         }
 
         $logFile = $logDir . '/app-' . date('Y-m-d') . '.log';
