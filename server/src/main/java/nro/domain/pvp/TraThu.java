@@ -1,7 +1,6 @@
 package nro.domain.pvp;
 
-import nro.utils.Functions;
-import java.util.concurrent.Executors;
+import nro.app.GameScheduler;
 import nro.domain.player.Enemy;
 import nro.domain.player.Player;
 import nro.domain.common.Service;
@@ -24,13 +23,7 @@ public class TraThu extends PVP {
         }
         Service.gI().sendThongBao(p2, "Có người đang đến tìm bạn để trả thù");
         Service.gI().chat(p1, "Mày tới số rồi con ạ!");
-        Executors.newSingleThreadExecutor().submit(() -> {
-            try {
-                Functions.sleep(3000);
-            } catch (Exception e) {
-            }
-            super.start();
-        });
+        GameScheduler.schedule("TraThu-" + p1.id, super::start, 3000L);
     }
 
     @Override

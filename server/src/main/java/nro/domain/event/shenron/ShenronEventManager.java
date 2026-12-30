@@ -6,8 +6,8 @@ import nro.utils.Functions;
 import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import nro.app.GameScheduler;
 import nro.app.Maintenance;
 
 public class ShenronEventManager implements Runnable {
@@ -15,8 +15,8 @@ public class ShenronEventManager implements Runnable {
     private static ShenronEventManager instance;
     private long lastUpdate;
     private static final List<ShenronEvent> list = new ArrayList<>();
-    private boolean isRunning;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private volatile boolean isRunning;
+    private final AtomicBoolean started = new AtomicBoolean(false);
 
     public static ShenronEventManager gI() {
         if (instance == null) {
@@ -27,11 +27,14 @@ public class ShenronEventManager implements Runnable {
 
     private ShenronEventManager() {
         isRunning = true;
-        executor.submit(this);
+        GameScheduler.runVirtual("ShenronEventManager", this);
     }
 
     @Override
     public void run() {
+        if (!started.compareAndSet(false, true)) {
+            return;
+        }
         while (isRunning && !Maintenance.isRunning) {
             try {
                 long start = System.currentTimeMillis();
@@ -69,6 +72,5 @@ public class ShenronEventManager implements Runnable {
 
     public void stop() {
         isRunning = false;
-        executor.shutdownNow();
     }
 }

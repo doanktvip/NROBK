@@ -9,6 +9,7 @@ import lombok.Data;
 import nro.domain.world.map.Zone;
 import nro.domain.world.map.MaBuHold;
 import nro.domain.player.Player;
+import nro.app.GameScheduler;
 import nro.app.Maintenance;
 import nro.domain.world.map.MapService;
 import nro.domain.world.map.ChangeMapService;
@@ -28,7 +29,7 @@ public final class MajinBuu14H implements Runnable {
     }
 
     public void init() {
-        Executors.newSingleThreadExecutor().submit(this, "MajinBuu 14H - Id : " + id);
+        GameScheduler.runVirtual("MajinBuu14H-" + id, this);
     }
 
     @Override

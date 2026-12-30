@@ -4,6 +4,7 @@ package nro.domain.common;
 
 
 import org.slf4j.LoggerFactory;
+import nro.app.GameScheduler;
 import nro.network.presenter.ChatPresenter;
 import nro.network.presenter.EffectPresenter;
 import nro.network.presenter.InventoryPresenter;
@@ -961,7 +962,7 @@ public class Service {
         if (plTarget.isPl() && plTarget.maBuHold == null) {
             MaBuHold mabuHold = player.zone.getMaBuHold();
             if (mabuHold != null) {
-                Executors.newSingleThreadExecutor().submit(() -> {
+                GameScheduler.runVirtual("MabuEat-" + plTarget.id, () -> {
                     int zoneId = player.zone.zoneId;
                     player.zone.setMaBuHold(mabuHold.slot, zoneId, plTarget);
                     sendEffMabuEat(player, plTarget);

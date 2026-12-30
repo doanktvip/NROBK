@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import lombok.Data;
 import nro.domain.world.map.ItemMap;
+import nro.app.GameScheduler;
 import nro.app.Maintenance;
 import nro.domain.world.map.ItemMapService;
 import nro.domain.item.ItemTimeService;
@@ -215,7 +216,7 @@ public class RedRibbonHQ implements Runnable {
                 }
             }
         }
-        Executors.newSingleThreadExecutor().submit(this, "Doanh Trại: " + this.clan.name);
+        GameScheduler.runVirtual("RedRibbonHQ-" + this.clan.name, this);
     }
 
     public void update() {

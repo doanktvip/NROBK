@@ -5,15 +5,13 @@ import org.slf4j.LoggerFactory;
 import nro.domain.player.Player;
 import nro.utils.Functions;
 import java.util.ArrayList;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import nro.app.GameScheduler;
 
 public class PVPManager implements Runnable {
 
     private static PVPManager i;
     private ArrayList<PVP> pvps;
-    private boolean isRunning;
-    private ExecutorService executor = Executors.newSingleThreadExecutor();
+    private volatile boolean isRunning;
 
     public static PVPManager gI() {
         if (i == null) {
@@ -25,7 +23,7 @@ public class PVPManager implements Runnable {
     public PVPManager() {
         this.pvps = new ArrayList<>();
         this.isRunning = true;
-        executor.submit(this); 
+        GameScheduler.runVirtual("PVPManager", this);
     }
 
     public void removePVP(PVP pvp) {
@@ -66,7 +64,6 @@ public class PVPManager implements Runnable {
 
     public void stop() {
         this.isRunning = false;
-        executor.shutdownNow();
     }
 
 }

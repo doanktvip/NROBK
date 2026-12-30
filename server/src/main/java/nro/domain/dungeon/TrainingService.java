@@ -13,8 +13,8 @@ import nro.domain.boss.training.ThuongDe;
 import nro.domain.boss.training.ToSuKaio;
 import nro.domain.boss.training.Whis;
 import nro.domain.boss.training.Yajiro;
+import nro.app.GameScheduler;
 import nro.consts.ConstNpc;
-import java.util.concurrent.Executors;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
 import nro.domain.world.map.MapService;
@@ -157,7 +157,7 @@ public class TrainingService {
                 Service.gI().addSMTN(player, (byte) 2, tnsm, false);
             } else if (player.traning.dangKyTapTuDong && time > 1800) {
                 if (player.inventory.getGem() > 1) {
-                    Executors.newSingleThreadExecutor().submit(() -> {
+                    GameScheduler.runVirtual("LuyenTap-" + player.id, () -> {
                         try {
                             player.inventory.subGem(1);
                             Functions.sleep(1000);
@@ -173,8 +173,9 @@ public class TrainingService {
                             ChangeMapService.gI().changeMapBySpaceShip(player, player.traning.mapIdDangTapTuDong, 0, Util.nextInt(200, 400));
                             Service.gI().sendMoney(player);
                         } catch (Exception e) {
+                            Logger.logException(TrainingService.class, e, "Error running offline training for player " + player.id);
                         }
-                    }, "Luyện Tập");
+                    });
                 } else {
                     player.traning.dangKyTapTuDong = false;
                     Service.gI().sendThongBao(player, "Bạn không đủ ngọc, đăng ký luyện tập tự động đã bị hủy");

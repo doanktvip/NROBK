@@ -13,7 +13,7 @@ import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.concurrent.Executors;
+import nro.app.GameScheduler;
 import nro.app.Maintenance;
 
 /**
@@ -38,7 +38,7 @@ public class ChatGlobalService implements Runnable {
     }
 
     private void start() {
-        Executors.newSingleThreadExecutor().submit(this, "**Chat global");
+        GameScheduler.runVirtual("ChatGlobal", this);
     }
 
     public static ChatGlobalService gI() {

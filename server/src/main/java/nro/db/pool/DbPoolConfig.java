@@ -15,11 +15,28 @@ public record DbPoolConfig(
         String password,
         int minConn,
         int maxConn,
-        long maxLifetime
+        long maxLifetime,
+        String sslMode
 ) {
 
     public static final String CONFIG_FILE = "Config.properties";
     public static final String DEFAULT_DRIVER = "com.mysql.cj.jdbc.Driver";
+    public static final long DEFAULT_CONNECTION_TIMEOUT_MS = 10_000L;
+    public static final long DEFAULT_LEAK_DETECTION_MS = 30_000L;
+
+    public DbPoolConfig(
+            String driver,
+            String host,
+            String port,
+            String dbName,
+            String user,
+            String password,
+            int minConn,
+            int maxConn,
+            long maxLifetime
+    ) {
+        this(driver, host, port, dbName, user, password, minConn, maxConn, maxLifetime, "PREFERRED");
+    }
 
     public static Properties loadPropertiesFile() {
         Properties properties = new Properties();
@@ -41,6 +58,7 @@ public record DbPoolConfig(
         int legacyMin = parseInt(getProp(properties, "database.min", "2"), 2);
         int legacyMax = parseInt(getProp(properties, "database.max", "10"), 10);
         long legacyLifetime = parseLong(getProp(properties, "database.lifetime", "1800000"), 1800000L);
+        String legacySslMode = getProp(properties, "database.sslMode", "PREFERRED");
 
         return new DbPoolConfig(
                 normalizeDriver(getProp(properties, prefix + ".driver", legacyDriver)),
@@ -51,21 +69,25 @@ public record DbPoolConfig(
                 getProp(properties, prefix + ".pass", legacyPass),
                 parseInt(getProp(properties, prefix + ".min", String.valueOf(legacyMin)), legacyMin),
                 parseInt(getProp(properties, prefix + ".max", String.valueOf(legacyMax)), legacyMax),
-                parseLong(getProp(properties, prefix + ".lifetime", String.valueOf(legacyLifetime)), legacyLifetime)
+                parseLong(getProp(properties, prefix + ".lifetime", String.valueOf(legacyLifetime)), legacyLifetime),
+                getProp(properties, prefix + ".sslMode", legacySslMode)
         );
     }
 
     public HikariConfig toHikariConfig(String poolName) {
         HikariConfig config = new HikariConfig();
         config.setDriverClassName(driver);
+        String resolvedSslMode = (sslMode == null || sslMode.isBlank()) ? "PREFERRED" : sslMode;
         config.setJdbcUrl(String.format(
-                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh",
-                host, port, dbName));
+                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&sslMode=%s",
+                host, port, dbName, resolvedSslMode));
         config.setUsername(user);
         config.setPassword(password);
         config.setMinimumIdle(minConn);
         config.setMaximumPoolSize(maxConn);
         config.setMaxLifetime(maxLifetime);
+        config.setConnectionTimeout(DEFAULT_CONNECTION_TIMEOUT_MS);
+        config.setLeakDetectionThreshold(DEFAULT_LEAK_DETECTION_MS);
         config.setPoolName(poolName);
         config.addDataSourceProperty("cachePrepStmts", "true");
         config.addDataSourceProperty("prepStmtCacheSize", "250");

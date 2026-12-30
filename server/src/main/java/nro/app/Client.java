@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Executors;
 import nro.domain.event.shenron.SummonDragonNamek;
 
 /**
@@ -42,7 +41,7 @@ public class Client implements Runnable {
     private final List<Player> players = new ArrayList<>();
 
     private Client() {
-        Executors.newSingleThreadExecutor().submit(this, "Update Client");
+        GameScheduler.runVirtual("Update Client", this);
     }
 
     public static Client gI() {

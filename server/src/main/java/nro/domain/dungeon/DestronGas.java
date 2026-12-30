@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import lombok.Data;
+import nro.app.GameScheduler;
 import nro.app.Maintenance;
 import nro.domain.world.map.ItemMapService;
 import nro.utils.TimeUtil;
@@ -202,7 +203,7 @@ public class DestronGas implements Runnable {
                 }
             }
         }
-        Executors.newSingleThreadExecutor().submit(this, "Khí Gas Hủy Diệt: " + this.clan.name);
+        GameScheduler.runVirtual("DestronGas-" + this.clan.name, this);
     }
 
     //kết thúc khí gas hủy diệt

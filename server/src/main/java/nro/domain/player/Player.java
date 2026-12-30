@@ -1,5 +1,6 @@
 package nro.domain.player;
 
+import nro.app.GameScheduler;
 import nro.consts.ConstOption;
 import nro.domain.charm.CharmEffectService;
 import nro.domain.charm.CharmHolder;
@@ -320,7 +321,7 @@ public class Player implements Runnable {
     }
 
     public void start() {
-        Executors.newSingleThreadExecutor().submit(this, "Update player " + this.name);
+        GameScheduler.runVirtual("UpdatePlayer-" + this.name, this);
     }
 
     public void update() {

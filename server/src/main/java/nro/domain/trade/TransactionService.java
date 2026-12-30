@@ -12,7 +12,7 @@ import nro.utils.Util;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
+import nro.app.GameScheduler;
 import nro.domain.bot.Bot;
 import nro.app.ServerManager;
 
@@ -43,7 +43,7 @@ public class TransactionService implements Runnable {
     public static TransactionService gI() {
         if (i == null) {
             i = new TransactionService();
-            Executors.newSingleThreadExecutor().submit(i);
+            GameScheduler.runVirtual("TransactionService", i);
         }
         return i;
     }

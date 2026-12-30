@@ -5,8 +5,12 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import nro.network.contract.IMessageSendCollect;
 import nro.network.contract.ISession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MessageSendCollect implements IMessageSendCollect {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MessageSendCollect.class);
 
     private int curR = 0;
     private int curW = 0;
@@ -26,10 +30,7 @@ public class MessageSendCollect implements IMessageSendCollect {
             size = dis.readUnsignedShort();
         }
         byte[] data = new byte[size];
-        int len = 0;
-        for (int byteRead = 0; len != -1 && byteRead < size; byteRead += len) {
-            len = dis.read(data, byteRead, size - byteRead);
-        }
+        dis.readFully(data);
         if (session.sentKey()) {
             for (int i = 0; i < data.length; ++i) {
                 data[i] = this.readKey(session, data[i]);
@@ -85,7 +86,11 @@ public class MessageSendCollect implements IMessageSendCollect {
             }
             dos.flush();
             msg.cleanup();
-        } catch (IOException iOException) {
+        } catch (IOException ex) {
+            LOG.debug("Socket write failed for session {}: {}", session != null ? session.getIP() : "unknown", ex.getMessage());
+            if (session != null) {
+                session.disconnect();
+            }
         }
     }
 

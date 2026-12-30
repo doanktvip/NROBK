@@ -15,8 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.ArrayUtils;
 import java.time.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import nro.app.GameScheduler;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.common.Service;
@@ -408,16 +407,7 @@ public class Util {
     }
 
     public static void threadPool(Runnable task) {
-        ExecutorService executor = Executors.newSingleThreadExecutor();
-        executor.submit(() -> {
-            try {
-                task.run();
-            } catch (Exception e) {
-                Logger.error(e + "\n");
-            } finally {
-                executor.shutdown();
-            }
-        });
+        GameScheduler.runVirtual("UtilTask", task);
     }
 
     public static String formatBytes(long bytes) {
@@ -433,13 +423,7 @@ public class Util {
     }
 
     public static void setTimeout(Runnable runnable, int delay) {
-        Executors.newSingleThreadExecutor().submit(() -> {
-            try {
-                Thread.sleep(delay);
-                runnable.run();
-            } catch (InterruptedException e) {
-            }
-        });
+        GameScheduler.schedule("UtilTimeout", runnable, Math.max(0L, delay));
     }
 
     public static String addSlashes(String input) {

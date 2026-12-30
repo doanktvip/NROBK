@@ -120,7 +120,13 @@ public class LocalAdminApi {
             }
             String method = exchange.getRequestMethod().toUpperCase();
             String path = exchange.getRequestURI().getPath();
-            String body = readBody(exchange);
+            String body;
+            try {
+                body = readBody(exchange);
+            } catch (PayloadTooLargeException ex) {
+                sendJson(exchange, 413, false, "Request body exceeds maximum allowed size of 64KB", null);
+                return;
+            }
             JsonObject payload = JsonCodec.parseObject(body);
 
             switch (path) {
@@ -349,20 +355,32 @@ public class LocalAdminApi {
                 res.addProperty("online", false);
                 return res;
             }
-            synchronized (target) {
-                if (payload.has("active") && target.getSession() != null) {
-                    target.getSession().actived = JsonCodec.getInt(payload.get("active"), 0) == 1;
+            if (target.inventory != null) {
+                synchronized (target.inventory) {
+                    if (payload.has("active") && target.getSession() != null) {
+                        target.getSession().actived = JsonCodec.getInt(payload.get("active"), 0) == 1;
+                    }
+                    int vndDelta = JsonCodec.getInt(payload.get("vnd_delta"), 0);
+                    if (vndDelta != 0 && target.getSession() != null) {
+                        target.getSession().vnd = clampAddInt(target.getSession().vnd, vndDelta);
+                    }
+                    int rubyDelta = JsonCodec.getInt(payload.get("hong_ngoc_delta"),
+                            JsonCodec.getInt(payload.get("ruby_delta"), 0));
+                    if (rubyDelta != 0) {
+                        target.inventory.ruby = clampAddInt(target.inventory.ruby, rubyDelta);
+                    }
+                    Service.gI().sendMoney(target);
                 }
-                int vndDelta = JsonCodec.getInt(payload.get("vnd_delta"), 0);
-                if (vndDelta != 0 && target.getSession() != null) {
-                    target.getSession().vnd = Math.max(0, target.getSession().vnd + vndDelta);
+            } else {
+                synchronized (target) {
+                    if (payload.has("active") && target.getSession() != null) {
+                        target.getSession().actived = JsonCodec.getInt(payload.get("active"), 0) == 1;
+                    }
+                    int vndDelta = JsonCodec.getInt(payload.get("vnd_delta"), 0);
+                    if (vndDelta != 0 && target.getSession() != null) {
+                        target.getSession().vnd = clampAddInt(target.getSession().vnd, vndDelta);
+                    }
                 }
-                int rubyDelta = JsonCodec.getInt(payload.get("hong_ngoc_delta"),
-                        JsonCodec.getInt(payload.get("ruby_delta"), 0));
-                if (rubyDelta != 0 && target.inventory != null) {
-                    target.inventory.ruby = Math.max(0, target.inventory.ruby + rubyDelta);
-                }
-                Service.gI().sendMoney(target);
             }
             res.addProperty("online", true);
             res.addProperty("player_id", target.id);
@@ -391,7 +409,7 @@ public class LocalAdminApi {
             if (target == null) {
                 return null;
             }
-            synchronized (target) {
+            synchronized (target.inventory) {
                 if (gold > 0) {
                     target.inventory.addGoldClamped(gold);
                 }
@@ -470,9 +488,32 @@ public class LocalAdminApi {
         idempotencyCache.entrySet().removeIf(e -> e.getValue() < now);
     }
 
+    private static final int MAX_REQUEST_BODY_BYTES = 64 * 1024;
+
+    private static final class PayloadTooLargeException extends IOException {
+        PayloadTooLargeException() {
+            super("Payload exceeds maximum allowed size");
+        }
+    }
+
+    public static int clampAddInt(int current, int delta) {
+        long sum = (long) current + (long) delta;
+        if (sum < 0L) {
+            return 0;
+        }
+        if (sum > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        return (int) sum;
+    }
+
     private static String readBody(HttpExchange exchange) throws IOException {
         try (InputStream is = exchange.getRequestBody()) {
-            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            byte[] buf = is.readNBytes(MAX_REQUEST_BODY_BYTES + 1);
+            if (buf.length > MAX_REQUEST_BODY_BYTES) {
+                throw new PayloadTooLargeException();
+            }
+            return new String(buf, StandardCharsets.UTF_8);
         }
     }
 

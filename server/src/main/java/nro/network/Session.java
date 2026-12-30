@@ -9,6 +9,7 @@ import nro.network.contract.IKeySessionHandler;
 import nro.network.contract.IMessageHandler;
 import nro.network.contract.IMessageSendCollect;
 import nro.network.contract.ISession;
+import nro.utils.Logger;
 import nro.utils.StringUtil;
 
 public class Session implements ISession {
@@ -51,9 +52,11 @@ public class Session implements ISession {
         this.connected = true;
 
         try {
-            this.socket.setSendBufferSize(0x100000);
-            this.socket.setReceiveBufferSize(0x100000);
-        } catch (SocketException ignored) {
+            this.socket.setSendBufferSize(64 * 1024);
+            this.socket.setReceiveBufferSize(64 * 1024);
+            this.socket.setSoTimeout(120_000);
+        } catch (SocketException ex) {
+            Logger.logException(Session.class, ex, "Failed to configure socket options");
         }
 
         this.ip = ((InetSocketAddress) socket.getRemoteSocketAddress()).getAddress().getHostAddress();

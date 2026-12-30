@@ -18,6 +18,7 @@ import nro.utils.Util;
 import lombok.Data;
 import nro.domain.world.map.Zone;
 import nro.app.Client;
+import nro.app.GameScheduler;
 import nro.app.Maintenance;
 
 @Data
@@ -50,7 +51,7 @@ public class BlackBallWar implements Runnable {
     }
 
     private void start() {
-    Executors.newSingleThreadExecutor().submit(this, "Zone " + zone.zoneId);
+        GameScheduler.runVirtual("BlackBallWar-Zone-" + zone.zoneId, this);
     }
 
     @Override

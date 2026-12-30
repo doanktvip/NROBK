@@ -22,9 +22,11 @@ import nro.domain.dungeon.NgocRongNamecService;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import java.util.*;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import nro.db.LocalManager;
 import nro.domain.pvp.tournament.The23rdMartialArtCongressManager;
 import nro.domain.pvp.tournament.DeathOrAliveArenaManager;
 import nro.domain.pvp.tournament.WorldMartialArtsTournamentManager;
@@ -52,16 +54,17 @@ import nro.domain.shop.consign.ConsignShopManager;
 public class ServerManager {
 
     public static String timeStart;
-    public static final Map<Object, Object> CLIENTS = new HashMap<>();
+    public static final ConcurrentHashMap<String, AtomicInteger> CLIENTS = new ConcurrentHashMap<>();
     public static String NAME_SERVER = "Ngọc Rồng Onlime";
     public static String DOMAIN = "Server 1";
     public static String NAME = "Ngọc Rồng Online";
-    public static String IP = "36.50.135.149";
+    public static String IP = "127.0.0.1";
     public static int PORT = 14445;
     public static int EVENT_SEVER = 0;
     private static ServerManager instance;
     public static boolean isRunning;
-    private ScheduledExecutorService topUpdater;
+    private ScheduledFuture<?> topUpdaterFuture;
+    private final AtomicBoolean closed = new AtomicBoolean(false);
 
     public void init() {
         Manager.gI();
@@ -80,6 +83,11 @@ public class ServerManager {
     public static void main(String[] args) {
         try {
             timeStart = TimeUtil.getTimeNow("dd/MM/yyyy HH:mm:ss");
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                if (instance != null) {
+                    instance.shutdownGracefully(false);
+                }
+            }, "ServerShutdownHook"));
             GameScheduler.runVirtual("ServerMain", () -> {
                 try {
                     ServerManager.gI().run();
@@ -143,13 +151,12 @@ public class ServerManager {
     }
 
     private void startTopUpdater() {
-        topUpdater = Executors.newSingleThreadScheduledExecutor();
-        topUpdater.scheduleAtFixedRate(() -> {
+        topUpdaterFuture = GameScheduler.scheduleWithFixedDelay("TopUpdater", () -> {
             if (shouldUpdateTop()) {
                 updateTop();
                 Manager.resetTopFlags();
             }
-        }, 0, 3000, TimeUnit.MILLISECONDS);
+        }, 0, 3000);
     }
 
     private boolean shouldUpdateTop() {
@@ -161,8 +168,8 @@ public class ServerManager {
     }
 
     private void stopTopUpdater() {
-        if (topUpdater != null && !topUpdater.isShutdown()) {
-            topUpdater.shutdown();
+        if (topUpdaterFuture != null && !topUpdaterFuture.isCancelled()) {
+            topUpdaterFuture.cancel(false);
             LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Top updater stopped."));
         }
     }
@@ -175,11 +182,12 @@ public class ServerManager {
         try {
             Network.gI().init().setAcceptHandler(new ISessionAcceptHandler() {
                 @Override
+                public boolean canAccept(String ip) {
+                    return canConnectWithIp(ip);
+                }
+
+                @Override
                 public void sessionInit(ISession is) {
-                    if (!canConnectWithIp(is.getIP())) {
-                        is.disconnect();
-                        return;
-                    }
                     is.setMessageHandler(Controller.gI())
                             .setSendCollect(new MessageSendCollect())
                             .setKeyHandler(new MyKeyHandler())
@@ -196,8 +204,7 @@ public class ServerManager {
             }).setTypeSessioClone(MySession.class)
                     .setDoSomeThingWhenClose(() -> {
                         Logger.error("SERVER CLOSE\n");
-                        GameScheduler.shutdown();
-        System.exit(0);
+                        shutdownGracefully(false);
                     })
                     .start(PORT);
         } catch (Exception e) {
@@ -205,36 +212,40 @@ public class ServerManager {
         }
     }
 
-    private boolean canConnectWithIp(String ipAddress) {
-        Object o = CLIENTS.get(ipAddress);
-        if (o == null) {
-            CLIENTS.put(ipAddress, 1);
-            return true;
-        } else {
-            int n = Integer.parseInt(String.valueOf(o));
-            if (n < Manager.MAX_PER_IP) {
-                n++;
-                CLIENTS.put(ipAddress, n);
-                return true;
-            } else {
-                return false;
-            }
+    public boolean canConnectWithIp(String ipAddress) {
+        if (ipAddress == null || ipAddress.isBlank()) {
+            return false;
         }
+        final boolean[] allowed = {false};
+        CLIENTS.compute(ipAddress, (k, counter) -> {
+            if (counter == null) {
+                allowed[0] = true;
+                return new AtomicInteger(1);
+            }
+            if (counter.get() < Manager.MAX_PER_IP) {
+                counter.incrementAndGet();
+                allowed[0] = true;
+            }
+            return counter;
+        });
+        return allowed[0];
+    }
+
+    public void disconnectByIp(String ipAddress) {
+        if (ipAddress == null || ipAddress.isBlank()) {
+            return;
+        }
+        CLIENTS.computeIfPresent(ipAddress, (k, counter) -> {
+            int remaining = counter.decrementAndGet();
+            return remaining <= 0 ? null : counter;
+        });
     }
 
     public void disconnect(MySession session) {
         if (session == null || session.getIP() == null) {
             return;
         }
-        Object o = CLIENTS.get(session.getIP());
-        if (o != null) {
-            int n = Integer.parseInt(String.valueOf(o));
-            n--;
-            if (n < 0) {
-                n = 0;
-            }
-            CLIENTS.put(session.getIP(), n);
-        }
+        disconnectByIp(session.getIP());
     }
 
     public void resetNhanQuaHangNgay() {
@@ -253,29 +264,61 @@ public class ServerManager {
     }
 
     public void close() {
+        shutdownGracefully(true);
+    }
+
+    public boolean shutdownGracefully(boolean exitJvm) {
+        if (!closed.compareAndSet(false, true)) {
+            return false;
+        }
         isRunning = false;
-        AutoMaintenance.gI().stop();
-        ServerNotify.gI().stop();
-        LocalAdminApi.gI().stop();
+        try {
+            Network.gI().stopAccepting();
+        } catch (Exception e) {
+            Logger.logException(ServerManager.class, e, "Error stopping server socket");
+        }
+        try {
+            AutoMaintenance.gI().stop();
+        } catch (Exception e) {
+            Logger.logException(ServerManager.class, e, "Error stopping AutoMaintenance");
+        }
+        try {
+            ServerNotify.gI().stop();
+        } catch (Exception e) {
+            Logger.logException(ServerManager.class, e, "Error stopping ServerNotify");
+        }
         try {
             ClanService.gI().close();
         } catch (Exception e) {
-            Logger.error("Lỗi save clan!\n");
+            Logger.logException(ServerManager.class, e, "Error saving clans on shutdown");
         }
         try {
             ConsignShopManager.gI().save();
         } catch (Exception e) {
-            Logger.error("Lỗi save shop ký gửi!\n");
+            Logger.logException(ServerManager.class, e, "Error saving consignment shop on shutdown");
         }
-        Client.gI().close();
-        Logger.success("SUCCESSFULLY MAINTENANCE!\n");
-
         try {
-            Runtime.getRuntime().exec("cmd /c start restart_server.bat");
-        } catch (IOException e) {
-            LoggerFactory.getLogger(ServerManager.class).error("Unhandled exception", e);
+            Client.gI().close();
+        } catch (Exception e) {
+            Logger.logException(ServerManager.class, e, "Error closing online clients on shutdown");
         }
-        System.exit(0);
+        try {
+            LocalAdminApi.gI().stop();
+        } catch (Exception e) {
+            Logger.logException(ServerManager.class, e, "Error stopping LocalAdminApi");
+        }
+        stopTopUpdater();
+        GameScheduler.shutdown();
+        try {
+            LocalManager.close();
+        } catch (Exception e) {
+            Logger.logException(ServerManager.class, e, "Error closing DB pools");
+        }
+        Logger.success("SUCCESSFULLY MAINTENANCE!\n");
+        if (exitJvm) {
+            System.exit(0);
+        }
+        return true;
     }
 
     private static void activeCommandLine() {
@@ -294,16 +337,6 @@ public class ServerManager {
                     AutoMaintenance.AutoMaintenance = false;
                     LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã tắt chế độ bảo trì tự động."));
                     break;
-                case "run":
-                try {
-                    ProcessBuilder pb = new ProcessBuilder("cmd", "/c", "run.bat");
-                    pb.inheritIO();
-                    pb.start();
-                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã chạy run.bat"));
-                } catch (IOException e) {
-                    LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Lỗi khi chạy run.bat: " + e.getMessage()));
-                }
-                break;
                 default:
                     LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Lệnh không hợp lệ."));
                     break;

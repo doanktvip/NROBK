@@ -4,6 +4,7 @@ import java.net.Socket;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.channels.ServerSocketChannel;
+import java.nio.channels.SocketChannel;
 import java.nio.channels.Selector;
 import java.nio.channels.SelectionKey;
 import java.util.Iterator;
@@ -76,15 +77,27 @@ public class Network implements INetwork, Runnable {
         return this;
     }
 
-    @Override
-    public INetwork close() {
+    public void stopAccepting() {
         this.start = false;
         if (this.serverSocketChannel != null) {
             try {
                 this.serverSocketChannel.close();
-            } catch (IOException iOException) {
+            } catch (IOException ex) {
+                Logger.logException(Network.class, ex, "Error closing serverSocketChannel");
             }
         }
+        if (this.selector != null) {
+            try {
+                this.selector.wakeup();
+            } catch (Exception ex) {
+                Logger.logException(Network.class, ex, "Error waking selector");
+            }
+        }
+    }
+
+    @Override
+    public INetwork close() {
+        stopAccepting();
         if (this.serverClose != null) {
             this.serverClose.serverClose();
         }
@@ -126,12 +139,27 @@ public class Network implements INetwork, Runnable {
                     }
 
                     ServerSocketChannel server = (ServerSocketChannel) key.channel();
-                    Socket socket = server.accept().socket();
+                    SocketChannel channel = server.accept();
+                    if (channel == null) {
+                        continue;
+                    }
+                    Socket socket = channel.socket();
+                    String remoteIp = ((InetSocketAddress) socket.getRemoteSocketAddress()).getAddress().getHostAddress();
+                    if (!this.acceptHandler.canAccept(remoteIp)) {
+                        try {
+                            socket.close();
+                        } catch (IOException closeEx) {
+                            Logger.logException(Network.class, closeEx, "Error closing rejected socket");
+                        }
+                        continue;
+                    }
                     socket.setTcpNoDelay(true);
 
                     ISession session = SessionFactory.gI().cloneSession(this.sessionClone, socket);
                     this.acceptHandler.sessionInit(session);
-                    SessionManager.gI().putSession(session);
+                    if (session.isConnected()) {
+                        SessionManager.gI().putSession(session);
+                    }
                 }
             } catch (IOException ex) {
                 Logger.error("IOException in Network loop: " + ex.getMessage());
