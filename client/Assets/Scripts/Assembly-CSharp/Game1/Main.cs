@@ -353,7 +353,7 @@ namespace Game1
 				lastMousePos.y = mousePosition3.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 				GameMidlet.gameCanvas.pointerReleased((int)(mousePosition3.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition3.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
 			}
-			if (Input.anyKeyDown && Event.current.type == EventType.KeyDown)
+			if (Event.current.type == EventType.KeyDown)
 			{
 				if (isPC && (Event.current.control || Event.current.command) && Event.current.keyCode == KeyCode.V)
 				{
@@ -364,7 +364,24 @@ namespace Game1
 					GameMidlet.gameCanvas.keyPressedz(TField.KEY_PASTE);
 					Event.current.Use();
 				}
-				else
+				else if (isPC && IsTextInputActive())
+				{
+					if (!Event.current.control && !Event.current.command && !Event.current.alt
+						&& Event.current.character >= 32 && Event.current.character <= 126)
+					{
+						GameMidlet.gameCanvas.keyPressedz((int)Event.current.character);
+						Event.current.Use();
+					}
+					else if (Event.current.keyCode != KeyCode.None)
+					{
+						int num = MyKeyMap.map(Event.current.keyCode);
+						if (num < 0)
+						{
+							GameMidlet.gameCanvas.keyPressedz(num);
+						}
+					}
+				}
+				else if (Input.anyKeyDown)
 				{
 					int num = MyKeyMap.map(Event.current.keyCode);
 					if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
@@ -402,6 +419,27 @@ namespace Game1
 				int y2 = (Screen.height - (int)y) / mGraphics.zoomLevel;
 				GameMidlet.gameCanvas.pointerMouse(x, y2);
 			}
+		}
+
+		private static bool IsTextInputActive()
+		{
+			if (GameCanvas.currentScreen is LoginScr || GameCanvas.currentScreen is CreateCharScr)
+			{
+				return true;
+			}
+			if (ChatTextField.gI() != null && ChatTextField.gI().isShow)
+			{
+				return true;
+			}
+			if (GameCanvas.panel != null && GameCanvas.panel.chatTField != null && GameCanvas.panel.chatTField.isShow)
+			{
+				return true;
+			}
+			if (GameCanvas.currentDialog is InputDlg)
+			{
+				return true;
+			}
+			return false;
 		}
 
 		private void OnApplicationQuit()

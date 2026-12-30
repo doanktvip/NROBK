@@ -355,6 +355,10 @@ namespace Game1
 		{
 			if ((keyCode >= 33 && keyCode <= 47) || (keyCode >= 58 && keyCode <= 64) || (keyCode >= 91 && keyCode <= 96) || (keyCode >= 123 && keyCode <= 126))
 			{
+				if (this.text.Length >= maxTextLenght)
+				{
+					return;
+				}
 				string text = this.text.Substring(0, caretPos) + (char)keyCode;
 				if (caretPos < this.text.Length)
 				{
