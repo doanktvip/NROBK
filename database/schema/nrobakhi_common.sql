@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 30, 2026 lúc 11:55 AM
+-- Thời gian đã tạo: Th12 30, 2026 lúc 02:53 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -14344,7 +14344,7 @@ ALTER TABLE `vnd_exchange_logs`
 -- Các ràng buộc cho bảng `bank_transfers`
 --
 ALTER TABLE `bank_transfers`
-  ADD CONSTRAINT `fk_bank_transfers_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE RESTRICT;
+  ADD CONSTRAINT `fk_bank_transfers_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`);
 
 --
 -- Các ràng buộc cho bảng `boss_drop_template`
