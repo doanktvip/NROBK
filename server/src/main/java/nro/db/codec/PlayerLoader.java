@@ -21,7 +21,6 @@ import nro.domain.clan.ClanService;
 import nro.domain.common.Service;
 import nro.domain.event.giftcode.DailyGiftData;
 import nro.domain.event.giftcode.DailyGiftService;
-import nro.domain.item.Item;
 import nro.domain.item.ItemService;
 import nro.domain.player.Enemy;
 import nro.domain.player.Friend;
@@ -69,16 +68,13 @@ public class PlayerLoader {
         if (inv == null || obj == null) {
             return;
         }
-        inv.gold = JsonCodec.getLong(obj.get("gold"), 2000L);
-        inv.gem = JsonCodec.getInt(obj.get("gem"), 0);
-        inv.ruby = JsonCodec.getInt(obj.get("ruby"), 0);
-        inv.capsuleBang = JsonCodec.getInt(obj.get("capsuleBang"), 0);
-        inv.diemNap = JsonCodec.getInt(obj.get("diemNap"), 0);
-        inv.diemSanBoss = JsonCodec.getInt(obj.get("diemSanBoss"), 0);
-    }
-
-    public static List<Item> deserializeItemList(JsonArray arr, boolean preserveSlots, boolean checkExpired, int maxItems) {
-        return ItemJsonCodec.deserializeItemList(arr, preserveSlots, checkExpired, maxItems);
+        inv.setLimitGold(JsonCodec.getLong(obj.get("limitGold"), Inventory.DEFAULT_LIMIT_GOLD));
+        inv.gold = Math.max(0L, Math.min(JsonCodec.getLong(obj.get("gold"), 0L), inv.getLimitGold()));
+        inv.gem = Math.max(0, Math.min(JsonCodec.getInt(obj.get("gem"), 0), Inventory.LIMIT_CURRENCY));
+        inv.ruby = Math.max(0, Math.min(JsonCodec.getInt(obj.get("ruby"), 0), Inventory.LIMIT_CURRENCY));
+        inv.capsuleBang = Math.max(0, Math.min(JsonCodec.getInt(obj.get("capsuleBang"), 0), Inventory.LIMIT_CURRENCY));
+        inv.diemNap = Math.max(0, Math.min(JsonCodec.getInt(obj.get("diemNap"), 0), Inventory.LIMIT_CURRENCY));
+        inv.diemSanBoss = Math.max(0, Math.min(JsonCodec.getInt(obj.get("diemSanBoss"), 0), Inventory.LIMIT_CURRENCY));
     }
 
     public static Player login(MySession session, String password, AntiLogin al) {
@@ -387,21 +383,21 @@ public class PlayerLoader {
     public static void loadItems(Player player, String bodyRaw, String bagRaw, String boxRaw,
                                  String boxCaiTrangRaw, String luckyRaw, String daBanRaw) {
         player.inventory.itemsBody.addAll(
-                deserializeItemList(JsonCodec.parseArray(bodyRaw), true, true, 0));
+                ItemJsonCodec.deserializeItemList(JsonCodec.parseArray(bodyRaw), true, true, 0));
         while (player.inventory.itemsBody.size() < Inventory.BODY_SLOT_COUNT) {
             player.inventory.itemsBody.add(ItemService.gI().createItemNull());
         }
 
         player.inventory.itemsBag.addAll(
-                deserializeItemList(JsonCodec.parseArray(bagRaw), true, true, 0));
+                ItemJsonCodec.deserializeItemList(JsonCodec.parseArray(bagRaw), true, true, 0));
         player.inventory.itemsBox.addAll(
-                deserializeItemList(JsonCodec.parseArray(boxRaw), true, true, 0));
+                ItemJsonCodec.deserializeItemList(JsonCodec.parseArray(boxRaw), true, true, 0));
         player.inventory.itemsBoxCaiTrang.addAll(
-                deserializeItemList(JsonCodec.parseArray(boxCaiTrangRaw), true, true, 0));
+                ItemJsonCodec.deserializeItemList(JsonCodec.parseArray(boxCaiTrangRaw), true, true, 0));
         player.inventory.itemsBoxLuckyRound.addAll(
-                deserializeItemList(JsonCodec.parseArray(luckyRaw), false, false, Inventory.MAX_ITEMS_BOX_LUCKY_ROUND));
+                ItemJsonCodec.deserializeItemList(JsonCodec.parseArray(luckyRaw), false, false, Inventory.MAX_ITEMS_BOX_LUCKY_ROUND));
         player.inventory.itemsDaBan.addAll(
-                deserializeItemList(JsonCodec.parseArray(daBanRaw), false, true, Inventory.MAX_ITEMS_DA_BAN));
+                ItemJsonCodec.deserializeItemList(JsonCodec.parseArray(daBanRaw), false, true, Inventory.MAX_ITEMS_DA_BAN));
     }
 
     public static void loadLocation(Player player, JsonObject obj) {
@@ -938,7 +934,7 @@ public class PlayerLoader {
 
         if (petObj.has("body") && petObj.get("body").isJsonArray()) {
             pet.inventory.itemsBody.addAll(
-                    deserializeItemList(petObj.getAsJsonArray("body"), true, true, 0));
+                    ItemJsonCodec.deserializeItemList(petObj.getAsJsonArray("body"), true, true, 0));
         }
         int requiredSize = switch (pet.typePet) {
             case 2, 3, 4 -> 9;

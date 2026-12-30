@@ -325,6 +325,47 @@ class GameSyncQueue
         ];
     }
 
+    /**
+     * Đồng bộ tức thời sang tất cả máy chủ (bỏ qua cờ `auto_sync_data`, dùng cho các module
+     * hiển thị công khai ngay trên web như Giftcode). Nếu máy chủ đang tắt hoặc lỗi kết nối,
+     * tự động đưa vào hàng chờ `/admin/sync` để Admin đồng bộ lại sau.
+     *
+     * @param array<string, mixed> $payloadOverride
+     * @param array<string, mixed> $meta
+     * @return array{synced: bool, queued: bool, message: string}
+     */
+    public static function syncImmediateOrQueue(
+        string $module,
+        string $adminUsername,
+        array $payloadOverride = [],
+        array $meta = []
+    ): array {
+        if (!isset(self::MODULES[$module])) {
+            return ['synced' => false, 'queued' => false, 'message' => 'Module đồng bộ không hợp lệ.'];
+        }
+
+        $def = self::MODULES[$module];
+        $payload = !empty($payloadOverride) ? $payloadOverride : $def['payload'];
+        $res = GameServerBridge::broadcastAllActiveServers($def['endpoint'], $payload);
+
+        if ($res['synced']) {
+            self::clear([$module]);
+            return [
+                'synced'  => true,
+                'queued'  => false,
+                'message' => $res['message'],
+            ];
+        }
+
+        self::markDirty($module, $adminUsername, $meta);
+
+        return [
+            'synced'  => false,
+            'queued'  => true,
+            'message' => $res['message'] . ' — đã xếp vào hàng chờ Đồng bộ Game',
+        ];
+    }
+
     public function instanceCountPending(): int
     {
         return self::countPending($this->cache);

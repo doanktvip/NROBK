@@ -358,13 +358,18 @@ public class ConsignShopService {
                             Service.gI().sendThongBao(pl, "Hành trang đã đầy");
                             return;
                         }
+                        int gemReceive = it.gemSell > 0 ? Math.max(1, it.gemSell - it.gemSell * 10 / 100) : 0;
+                        if (it.goldSell <= 0 && gemReceive > 0 && !pl.inventory.canAddGem(gemReceive)) {
+                            Service.gI().sendThongBao(pl, "Ngọc xanh sau khi nhận vượt quá giới hạn");
+                            return;
+                        }
                         if (ConsignShopManager.gI().listItem.remove(it)) {
                             if (it.goldSell > 0) {
                                 Item tvAdd = ItemService.gI().createNewItem((short) 457);
                                 tvAdd.quantity = Math.max(1, it.goldSell - it.goldSell * 10 / 100);
                                 InventoryService.gI().addItemBag(pl, tvAdd);
-                            } else if (it.gemSell > 0) {
-                                pl.inventory.gem += Math.max(1, it.gemSell - it.gemSell * 10 / 100);
+                            } else if (gemReceive > 0) {
+                                pl.inventory.addGemClamped(gemReceive);
                             }
                             ConsignShopManager.gI().save();
                             success = true;

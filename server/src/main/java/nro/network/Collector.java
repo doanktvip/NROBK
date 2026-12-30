@@ -38,6 +38,7 @@ public final class Collector
 
     @Override
     public void run() {
+        ISession currentSession = this.session;
         try {
             while (this.session != null && this.session.isConnected()) {
                 Message msg = this.collect.readMessage(this.session, this.dis);
@@ -49,15 +50,17 @@ public final class Collector
                 msg.cleanup();
             }
         } catch (Exception exception) {
-            LOG.debug("Collector loop ended for session {}: {}", session != null ? session.getIP() : "unknown", exception.getMessage());
+            LOG.debug("Collector loop ended for session {}: {}",
+                    currentSession != null ? currentSession.getIP() : "unknown", exception.getMessage());
         }
-        try {
-            Network.gI().getAcceptHandler().sessionDisconnect(this.session);
-        } catch (Exception exception) {
-            LOG.warn("Error handling sessionDisconnect callback for session {}", session != null ? session.getIP() : "unknown", exception);
-        }
-        if (this.session != null) {
-            this.session.disconnect();
+        ISession sessionToClose = this.session != null ? this.session : currentSession;
+        if (sessionToClose != null) {
+            try {
+                Network.gI().getAcceptHandler().sessionDisconnect(sessionToClose);
+            } catch (Exception exception) {
+                LOG.warn("Error handling sessionDisconnect callback for session {}", sessionToClose.getIP(), exception);
+            }
+            sessionToClose.disconnect();
         }
     }
 

@@ -69,6 +69,31 @@ public class MiscItemUseHandler {
         return INSTANCE;
     }
 
+    /**
+     * Dùng item {@link ConstItem#MO_RONG_TUI_VANG} (#988): tăng giới hạn chứa vàng thêm 1 tỷ (tối đa 200 tỷ).
+     */
+    public void expandGoldLimit(Player pl, Item item) {
+        if (pl == null || pl.inventory == null || item == null || !item.isNotNullItem()) {
+            return;
+        }
+        synchronized (pl.inventory) {
+            if (!pl.inventory.expandLimitGold(Inventory.GOLD_LIMIT_EXPAND_STEP)) {
+                if (pl.getSession() != null) {
+                    Service.gI().sendThongBao(pl,
+                            "Giới hạn vàng đã đạt tối đa (" + Util.numberToMoney(Inventory.MAX_LIMIT_GOLD) + " vàng)");
+                }
+                return;
+            }
+            InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+            if (pl.getSession() != null) {
+                InventoryService.gI().sendItemBags(pl);
+                Service.gI().sendThongBao(pl,
+                        "Mở rộng túi vàng thành công! Giới hạn vàng hiện tại: "
+                                + Util.numberToMoney(pl.inventory.getLimitGold()) + " vàng");
+            }
+        }
+    }
+
     public int randomInRange(int min, int max) {
         return min + (int) (Math.random() * (max - min + 1));
     }

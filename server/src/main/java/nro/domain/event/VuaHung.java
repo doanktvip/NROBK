@@ -327,7 +327,7 @@ public class VuaHung extends Npc {
             InventoryService.gI().subQuantityItemsBag(player, tem, temNeeded[select]);
             InventoryService.gI().sendItemBags(player);
 
-            player.inventory.gem += gems[select];
+            player.inventory.addGemClamped(gems[select]);
             Service.gI().sendMoney(player);
 
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + gems[select] + " Ngọc!");

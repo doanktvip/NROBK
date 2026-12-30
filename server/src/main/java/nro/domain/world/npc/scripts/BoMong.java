@@ -77,7 +77,7 @@ public class BoMong extends Npc {
                                 }
                             }
                             player.dailyLimit.lastCheckIn = LocalDateTime.now();
-                            player.inventory.gem += 10000;
+                            player.inventory.addGemClamped(10000);
                             Item item457 = ItemService.gI().createNewItem((short) 457);
                             item457.quantity = 100;
                             item457.itemOptions.add(new Item.ItemOption(30, 0));

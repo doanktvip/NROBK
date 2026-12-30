@@ -42,7 +42,7 @@ public class ThachDau extends PVP {
 
     @Override
     public void reward(Player plWin) {
-        plWin.inventory.gold += this.goldReward;
+        plWin.inventory.addGoldClamped(this.goldReward);
         Service.gI().sendMoney(plWin);
     }
 

@@ -903,7 +903,16 @@ public class Controller implements IMessageHandler {
                     String name = msg.reader().readUTF();
                     int gender = msg.reader().readByte();
                     int hair = msg.reader().readByte();
-                    if (name.length() >= 5 && name.length() <= 15) {
+                    if (session.isAdmin) {
+                        String trimmedName = name != null ? name.trim() : "";
+                        if (trimmedName.isEmpty()) {
+                            Service.gI().sendThongBaoOK(session, "Tên nhân vật không được để trống");
+                        } else if (PlayerRepository.existsByName(trimmedName)) {
+                            Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
+                        } else {
+                            created = PlayerRepository.createNewPlayer(session.userId, trimmedName, (byte) gender, hair);
+                        }
+                    } else if (name.length() >= 5 && name.length() <= 15) {
                         if (PlayerRepository.existsByName(name)) {
                             Service.gI().sendThongBaoOK(session, "Tên nhân vật đã tồn tại");
                         } else {

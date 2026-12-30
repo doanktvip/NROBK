@@ -20,7 +20,7 @@ class AntiDupAndGoldSafetyTest {
     void inventoryGoldHelpersGuardOverflowAndNegativeAmounts() {
         Inventory inv = new Inventory();
         long limit = inv.getLimitGold();
-        assertEquals(Inventory.LIMIT_GOLD, limit);
+        assertEquals(Inventory.DEFAULT_LIMIT_GOLD, limit);
 
         inv.gold = 0;
         assertFalse(inv.canAddGold(-1));

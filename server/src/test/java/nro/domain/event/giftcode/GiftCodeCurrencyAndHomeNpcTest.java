@@ -77,8 +77,9 @@ class GiftCodeCurrencyAndHomeNpcTest {
         inv.addDiemSanBoss(88);
 
         JsonObject saved = PlayerSaver.buildDataInventoryObject(inv);
-        assertEquals(6, saved.size());
+        assertEquals(7, saved.size());
         assertEquals(123_456L, saved.get("gold").getAsLong());
+        assertEquals(Inventory.DEFAULT_LIMIT_GOLD, saved.get("limitGold").getAsLong());
         assertEquals(500, saved.get("gem").getAsInt());
         assertEquals(250, saved.get("ruby").getAsInt());
         assertEquals(12, saved.get("capsuleBang").getAsInt());

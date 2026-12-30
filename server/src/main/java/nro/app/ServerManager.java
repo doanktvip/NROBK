@@ -188,8 +188,10 @@ public class ServerManager {
 
                 @Override
                 public void sessionDisconnect(ISession session) {
-                    Client.gI().kickSession((MySession) session);
-                    disconnect((MySession) session);
+                    if (session instanceof MySession mySession) {
+                        Client.gI().kickSession(mySession);
+                        disconnect(mySession);
+                    }
                 }
             }).setTypeSessioClone(MySession.class)
                     .setDoSomeThingWhenClose(() -> {
@@ -221,6 +223,9 @@ public class ServerManager {
     }
 
     public void disconnect(MySession session) {
+        if (session == null || session.getIP() == null) {
+            return;
+        }
         Object o = CLIENTS.get(session.getIP());
         if (o != null) {
             int n = Integer.parseInt(String.valueOf(o));

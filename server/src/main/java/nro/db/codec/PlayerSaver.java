@@ -35,14 +35,11 @@ import nro.domain.world.map.ChangeMapService;
 import nro.domain.world.map.MapService;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
-import org.slf4j.LoggerFactory;
 
 /**
  * Lưu trữ nhân vật xuống {@code nrobakhi_sv1.player} (schema chuẩn hóa 30 cột, 100% Gson native JSON).
  */
 public class PlayerSaver {
-
-    public static final int BODY_SLOT_COUNT = Inventory.BODY_SLOT_COUNT;
 
     private static final String INSERT_PLAYER_SQL =
             "INSERT INTO player ("
@@ -65,18 +62,16 @@ public class PlayerSaver {
 
     public static JsonObject buildDataInventoryObject(Inventory inv) {
         JsonObject obj = new JsonObject();
-        long gold = inv != null ? Math.max(0L, Math.min(inv.gold, inv.getLimitGold())) : 0L;
+        long limitGold = inv != null ? inv.getLimitGold() : Inventory.DEFAULT_LIMIT_GOLD;
+        long gold = inv != null ? Math.max(0L, Math.min(inv.gold, limitGold)) : 0L;
         obj.addProperty("gold", gold);
-        obj.addProperty("gem", inv != null ? inv.gem : 0);
-        obj.addProperty("ruby", inv != null ? inv.ruby : 0);
-        obj.addProperty("capsuleBang", inv != null ? inv.capsuleBang : 0);
-        obj.addProperty("diemNap", inv != null ? inv.diemNap : 0);
-        obj.addProperty("diemSanBoss", inv != null ? inv.diemSanBoss : 0);
+        obj.addProperty("limitGold", limitGold);
+        obj.addProperty("gem", inv != null ? Math.max(0, Math.min(inv.gem, Inventory.LIMIT_CURRENCY)) : 0);
+        obj.addProperty("ruby", inv != null ? Math.max(0, Math.min(inv.ruby, Inventory.LIMIT_CURRENCY)) : 0);
+        obj.addProperty("capsuleBang", inv != null ? Math.max(0, Math.min(inv.capsuleBang, Inventory.LIMIT_CURRENCY)) : 0);
+        obj.addProperty("diemNap", inv != null ? Math.max(0, Math.min(inv.diemNap, Inventory.LIMIT_CURRENCY)) : 0);
+        obj.addProperty("diemSanBoss", inv != null ? Math.max(0, Math.min(inv.diemSanBoss, Inventory.LIMIT_CURRENCY)) : 0);
         return obj;
-    }
-
-    public static JsonArray serializeItemList(List<Item> items, boolean preserveSlots) {
-        return ItemJsonCodec.serializeItemArray(items, preserveSlots);
     }
 
     public static JsonObject serializePoint(NPoint nPoint, boolean isPet, long hpOverride, long mpOverride) {
@@ -453,7 +448,7 @@ public class PlayerSaver {
         root.add("info", info);
 
         root.add("point", serializePoint(pet.nPoint, true, pet.nPoint.hp, pet.nPoint.mp));
-        root.add("body", serializeItemList(pet.inventory.itemsBody, true));
+        root.add("body", ItemJsonCodec.serializeItemArray(pet.inventory.itemsBody, true));
 
         JsonArray skills = new JsonArray();
         if (pet.playerSkill != null && pet.playerSkill.skills != null) {
@@ -483,6 +478,7 @@ public class PlayerSaver {
         long gold = isTestEnv ? NewPlayerConfig.TEST_INITIAL_GOLD : NewPlayerConfig.NORMAL_INITIAL_GOLD;
         int currency = isTestEnv ? NewPlayerConfig.TEST_INITIAL_CURRENCY : NewPlayerConfig.NORMAL_INITIAL_CURRENCY;
         invObj.addProperty("gold", gold);
+        invObj.addProperty("limitGold", Inventory.DEFAULT_LIMIT_GOLD);
         invObj.addProperty("gem", currency);
         invObj.addProperty("ruby", currency);
         invObj.addProperty("capsuleBang", currency);
@@ -672,12 +668,12 @@ public class PlayerSaver {
             String location = serializeLocation(mapId, x, y).toString();
             String point = serializePoint(player.nPoint, false, hp, mp).toString();
 
-            String itemsBody = serializeItemList(player.inventory.itemsBody, true).toString();
-            String itemsBag = serializeItemList(player.inventory.itemsBag, true).toString();
-            String itemsBox = serializeItemList(player.inventory.itemsBox, true).toString();
-            String itemsBoxCaiTrang = serializeItemList(player.inventory.itemsBoxCaiTrang, true).toString();
-            String itemsBoxLuckyRound = serializeItemList(player.inventory.itemsBoxLuckyRound, false).toString();
-            String itemsDaBan = serializeItemList(player.inventory.itemsDaBan, false).toString();
+            String itemsBody = ItemJsonCodec.serializeItemList(player.inventory.itemsBody, true);
+            String itemsBag = ItemJsonCodec.serializeItemList(player.inventory.itemsBag, true);
+            String itemsBox = ItemJsonCodec.serializeItemList(player.inventory.itemsBox, true);
+            String itemsBoxCaiTrang = ItemJsonCodec.serializeItemList(player.inventory.itemsBoxCaiTrang, true);
+            String itemsBoxLuckyRound = ItemJsonCodec.serializeItemList(player.inventory.itemsBoxLuckyRound, false);
+            String itemsDaBan = ItemJsonCodec.serializeItemList(player.inventory.itemsDaBan, false);
 
             String dataSkills = serializeSkills(player).toString();
             String dataCharacter = serializeCharacter(player).toString();
@@ -806,27 +802,5 @@ public class PlayerSaver {
             return false;
         }
         return true;
-    }
-
-    public static boolean MuaThanhVien(Player player, int num) {
-        if (player.getSession().vnd < num) {
-            return false;
-        }
-        try (Connection con = LocalManager.getCommonConnection();
-             PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = (vnd - ?), active = ? WHERE id = ?")) {
-            ps.setInt(1, num);
-            ps.setInt(2, player.getSession().actived ? 1 : 0);
-            ps.setInt(3, player.getSession().userId);
-            ps.executeUpdate();
-            player.getSession().vnd -= num;
-        } catch (Exception e) {
-            Logger.logException(PlayerSaver.class, e, "Lỗi update mua thành viên " + player.name);
-            return false;
-        }
-        return true;
-    }
-
-    public static void LogAddPoint(String name, int id, int point, String type) {
-        LoggerFactory.getLogger(PlayerSaver.class).info("{}", (Object) (name + " - " + id + " - " + point + " - " + type));
     }
 }

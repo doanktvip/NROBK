@@ -712,6 +712,9 @@ public class UseItem {
                             case 963:
                                 MiscItemUseHandler.gI().C7(pl, item);
                                 break;
+                            case ConstItem.MO_RONG_TUI_VANG:
+                                MiscItemUseHandler.gI().expandGoldLimit(pl, item);
+                                break;
                             case 342:
                             case 343:
                             case 344:

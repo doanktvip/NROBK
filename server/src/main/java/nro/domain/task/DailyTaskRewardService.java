@@ -49,11 +49,11 @@ public final class DailyTaskRewardService {
                     }
                 }
                 case "GEM" -> {
-                    player.inventory.gem += (int) Math.min(amount, Integer.MAX_VALUE);
+                    player.inventory.addGemClamped((int) Math.min(amount, Integer.MAX_VALUE));
                     Service.gI().sendMoney(player);
                 }
                 case "RUBY" -> {
-                    player.inventory.ruby += (int) Math.min(amount, Integer.MAX_VALUE);
+                    player.inventory.addRubyClamped((int) Math.min(amount, Integer.MAX_VALUE));
                     Service.gI().sendMoney(player);
                 }
                 case "CAPSULE_BANG" -> primaryAmount += amount;

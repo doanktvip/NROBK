@@ -900,146 +900,8 @@ public class ChangeMapService {
             return null;
         }
 
-        if (zoneJoin != null) {
-            switch (zoneJoin.map.mapId) {
-                case 1: //đồi hoa cúc
-                case 8: //đồi nấm tím
-                case 15: //đồi hoang
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_01_TRAIN")) {
-                        return null;
-                    }
-                    break;
-                case 42: //vách aru
-                case 43: //vách moori
-                case 44: //vách kakarot
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_02_FOOD")) {
-                        return null;
-                    }
-                    break;
-                case 2: //thung lũng tre
-                case 9: //thị trấn moori
-                case 16: //làng plane
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_03_METEOR")) {
-                        return null;
-                    }
-                    break;
-                case 24: //trạm tàu vũ trụ trái đất
-                case 25: //trạm tàu vũ trụ namếc
-                case 26: //trạm tàu vũ trụ xayda
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_04_CHALLENGE")) {
-                        return null;
-                    }
-                    break;
-                case 3: //rừng nấm
-                case 11: //thung lũng maima
-                case 17: //rừng nguyên sinh
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_06_DRAGONBALL_7")) {
-                        return null;
-                    }
-                    break;
-                case 27: //rừng bamboo
-                case 28: //rừng dương xỉ
-                case 31: //núi hoa vàng
-                case 32: //núi hoa tím
-                case 35: //rừng cọ
-                case 36: //rừng đá
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_13_CLAN_FIRST")) {
-                        return null;
-                    }
-                    break;
-                case 30: //đảo bulong
-                case 34: //đông nam guru
-                case 38: //bờ vực đen
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_15_CLAN_SECOND")) {
-                        return null;
-                    }
-                    break;
-                case 6: //đông karin
-                case 10: //thung lũng namếc
-                case 19: //thành phố vegeta
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_16_TURTLE")) {
-                        return null;
-                    }
-                    break;
-                case 68: //thung lũng nappa
-                case 69: //vực cấm
-                case 70: //núi appule
-                case 71: //căn cứ rasphery
-                case 72: //thung lũng rasphery
-                case 64: //núi dây leo
-                case 65: //núi cây quỷ
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_21_FIDE_HENCHMEN")) {
-                        return null;
-                    }
-                    break;
-                case 63: //trại lính fide
-                case 66: //trại quỷ già
-                case 67: //vực chết
-                case 73: //thung lũng chết
-                case 74: //đồi cây fide
-                case 75: //khe núi tử thần
-                case 76: //núi đá
-                case 77: //rừng đá
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_22_FIDE_MINIONS")) {
-                        return null;
-                    }
-                    break;
-                case 81: //hang quỷ chim
-                case 82: //núi khỉ đen
-                case 83: //hang khỉ đen
-                case 79: //núi khỉ đỏ
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_23_GINYU_FORCE")) {
-                        return null;
-                    }
-                    break;
-                case 80: //núi khỉ vàng
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_24_FIDE_BOSS")) {
-                        return null;
-                    }
-                    break;
-                case 102: //nhà bunma
-                case 92: //thành phố phía đông
-                case 93: //thành phố phía nam
-                case 94: //đảo balê
-                case 96: //cao nguyên
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_26_FUTURE_TRUNKS")) {
-                        return null;
-                    }
-                    break;
-                case 97: //thành phố phía bắc
-                case 98: //ngọn núi phía bắc
-                case 99: //thung lũng phía bắc
-                case 100: //thị trấn ginder
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_29_PIC_POC_KINGKONG")) {
-                        return null;
-                    }
-                    break;
-                case 105: //cánh đồng tuyết
-                case 106: //rừng tuyết
-                case 107: //núi tuyết
-                case 108: //dòng sông băng
-                case 109: //rừng băng
-                case 110: //hang băng
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_34_COLD_SWEEP")) {
-                        return null;
-                    }
-                    break;
-                case 103: //võ đài xên
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_32_CELL_GAMES")) {
-                        return null;
-                    }
-                    break;
-                case 111:
-                    if (player.nPoint.power > 1500000L) {
-                        return null;
-                    }
-                    break;
-                case 154:
-                    if (!TaskService.gI().hasReachedTaskCode(player, "MAIN_41_BILL_PLANET")) {
-                        return null;
-                    }
-                    break;
-            }
+        if (!hasRequiredTaskForMap(player, zoneJoin.map.mapId)) {
+            return null;
         }
         if (zoneJoin != null) {
             switch (player.gender) {
@@ -1061,6 +923,67 @@ public class ChangeMapService {
             }
         }
         return zoneJoin;
+    }
+
+    /**
+     * Kiểm tra mốc nhiệm vụ chính bắt buộc để mở khóa từng bản đồ.
+     * Giai đoạn {@code MAIN_01_TRAIN} chỉ ở 3 map làng (#0 Làng Aru, #7 Làng Mori, #14 Làng Kakarot).
+     */
+    public boolean hasRequiredTaskForMap(Player player, int mapId) {
+        TaskService ts = TaskService.gI();
+        return switch (mapId) {
+            // MAIN_02_FOOD: Đồi hoa cúc, Đồi nấm tím, Đồi hoang
+            case 1, 8, 15 -> ts.hasReachedTaskCode(player, "MAIN_02_FOOD");
+            // MAIN_03_METEOR: Vách núi Aru/Moori/Kakarot, Đấu trường, Đại Hội Võ Thuật
+            case 42, 43, 44, 51, 52 -> ts.hasReachedTaskCode(player, "MAIN_03_METEOR");
+            // MAIN_04_CHALLENGE: Thung lũng tre, Thị trấn Moori, Làng Plant
+            case 2, 9, 16 -> ts.hasReachedTaskCode(player, "MAIN_04_CHALLENGE");
+            // MAIN_05_RESCUE: Rừng nấm, Thung lũng Maima, Rừng nguyên sinh, 3 Trạm tàu vũ trụ
+            case 3, 11, 17, 24, 25, 26 -> ts.hasReachedTaskCode(player, "MAIN_05_RESCUE");
+            // MAIN_06_DRAGONBALL_7: Rừng xương, Vực Maima, Rừng thông Xayda
+            case 4, 12, 18 -> ts.hasReachedTaskCode(player, "MAIN_06_DRAGONBALL_7");
+            // MAIN_07_KARIN_TAUPAYPAY: Tháp Karin, Rừng Karin, Đông Nam Karin
+            case 46, 47, 111 -> ts.hasReachedTaskCode(player, "MAIN_07_KARIN_TAUPAYPAY");
+            // MAIN_09_MASTER: Đảo Kamê, Đảo Guru, Vách núi đen, Nam Kame/Guru, Thung lũng đen, Siêu Thị
+            case 5, 13, 20, 29, 33, 37, 84 -> ts.hasReachedTaskCode(player, "MAIN_09_MASTER");
+            // MAIN_13_CLAN_FIRST: Rừng Bamboo/dương xỉ, Núi hoa vàng/tím, Rừng cọ/đá
+            case 27, 28, 31, 32, 35, 36 -> ts.hasReachedTaskCode(player, "MAIN_13_CLAN_FIRST");
+            // MAIN_15_CLAN_SECOND: Đảo Bulông, Đông Nam Guru, Bờ vực đen
+            case 30, 34, 38 -> ts.hasReachedTaskCode(player, "MAIN_15_CLAN_SECOND");
+            // MAIN_16_TURTLE: Đông Karin, Thung lũng Namếc, Thành phố Vegeta
+            case 6, 10, 19 -> ts.hasReachedTaskCode(player, "MAIN_16_TURTLE");
+            // MAIN_21_FIDE_HENCHMEN: Thung lũng Nappa, Vực cấm, Núi Appule, Căn cứ/Thung lũng Raspberry
+            case 68, 69, 70, 71, 72 -> ts.hasReachedTaskCode(player, "MAIN_21_FIDE_HENCHMEN");
+            // MAIN_22_FIDE_MINIONS Bước 1: Trại lính Fide, Núi dây leo, Núi cây quỷ, Trại quỷ già, Mê Cung Chết Chóc
+            case 63, 64, 65, 66, 67 -> ts.hasReachedTaskStep(player, "MAIN_22_FIDE_MINIONS", 1);
+            // MAIN_22_FIDE_MINIONS Bước 2: Thung lũng chết, Đồi cây Fide, Khe núi tử thần, Núi đá, Rừng đá
+            case 73, 74, 75, 76, 77 -> ts.hasReachedTaskStep(player, "MAIN_22_FIDE_MINIONS", 2);
+            // MAIN_23_GINYU_FORCE: Núi khỉ đỏ, Hang quỷ chim, Núi khỉ đen, Hang khỉ đen
+            case 79, 81, 82, 83 -> ts.hasReachedTaskCode(player, "MAIN_23_GINYU_FORCE");
+            // MAIN_24_FIDE_BOSS: Núi khỉ vàng
+            case 80 -> ts.hasReachedTaskCode(player, "MAIN_24_FIDE_BOSS");
+            // MAIN_26_FUTURE_TRUNKS: Nhà Bunma, Thành phố phía đông
+            case 92, 102 -> ts.hasReachedTaskCode(player, "MAIN_26_FUTURE_TRUNKS");
+            // MAIN_27_ANDROID_19_20: Thành phố phía nam, Đảo Balê, Cao nguyên
+            case 93, 94, 96 -> ts.hasReachedTaskCode(player, "MAIN_27_ANDROID_19_20");
+            // MAIN_28_ANDROID_13_14_15: Sân sau siêu thị
+            case 104 -> ts.hasReachedTaskCode(player, "MAIN_28_ANDROID_13_14_15");
+            // MAIN_29_PIC_POC_KINGKONG: Thành phố/Ngọn núi/Thung lũng phía bắc
+            case 97, 98, 99 -> ts.hasReachedTaskCode(player, "MAIN_29_PIC_POC_KINGKONG");
+            // MAIN_30_CELL_BOSS: Thị trấn Ginder
+            case 100 -> ts.hasReachedTaskCode(player, "MAIN_30_CELL_BOSS");
+            // MAIN_32_CELL_GAMES Bước 2: Võ đài Xên bọ hung
+            case 103 -> ts.hasReachedTaskStep(player, "MAIN_32_CELL_GAMES", 2);
+            // MAIN_34_COLD_SWEEP: Hành tinh Cold (6 map băng tuyết)
+            case 105, 106, 107, 108, 109, 110 -> ts.hasReachedTaskCode(player, "MAIN_34_COLD_SWEEP");
+            // MAIN_38_PLANT_PLANET: Khu hang động, Bìa rừng/Rừng/Làng Plant nguyên thủy
+            case 160, 161, 162, 163 -> ts.hasReachedTaskCode(player, "MAIN_38_PLANT_PLANET");
+            // MAIN_41_BILL_PLANET: Hành tinh Bill
+            case 154 -> ts.hasReachedTaskCode(player, "MAIN_41_BILL_PLANET");
+            // MAIN_42_PRISON_SWEEP: Hành tinh ngục tù
+            case 155 -> ts.hasReachedTaskCode(player, "MAIN_42_PRISON_SWEEP");
+            default -> true;
+        };
     }
 
     public Zone checkMapCanJoinByYardart(Player player, Zone zoneJoin) {

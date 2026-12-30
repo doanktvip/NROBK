@@ -100,7 +100,7 @@ public class LyTieuNuong extends Npc {
                             Service.gI().sendThongBao(player, "Hòa!");
                         } else if (result.equals("Thắng")) {
                             long reward = tienCuoc * 96 / 100;
-                            player.inventory.gold += reward;
+                            player.inventory.addGoldClamped(reward);
                             Service.gI().sendMoney(player);
                             Service.gI().sendThongBao(player, "Bạn thắng và nhận được " + Util.numberToMoney(reward) + " vàng!");
                         } else {

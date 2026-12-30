@@ -15,6 +15,7 @@ import nro.consts.ConstItem;
 import nro.domain.event.giftcode.DailyGiftData;
 import nro.domain.item.Item;
 import nro.domain.item.ItemService;
+import nro.domain.item.use.MiscItemUseHandler;
 import nro.domain.player.Enemy;
 import nro.domain.player.Friend;
 import nro.domain.player.Inventory;
@@ -143,7 +144,8 @@ class PlayerCodecTest {
 
         JsonObject invObj = PlayerSaver.buildDataInventoryObject(src.inventory);
         assertCleanNativeJson(invObj.toString(), "data_inventory");
-        assertEquals(6, invObj.size());
+        assertEquals(7, invObj.size());
+        assertEquals(Inventory.DEFAULT_LIMIT_GOLD, invObj.get("limitGold").getAsLong());
 
         Player dst = new Player();
         PlayerLoader.applyDataInventory(dst.inventory, invObj);
@@ -197,12 +199,12 @@ class PlayerCodecTest {
         List<Item> luckySrc = List.of(ItemService.gI().createItemNull(), makeAo(ts));
         List<Item> dabanSrc = List.of(makeQuan(ts), ItemService.gI().createItemNull());
 
-        String bodyJson = PlayerSaver.serializeItemList(bodySrc, true).toString();
-        String bagJson = PlayerSaver.serializeItemList(bagSrc, true).toString();
-        String boxJson = PlayerSaver.serializeItemList(boxSrc, true).toString();
-        String ctJson = PlayerSaver.serializeItemList(ctSrc, true).toString();
-        String luckyJson = PlayerSaver.serializeItemList(luckySrc, false).toString();
-        String dabanJson = PlayerSaver.serializeItemList(dabanSrc, false).toString();
+        String bodyJson = ItemJsonCodec.serializeItemList(bodySrc, true);
+        String bagJson = ItemJsonCodec.serializeItemList(bagSrc, true);
+        String boxJson = ItemJsonCodec.serializeItemList(boxSrc, true);
+        String ctJson = ItemJsonCodec.serializeItemList(ctSrc, true);
+        String luckyJson = ItemJsonCodec.serializeItemList(luckySrc, false);
+        String dabanJson = ItemJsonCodec.serializeItemList(dabanSrc, false);
 
         assertCleanNativeJson(bodyJson, "items_body");
         assertCleanNativeJson(bagJson, "items_bag");
@@ -216,7 +218,7 @@ class PlayerCodecTest {
         PlayerLoader.loadItems(dst, bodyJson, bagJson, boxJson, ctJson, luckyJson, dabanJson);
 
         // items_body được pad đủ 17 slot và giữ đúng index 0, 1 (null), 2
-        assertEquals(PlayerSaver.BODY_SLOT_COUNT, dst.inventory.itemsBody.size());
+        assertEquals(Inventory.BODY_SLOT_COUNT, dst.inventory.itemsBody.size());
         assertEquals(0, dst.inventory.itemsBody.get(0).template.id);
         assertFalse(dst.inventory.itemsBody.get(1).isNotNullItem());
         assertEquals(6, dst.inventory.itemsBody.get(2).template.id);
@@ -428,10 +430,11 @@ class PlayerCodecTest {
     void newPlayerConfigInitializersProduceCleanExpectedDefaults() {
         long ts = 1798565522119L;
 
-        // 1. Tiền tệ môi trường thường = 0 cho cả 6 loại
+        // 1. Tiền tệ môi trường thường = 0 cho cả 6 loại, limitGold mặc định 2 tỷ
         JsonObject normalInv = PlayerSaver.buildInitialInventory(false);
-        assertEquals(6, normalInv.size());
+        assertEquals(7, normalInv.size());
         assertEquals(0L, normalInv.get("gold").getAsLong());
+        assertEquals(Inventory.DEFAULT_LIMIT_GOLD, normalInv.get("limitGold").getAsLong());
         assertEquals(0, normalInv.get("gem").getAsInt());
         assertEquals(0, normalInv.get("ruby").getAsInt());
         assertEquals(0, normalInv.get("capsuleBang").getAsInt());
@@ -510,5 +513,53 @@ class PlayerCodecTest {
         assertEquals(Inventory.BODY_SLOT_COUNT, dst.inventory.itemsBody.size());
         assertEquals(Inventory.MAX_ITEMS_BOX_LUCKY_ROUND, dst.inventory.itemsBoxLuckyRound.size());
         assertEquals(Inventory.MAX_ITEMS_DA_BAN, dst.inventory.itemsDaBan.size());
+    }
+
+    @Test
+    void goldLimitItem988ExpandsBy1BUpTo200BAndOtherCurrenciesCapAt2B() {
+        Template.ItemTemplate expandTpl = new Template.ItemTemplate();
+        expandTpl.id = ConstItem.MO_RONG_TUI_VANG;
+        expandTpl.type = 17;
+        expandTpl.name = "Mở rộng túi vàng";
+        Manager.ITEM_TEMPLATES.add(expandTpl);
+        Manager.ITEM_TEMPLATE_MAP.put(ConstItem.MO_RONG_TUI_VANG, expandTpl);
+
+        Player pl = new Player();
+        assertEquals(2_000_000_000L, pl.inventory.getLimitGold());
+
+        // Chưa mở rộng: cộng 5 tỷ chỉ kẹp ở 2 tỷ
+        pl.inventory.addGoldClamped(5_000_000_000L);
+        assertEquals(2_000_000_000L, pl.inventory.gold);
+
+        // Dùng 1 item #988 -> giới hạn tăng lên 3 tỷ, trừ 1 item trong túi
+        Item expandItem = ItemService.gI().createNewItem((short) ConstItem.MO_RONG_TUI_VANG, 2);
+        pl.inventory.itemsBag.add(expandItem);
+        MiscItemUseHandler.gI().expandGoldLimit(pl, expandItem);
+        assertEquals(3_000_000_000L, pl.inventory.getLimitGold());
+        assertEquals(1, expandItem.quantity);
+
+        // Lưu và đọc lại giữ đúng limitGold = 3 tỷ
+        JsonObject saved = PlayerSaver.buildDataInventoryObject(pl.inventory);
+        Player reloaded = new Player();
+        PlayerLoader.applyDataInventory(reloaded.inventory, saved);
+        assertEquals(3_000_000_000L, reloaded.inventory.getLimitGold());
+
+        // Đạt trần 200 tỷ -> dùng thêm không trừ item
+        pl.inventory.setLimitGold(Inventory.MAX_LIMIT_GOLD);
+        MiscItemUseHandler.gI().expandGoldLimit(pl, expandItem);
+        assertEquals(Inventory.MAX_LIMIT_GOLD, pl.inventory.getLimitGold());
+        assertEquals(1, expandItem.quantity);
+
+        // 5 loại tiền tệ còn lại đều kẹp trần ở 2 tỷ
+        pl.inventory.addGemClamped(Integer.MAX_VALUE);
+        pl.inventory.addRubyClamped(Integer.MAX_VALUE);
+        pl.inventory.addCapsuleBang(Integer.MAX_VALUE);
+        pl.inventory.addDiemNap(Integer.MAX_VALUE);
+        pl.inventory.addDiemSanBoss(Integer.MAX_VALUE);
+        assertEquals(2_000_000_000, pl.inventory.gem);
+        assertEquals(2_000_000_000, pl.inventory.ruby);
+        assertEquals(2_000_000_000, pl.inventory.capsuleBang);
+        assertEquals(2_000_000_000, pl.inventory.diemNap);
+        assertEquals(2_000_000_000, pl.inventory.diemSanBoss);
     }
 }

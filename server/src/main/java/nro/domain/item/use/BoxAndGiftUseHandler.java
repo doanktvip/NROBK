@@ -94,11 +94,11 @@ public class BoxAndGiftUseHandler {
                     Service.gI().sendMoney(pl);
                 }
                 case 2 -> {
-                    pl.inventory.gem += (int) Math.min(drop.quantity(), Integer.MAX_VALUE);
+                    pl.inventory.addGemClamped((int) Math.min(drop.quantity(), Integer.MAX_VALUE));
                     Service.gI().sendMoney(pl);
                 }
                 case 3 -> {
-                    pl.inventory.ruby += (int) Math.min(drop.quantity(), Integer.MAX_VALUE);
+                    pl.inventory.addRubyClamped((int) Math.min(drop.quantity(), Integer.MAX_VALUE));
                     Service.gI().sendMoney(pl);
                 }
                 default -> {
@@ -786,7 +786,7 @@ public class BoxAndGiftUseHandler {
 
             if (Util.isTrue(5, 90)) {
                 int ruby = Util.nextInt(10, 20);
-                pl.inventory.gem += ruby;
+                pl.inventory.addGemClamped(ruby);
                 PlayerService.gI().sendInfoHpMpMoney(pl);
                 InventoryService.gI().subQuantityItemsBag(pl, item, 1);
                 InventoryService.gI().sendItemBags(pl);
@@ -1034,7 +1034,7 @@ public class BoxAndGiftUseHandler {
 
     public void TuiVang(Player pl, Item item) {
         if (InventoryService.gI().getCountEmptyBag(pl) > 0) {
-            pl.inventory.gold += Util.nextInt(100000, 10000000);
+            pl.inventory.addGoldClamped(Util.nextInt(100000, 10000000));
             int itemBlackGoku = 190;
             Item it = ItemService.gI().createNewItem((short) itemBlackGoku);
             int randomValue = Util.nextInt(3, 333);

@@ -396,10 +396,10 @@ public class LocalAdminApi {
                     target.inventory.addGoldClamped(gold);
                 }
                 if (gem > 0) {
-                    target.inventory.gem += gem;
+                    target.inventory.addGemClamped(gem);
                 }
                 if (ruby > 0) {
-                    target.inventory.ruby += ruby;
+                    target.inventory.addRubyClamped(ruby);
                 }
                 if (itemId >= 0) {
                     Item reward = ItemService.gI().createNewItem((short) itemId, itemQty);

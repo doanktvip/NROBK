@@ -17,8 +17,12 @@ import nro.domain.task.BadgesTaskService;
  */
 public class Inventory {
 
-    public static final long LIMIT_GOLD = 200_000_000_000L;
-    public static final int LIMIT_GEM_RUBY = 2_000_000_000;
+    public static final long DEFAULT_LIMIT_GOLD = 2_000_000_000L;
+    public static final long GOLD_LIMIT_EXPAND_STEP = 1_000_000_000L;
+    public static final long MAX_LIMIT_GOLD = 200_000_000_000L;
+    public static final long LIMIT_GOLD = MAX_LIMIT_GOLD;
+    public static final int LIMIT_CURRENCY = 2_000_000_000;
+    public static final int LIMIT_GEM_RUBY = LIMIT_CURRENCY;
     public static final int BODY_SLOT_COUNT = 17;
     public static final int DEFAULT_BAG_SLOTS = 20;
     public static final int DEFAULT_BOX_SLOTS = 20;
@@ -29,7 +33,6 @@ public class Inventory {
     public static final int MAX_ITEMS_BOX_LUCKY_ROUND = 100;
     public static final int MAX_ITEMS_DA_BAN = 10;
     public Item trainArmor;
-    public List<String> giftCode;
     public List<Item> itemsBody;
     public List<Item> itemsBag;
     public List<Item> itemsBox;
@@ -39,12 +42,12 @@ public class Inventory {
     public List<Item> itemsDaBan;
 
     public long gold;
+    public long limitGold = DEFAULT_LIMIT_GOLD;
     public int gem;
     public int ruby;
     public int capsuleBang;
     public int diemNap;
     public int diemSanBoss;
-    public Iterable<Item> items;
 
     public Inventory() {
         itemsBody = new ArrayList<>();
@@ -53,7 +56,6 @@ public class Inventory {
         itemsBoxCaiTrang = new ArrayList<>();
         itemsBoxLuckyRound = new ArrayList<>();
         itemsDaBan = new ArrayList<>();
-        giftCode = new ArrayList<>();
     }
 
     public int getGem() {
@@ -86,7 +88,21 @@ public class Inventory {
     }
 
     public long getLimitGold() {
-        return LIMIT_GOLD;
+        return Math.max(DEFAULT_LIMIT_GOLD, Math.min(this.limitGold, MAX_LIMIT_GOLD));
+    }
+
+    public void setLimitGold(long limit) {
+        this.limitGold = Math.max(DEFAULT_LIMIT_GOLD, Math.min(limit, MAX_LIMIT_GOLD));
+    }
+
+    public boolean expandLimitGold(long step) {
+        long current = getLimitGold();
+        if (step <= 0 || current >= MAX_LIMIT_GOLD) {
+            return false;
+        }
+        long next = current > MAX_LIMIT_GOLD - step ? MAX_LIMIT_GOLD : current + step;
+        this.limitGold = next;
+        return true;
     }
 
     public boolean canAddGold(long amount) {
@@ -118,6 +134,14 @@ public class Inventory {
 
     public void addGold(int gold) {
         addGoldClamped(gold);
+    }
+
+    public boolean canAddGem(int amount) {
+        if (amount <= 0) {
+            return false;
+        }
+        long current = Math.max(0L, this.gem);
+        return current + amount <= LIMIT_CURRENCY;
     }
 
     public int addGemClamped(int amount) {
@@ -157,7 +181,7 @@ public class Inventory {
         if (amount <= 0) {
             return this.capsuleBang;
         }
-        this.capsuleBang = (int) Math.min((long) this.capsuleBang + amount, Integer.MAX_VALUE);
+        this.capsuleBang = (int) Math.min((long) this.capsuleBang + amount, LIMIT_CURRENCY);
         return this.capsuleBang;
     }
 
@@ -168,7 +192,7 @@ public class Inventory {
         if (amount <= 0) {
             return this.diemNap;
         }
-        this.diemNap = (int) Math.min((long) this.diemNap + amount, Integer.MAX_VALUE);
+        this.diemNap = (int) Math.min((long) this.diemNap + amount, LIMIT_CURRENCY);
         return this.diemNap;
     }
 
@@ -179,7 +203,7 @@ public class Inventory {
         if (amount <= 0) {
             return this.diemSanBoss;
         }
-        this.diemSanBoss = (int) Math.min((long) this.diemSanBoss + amount, Integer.MAX_VALUE);
+        this.diemSanBoss = (int) Math.min((long) this.diemSanBoss + amount, LIMIT_CURRENCY);
         return this.diemSanBoss;
     }
 

@@ -202,7 +202,7 @@ public class Input {
                     } else {
                         PlayerRepository.subVnd(player, quantity);
 
-                        player.inventory.gem += quantity;
+                        player.inventory.addGemClamped(quantity);
                         Service.gI().sendMoney(player);
 
                         int soLuongVe = (quantity / 10000) * 10;
@@ -426,7 +426,7 @@ public class Input {
 
                             int gemNhan = soGem;
                             int gemThucNhan = (int) (gemNhan * 0.9);
-                            target.inventory.gem += gemThucNhan;
+                            target.inventory.addGemClamped(gemThucNhan);
 
                             Service.gI().sendMoney(player);
                             Service.gI().sendMoney(target);
@@ -460,16 +460,20 @@ public class Input {
                 }
                 case CHANGE_NAME_BY_ITEM -> {
                     if (player != null) {
-                        if (PlayerRepository.existsByName(text[0])) {
+                        boolean isAdmin = player.isAdmin();
+                        String newName = text[0] != null ? text[0].trim() : "";
+                        if (newName.isEmpty()) {
+                            Service.gI().sendThongBaoOK(player, "Tên nhân vật không được để trống");
+                        } else if (PlayerRepository.existsByName(newName)) {
                             Service.gI().sendThongBao(player, "Tên nhân vật đã tồn tại");
                             createFormChangeNameByItem(player);
-                        } else if (Util.haveSpecialCharacter(text[0])) {
+                        } else if (!isAdmin && Util.haveSpecialCharacter(newName)) {
                             Service.gI().sendThongBaoOK(player, "Tên nhân vật không được chứa ký tự đặc biệt");
-                        } else if (ConstIgnoreName.isForbiddenName(text[0])) {
+                        } else if (!isAdmin && ConstIgnoreName.isForbiddenName(newName)) {
                             Service.gI().sendThongBaoOK(player, "Tên nhân vật không hợp lệ");
-                        } else if (text[0].length() < 5) {
+                        } else if (!isAdmin && newName.length() < 5) {
                             Service.gI().sendThongBaoOK(player, "Tên nhân vật quá ngắn");
-                        } else if (text[0].length() > 15) {
+                        } else if (!isAdmin && newName.length() > 15) {
                             Service.gI().sendThongBaoOK(player, "Tên nhân vật chỉ đồng ý các ký tự a-z, 0-9 và chiều dài từ 5 đến 15 ký tự");
                         } else {
                             Item theDoiTen = InventoryService.gI().findItem(player.inventory.itemsBag, 2006);
@@ -477,7 +481,7 @@ public class Input {
                                 Service.gI().sendThongBao(player, "Không tìm thấy thẻ đổi tên");
                             } else {
                                 InventoryService.gI().subQuantityItemsBag(player, theDoiTen, 1);
-                                player.name = text[0].toLowerCase();
+                                player.name = isAdmin ? newName : newName.toLowerCase();
                                 PlayerRepository.updateName(player.id, player.name);
                                 Service.gI().player(player);
                                 Service.gI().Send_Caitrang(player);
@@ -583,7 +587,7 @@ public class Input {
                             Item item = InventoryService.gI().findItemBag(player, 2002);
                             player.inventory.subGem(numruby);
                             PlayerService.gI().sendInfoHpMpMoney(player);
-                            pl.inventory.ruby += numruby;
+                            pl.inventory.addRubyClamped(numruby);
                             PlayerService.gI().sendInfoHpMpMoney(pl);
                             Service.gI().sendThongBao(player, "Tặng ngọc thành công");
                             Service.gI().sendThongBao(pl,

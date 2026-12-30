@@ -97,7 +97,7 @@ class AdminGiftcodeController extends Controller
             'expired'    => $expiredAt,
             'admin'      => auth()['username'] ?? '',
         ]);
-        $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
+        $sync = GameSyncQueue::syncImmediateOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
         Flash::success('Đã tạo Giftcode mới. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
     }
@@ -150,7 +150,7 @@ class AdminGiftcodeController extends Controller
         ]);
 
         Session::set('_batch_giftcodes', $codes);
-        $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
+        $sync = GameSyncQueue::syncImmediateOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
         Flash::success('Đã tạo ' . $created . ' giftcode riêng dùng 1 lần. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes?visibility=private');
     }
@@ -235,7 +235,7 @@ class AdminGiftcodeController extends Controller
             'expired'    => $expiredAt,
             'admin'      => auth()['username'] ?? '',
         ]);
-        $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
+        $sync = GameSyncQueue::syncImmediateOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
         Flash::success('Đã cập nhật Giftcode. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
     }
@@ -251,7 +251,7 @@ class AdminGiftcodeController extends Controller
                 'admin' => auth()['username'] ?? '',
             ]);
             AdminAuditService::record('giftcode.delete', 'giftcode', $giftId);
-            $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
+            $sync = GameSyncQueue::syncImmediateOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
             Flash::success('Đã xóa Giftcode. (' . $sync['message'] . ')');
         }
 
@@ -268,7 +268,7 @@ class AdminGiftcodeController extends Controller
                 'id'    => $giftId,
                 'admin' => auth()['username'] ?? '',
             ]);
-            $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
+            $sync = GameSyncQueue::syncImmediateOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
             Flash::success('Đã cập nhật trạng thái hiển thị của Giftcode. (' . $sync['message'] . ')');
         }
 

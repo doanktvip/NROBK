@@ -208,7 +208,7 @@ public class ConSoMayManGem implements Runnable {
                 if (currentPlayer != null) {
                     if (g.conSoMayManNgoc == 1) {
                         finish = "Chúc mừng " + currentPlayer.name + " đã thắng " + this.rewardAmount + " ngọc với con số may mắn " + result;
-                        currentPlayer.inventory.gem += this.rewardAmount;
+                        currentPlayer.inventory.addGemClamped((int) Math.min(this.rewardAmount, Integer.MAX_VALUE));
                         Service.gI().sendMoney(currentPlayer);
                     }
                 } else {

@@ -464,11 +464,11 @@ public final class MainTaskService {
                     moneyChanged = true;
                 }
                 case "GEM" -> {
-                    player.inventory.gem += (int) Math.min(reward.amount, Integer.MAX_VALUE);
+                    player.inventory.addGemClamped((int) Math.min(reward.amount, Integer.MAX_VALUE));
                     moneyChanged = true;
                 }
                 case "RUBY" -> {
-                    player.inventory.ruby += (int) Math.min(reward.amount, Integer.MAX_VALUE);
+                    player.inventory.addRubyClamped((int) Math.min(reward.amount, Integer.MAX_VALUE));
                     moneyChanged = true;
                 }
                 default -> {
