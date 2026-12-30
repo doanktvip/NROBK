@@ -2595,12 +2595,8 @@ namespace Game1
 			int num2 = img.h / 4;
 			int targetX = num * mGraphics.zoomLevel;
 			int targetY = num2 * mGraphics.zoomLevel;
-			Texture2D oldTexture = img.texture;
-			img.texture = Resize(oldTexture, targetX, targetY);
-			if (oldTexture != null && oldTexture != img.texture)
-			{
-				UnityEngine.Object.Destroy(oldTexture);
-			}
+			// Do not Destroy(oldTexture): Image.createImage(path) returns a shared Resources asset.
+			img.texture = Resize(img.texture, targetX, targetY);
 			img.w = img.texture.width;
 			img.h = img.texture.height;
 			Image.setTextureQuality(img.texture);
