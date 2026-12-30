@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 30, 2026 lúc 05:19 AM
+-- Thời gian đã tạo: Th12 30, 2026 lúc 11:55 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Cấu trúc bảng cho bảng `clan`
 --
 
-DROP TABLE IF EXISTS `clan`;
 CREATE TABLE `clan` (
   `id` int(11) NOT NULL,
   `NAME` varchar(255) NOT NULL,
@@ -51,7 +50,6 @@ CREATE TABLE `clan` (
 -- Cấu trúc bảng cho bảng `history_transaction`
 --
 
-DROP TABLE IF EXISTS `history_transaction`;
 CREATE TABLE `history_transaction` (
   `id` int(11) NOT NULL,
   `player_1` varchar(255) NOT NULL,
@@ -71,7 +69,6 @@ CREATE TABLE `history_transaction` (
 -- Cấu trúc bảng cho bảng `player`
 --
 
-DROP TABLE IF EXISTS `player`;
 CREATE TABLE `player` (
   `id` int(11) NOT NULL,
   `account_id` int(11) DEFAULT NULL,
@@ -94,7 +91,7 @@ CREATE TABLE `player` (
   `items_box_caitrang` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]' COMMENT 'Rương cải trang (giống items_box, mảng phẳng, ô trống = null)' CHECK (json_valid(`items_box_caitrang`)),
   `items_box_lucky_round` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]' COMMENT 'Rương quay thượng đế (mảng gọn, chỉ chứa item thật, không null)' CHECK (json_valid(`items_box_lucky_round`)),
   `items_daban` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]' COMMENT 'Đồ đã bán có thể mua lại (mảng gọn, chỉ chứa item thật, không null)' CHECK (json_valid(`items_daban`)),
-  `data_inventory` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}' COMMENT '6 loại tiền tệ ví: {gold,gem,ruby,capsuleBang,diemNap,diemSanBoss}' CHECK (json_valid(`data_inventory`)),
+  `data_inventory` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '\'{}\'' COMMENT '6 loại tiền tệ ví: {gold,limitGold,gem,ruby,capsuleBang,diemNap,diemSanBoss}',
   `data_point` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}' COMMENT 'Chỉ số nhân vật: {limitPower,power,tiemNang,stamina,maxStamina,hpg,mpg,dameg,defg,critg,critDragon,nangDong,hp,mp}' CHECK (json_valid(`data_point`)),
   `data_location` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}' COMMENT 'Tọa độ: {map,x,y}' CHECK (json_valid(`data_location`)),
   `data_skills` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}' COMMENT 'Kỹ năng: {list:[[id,point,lastTime,currLevel]],shortcut:[...],learn:{...}}' CHECK (json_valid(`data_skills`)),
@@ -105,13 +102,19 @@ CREATE TABLE `player` (
   `pet` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Đệ tử: NULL hoặc {info:{...},point:{...},body:[...],skills:[...]}' CHECK (`pet` is null or json_valid(`pet`))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
+--
+-- Đang đổ dữ liệu cho bảng `player`
+--
+
+INSERT INTO `player` (`id`, `account_id`, `name`, `head`, `gender`, `clan_id`, `total_power`, `power_updated_at`, `task_id`, `sub_task`, `task_time`, `vip`, `time_vip`, `create_time`, `first_time_login`, `items_body`, `items_bag`, `items_box`, `items_box_caitrang`, `items_box_lucky_round`, `items_daban`, `data_inventory`, `data_point`, `data_location`, `data_skills`, `data_character`, `data_eggs`, `data_tasks`, `data_activities`, `pet`) VALUES
+(3, 1, 'admin', 64, 0, -1, 2500, 1798613861654, 1, 0, 0, 0, 0, '2026-12-30 06:51:48', '2026-12-30 06:51:48', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[[736,1,[[102,0]],1798613508809],[13,5,[[109,2000]],1798613517363],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[]', '[]', '{\"gold\":2000000000,\"limitGold\":12000000000,\"gem\":2000000000,\"ruby\":2000000000,\"capsuleBang\":2000000000,\"diemNap\":2000000000,\"diemSanBoss\":2000000000}', '{\"limitPower\":0,\"power\":2500,\"tiemNang\":2500,\"stamina\":1000,\"maxStamina\":1000,\"hpg\":100,\"mpg\":100,\"dameg\":10,\"defg\":0,\"critg\":0,\"critDragon\":0,\"nangDong\":0,\"hp\":100,\"mp\":100}', '{\"map\":21,\"x\":233,\"y\":336}', '{\"list\":[[0,1,0,0],[1,0,0,0],[6,0,0,0],[9,0,0,0],[10,0,0,0],[20,0,0,0],[22,0,0,0],[19,0,0,0]],\"shortcut\":[0,-1,-1,-1,-1,-1,-1,-1,-1,-1],\"learn\":{\"learn\":[-1,-1,0],\"bought\":[]}}', '{\"magicTree\":[1,5,0,1798613817726,1798613508809],\"intrinsic\":[0,0,0,0,false,0,0,0],\"charm\":{},\"itemTime\":{},\"badges\":[],\"cards\":[],\"tennis\":false}', '{\"mabu\":null,\"duahau\":null,\"linhthu\":null}', '{\"side\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":10,\"level\":0},\"clan\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":5,\"level\":0},\"achievement\":[[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[6000,false],[0,false],[0,false],[10000000,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false]],\"kol\":{\"month\":\"2026-12\",\"progressByTaskId\":{},\"claimedNormalIds\":[],\"claimedVipIds\":[],\"vipUnlocked\":false,\"vipPurchaseCount\":0,\"kolQuestStage\":1,\"kolVIPQuestStage\":1,\"destronGas70CompletionCount\":0,\"martialArtsTournamentWins\":0,\"dailySuperHardQuestCompletionCount\":0,\"bossBabyDefeatParticipationCount\":0,\"monsterKillCountAutoTrain\":0},\"badgeTasks\":[{\"id\":1,\"count\":0,\"countMax\":200,\"idBadgesReward\":673},{\"id\":2,\"count\":0,\"countMax\":5000000,\"idBadgesReward\":1289},{\"id\":3,\"count\":0,\"countMax\":200,\"idBadgesReward\":1290},{\"id\":4,\"count\":0,\"countMax\":500,\"idBadgesReward\":1291},{\"id\":5,\"count\":0,\"countMax\":50,\"idBadgesReward\":1292},{\"id\":6,\"count\":0,\"countMax\":100,\"idBadgesReward\":1294},{\"id\":7,\"count\":0,\"countMax\":10000,\"idBadgesReward\":1295},{\"id\":8,\"count\":0,\"countMax\":300,\"idBadgesReward\":1296},{\"id\":9,\"count\":0,\"countMax\":30,\"idBadgesReward\":1297},{\"id\":10,\"count\":0,\"countMax\":150,\"idBadgesReward\":1344},{\"id\":11,\"count\":0,\"countMax\":50,\"idBadgesReward\":1392},{\"id\":12,\"count\":0,\"countMax\":300,\"idBadgesReward\":1457},{\"id\":13,\"count\":0,\"countMax\":30,\"idBadgesReward\":1514},{\"id\":14,\"count\":0,\"countMax\":1000,\"idBadgesReward\":1673},{\"id\":15,\"count\":0,\"countMax\":7,\"idBadgesReward\":1790}]}', '{\"blackBall\":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],\"vodai\":{\"haveReward\":false,\"thoiVang\":0,\"lastTimePK\":0,\"timePK\":0},\"ruongGo\":{\"level\":0,\"goldChallenge\":0,\"rubyChallenge\":0,\"lastTimeReward\":0,\"lastTimePKDHVT23\":0},\"luyenTap\":{\"level\":0,\"auto\":false,\"mapId\":0,\"tnsm\":0,\"lastTimeOffline\":1798613861654,\"top\":0,\"time\":0,\"lastTime\":0,\"lastTop\":0,\"lastRewardTime\":0},\"daily\":{\"dailyGiftData\":[{\"id\":0,\"daNhan\":false},{\"id\":1,\"daNhan\":false}],\"lastCheckIn\":null,\"timesPerDayBDKB\":0,\"lastTimeJoinBDKB\":0,\"lastTimeJoinCDRD\":0,\"lastTimeJoinDT\":0,\"timesPerDayCuuSat\":0,\"lastTimeCuuSat\":0,\"thachdauwhis\":0},\"friends\":[],\"enemies\":[],\"giftcodes\":[\"ghv\"],\"notify\":null,\"pin\":{\"mbv\":0,\"enabled\":false,\"mbvtime\":0}}', NULL);
+
 -- --------------------------------------------------------
 
 --
 -- Cấu trúc bảng cho bảng `shop_ky_gui`
 --
 
-DROP TABLE IF EXISTS `shop_ky_gui`;
 CREATE TABLE `shop_ky_gui` (
   `id` int(11) NOT NULL,
   `player_id` int(11) NOT NULL,
@@ -130,7 +133,6 @@ CREATE TABLE `shop_ky_gui` (
 -- Cấu trúc bảng cho bảng `super_rank`
 --
 
-DROP TABLE IF EXISTS `super_rank`;
 CREATE TABLE `super_rank` (
   `id` int(11) NOT NULL,
   `player_id` int(11) NOT NULL COMMENT 'ID nhân vật (liên kết player.id)',
@@ -176,7 +178,10 @@ INSERT INTO `super_rank` (`id`, `player_id`, `name`, `rank`, `last_pk_time`, `la
 (1022, 1025, 'admin11', 23, 1798530619766, 1798530619827, 3, 0, 0, 0, '[]', '{\"head\":30,\"body\":14,\"leg\":15,\"hp\":200,\"dame\":10,\"def\":0}'),
 (1023, 1026, 'admin', 24, 1798563686218, 1798563600271, 3, 0, 0, 0, '[]', '{\"head\":31,\"body\":14,\"leg\":15,\"hp\":200,\"dame\":50,\"def\":0}'),
 (1024, 1027, 'dfasdfasd', 25, 1798531161598, 1798531161656, 3, 0, 0, 0, '[]', '{\"head\":32,\"body\":10,\"leg\":11,\"hp\":100,\"dame\":10,\"def\":0}'),
-(1025, 1028, 'gfgfgf', 26, 1798531177268, 1798531177317, 3, 0, 0, 0, '[]', '{\"head\":27,\"body\":16,\"leg\":17,\"hp\":100,\"dame\":15,\"def\":0}');
+(1025, 1028, 'gfgfgf', 26, 1798531177268, 1798531177317, 3, 0, 0, 0, '[]', '{\"head\":27,\"body\":16,\"leg\":17,\"hp\":100,\"dame\":15,\"def\":0}'),
+(1026, 1, 'admin', 27, 1798611603648, 1798611603743, 3, 0, 0, 0, '[]', '{\"head\":30,\"body\":57,\"leg\":58,\"hp\":100,\"dame\":10,\"def\":0}'),
+(1027, 2, 'admin', 28, 1798611876088, 1798611876169, 3, 0, 0, 0, '[]', '{\"head\":64,\"body\":57,\"leg\":58,\"hp\":100,\"dame\":15,\"def\":0}'),
+(1028, 3, 'admin', 29, 1798613508868, 1798613508976, 3, 0, 0, 0, '[]', '{\"head\":64,\"body\":57,\"leg\":58,\"hp\":100,\"dame\":10,\"def\":0}');
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -234,13 +239,13 @@ ALTER TABLE `history_transaction`
 -- AUTO_INCREMENT cho bảng `player`
 --
 ALTER TABLE `player`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT cho bảng `super_rank`
 --
 ALTER TABLE `super_rank`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1026;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1029;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
