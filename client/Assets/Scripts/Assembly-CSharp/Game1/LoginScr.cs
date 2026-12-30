@@ -11,6 +11,13 @@ namespace Game1
 
 		public static bool isContinueToLogin = false;
 
+		private static string sessionPassword = string.Empty;
+
+		public static void ClearSessionPassword()
+		{
+			sessionPassword = string.Empty;
+		}
+
 		private int focus;
 
 		private int wC;
@@ -341,6 +348,7 @@ namespace Game1
 			GameCanvas.connect();
 			GameCanvas.startWaitDlg(mResources.REGISTERING);
 			passRe = tfPass.getText();
+			sessionPassword = passRe;
 			Service.gI().requestRegister(user, tfPass.getText(), Rms.loadRMSString("userAo" + ServerListScreen.ipSelect), Rms.loadRMSString("passAo" + ServerListScreen.ipSelect), GameMidlet.VERSION);
 			Rms.saveRMSString("acc", user);
 			Rms.deleteRecord("pass");
@@ -353,7 +361,9 @@ namespace Game1
 			string text = (tfUser != null && !string.IsNullOrEmpty(tfUser.getText()))
 				? tfUser.getText().Trim()
 				: Rms.loadRMSString("acc");
-			string text2 = (tfPass != null) ? tfPass.getText() : string.Empty;
+			string text2 = (tfPass != null && !string.IsNullOrEmpty(tfPass.getText()))
+				? tfPass.getText()
+				: sessionPassword;
 			if (text != null && !text.Equals(string.Empty))
 			{
 				isLogin2 = false;
@@ -881,6 +891,7 @@ namespace Game1
 			{
 				string text = tfUser.getText().Trim();
 				string text2 = tfPass.getText();
+				sessionPassword = text2;
 				ModFunc.GI().AddAccount(text, string.Empty);
 				Rms.saveRMSString("acc", text);
 				Rms.deleteRecord("pass");

@@ -266,6 +266,8 @@ namespace Game1
 
         public static void clearRMS()
         {
+            LoginScr.ClearSessionPassword();
+            deleteRecord("pass");
             deleteRecord("data");
             deleteRecord("dataVersion");
             deleteRecord("map");

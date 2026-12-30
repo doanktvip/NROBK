@@ -10663,7 +10663,8 @@ else
             {
                 Session_ME.gI().close();
                 Rms.saveRMSString("acc", string.Empty);
-                Rms.saveRMSString("pass", string.Empty);
+                Rms.deleteRecord("pass");
+                LoginScr.ClearSessionPassword();
                 GameCanvas.loginScr.tfPass.setText(string.Empty);
                 GameCanvas.loginScr.tfUser.setText(string.Empty);
                 GameCanvas.loginScr.isLogin2 = false;

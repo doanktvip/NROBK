@@ -99,7 +99,7 @@ namespace Game1
 						Debug.LogWarning("[Session_ME2] Collector stopped: " + ex3.Message);
 					}
 				}
-				if (!connected)
+				if (!connected || token.IsCancellationRequested)
 				{
 					return;
 				}
@@ -146,12 +146,15 @@ namespace Game1
 						key[j + 1] ^= key[j];
 					}
 					getKeyComplete = true;
-					GameMidlet.IP2 = message.reader().readUTF();
-					GameMidlet.PORT2 = message.reader().readInt();
-					GameMidlet.isConnect2 = message.reader().readByte() != 0;
-					if (isMainSession && GameMidlet.isConnect2)
+					if (message.reader().available() > 0)
 					{
-						EnqueueMainThread(GameCanvas.connect2);
+						GameMidlet.IP2 = message.reader().readUTF();
+						GameMidlet.PORT2 = message.reader().readInt();
+						GameMidlet.isConnect2 = message.reader().readByte() != 0;
+						if (isMainSession && GameMidlet.isConnect2)
+						{
+							EnqueueMainThread(GameCanvas.connect2);
+						}
 					}
 				}
 				catch (Exception ex)
@@ -258,7 +261,11 @@ namespace Game1
 				}
 				catch (IOException ex)
 				{
-					Debug.LogWarning("[Session_ME2] IO error in readMessage: " + ex.Message);
+					CancellationTokenSource sessionCts = cts;
+					if (connected && (sessionCts == null || !sessionCts.IsCancellationRequested))
+					{
+						Debug.LogWarning("[Session_ME2] IO error in readMessage: " + ex.Message);
+					}
 					return null;
 				}
 				catch (Exception ex)

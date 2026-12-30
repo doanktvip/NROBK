@@ -5088,7 +5088,8 @@ namespace Game1
 					if (GameCanvas.loginScr.isLogin2)
 					{
 						Rms.saveRMSString("acc", string.Empty);
-						Rms.saveRMSString("pass", string.Empty);
+						Rms.deleteRecord("pass");
+						LoginScr.ClearSessionPassword();
 					}
 					else
 					{
