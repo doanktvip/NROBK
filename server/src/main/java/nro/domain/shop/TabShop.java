@@ -3,12 +3,6 @@ package nro.domain.shop;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author By Mr Blue
- * 
- */
-
 public class TabShop {
 
     public Shop shop;
@@ -25,24 +19,12 @@ public class TabShop {
         this.itemShops = new ArrayList<>();
     }
 
-    public TabShop(TabShop tabShop, int gender) {
-        this.itemShops = new ArrayList();
-        this.shop = tabShop.shop;
-        this.id = tabShop.id;
-        this.name = tabShop.name;
-
-        for (ItemShop itemShop : tabShop.itemShops) {
-            if (itemShop.temp.gender == gender || itemShop.temp.gender > 2) {
-                this.itemShops.add(new ItemShop(itemShop));
-            }
-        }
-    }
-
     public TabShop(TabShop tabShop) {
         this.itemShops = new ArrayList<>();
         this.shop = tabShop.shop;
         this.id = tabShop.id;
         this.name = tabShop.name;
+        this.index = tabShop.index;
         for (ItemShop itemShop : tabShop.itemShops) {
             this.itemShops.add(new ItemShop(itemShop));
         }
@@ -58,4 +40,5 @@ public class TabShop {
             this.itemShops.clear();
         }
         this.itemShops = null;
-    }}
+    }
+}

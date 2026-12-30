@@ -37,15 +37,6 @@ public class ItemService {
         return i;
     }
 
-    public short getItemIdByIcon(short IconID) {
-        for (int i = 0; i < Manager.ITEM_TEMPLATES.size(); i++) {
-            if (Manager.ITEM_TEMPLATES.get(i).iconID == IconID) {
-                return Manager.ITEM_TEMPLATES.get(i).id;
-            }
-        }
-        return -1;
-    }
-
     public Item createItemNull() {
         Item item = new Item();
         return item;

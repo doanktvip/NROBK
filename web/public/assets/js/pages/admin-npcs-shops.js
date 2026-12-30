@@ -472,18 +472,38 @@
             });
     });
 
-    // Inline edit shop item
+    // Inline edit shop item + currency preset sync
     const form = document.getElementById('shop-item-form');
     const title = document.getElementById('si-form-title');
     const submit = document.getElementById('si-form-submit');
     const cancel = document.getElementById('btn-cancel-edit-si');
+    const curPreset = document.getElementById('si-currency-preset');
+    const curInput = document.getElementById('si-currency-id');
+    const buyOnceChk = document.getElementById('si-buy-once');
     const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const syncPresetFromInput = () => {
+        if (!curPreset || !curInput) return;
+        const val = curInput.value.trim();
+        if (val === '') { curPreset.value = ''; return; }
+        const hasOpt = Array.from(curPreset.options).some(o => o.value === val);
+        curPreset.value = hasOpt ? val : 'custom';
+    };
+    curPreset?.addEventListener('change', () => {
+        if (!curInput) return;
+        if (curPreset.value === 'custom') { curInput.focus(); return; }
+        curInput.value = curPreset.value;
+    });
+    curInput?.addEventListener('input', syncPresetFromInput);
+
     cancel?.addEventListener('click', () => {
         if (!form) return;
         form.action = form.dataset.createUrl;
         if (title) title.textContent = '+ Thêm món vào tab';
         if (submit) submit.textContent = '+ Lưu món bán';
         cancel.hidden = true; form.reset(); setV('si-search', '');
+        if (curInput) curInput.value = '190';
+        syncPresetFromInput();
+        if (buyOnceChk) buyOnceChk.checked = false;
         if (optWrap) optWrap.innerHTML = '';
         if (baseOptStatus) baseOptStatus.textContent = '';
     });
@@ -495,12 +515,15 @@
         if (title) title.textContent = `Sửa món #${d.id}`;
         if (submit) submit.textContent = 'Cập nhật món';
         if (cancel) cancel.hidden = false;
-        const hasTempId = d.temp_id !== undefined && d.temp_id !== null && d.temp_id !== '';
-        setV('si-temp-id', hasTempId ? d.temp_id : '');
-        setV('si-search', hasTempId ? `#${d.temp_id} ${d.item_name || ''}`.trim() : '');
+        const itemIdVal = d.item_id ?? d.temp_id;
+        const hasItemId = itemIdVal !== undefined && itemIdVal !== null && itemIdVal !== '';
+        setV('si-temp-id', hasItemId ? itemIdVal : '');
+        setV('si-search', hasItemId ? `#${itemIdVal} ${d.item_name || ''}`.trim() : '');
         setV('si-qty', d.quantity ?? 1); setV('si-cost', d.cost ?? 0);
-        setV('si-type-sell', d.type_sell ?? 1); setV('si-icon-spec', d.icon_spec ?? 0);
-        setV('si-is-new', d.is_new ?? 0); setV('si-is-sell', d.is_sell ?? 1);
+        setV('si-currency-id', d.currency_item_id !== undefined && d.currency_item_id !== null ? String(d.currency_item_id) : '');
+        syncPresetFromInput();
+        setV('si-is-new', d.is_new ?? 0); setV('si-is-active', d.is_active ?? 1);
+        if (buyOnceChk) buyOnceChk.checked = Number(d.buy_once ?? 0) === 1;
         if (baseOptStatus) baseOptStatus.textContent = '';
         if (optWrap) {
             optWrap.innerHTML = '';

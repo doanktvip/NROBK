@@ -32,7 +32,7 @@ class ShopRefHydrator implements SectionHydratorInterface
 
         $ph = implode(',', array_fill(0, count($shopIds), '?'));
         $sStmt = $pdo->prepare(
-            "SELECT id, npc_id, tag_name, type_shop
+            "SELECT id, npc_id, tag_name, name, shop_type
              FROM shop
              WHERE id IN ({$ph}) AND is_active = 1"
         );
@@ -47,7 +47,7 @@ class ShopRefHydrator implements SectionHydratorInterface
         }
 
         $tbStmt = $pdo->prepare(
-            "SELECT id, shop_id, NAME AS name, sort_order
+            "SELECT id, shop_id, name, sort_order
              FROM tab_shop
              WHERE shop_id IN ({$ph}) AND is_active = 1
              ORDER BY shop_id ASC, sort_order ASC, id ASC"
@@ -71,9 +71,9 @@ class ShopRefHydrator implements SectionHydratorInterface
         if ($tabIds !== []) {
             $isph = implode(',', array_fill(0, count($tabIds), '?'));
             $itStmt = $pdo->prepare(
-                "SELECT id, tab_id, temp_id, quantity, type_sell, cost, sort_order
+                "SELECT id, tab_id, item_id, quantity, currency_item_id, cost, buy_once, sort_order
                  FROM item_shop
-                 WHERE tab_id IN ({$isph}) AND is_sell = 1
+                 WHERE tab_id IN ({$isph}) AND is_active = 1
                  ORDER BY tab_id ASC, sort_order ASC, id ASC"
             );
             $itStmt->execute($tabIds);
@@ -82,7 +82,10 @@ class ShopRefHydrator implements SectionHydratorInterface
                 if (!isset($tabShopMap[$tid])) {
                     continue;
                 }
-                $ctx->addItemId((int) $si['temp_id']);
+                $ctx->addItemId((int) $si['item_id']);
+                if ($si['currency_item_id'] !== null) {
+                    $ctx->addItemId((int) $si['currency_item_id']);
+                }
                 [$sid, $tIdx] = $tabShopMap[$tid];
                 $this->shopsById[$sid]['tabs'][$tIdx]['items'][] = $si;
             }
@@ -98,9 +101,17 @@ class ShopRefHydrator implements SectionHydratorInterface
             $shop['npc_name'] = $ctx->npcsMap[(int) $shop['npc_id']] ?? ('NPC #' . (int) $shop['npc_id']);
             foreach ($shop['tabs'] as &$tab) {
                 foreach ($tab['items'] as &$si) {
-                    $iid = (int) $si['temp_id'];
+                    $iid = (int) $si['item_id'];
                     $si['item_name'] = $ctx->itemsMap[$iid]['name'] ?? ('Item #' . $iid);
                     $si['icon_id']   = $ctx->itemsMap[$iid]['icon_id'] ?? 0;
+                    if ($si['currency_item_id'] !== null) {
+                        $cid = (int) $si['currency_item_id'];
+                        $si['currency_name']    = $ctx->itemsMap[$cid]['name'] ?? ('Item #' . $cid);
+                        $si['currency_icon_id'] = $ctx->itemsMap[$cid]['icon_id'] ?? 0;
+                    } else {
+                        $si['currency_name']    = 'Tiềm năng';
+                        $si['currency_icon_id'] = 0;
+                    }
                 }
                 unset($si);
             }

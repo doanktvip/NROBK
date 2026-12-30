@@ -325,7 +325,7 @@ class AdminNpcRepository
         try {
             $pdo = Database::getInstance();
             $stmt = $pdo->prepare(
-                'SELECT s.id, s.npc_id, s.tag_name, s.type_shop, s.is_active,
+                'SELECT s.id, s.npc_id, s.tag_name, s.name, s.shop_type, s.is_active,
                         (SELECT COUNT(*) FROM tab_shop t WHERE t.shop_id = s.id) AS tab_count,
                         (SELECT COUNT(*) FROM item_shop i INNER JOIN tab_shop t ON t.id = i.tab_id WHERE t.shop_id = s.id) AS item_count
                  FROM shop s

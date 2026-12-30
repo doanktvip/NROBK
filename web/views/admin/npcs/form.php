@@ -208,7 +208,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                             <tr>
                                 <td><code>#<?= (int) $s['id'] ?></code></td>
                                 <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
-                                <td><?= (int) $s['type_shop'] ?></td>
+                                <td><?= (int) ($s['shop_type'] ?? 3) ?></td>
                                 <td class="u-text-center"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
                                 <td class="u-text-right">
                                     <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở shop</a>

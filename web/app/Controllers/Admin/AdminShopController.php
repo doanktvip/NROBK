@@ -40,6 +40,7 @@ class AdminShopController extends Controller
             'npcId'     => $npcId,
             'status'    => $status,
             'npcs'      => AdminNpcRepository::listAllSummary(),
+            'shopTypes' => AdminShopRepository::SHOP_TYPES,
             'nextId'    => AdminShopRepository::nextShopId(),
         ], 'layouts/admin');
     }
@@ -59,11 +60,17 @@ class AdminShopController extends Controller
             $this->redirect('/admin/shops');
             return;
         }
+        $shopType = (int) Request::post('shop_type', 3);
+        if (!array_key_exists($shopType, AdminShopRepository::SHOP_TYPES)) {
+            $shopType = 3;
+        }
+        $name = trim((string) Request::post('name', ''));
         AdminShopRepository::createShop([
             'id'        => $id,
             'npc_id'    => $npcId,
             'tag_name'  => mb_substr($tagName, 0, 50),
-            'type_shop' => (int) Request::post('type_shop', 3),
+            'name'      => mb_substr($name !== '' ? $name : $tagName, 0, 100),
+            'shop_type' => $shopType,
             'is_active' => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
         ]);
         Logger::info('Admin tạo shop mới', ['id' => $id, 'tag' => $tagName, 'admin' => auth()['username'] ?? '']);
@@ -108,7 +115,8 @@ class AdminShopController extends Controller
             'activeTab'       => $activeTab,
             'items'           => $items,
             'npcs'            => AdminNpcRepository::listAllSummary(),
-            'typeSells'       => AdminShopRepository::TYPE_SELLS,
+            'shopTypes'       => AdminShopRepository::SHOP_TYPES,
+            'quickCurrencies' => AdminShopRepository::QUICK_CURRENCIES,
             'optionTemplates' => AdminShopRepository::listOptionTemplates(),
         ], 'layouts/admin');
     }
@@ -127,10 +135,16 @@ class AdminShopController extends Controller
             $this->redirect('/admin/shops/' . $shopId);
             return;
         }
+        $shopType = (int) Request::post('shop_type', 3);
+        if (!array_key_exists($shopType, AdminShopRepository::SHOP_TYPES)) {
+            $shopType = 3;
+        }
+        $name = trim((string) Request::post('name', ''));
         AdminShopRepository::updateShop($shopId, [
             'npc_id'    => max(0, (int) Request::post('npc_id', 0)),
             'tag_name'  => mb_substr($tagName, 0, 50),
-            'type_shop' => (int) Request::post('type_shop', 3),
+            'name'      => mb_substr($name !== '' ? $name : $tagName, 0, 100),
+            'shop_type' => $shopType,
             'is_active' => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
         ]);
         $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $shopId]);
@@ -298,7 +312,7 @@ class AdminShopController extends Controller
         $existing = AdminShopRepository::findItem((int) $itemId);
         if ($existing) {
             $tab = AdminShopRepository::findTab((int) $existing['tab_id']);
-            AdminShopRepository::toggleItemFlag((int) $itemId, 'is_sell');
+            AdminShopRepository::toggleItemFlag((int) $itemId, 'is_active');
             GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['item_shop_id' => (int) $itemId]);
             $this->redirect('/admin/shops/' . (int) ($tab['shop_id'] ?? 0) . '?tab_id=' . (int) $existing['tab_id']);
             return;
@@ -365,9 +379,17 @@ class AdminShopController extends Controller
      */
     private function readItemFromPost(): array
     {
-        $tempIdRaw = trim((string) Request::post('temp_id', ''));
-        if (!preg_match('/^\d+$/', $tempIdRaw)) {
-            return ['error' => 'Item ID (temp_id) phải là số nguyên >= 0.'];
+        $itemIdRaw = trim((string) Request::post('item_id', Request::post('temp_id', '')));
+        if (!preg_match('/^\d+$/', $itemIdRaw)) {
+            return ['error' => 'Item ID (item_id) phải là số nguyên >= 0.'];
+        }
+        $currencyRaw = trim((string) Request::post('currency_item_id', ''));
+        $currencyItemId = null;
+        if ($currencyRaw !== '') {
+            if (!preg_match('/^\d+$/', $currencyRaw)) {
+                return ['error' => 'Currency Item ID phải là số nguyên >= 0 hoặc để trống (cho shop học kỹ năng).'];
+            }
+            $currencyItemId = (int) $currencyRaw;
         }
         $optIds   = Request::post('opt_id', []);
         $optMins  = Request::post('opt_min', []);
@@ -389,14 +411,14 @@ class AdminShopController extends Controller
         }
         return [
             'data' => [
-                'temp_id'      => (int) $tempIdRaw,
-                'quantity'     => max(1, (int) Request::post('quantity', 1)),
-                'is_new'       => (string) Request::post('is_new', '0') === '1' ? 1 : 0,
-                'is_sell'      => (string) Request::post('is_sell', '1') === '0' ? 0 : 1,
-                'type_sell'    => max(0, min(10, (int) Request::post('type_sell', 1))),
-                'cost'         => max(0, (int) Request::post('cost', 0)),
-                'icon_spec'    => max(0, (int) Request::post('icon_spec', 0)),
-                'options_json' => json_encode($options),
+                'item_id'          => (int) $itemIdRaw,
+                'quantity'         => max(1, (int) Request::post('quantity', 1)),
+                'currency_item_id' => $currencyItemId,
+                'cost'             => max(0, (int) Request::post('cost', 0)),
+                'options_json'     => json_encode($options),
+                'is_new'           => (string) Request::post('is_new', '0') === '1' ? 1 : 0,
+                'buy_once'         => (string) Request::post('buy_once', '0') === '1' ? 1 : 0,
+                'is_active'        => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
             ],
         ];
     }

@@ -2,13 +2,6 @@ package nro.domain.shop;
 
 import java.util.ArrayList;
 import java.util.List;
-import nro.domain.player.Player;
-
-/**
- *
- * @author By Mr Blue
- * 
- */
 
 public class Shop {
 
@@ -20,38 +13,15 @@ public class Shop {
 
     public String tagName;
 
-    public byte typeShop;
+    public String name;
+
+    public byte shopType;
+
+    /** Lưu trạng thái allGender khi mở shop để refresh UI chính xác sau khi mua món buyOnce. */
+    public boolean openedAllGender;
 
     public Shop() {
         this.tabShops = new ArrayList<>();
-    }
-
-    public Shop(Shop shop, Player player) {
-        this.tabShops = new ArrayList<>();
-        this.id = shop.id;
-        this.npcId = shop.npcId;
-        this.tagName = shop.tagName;
-        this.typeShop = shop.typeShop;
-        for (TabShop tabShop : shop.tabShops) {
-            if (tabShop.id >= 10 && tabShop.id <= 12) {
-                this.tabShops.add(new TabShopUron(tabShop, player));
-            } else if (tabShop.id == 17) {
-                this.tabShops.add(new TabShopSanta(tabShop, player));
-            } else if (tabShop.id == 19) {
-                    this.tabShops.add(new TabShopMuaAvatar(tabShop, player));
-            } else if (tabShop.id == 13) {
-               
-                this.tabShops.add(new TabShopHangDoc(tabShop, player));
-            } else if (tabShop.id == 44) {
-                this.tabShops.add(new TabShopDanhHieu(tabShop, player));
-            } else if (tabShop.id == 45) {
-                this.tabShops.add(new TabShopSoHuu(tabShop, player));
-            } else if (tabShop.id >= 41 && tabShop.id <= 43) {
-                this.tabShops.add(new TabShopHocKynang(tabShop, player));
-            } else {
-                this.tabShops.add(new TabShop(tabShop));
-            }
-        }
     }
 
     public Shop(Shop shop) {
@@ -59,7 +29,9 @@ public class Shop {
         this.id = shop.id;
         this.npcId = shop.npcId;
         this.tagName = shop.tagName;
-        this.typeShop = shop.typeShop;
+        this.name = shop.name;
+        this.shopType = shop.shopType;
+        this.openedAllGender = shop.openedAllGender;
         for (TabShop tabShop : shop.tabShops) {
             this.tabShops.add(new TabShop(tabShop));
         }
@@ -68,7 +40,7 @@ public class Shop {
     public ItemShop getItemShop(int temp) {
         for (TabShop tab : this.tabShops) {
             for (ItemShop is : tab.itemShops) {
-                if (is.temp.id == temp) {
+                if (is.temp != null && is.temp.id == temp) {
                     return is;
                 }
             }
@@ -85,5 +57,4 @@ public class Shop {
         }
         this.tabShops = null;
     }
-
 }

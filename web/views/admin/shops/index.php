@@ -54,13 +54,21 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                 <?php endforeach; ?>
             </select>
         </div>
-        <div style="flex:1;min-width:180px;">
+        <div style="flex:1;min-width:160px;">
             <label class="form-label">Tag name</label>
             <input class="form-input" type="text" name="tag_name" placeholder="VD: EVENT_TET" required>
         </div>
-        <div style="width:110px;">
-            <label class="form-label">type_shop</label>
-            <input class="form-input" type="number" name="type_shop" value="3">
+        <div style="flex:1;min-width:160px;">
+            <label class="form-label">Tên shop</label>
+            <input class="form-input" type="text" name="name" placeholder="VD: Cửa hàng Tết">
+        </div>
+        <div style="min-width:190px;">
+            <label class="form-label">Loại shop (shop_type)</label>
+            <select class="form-input" name="shop_type">
+                <?php foreach (($shopTypes ?? [3 => '3 — Shop bán đồ (SPEC_SHOP)', 1 => '1 — Học kỹ năng (LEARN_SKILL)']) as $stId => $stLabel): ?>
+                    <option value="<?= (int) $stId ?>" <?= (int) $stId === 3 ? 'selected' : '' ?>><?= e($stLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
         <button class="btn btn--primary" type="submit">+ Tạo Shop</button>
     </form>
@@ -74,8 +82,8 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                 <tr>
                     <th>ID</th>
                     <th>NPC</th>
-                    <th>Tag name</th>
-                    <th class="u-text-center">type_shop</th>
+                    <th>Tag / Tên</th>
+                    <th class="u-text-center">shop_type</th>
                     <th class="u-text-center">Tab / Món</th>
                     <th class="u-text-center">Trạng thái</th>
                     <th class="u-text-right">Thao tác</th>
@@ -98,8 +106,13 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                             <a href="<?= e(url('/admin/npcs/' . (int) $s['npc_id'] . '/edit')) ?>">#<?= (int) $s['npc_id'] ?> <?= e((string) ($s['npc_name'] ?? '')) ?></a>
                         </div>
                     </td>
-                    <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
-                    <td class="u-text-center"><?= (int) $s['type_shop'] ?></td>
+                    <td>
+                        <strong><?= e((string) $s['tag_name']) ?></strong>
+                        <?php if (!empty($s['name']) && $s['name'] !== $s['tag_name']): ?>
+                            <div class="u-muted" style="font-size:.82em;"><?= e((string) $s['name']) ?></div>
+                        <?php endif; ?>
+                    </td>
+                    <td class="u-text-center"><?= (int) $s['shop_type'] ?></td>
                     <td class="u-text-center"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
                     <td class="u-text-center">
                         <form method="POST" action="<?= url('/admin/shops/' . (int) $s['id'] . '/toggle') ?>" class="u-inline">

@@ -22,13 +22,21 @@ $shopId     = (int) $shop['id'];
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div style="flex:1;min-width:180px;">
+            <div style="flex:1;min-width:160px;">
                 <label class="form-label">Tag name</label>
                 <input class="form-input" type="text" name="tag_name" value="<?= e((string) $shop['tag_name']) ?>" required>
             </div>
-            <div style="width:110px;">
-                <label class="form-label">type_shop</label>
-                <input class="form-input" type="number" name="type_shop" value="<?= (int) $shop['type_shop'] ?>">
+            <div style="flex:1;min-width:160px;">
+                <label class="form-label">Tên shop</label>
+                <input class="form-input" type="text" name="name" value="<?= e((string) ($shop['name'] ?? '')) ?>" placeholder="Tên hiển thị">
+            </div>
+            <div style="min-width:200px;">
+                <label class="form-label">shop_type</label>
+                <select class="form-input" name="shop_type">
+                    <?php foreach (($shopTypes ?? [3 => '3 — Shop bán đồ (SPEC_SHOP)', 1 => '1 — Học kỹ năng (LEARN_SKILL)']) as $stId => $stLabel): ?>
+                        <option value="<?= (int) $stId ?>" <?= (int) ($shop['shop_type'] ?? 3) === (int) $stId ? 'selected' : '' ?>><?= e($stLabel) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div style="width:130px;">
                 <label class="form-label">Trạng thái</label>
@@ -49,7 +57,7 @@ $shopId     = (int) $shop['id'];
                 $tabOn = (int) ($t['is_active'] ?? 1) === 1;
             ?>
                 <a class="btn <?= $isActTab ? 'btn--primary' : 'btn--ghost' ?>" href="<?= e(url('/admin/shops/' . $shopId . '?tab_id=' . (int) $t['id'])) ?>" style="<?= $tabOn ? '' : 'opacity:.55;' ?>">
-                    <?= e(str_replace('<>', ' ', (string) $t['NAME'])) ?> (<?= (int) $t['item_count'] ?>)
+                    <?= e(str_replace('<>', ' ', (string) ($t['name'] ?? ''))) ?> (<?= (int) $t['item_count'] ?>)
                 </a>
             <?php endforeach; ?>
             <form method="POST" action="<?= url('/admin/shops/' . $shopId . '/tabs') ?>" class="u-flex u-gap-sm u-items-center u-ml-auto">
@@ -66,7 +74,7 @@ $shopId     = (int) $shop['id'];
             <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/update') ?>" class="u-flex-wrap u-gap-sm u-items-center" style="flex:1;">
                 <?= \App\Core\Csrf::field() ?>
                 <span style="font-size:.82em;opacity:.7;">Tab #<?= $tabId ?>:</span>
-                <input class="form-input" type="text" name="name" value="<?= e((string) $activeTab['NAME']) ?>" style="width:190px;padding:5px 8px;" required>
+                <input class="form-input" type="text" name="name" value="<?= e((string) ($activeTab['name'] ?? '')) ?>" style="width:190px;padding:5px 8px;" required>
                 <input class="form-input" type="number" name="sort_order" value="<?= (int) $activeTab['sort_order'] ?>" style="width:74px;padding:5px 8px;" title="sort_order">
                 <select class="form-input" name="is_active" style="width:110px;padding:5px 8px;">
                     <option value="1" <?= (int) ($activeTab['is_active'] ?? 1) === 1 ? 'selected' : '' ?>>Hiện</option>
@@ -103,8 +111,9 @@ $shopId     = (int) $shop['id'];
                         <th style="width:70px;">Thứ tự</th>
                         <th>Vật phẩm</th>
                         <th class="u-text-center">SL</th>
-                        <th>Giá / Loại tiền</th>
+                        <th>Giá / Tiền tệ</th>
                         <th>options_json (độc lập)</th>
+                        <th class="u-text-center">1 lần</th>
                         <th class="u-text-center">Mới</th>
                         <th class="u-text-center">Bán</th>
                         <th style="text-align:right;white-space:nowrap;">Thao tác</th>
@@ -112,11 +121,12 @@ $shopId     = (int) $shop['id'];
                 </thead>
                 <tbody>
                 <?php if (empty($items)): ?>
-                    <tr><td colspan="8" style="text-align:center;padding:18px;opacity:.7;">Tab này chưa có món bán nào.</td></tr>
+                    <tr><td colspan="9" style="text-align:center;padding:18px;opacity:.7;">Tab này chưa có món bán nào.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($items as $it):
                     $itId = (int) $it['id'];
                     $opts = json_decode((string) ($it['options_json'] ?? '[]'), true) ?: [];
+                    $currencyId = $it['currency_item_id'] !== null ? (int) $it['currency_item_id'] : null;
                 ?>
                     <tr>
                         <td class="u-nowrap">
@@ -134,18 +144,27 @@ $shopId     = (int) $shop['id'];
                                 <?php if (!empty($it['item_icon_id'])): ?>
                                     <?= \App\Services\InlineIconSheet::render((int) $it['item_icon_id'], (string) ($it['item_name'] ?? 'Item'), 28) ?>
                                 <?php endif; ?>
-                                <div><strong>#<?= (int) $it['temp_id'] ?></strong> <?= e((string) ($it['item_name'] ?? 'Item')) ?></div>
+                                <div><strong>#<?= (int) $it['item_id'] ?></strong> <?= e((string) ($it['item_name'] ?? 'Item')) ?></div>
                             </div>
                         </td>
                         <td class="u-text-center"><?= number_format((int) ($it['quantity'] ?? 1)) ?></td>
                         <td style="font-size:.88em;">
-                            <strong><?= number_format((int) $it['cost']) ?></strong>
-                            <span class="u-muted">(type <?= (int) $it['type_sell'] ?>)</span>
-                            <?php if ((int) $it['icon_spec'] > 0): ?>
-                                <?= \App\Services\InlineIconSheet::render((int) $it['icon_spec'], 'Biểu tượng tiền', 16) ?>
-                            <?php endif; ?>
+                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                                <strong><?= number_format((int) $it['cost']) ?></strong>
+                                <?php if ($currencyId !== null): ?>
+                                    <?php if (!empty($it['currency_icon_id'])): ?>
+                                        <?= \App\Services\InlineIconSheet::render((int) $it['currency_icon_id'], (string) ($it['currency_name'] ?? ''), 16) ?>
+                                    <?php endif; ?>
+                                    <span class="u-muted">#<?= $currencyId ?> <?= e((string) ($it['currency_name'] ?? '')) ?></span>
+                                <?php else: ?>
+                                    <span class="u-muted">Tiềm năng (NULL)</span>
+                                <?php endif; ?>
+                            </div>
                         </td>
                         <td style="font-size:.8em;"><code><?= e((string) ($it['options_json'] ?? '[]')) ?></code></td>
+                        <td class="u-text-center">
+                            <span class="badge <?= (int) ($it['buy_once'] ?? 0) === 1 ? 'badge--green' : '' ?>"><?= (int) ($it['buy_once'] ?? 0) === 1 ? '1 lần' : '—' ?></span>
+                        </td>
                         <td class="u-text-center">
                             <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/toggle-new') ?>" class="u-inline">
                                 <?= \App\Core\Csrf::field() ?>
@@ -155,23 +174,23 @@ $shopId     = (int) $shop['id'];
                         <td class="u-text-center">
                             <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/toggle-sell') ?>" class="u-inline">
                                 <?= \App\Core\Csrf::field() ?>
-                                <button type="submit" class="badge <?= (int) $it['is_sell'] === 1 ? 'badge--green' : 'badge--orange' ?>" style="border:0;cursor:pointer;"><?= (int) $it['is_sell'] === 1 ? 'Bán' : 'Ẩn' ?></button>
+                                <button type="submit" class="badge <?= (int) ($it['is_active'] ?? 1) === 1 ? 'badge--green' : 'badge--orange' ?>" style="border:0;cursor:pointer;"><?= (int) ($it['is_active'] ?? 1) === 1 ? 'Bán' : 'Ẩn' ?></button>
                             </form>
                         </td>
                         <td style="text-align:right;white-space:nowrap;">
                             <button type="button" class="btn btn--primary js-edit-shop-item" style="padding:3px 9px;font-size:.82em;"
                                     data-item="<?= e(json_encode([
-                                        'id'         => $itId,
-                                        'update_url' => url('/admin/shops/items/' . $itId . '/update'),
-                                        'temp_id'    => (int) $it['temp_id'],
-                                        'item_name'  => (string) ($it['item_name'] ?? ''),
-                                        'quantity'   => (int) ($it['quantity'] ?? 1),
-                                        'cost'       => (int) $it['cost'],
-                                        'type_sell'  => (int) $it['type_sell'],
-                                        'icon_spec'  => (int) $it['icon_spec'],
-                                        'is_new'     => (int) $it['is_new'],
-                                        'is_sell'    => (int) $it['is_sell'],
-                                        'options'    => $opts,
+                                        'id'               => $itId,
+                                        'update_url'       => url('/admin/shops/items/' . $itId . '/update'),
+                                        'item_id'          => (int) $it['item_id'],
+                                        'item_name'        => (string) ($it['item_name'] ?? ''),
+                                        'quantity'         => (int) ($it['quantity'] ?? 1),
+                                        'cost'             => (int) $it['cost'],
+                                        'currency_item_id' => $currencyId,
+                                        'is_new'           => (int) $it['is_new'],
+                                        'buy_once'         => (int) ($it['buy_once'] ?? 0),
+                                        'is_active'        => (int) ($it['is_active'] ?? 1),
+                                        'options'          => $opts,
                                     ], JSON_UNESCAPED_UNICODE)) ?>">Sửa</button>
                             <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/delete') ?>" class="u-inline"
                                   data-ns-confirm="Xóa món #<?= $itId ?> khỏi shop?" data-ns-confirm-title="Xác nhận xóa món">
@@ -202,7 +221,7 @@ $shopId     = (int) $shop['id'];
                 </div>
                 <div>
                     <label class="form-label" for="si-temp-id">Item ID</label>
-                    <input id="si-temp-id" class="form-input" type="number" name="temp_id" min="0" required>
+                    <input id="si-temp-id" class="form-input" type="number" name="item_id" min="0" required>
                 </div>
                 <div>
                     <label class="form-label" for="si-qty">Số lượng mua</label>
@@ -213,24 +232,32 @@ $shopId     = (int) $shop['id'];
                     <input id="si-cost" class="form-input" type="number" name="cost" min="0" value="0" required>
                 </div>
                 <div>
-                    <label class="form-label" for="si-type-sell">Loại tiền</label>
-                    <select id="si-type-sell" class="form-input" name="type_sell">
-                        <?php foreach ($typeSells as $tsId => $tsLabel): ?>
-                            <option value="<?= $tsId ?>" <?= $tsId === 1 ? 'selected' : '' ?>><?= e($tsLabel) ?></option>
+                    <label class="form-label" for="si-currency-preset">Chọn nhanh tiền tệ</label>
+                    <select id="si-currency-preset" class="form-input">
+                        <?php foreach (($quickCurrencies ?? []) as $cid => $cLabel): ?>
+                            <option value="<?= (int) $cid ?>" <?= (int) $cid === 190 ? 'selected' : '' ?>><?= e($cLabel) ?></option>
                         <?php endforeach; ?>
+                        <option value="custom">Vật phẩm khác (nhập ID)...</option>
+                        <option value="">Trống / NULL (Học kỹ năng)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="form-label" for="si-icon-spec">icon_spec</label>
-                    <input id="si-icon-spec" class="form-input" type="number" name="icon_spec" min="0" value="0">
+                    <label class="form-label" for="si-currency-id">Currency Item ID</label>
+                    <input id="si-currency-id" class="form-input" type="number" name="currency_item_id" min="0" value="190" placeholder="Để trống nếu NULL">
                 </div>
                 <div>
                     <label class="form-label" for="si-is-new">Nhãn Mới</label>
                     <select id="si-is-new" class="form-input" name="is_new"><option value="0">Không</option><option value="1">Mới</option></select>
                 </div>
                 <div>
-                    <label class="form-label" for="si-is-sell">Trạng thái</label>
-                    <select id="si-is-sell" class="form-input" name="is_sell"><option value="1">Đang bán</option><option value="0">Tạm ẩn</option></select>
+                    <label class="form-label" for="si-is-active">Trạng thái</label>
+                    <select id="si-is-active" class="form-input" name="is_active"><option value="1">Đang bán</option><option value="0">Tạm ẩn</option></select>
+                </div>
+                <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.9em;">
+                        <input id="si-buy-once" type="checkbox" name="buy_once" value="1">
+                        <span>Mua 1 lần (<code>buy_once</code>)</span>
+                    </label>
                 </div>
             </div>
 

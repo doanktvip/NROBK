@@ -19,14 +19,14 @@ import nro.utils.Logger;
 public final class ShopRepository {
 
     private static final String SELECT_SHOPS =
-            "SELECT id, npc_id, tag_name, type_shop FROM shop WHERE is_active = 1 ORDER BY npc_id ASC, id ASC";
+            "SELECT id, npc_id, tag_name, name, shop_type FROM shop WHERE is_active = 1 ORDER BY npc_id ASC, id ASC";
 
     private static final String SELECT_TABS =
-            "SELECT id, NAME FROM tab_shop WHERE shop_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC";
+            "SELECT id, name FROM tab_shop WHERE shop_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC";
 
     private static final String SELECT_ITEMS =
-            "SELECT id, temp_id, is_new, cost, quantity, icon_spec, type_sell, options_json "
-            + "FROM item_shop WHERE is_sell = 1 AND tab_id = ? ORDER BY sort_order ASC, id ASC";
+            "SELECT id, item_id, quantity, currency_item_id, cost, options_json, is_new, buy_once "
+            + "FROM item_shop WHERE is_active = 1 AND tab_id = ? ORDER BY sort_order ASC, id ASC";
 
     private ShopRepository() {
     }
@@ -49,7 +49,8 @@ public final class ShopRepository {
                 shop.id = rs.getInt("id");
                 shop.npcId = rs.getByte("npc_id");
                 shop.tagName = rs.getString("tag_name");
-                shop.typeShop = rs.getByte("type_shop");
+                shop.name = rs.getString("name");
+                shop.shopType = rs.getByte("shop_type");
                 loadShopTab(commonCon, shop);
                 list.add(shop);
             }
@@ -67,7 +68,7 @@ public final class ShopRepository {
                     TabShop tab = new TabShop();
                     tab.shop = shop;
                     tab.id = rs.getInt("id");
-                    String rawName = rs.getString("NAME");
+                    String rawName = rs.getString("name");
                     tab.name = rawName != null ? rawName.replaceAll("<>", "\n") : "";
                     loadItemShop(commonCon, tab);
                     shop.tabShops.add(tab);
@@ -86,12 +87,16 @@ public final class ShopRepository {
                     ItemShop itemShop = new ItemShop();
                     itemShop.tabShop = tabShop;
                     itemShop.id = rs.getInt("id");
-                    itemShop.temp = ItemService.gI().getTemplate(rs.getShort("temp_id"));
-                    itemShop.isNew = rs.getBoolean("is_new");
-                    itemShop.cost = rs.getInt("cost");
+                    itemShop.temp = ItemService.gI().getTemplate(rs.getShort("item_id"));
+                    if (itemShop.temp == null) {
+                        continue;
+                    }
                     itemShop.quantity = Math.max(1, rs.getInt("quantity"));
-                    itemShop.iconSpec = rs.getInt("icon_spec");
-                    itemShop.typeSell = rs.getByte("type_sell");
+                    int rawCurrency = rs.getInt("currency_item_id");
+                    itemShop.currencyItemId = rs.wasNull() ? null : rawCurrency;
+                    itemShop.cost = Math.max(0L, rs.getLong("cost"));
+                    itemShop.isNew = rs.getBoolean("is_new");
+                    itemShop.buyOnce = rs.getBoolean("buy_once");
                     itemShop.options.addAll(JsonCodec.parseItemOptions(rs.getString("options_json")));
                     tabShop.itemShops.add(itemShop);
                 }

@@ -1,0 +1,223 @@
+package nro.domain.shop;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import nro.app.Manager;
+import nro.consts.ConstPlayer;
+import nro.domain.item.Item;
+import nro.domain.player.Player;
+import nro.domain.player.system.Template;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class ShopServiceTest {
+
+    private List<Template.ItemTemplate> savedList;
+    private Map<Integer, Template.ItemTemplate> savedMap;
+
+    @BeforeEach
+    void snapshotTemplates() {
+        savedList = new ArrayList<>(Manager.ITEM_TEMPLATES);
+        savedMap = new HashMap<>(Manager.ITEM_TEMPLATE_MAP);
+    }
+
+    @AfterEach
+    void restoreTemplates() {
+        Manager.ITEM_TEMPLATES.clear();
+        Manager.ITEM_TEMPLATES.addAll(savedList);
+        Manager.ITEM_TEMPLATE_MAP.clear();
+        Manager.ITEM_TEMPLATE_MAP.putAll(savedMap);
+    }
+
+    private static Template.ItemTemplate registerTemplate(int id, int type, int gender, String name, int iconId) {
+        Template.ItemTemplate tpl = new Template.ItemTemplate();
+        tpl.id = (short) id;
+        tpl.type = (byte) type;
+        tpl.gender = (byte) gender;
+        tpl.name = name;
+        tpl.iconID = (short) iconId;
+        Manager.ITEM_TEMPLATE_MAP.put(id, tpl);
+        Manager.ITEM_TEMPLATES.add(tpl);
+        return tpl;
+    }
+
+    private static Item makeItem(Template.ItemTemplate tpl, int qty) {
+        Item it = new Item();
+        it.template = tpl;
+        it.quantity = qty;
+        return it;
+    }
+
+    @Test
+    void tryPayItemShopDeductsAllSixCurrenciesAndBagItemAndRejectsInsufficientBalance() {
+        Template.ItemTemplate thoiVang = registerTemplate(457, 27, 3, "Thỏi vàng", 4028);
+        Player pl = new Player();
+        pl.inventory.gold = 10_000L;
+        pl.inventory.gem = 100;
+        pl.inventory.ruby = 50;
+        pl.inventory.capsuleBang = 30;
+        pl.inventory.diemNap = 20;
+        pl.inventory.diemSanBoss = 15;
+        pl.inventory.itemsBag.add(makeItem(thoiVang, 5));
+
+        ShopService svc = ShopService.gI();
+
+        // 1. Vàng (190)
+        ItemShop goldItem = new ItemShop();
+        goldItem.currencyItemId = ShopService.CURRENCY_GOLD;
+        goldItem.cost = 4_000L;
+        assertTrue(svc.tryPayItemShop(pl, goldItem));
+        assertEquals(6_000L, pl.inventory.gold);
+        goldItem.cost = 9_999L;
+        assertFalse(svc.tryPayItemShop(pl, goldItem));
+        assertEquals(6_000L, pl.inventory.gold);
+
+        // 2. Ngọc xanh (77) — xác nhận trừ gem thật sự
+        ItemShop gemItem = new ItemShop();
+        gemItem.currencyItemId = ShopService.CURRENCY_GEM;
+        gemItem.cost = 40L;
+        assertTrue(svc.tryPayItemShop(pl, gemItem));
+        assertEquals(60, pl.inventory.gem);
+        gemItem.cost = 100L;
+        assertFalse(svc.tryPayItemShop(pl, gemItem));
+        assertEquals(60, pl.inventory.gem);
+
+        // 3. Hồng ngọc (861)
+        ItemShop rubyItem = new ItemShop();
+        rubyItem.currencyItemId = ShopService.CURRENCY_RUBY;
+        rubyItem.cost = 20L;
+        assertTrue(svc.tryPayItemShop(pl, rubyItem));
+        assertEquals(30, pl.inventory.ruby);
+        rubyItem.cost = 31L;
+        assertFalse(svc.tryPayItemShop(pl, rubyItem));
+
+        // 4. Capsule Bang (360)
+        ItemShop capItem = new ItemShop();
+        capItem.currencyItemId = ShopService.CURRENCY_CAPSULE_BANG;
+        capItem.cost = 10L;
+        assertTrue(svc.tryPayItemShop(pl, capItem));
+        assertEquals(20, pl.inventory.capsuleBang);
+        capItem.cost = 25L;
+        assertFalse(svc.tryPayItemShop(pl, capItem));
+
+        // 5. Điểm nạp (1849)
+        ItemShop napItem = new ItemShop();
+        napItem.currencyItemId = ShopService.CURRENCY_DIEM_NAP;
+        napItem.cost = 5L;
+        assertTrue(svc.tryPayItemShop(pl, napItem));
+        assertEquals(15, pl.inventory.diemNap);
+        napItem.cost = 20L;
+        assertFalse(svc.tryPayItemShop(pl, napItem));
+
+        // 6. Điểm săn boss (1850)
+        ItemShop bossItem = new ItemShop();
+        bossItem.currencyItemId = ShopService.CURRENCY_DIEM_SAN_BOSS;
+        bossItem.cost = 10L;
+        assertTrue(svc.tryPayItemShop(pl, bossItem));
+        assertEquals(5, pl.inventory.diemSanBoss);
+        bossItem.cost = 6L;
+        assertFalse(svc.tryPayItemShop(pl, bossItem));
+
+        // 7. Vật phẩm hành trang (457 Thỏi vàng)
+        ItemShop bagPayItem = new ItemShop();
+        bagPayItem.currencyItemId = 457;
+        bagPayItem.cost = 3L;
+        assertTrue(svc.tryPayItemShop(pl, bagPayItem));
+        assertEquals(2, pl.inventory.itemsBag.get(0).quantity);
+        bagPayItem.cost = 3L;
+        assertFalse(svc.tryPayItemShop(pl, bagPayItem));
+        assertEquals(2, pl.inventory.itemsBag.get(0).quantity);
+    }
+
+    @Test
+    void buyOnceHidesOwnedItemsInResolveShopAndBlocksDuplicatePurchase() {
+        Template.ItemTemplate tennis = registerTemplate(453, 16, 3, "Tàu vũ trụ Tennis", 4123);
+        Template.ItemTemplate bongTai = registerTemplate(454, 16, 3, "Bông tai Porata", 4124);
+        Template.ItemTemplate uniqueBox = registerTemplate(900, 16, 3, "Vật phẩm mua 1 lần", 4125);
+        Template.ItemTemplate normalItem = registerTemplate(901, 17, 3, "Vật phẩm thường", 4126);
+
+        Player pl = new Player();
+        pl.gender = ConstPlayer.TRAI_DAT;
+        pl.haveTennisSpaceShip = true;
+        pl.inventory.gold = 100_000L;
+        pl.inventory.itemsBag.add(makeItem(bongTai, 1));
+        pl.inventory.itemsBag.add(makeItem(uniqueBox, 1));
+        // Thêm 1 ô trống hành trang để không bị chặn bởi "Hành trang đầy"
+        pl.inventory.itemsBag.add(new Item());
+
+        Shop rawShop = new Shop();
+        rawShop.shopType = ShopService.SPEC_SHOP;
+        rawShop.tagName = "TEST_BUY_ONCE";
+        TabShop tab = new TabShop();
+        tab.shop = rawShop;
+        tab.id = 1;
+        tab.name = "Tab 1";
+
+        ItemShop isTennis = new ItemShop();
+        isTennis.tabShop = tab;
+        isTennis.temp = tennis;
+        isTennis.buyOnce = true;
+        isTennis.currencyItemId = ShopService.CURRENCY_GOLD;
+        isTennis.cost = 1_000L;
+
+        ItemShop isBongTai = new ItemShop();
+        isBongTai.tabShop = tab;
+        isBongTai.temp = bongTai;
+        isBongTai.buyOnce = true;
+        isBongTai.currencyItemId = ShopService.CURRENCY_GOLD;
+        isBongTai.cost = 1_000L;
+
+        ItemShop isUnique = new ItemShop();
+        isUnique.tabShop = tab;
+        isUnique.temp = uniqueBox;
+        isUnique.buyOnce = true;
+        isUnique.currencyItemId = ShopService.CURRENCY_GOLD;
+        isUnique.cost = 1_000L;
+
+        ItemShop isNormal = new ItemShop();
+        isNormal.tabShop = tab;
+        isNormal.temp = normalItem;
+        isNormal.buyOnce = false;
+        isNormal.currencyItemId = ShopService.CURRENCY_GOLD;
+        isNormal.cost = 1_000L;
+
+        tab.itemShops.addAll(List.of(isTennis, isBongTai, isUnique, isNormal));
+        rawShop.tabShops.add(tab);
+
+        // 1. resolveShop phải ẩn cả 3 món buyOnce đã sở hữu, chỉ giữ lại normalItem
+        Shop resolved = ShopService.gI().resolveShop(pl, rawShop, true);
+        assertEquals(1, resolved.tabShops.get(0).itemShops.size());
+        assertEquals(901, resolved.tabShops.get(0).itemShops.get(0).temp.id);
+
+        // 2. Chặn mua trùng trực tiếp ở server (giả lập client spoof gói mua món đã sở hữu)
+        pl.idMark.setShopOpen(rawShop);
+        ShopService.gI().buyItem(pl, 900);
+        assertEquals(100_000L, pl.inventory.gold, "Không được trừ tiền khi mua trùng món buy_once đã sở hữu");
+    }
+
+    @Test
+    void getCurrencyIconIdResolvesDirectlyByCurrencyItemIdWithoutIconCollision() {
+        // Hai item khác nhau cố tình có cùng iconID = 7223, và item 1850 có icon riêng 8888
+        registerTemplate(1849, 25, 3, "Điểm nạp", 7223);
+        registerTemplate(1850, 25, 3, "Điểm săn boss", 8888);
+        registerTemplate(9999, 25, 3, "Item trùng icon 7223", 7223);
+
+        ItemShop isDiemNap = new ItemShop();
+        isDiemNap.currencyItemId = 1849;
+        assertEquals(7223, isDiemNap.getCurrencyIconId());
+
+        ItemShop isDiemSanBoss = new ItemShop();
+        isDiemSanBoss.currencyItemId = 1850;
+        assertEquals(8888, isDiemSanBoss.getCurrencyIconId());
+
+        // currencyItemId == null -> fallback an toàn 930
+        ItemShop isNull = new ItemShop();
+        isNull.currencyItemId = null;
+        assertEquals(930, isNull.getCurrencyIconId());
+    }
+}
