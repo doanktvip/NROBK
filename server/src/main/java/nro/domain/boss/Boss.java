@@ -561,12 +561,27 @@ public class Boss extends Player implements IBoss {
         }
     }
 
-    private boolean canSendNotify() {
-        return !(this.isNotifyDisabled || this.zone.map.mapId == 140
-                || this.zone.map.mapId == 111
-                || MapService.gI().isMapPhoBan(this.zone.map.mapId)
-                || MapService.gI().isMapMaBu(this.zone.map.mapId)
-                || MapService.gI().isMapBlackBallWar(this.zone.map.mapId));
+    protected boolean canSendNotify() {
+        if (this.isNotifyDisabled || this.zone == null || this.zone.map == null) {
+            return false;
+        }
+        int mapId = this.zone.map.mapId;
+        if (mapId == 140
+                || mapId == 111
+                || MapService.gI().isMapPhoBan(mapId)
+                || MapService.gI().isMapMaBu(mapId)
+                || MapService.gI().isMapBlackBallWar(mapId)) {
+            return false;
+        }
+        if ((int) this.id == BossID.SUPER_BROLY) {
+            return true;
+        }
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        if (meta == null) {
+            return false;
+        }
+        String group = meta.bossGroup();
+        return "MAIN_TASK".equals(group) || "WORLD".equals(group);
     }
 
     @Override

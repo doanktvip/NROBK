@@ -21,7 +21,7 @@ public class Broly extends Boss {
 
     public Broly() throws Exception {
 
-        super(BROLY, BossID.BROLY, BossData.builder()
+        super(BROLY, BossID.BROLY, true, false, BossData.builder()
                 .name("Broly")
                 .gender(ConstPlayer.XAYDA)
                 .outfit(new short[]{291, 292, 293, -1, -1, -1})
