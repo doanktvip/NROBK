@@ -433,27 +433,33 @@ public class RedRibbonHQ implements Runnable {
     }
 
     private void dispose() {
-        this.removeTextDoanhTrai();
-        // remove bosses
-        for (Boss boss : bosses) {
-            if (!boss.isDie()) {
-                boss.leaveMap();
-            }
-        }
-        // remove itemmap
-        for (Zone zone : zones) {
-            for (int i = zone.items.size() - 1; i >= 0; i--) {
-                if (i < zone.items.size()) {
-                    ItemMapService.gI().removeItemMap(zone.items.get(i));
+        int ownerClanId = this.clan != null ? this.clan.id : this.id;
+        try {
+            this.removeTextDoanhTrai();
+            for (Boss boss : bosses) {
+                if (boss != null && !boss.isDie()) {
+                    boss.leaveMap();
                 }
             }
+            for (Zone zone : zones) {
+                for (int i = zone.items.size() - 1; i >= 0; i--) {
+                    if (i < zone.items.size()) {
+                        ItemMapService.gI().removeItemMap(zone.items.get(i));
+                    }
+                }
+            }
+        } finally {
+            this.bosses.clear();
+            this.zones.clear();
+            this.winDT = false;
+            this.isOpened = false;
+            if (this.clan != null) {
+                this.clan.haveGoneDoanhTrai = true;
+                this.clan.doanhTrai = null;
+                this.clan = null;
+            }
+            this.isTimePicking = false;
+            RedRibbonHQService.gI().releaseSession(ownerClanId);
         }
-        this.bosses.clear();
-        this.winDT = false;
-        this.isOpened = false;
-        this.clan.haveGoneDoanhTrai = true;
-        this.clan.doanhTrai = null;
-        this.clan = null;
-        this.isTimePicking = false;
     }
 }

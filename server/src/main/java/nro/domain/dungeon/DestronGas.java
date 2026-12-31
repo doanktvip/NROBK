@@ -248,24 +248,32 @@ public class DestronGas implements Runnable {
     }
 
     public void dispose() {
-        for (Zone zone : zones) {
-            for (int i = zone.items.size() - 1; i >= 0; i--) {
-                if (i < zone.items.size()) {
-                    ItemMapService.gI().removeItemMap(zone.items.get(i));
+        int ownerClanId = this.clan != null ? this.clan.id : this.id;
+        try {
+            for (Zone zone : zones) {
+                for (int i = zone.items.size() - 1; i >= 0; i--) {
+                    if (i < zone.items.size()) {
+                        ItemMapService.gI().removeItemMap(zone.items.get(i));
+                    }
                 }
             }
-        }
-        for (Boss boss : bosses) {
-            if (!boss.isDie()) {
-                boss.leaveMap();
+            for (Boss boss : bosses) {
+                if (boss != null && !boss.isDie()) {
+                    boss.leaveMap();
+                }
             }
+            this.removeTextKhiGasHuyDiet();
+        } finally {
+            this.bosses.clear();
+            this.zones.clear();
+            this.isOpened = false;
+            if (this.clan != null) {
+                this.clan.KhiGasHuyDiet = null;
+                this.clan = null;
+            }
+            this.kickoutkghd = false;
+            this.hatchiyatchDead = false;
+            DestronGasService.gI().releaseSession(ownerClanId);
         }
-        this.removeTextKhiGasHuyDiet();
-        this.bosses.clear();
-        this.isOpened = false;
-        this.clan.KhiGasHuyDiet = null;
-        this.clan = null;
-        this.kickoutkghd = false;
-        this.hatchiyatchDead = false;
     }
 }

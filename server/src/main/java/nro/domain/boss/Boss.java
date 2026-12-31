@@ -298,9 +298,19 @@ public class Boss extends Player implements IBoss {
     }
 
     public Zone getMapJoin() {
-        int mapId = this.data[this.currentLevel].getMapJoin()[Util.nextInt(0, this.data[this.currentLevel].getMapJoin().length - 1)];
-        Zone map = MapService.gI().getMapWithRandZone(mapId);
-        return map;
+        int[] mapJoin = this.data[this.currentLevel].getMapJoin();
+        if (mapJoin == null || mapJoin.length == 0) {
+            return null;
+        }
+        int startIdx = Util.nextInt(0, mapJoin.length - 1);
+        for (int i = 0; i < mapJoin.length; i++) {
+            int mapId = mapJoin[(startIdx + i) % mapJoin.length];
+            Zone zone = MapService.gI().getMapWithRandZone(mapId);
+            if (zone != null) {
+                return zone;
+            }
+        }
+        return null;
     }
 
     @Override

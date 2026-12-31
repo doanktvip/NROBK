@@ -29,12 +29,15 @@ public class MajinBuu14HService {
 
     private MajinBuu14HService() {
         this.maBu2Hs = new ArrayList<>();
-        for (int i = 0; i < MajinBuu14H.AVAILABLE; i++) {
-            this.maBu2Hs.add(new MajinBuu14H(i));
-        }
     }
 
-    public void addMapMaBu2H(int id, Zone zone) {
+    public synchronized void addMapMaBu2H(int id, Zone zone) {
+        if (id < 0) {
+            return;
+        }
+        while (this.maBu2Hs.size() <= id) {
+            this.maBu2Hs.add(new MajinBuu14H(this.maBu2Hs.size()));
+        }
         if (zone.map.mapId == 128) {
             for (int slot = 0; slot < 4; slot++) {
                 zone.maBuHolds.add(new MaBuHold(slot, null));

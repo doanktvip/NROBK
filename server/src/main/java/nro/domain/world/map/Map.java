@@ -3,6 +3,7 @@ package nro.domain.world.map;
 
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstMap;
+import nro.consts.MapType;
 import nro.domain.player.system.Template;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
@@ -11,17 +12,15 @@ import nro.consts.ConstMob;
 import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
-import nro.domain.dungeon.MajinBuuService;
-import nro.domain.dungeon.BlackBallWar;
-import nro.domain.dungeon.RedRibbonHQ;
-import nro.domain.dungeon.RedRibbonHQService;
+import java.util.Collection;
+import java.util.concurrent.ConcurrentHashMap;
 import nro.domain.world.mob.Mob;
 import nro.domain.world.npc.Npc;
 import nro.domain.world.npc.NpcFactory;
 import nro.domain.player.Player;
 import nro.app.Manager;
 import nro.domain.common.Service;
-import nro.utils.Functions;
+import nro.domain.item.ItemService;
 import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,29 +32,19 @@ import nro.domain.world.mob.bigboss.Piano;
 import nro.domain.world.mob.bigboss.RobotBaoVe;
 import nro.domain.world.mob.bigboss.VoiChinNga;
 import nro.domain.world.mob.bigboss.VuaBachTuoc;
-import nro.domain.dungeon.BanDoKhoBau;
-import nro.domain.dungeon.TreasureUnderSeaService;
 import nro.domain.dungeon.BlackBallWarService;
-import nro.domain.dungeon.SnakeWay;
-import nro.domain.dungeon.SnakeWayService;
-import nro.domain.dungeon.DestronGas;
-import nro.domain.dungeon.DestronGasService;
-import nro.domain.dungeon.MajinBuu14H;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import nro.domain.bot.BotAttackplayer;
 import nro.domain.dungeon.MajinBuu14HService;
 import nro.domain.dungeon.SuperDivineWaterService;
 import nro.domain.world.mob.bigboss.MayDoSucManh;
 import nro.utils.Logger;
 
-public class Map implements Runnable {
+public class Map {
 
     public static final byte T_EMPTY = 0;
     public static final byte T_TOP = 2;
     private static final int SIZE = 24;
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private static final int DEFAULT_MAX_CLAN_DYNAMIC_ZONES = 500;
     public final List<BotAttackplayer> bots = new ArrayList<>();
     public List<Player> players = new ArrayList<>();
 
@@ -69,6 +58,7 @@ public class Map implements Runnable {
     public byte bgId;
     public byte bgType;
     public byte type;
+    public final MapType mapType;
     public byte genderType = 3;
     public String eventCode;
 
@@ -78,6 +68,10 @@ public class Map implements Runnable {
     public int mapHeight;
 
     public List<Zone> zones;
+    private final ConcurrentHashMap<Long, Zone> dynamicZones = new ConcurrentHashMap<>();
+    private final List<Mob> mobPrototypes = new ArrayList<>();
+    private final int maxPlayerPerZone;
+    private final int maxDynamicZones;
     public List<WayPoint> wayPoints;
     public List<Npc> npcs;
 
@@ -103,15 +97,25 @@ public class Map implements Runnable {
         this.bgId = bgId;
         this.bgType = bgType;
         this.type = type;
+        this.mapType = MapType.fromCode(type);
+        this.maxPlayerPerZone = Math.max(1, maxPlayer);
+        if (this.mapType == MapType.CLAN) {
+            this.maxDynamicZones = zones > 0 ? Math.max(zones, DEFAULT_MAX_CLAN_DYNAMIC_ZONES) : DEFAULT_MAX_CLAN_DYNAMIC_ZONES;
+        } else {
+            this.maxDynamicZones = zones > 0 ? zones : 50;
+        }
         this.tileMap = tileMap;
         this.tileTop = tileTop;
         this.zones = new ArrayList<>();
         this.wayPoints = wayPoints;
         this.npcs = new ArrayList<>();
         try {
-            this.mapHeight = tileMap.length * SIZE;
-            this.mapWidth = tileMap[0].length * SIZE;
-        } catch (Exception ignored) {
+            if (tileMap != null && tileMap.length > 0 && tileMap[0] != null) {
+                this.mapHeight = tileMap.length * SIZE;
+                this.mapWidth = tileMap[0].length * SIZE;
+            }
+        } catch (Exception e) {
+            Logger.logException(Map.class, e, "Error computing map dimensions for map " + mapId);
         }
         this.readTileMap(mapId);
         this.initZone(zones, maxPlayer);
@@ -125,47 +129,120 @@ public class Map implements Runnable {
         for (Zone zone : zones) {
             playersInMap.addAll(zone.getPlayers());
         }
+        for (Zone zone : dynamicZones.values()) {
+            playersInMap.addAll(zone.getPlayers());
+        }
         return playersInMap;
     }
 
     private void initZone(int nZone, int maxPlayer) {
-        if (this.type == ConstMap.MAP_OFFLINE) {
-            nZone = 1;
-        } else if (ConstMap.isBlackBallWar(this.mapId)) {
-            nZone = BlackBallWar.AVAILABLE;
-        } else if (ConstMap.isMaBu12H(this.mapId)) {
-            nZone = MajinBuuService.AVAILABLE;
-        } else if (ConstMap.isMaBu14H(this.mapId)) {
-            nZone = MajinBuu14H.AVAILABLE;
-        } else if (ConstMap.isDoanhTrai(this.mapId)) {
-            nZone = RedRibbonHQ.AVAILABLE;
-        } else if (ConstMap.isBanDoKhoBau(this.mapId)) {
-            nZone = BanDoKhoBau.AVAILABLE;
-        } else if (ConstMap.isConDuongRanDoc(this.mapId)) {
-            nZone = SnakeWay.AVAILABLE;
-        } else if (ConstMap.isKhiGasHuyDiet(this.mapId)) {
-            nZone = DestronGas.AVAILABLE;
+        if (this.mapType.dynamicZone) {
+            // Dynamic zone maps (CLAN, CLAN_DUNGEON, SOLO_DUNGEON) allocate zones on demand.
+            return;
         }
-
-        for (int i = 0; i < nZone; i++) {
+        int zoneCount = this.mapType.singleSharedZone ? 1 : Math.max(1, nZone);
+        for (int i = 0; i < zoneCount; i++) {
             Zone zone = new Zone(this, i, maxPlayer);
             this.zones.add(zone);
             if (ConstMap.isBlackBallWar(this.mapId)) {
                 BlackBallWarService.gI().addMapBlackBallWar(i, zone);
-            } else if (ConstMap.isDoanhTrai(this.mapId)) {
-                RedRibbonHQService.gI().addMapDoanhTrai(i, zone);
-            } else if (ConstMap.isBanDoKhoBau(this.mapId)) {
-                TreasureUnderSeaService.gI().addMapBanDoKhoBau(i, zone);
-            } else if (ConstMap.isConDuongRanDoc(this.mapId)) {
-                SnakeWayService.gI().addMapConDuongRanDoc(i, zone);
-            } else if (ConstMap.isKhiGasHuyDiet(this.mapId)) {
-                DestronGasService.gI().addMapKhiGasHuyDiet(i, zone);
             } else if (ConstMap.isTayKarin(this.mapId)) {
                 SuperDivineWaterService.gI().addZone(zone);
             } else if (ConstMap.isMaBu14H(this.mapId)) {
                 MajinBuu14HService.gI().addMapMaBu2H(i, zone);
             }
         }
+    }
+
+    /**
+     * Atomically retrieves or creates a dynamic zone owned by {@code ownerKey}
+     * (e.g. {@code clan.id} for CLAN / CLAN_DUNGEON, or {@code player.id} for SOLO_DUNGEON).
+     * Always assigns {@code zoneId = 0} to prevent byte overflow on client packet -24.
+     */
+    public Zone getOrCreateDynamicZone(long ownerKey) {
+        return dynamicZones.compute(ownerKey, (key, existing) -> {
+            if (existing != null) {
+                return existing;
+            }
+            if (maxDynamicZones > 0 && dynamicZones.size() >= maxDynamicZones) {
+                return null;
+            }
+            Zone zone = new Zone(this, 0, this.maxPlayerPerZone);
+            populateZone(zone);
+            return zone;
+        });
+    }
+
+    public Zone getDynamicZone(long ownerKey) {
+        return dynamicZones.get(ownerKey);
+    }
+
+    public Zone releaseDynamicZone(long ownerKey) {
+        Zone removed = dynamicZones.remove(ownerKey);
+        if (removed != null) {
+            removed.disposeDynamic();
+        }
+        return removed;
+    }
+
+    public Collection<Zone> getDynamicZones() {
+        return dynamicZones.values();
+    }
+
+    public int getDynamicZoneCount() {
+        return dynamicZones.size();
+    }
+
+    /**
+     * Evicts idle {@link MapType#CLAN} zones that have been empty for at least {@code idleTimeoutMs}.
+     * Never evicts {@link MapType#CLAN_DUNGEON} or {@link MapType#SOLO_DUNGEON} zones.
+     */
+    public int evictIdleClanZones(long nowMs, long idleTimeoutMs) {
+        if (this.mapType != MapType.CLAN || dynamicZones.isEmpty()) {
+            return 0;
+        }
+        int evicted = 0;
+        for (Long key : dynamicZones.keySet()) {
+            final boolean[] didEvict = {false};
+            dynamicZones.computeIfPresent(key, (k, zone) -> {
+                long emptySince = zone.getLastEmptyAtMs();
+                if (zone.getPlayers().isEmpty() && emptySince > 0L && (nowMs - emptySince) >= idleTimeoutMs) {
+                    zone.disposeDynamic();
+                    didEvict[0] = true;
+                    return null;
+                }
+                return zone;
+            });
+            if (didEvict[0]) {
+                evicted++;
+            }
+        }
+        return evicted;
+    }
+
+    private void populateZone(Zone zone) {
+        for (Mob proto : this.mobPrototypes) {
+            Mob mobZone = instantiateMobForZone(proto);
+            mobZone.zone = zone;
+            zone.mobs.add(mobZone);
+        }
+        initTrapMapForZone(zone);
+        initItemForZone(zone);
+    }
+
+    private Mob instantiateMobForZone(Mob proto) {
+        return switch (proto.tempId) {
+            case ConstMob.HIRUDEGARN -> new Hirudegarn(proto);
+            case ConstMob.VUA_BACH_TUOC -> new VuaBachTuoc(proto);
+            case ConstMob.ROBOT_BAO_VE -> new RobotBaoVe(proto);
+            case ConstMob.GAU_TUONG_CUOP -> new GauTuongCuop(proto);
+            case ConstMob.VOI_CHIN_NGA -> new VoiChinNga(proto);
+            case ConstMob.GA_CHIN_CUA -> new GaChinCua(proto);
+            case ConstMob.NGUA_CHIN_LMAO -> new NguaChinLmao(proto);
+            case ConstMob.PIANO -> new Piano(proto);
+            case ConstMob.MAY_DO_SUC_MANH -> new MayDoSucManh(proto);
+            default -> new Mob(proto);
+        };
     }
 
     public void initNpc(byte[] npcId, short[] npcX, short[] npcY) {
@@ -184,18 +261,6 @@ public class Map implements Runnable {
 
     public void addNpc(Npc npc) {
         this.npcs.add(npc);
-    }
-
-    public void run() {
-        scheduler.scheduleAtFixedRate(() -> {
-            try {
-                for (Zone zone : this.zones) {
-                    zone.update();
-                }
-            } catch (Exception e) {
-                Logger.logException(Map.class, e, "Lỗi update map " + this.mapName);
-            }
-        }, 0, 5000, TimeUnit.MILLISECONDS);  // Cập nhật mỗi 1 giây
     }
 
     public void initMob(byte[] mobTemp, byte[] mobLevel, long[] mobHp, short[] mobX, short[] mobY) {
@@ -248,31 +313,9 @@ public class Map implements Runnable {
                 mob.pTiemNang = temp.percentTiemNang;
                 mob.type = temp.type;
                 mob.setTiemNang();
+                this.mobPrototypes.add(mob);
                 for (Zone zone : this.zones) {
-                    Mob mobZone;
-                    switch (mob.tempId) {
-                        case ConstMob.HIRUDEGARN ->
-                            mobZone = new Hirudegarn(mob);
-                        case ConstMob.VUA_BACH_TUOC ->
-                            mobZone = new VuaBachTuoc(mob);
-                        case ConstMob.ROBOT_BAO_VE ->
-                            mobZone = new RobotBaoVe(mob);
-                        case ConstMob.GAU_TUONG_CUOP ->
-                            mobZone = new GauTuongCuop(mob);
-                        case ConstMob.VOI_CHIN_NGA ->
-                            mobZone = new VoiChinNga(mob);
-                        case ConstMob.GA_CHIN_CUA ->
-                            mobZone = new GaChinCua(mob);
-                        case ConstMob.NGUA_CHIN_LMAO ->
-                            mobZone = new NguaChinLmao(mob);
-                        case ConstMob.PIANO ->
-                            mobZone = new Piano(mob);
-                        case ConstMob.MAY_DO_SUC_MANH ->
-                            mobZone = new MayDoSucManh(mob);
-                        default ->
-                            mobZone = new Mob(mob);
-                    }
-
+                    Mob mobZone = instantiateMobForZone(mob);
                     mobZone.zone = zone;
                     zone.mobs.add(mobZone);
                 }
@@ -281,9 +324,13 @@ public class Map implements Runnable {
     }
 
     public void initMob(List<Mob> mobs) {
+        if (mobs == null) {
+            return;
+        }
+        this.mobPrototypes.addAll(mobs);
         for (Zone zone : zones) {
             for (Mob m : mobs) {
-                Mob mob = new Mob(m);
+                Mob mob = instantiateMobForZone(m);
                 mob.zone = zone;
                 zone.mobs.add(mob);
             }
@@ -292,55 +339,52 @@ public class Map implements Runnable {
 
     private void initTrapMap() {
         for (Zone zone : zones) {
-            TrapMap trap = null;
-            switch (this.mapId) {
-                case 135 -> {
-                    trap = new TrapMap();
-                    trap.x = 260;
-                    trap.y = 960;
-                    trap.w = 740;
-                    trap.h = 72;
-                    trap.effectId = 49; //xiên
-                    zone.trapMaps.add(trap);
-                }
+            initTrapMapForZone(zone);
+        }
+    }
 
-            }
+    private void initTrapMapForZone(Zone zone) {
+        if (this.mapId == 135) {
+            TrapMap trap = new TrapMap();
+            trap.x = 260;
+            trap.y = 960;
+            trap.w = 740;
+            trap.h = 72;
+            trap.effectId = 49; //xiên
+            zone.trapMaps.add(trap);
         }
     }
 
     private void initItem() {
         for (Zone zone : zones) {
-            ItemMap itemMap = null;
-            switch (this.mapId) {
-                case 21 ->
-                    itemMap = new ItemMap(zone, 74, 1, 633, 315, -1);
-                case 22 ->
-                    itemMap = new ItemMap(zone, 74, 1, 56, 315, -1);
-                case 23 ->
-                    itemMap = new ItemMap(zone, 74, 1, 633, 320, -1);
-                case 42 ->
-                    itemMap = new ItemMap(zone, 78, 1, 70, 288, -1);
-                case 43 ->
-                    itemMap = new ItemMap(zone, 78, 1, 70, 264, -1);
-                case 44 ->
-                    itemMap = new ItemMap(zone, 78, 1, 70, 288, -1);
-                case 85 -> //1 sao đen
-                    itemMap = new ItemMap(zone, 372, 1, 0, 0, -1);
-                case 86 -> //2 sao đen
-                    itemMap = new ItemMap(zone, 373, 1, 0, 0, -1);
-                case 87 -> //3 sao đen
-                    itemMap = new ItemMap(zone, 374, 1, 0, 0, -1);
-                case 88 -> //4 sao đen
-                    itemMap = new ItemMap(zone, 375, 1, 0, 0, -1);
-                case 89 -> //5 sao đen
-                    itemMap = new ItemMap(zone, 376, 1, 0, 0, -1);
-                case 90 -> //6 sao đen
-                    itemMap = new ItemMap(zone, 377, 1, 0, 0, -1);
-                case 91 -> //7 sao đen
-                    itemMap = new ItemMap(zone, 378, 1, 0, 0, -1);
+            initItemForZone(zone);
+        }
+    }
+
+    private void initItemForZone(Zone zone) {
+        switch (this.mapId) {
+            case 21 -> spawnStaticItem(zone, 74, 633, 315);
+            case 22 -> spawnStaticItem(zone, 74, 56, 315);
+            case 23 -> spawnStaticItem(zone, 74, 633, 320);
+            case 42 -> spawnStaticItem(zone, 78, 70, 288);
+            case 43 -> spawnStaticItem(zone, 78, 70, 264);
+            case 44 -> spawnStaticItem(zone, 78, 70, 288);
+            case 85 -> spawnStaticItem(zone, 372, 0, 0);
+            case 86 -> spawnStaticItem(zone, 373, 0, 0);
+            case 87 -> spawnStaticItem(zone, 374, 0, 0);
+            case 88 -> spawnStaticItem(zone, 375, 0, 0);
+            case 89 -> spawnStaticItem(zone, 376, 0, 0);
+            case 90 -> spawnStaticItem(zone, 377, 0, 0);
+            case 91 -> spawnStaticItem(zone, 378, 0, 0);
+            default -> {
             }
         }
+    }
 
+    private void spawnStaticItem(Zone zone, int itemId, int x, int y) {
+        if (ItemService.gI().getTemplate((short) itemId) != null) {
+            new ItemMap(zone, itemId, 1, x, y, -1);
+        }
     }
 
     public void initBoss() {

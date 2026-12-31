@@ -264,26 +264,33 @@ public class SnakeWay implements Runnable {
     }
 
     public void dispose() {
-        // remove bosses
-        for (Boss boss : bosses) {
-            if (!boss.isDie()) {
-                boss.leaveMap();
-            }
-        }
-        for (Zone zone : zones) {
-            for (int i = zone.items.size() - 1; i >= 0; i--) {
-                if (i < zone.items.size()) {
-                    ItemMapService.gI().removeItemMap(zone.items.get(i));
+        int ownerClanId = this.clan != null ? this.clan.id : this.id;
+        try {
+            for (Boss boss : bosses) {
+                if (boss != null && !boss.isDie()) {
+                    boss.leaveMap();
                 }
             }
+            for (Zone zone : zones) {
+                for (int i = zone.items.size() - 1; i >= 0; i--) {
+                    if (i < zone.items.size()) {
+                        ItemMapService.gI().removeItemMap(zone.items.get(i));
+                    }
+                }
+            }
+            this.removeTextConDuongRanDoc();
+        } finally {
+            this.bosses.clear();
+            this.zones.clear();
+            this.allMobsDead = false;
+            this.endCDRD = false;
+            this.isOpened = false;
+            if (this.clan != null) {
+                this.clan.ConDuongRanDoc = null;
+                this.clan = null;
+            }
+            this.kickoutcdrd = false;
+            SnakeWayService.gI().releaseSession(ownerClanId);
         }
-        this.removeTextConDuongRanDoc();
-        this.bosses.clear();
-        this.allMobsDead = false;
-        this.endCDRD = false;
-        this.isOpened = false;
-        this.clan.ConDuongRanDoc = null;
-        this.clan = null;
-        this.kickoutcdrd = false;
     }
 }

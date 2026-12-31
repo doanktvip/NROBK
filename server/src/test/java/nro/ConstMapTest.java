@@ -3,6 +3,7 @@ package nro;
 import static org.junit.jupiter.api.Assertions.*;
 
 import nro.consts.ConstMap;
+import nro.consts.MapType;
 import org.junit.jupiter.api.Test;
 
 class ConstMapTest {
@@ -15,6 +16,15 @@ class ConstMapTest {
         assertEquals(3, ConstMap.MAP_EVENT);
         assertEquals(4, ConstMap.MAP_CLAN_DUNGEON);
         assertEquals(5, ConstMap.MAP_SOLO_DUNGEON);
+
+        assertEquals(MapType.NORMAL, MapType.fromCode(ConstMap.MAP_NORMAL));
+        assertEquals(MapType.OFFLINE, MapType.fromCode(ConstMap.MAP_OFFLINE));
+        assertEquals(MapType.CLAN, MapType.fromCode(ConstMap.MAP_CLAN));
+        assertEquals(MapType.EVENT, MapType.fromCode(ConstMap.MAP_EVENT));
+        assertEquals(MapType.CLAN_DUNGEON, MapType.fromCode(ConstMap.MAP_CLAN_DUNGEON));
+        assertEquals(MapType.SOLO_DUNGEON, MapType.fromCode(ConstMap.MAP_SOLO_DUNGEON));
+        assertEquals(MapType.NORMAL, MapType.fromCode((byte) -1));
+        assertEquals(MapType.NORMAL, MapType.fromCode((byte) 99));
     }
 
     @Test

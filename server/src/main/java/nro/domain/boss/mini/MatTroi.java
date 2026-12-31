@@ -164,7 +164,7 @@ public class MatTroi extends Boss {
                 this.zone = this.lastZone;
             }
         }
-        if (this.zone != null) {
+        if (this.zone != null && !this.zone.map.zones.isEmpty()) {
             try {
                 int zoneid = 0;
                 this.zone = this.zone.map.zones.get(zoneid);
@@ -175,7 +175,7 @@ public class MatTroi extends Boss {
                 this.changeStatus(BossStatus.REST);
             }
         } else {
-            this.changeStatus(BossStatus.RESPAWN);
+            this.changeStatus(BossStatus.REST);
         }
     }
 

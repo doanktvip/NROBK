@@ -3,6 +3,7 @@ package nro.domain.world.map;
 
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstTask;
+import nro.consts.MapType;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.item.Item;
@@ -80,6 +81,41 @@ public class Zone {
     public Player Npc;
     public int mapId;
     private int nextMobId = 1000;
+    private volatile long lastEmptyAtMs = System.currentTimeMillis();
+
+    public long getLastEmptyAtMs() {
+        return this.lastEmptyAtMs;
+    }
+
+    public void setLastEmptyAtMs(long timestampMs) {
+        this.lastEmptyAtMs = timestampMs;
+    }
+
+    public void disposeDynamic() {
+        for (int i = this.bosses.size() - 1; i >= 0; i--) {
+            Player b = this.bosses.get(i);
+            if (b instanceof Boss boss) {
+                try {
+                    boss.leaveMap();
+                } catch (Exception e) {
+                    Logger.logException(Zone.class, e, "Error leaving boss during dynamic zone dispose");
+                }
+            }
+        }
+        this.bosses.clear();
+        this.mobs.clear();
+        this.items.clear();
+        this.trapMaps.clear();
+        this.maBuHolds.clear();
+        this.players.clear();
+        this.humanoids.clear();
+        this.notBosses.clear();
+        this.pets.clear();
+        this.nonInteractiveNPCs.clear();
+        synchronized (this.bots) {
+            this.bots.clear();
+        }
+    }
 
     public boolean isFullPlayer() {
         return this.players.size() >= this.maxPlayer;
@@ -235,6 +271,7 @@ public class Zone {
 
             if (!player.isBoss && !player.isNewPet && !player.isPet && !this.players.contains(player) && !(player instanceof NonInteractiveNPC)) {
                 this.players.add(player);
+                this.lastEmptyAtMs = 0L;
             }
 
             if (player.isBoss) {
@@ -263,6 +300,9 @@ public class Zone {
         this.players.remove(player);
         this.bosses.remove(player);
         this.pets.remove(player);
+        if (this.players.isEmpty()) {
+            this.lastEmptyAtMs = System.currentTimeMillis();
+        }
     }
 
     public ItemMap getItemMapByItemMapId(int itemId) {
@@ -453,7 +493,7 @@ public class Zone {
                     return;
                 }
 
-                if (MapService.gI().isMapOffline(this.map.mapId)) {
+                if (this.map.mapType == MapType.OFFLINE) {
                     // Load boss
                     if (player instanceof TrainingBoss || player instanceof NonInteractiveNPC) {
                         for (int i = players.size() - 1; i >= 0; i--) {
@@ -483,7 +523,7 @@ public class Zone {
                 return;
             }
 
-            if (MapService.gI().isMapOffline(this.map.mapId)) {
+            if (this.map.mapType == MapType.OFFLINE) {
                 // Load boss
                 for (int i = this.humanoids.size() - 1; i >= 0; i--) {
                     Player pl = this.humanoids.get(i);
@@ -507,7 +547,7 @@ public class Zone {
 
     public void loadBoss(Boss boss) {
         try {
-            if (MapService.gI().isMapOffline(this.map.mapId)) {
+            if (this.map.mapType == MapType.OFFLINE) {
                 //Load boss
                 for (Player pl : this.bosses) {
                     if (!boss.equals(pl) && !pl.isPl() && !pl.isPet && !pl.isNewPet) {

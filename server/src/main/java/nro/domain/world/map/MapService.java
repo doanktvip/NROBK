@@ -3,6 +3,7 @@ package nro.domain.world.map;
 
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstMap;
+import nro.consts.MapType;
 import nro.domain.world.mob.Mob;
 import nro.domain.player.Player;
 import nro.app.Manager;
@@ -90,8 +91,24 @@ public class MapService {
     }
 
     public Zone getMapCanJoin(Player player, int mapId, int zoneId) {
-        if (isMapOffline(mapId)) {
-            return getMapById(mapId).zones.get(0);
+        Map targetMap = getMapById(mapId);
+        if (targetMap == null) {
+            return null;
+        }
+        if (targetMap.mapType == MapType.OFFLINE) {
+            return targetMap.zones.isEmpty() ? null : targetMap.zones.get(0);
+        }
+        if (targetMap.mapType == MapType.CLAN) {
+            if (player == null || player.clan == null) {
+                return null;
+            }
+            return targetMap.getOrCreateDynamicZone(player.clan.id);
+        }
+        if (targetMap.mapType == MapType.SOLO_DUNGEON) {
+            if (player == null) {
+                return null;
+            }
+            return targetMap.getOrCreateDynamicZone(player.id);
         }
 
         if (this.isMapDoanhTrai(mapId) && (player.zone == null || player.clan == null || player.clan.doanhTrai == null)) {
@@ -290,20 +307,23 @@ public class MapService {
     }
     
     public List<Map> getAllMaps() {
-        return this.getAllMaps();
+        return Manager.MAPS;
     }
 
     public Zone getZone(int mapId) {
         Map map = getMapById(mapId);
-        if (map == null) {
+        if (map == null || map.zones.isEmpty()) {
             return null;
         }
 
-        int z = Util.nextInt(0, map.zones.size() - 1);
-        //  int z = 0;
-        while (map.zones.get(z).getNumOfPlayers() >= map.zones.get(z).maxPlayer) {
-            z = Util.nextInt(0, map.zones.size() - 1);
-            //    z++;
+        int size = map.zones.size();
+        int z = Util.nextInt(0, size - 1);
+        for (int tries = 0; tries < size; tries++) {
+            Zone candidate = map.zones.get(z);
+            if (candidate.getNumOfPlayers() < candidate.maxPlayer) {
+                return candidate;
+            }
+            z = (z + 1) % size;
         }
         return map.zones.get(z);
     }
@@ -312,7 +332,7 @@ public class MapService {
         Zone zoneJoin = null;
         try {
             Map map = getMapById(mapId);
-            if (map != null) {
+            if (map != null && zoneId >= 0 && zoneId < map.zones.size()) {
                 zoneJoin = map.zones.get(zoneId);
             }
         } catch (Exception e) {
@@ -322,12 +342,31 @@ public class MapService {
     }
 
     public Map getMapById(int mapId) {
-        for (Map map : Manager.MAPS) {
-            if (map.mapId == mapId) {
+        Map[] table = Manager.MAPS_BY_ID;
+        if (mapId >= 0 && mapId < table.length) {
+            Map found = table[mapId];
+            if (found != null) {
+                return found;
+            }
+        } else {
+            Map overflow = Manager.MAPS_BY_ID_OVERFLOW.get(mapId);
+            if (overflow != null) {
+                return overflow;
+            }
+        }
+        // Fallback if MAPS was mutated directly in tests without calling Manager.rebuildMapIndex()
+        for (int i = 0; i < Manager.MAPS.size(); i++) {
+            Map map = Manager.MAPS.get(i);
+            if (map != null && map.mapId == mapId) {
                 return map;
             }
         }
         return null;
+    }
+
+    public MapType getMapType(int mapId) {
+        Map map = getMapById(mapId);
+        return map != null ? map.mapType : MapType.NORMAL;
     }
 
     public Map getMapForCalich() {
@@ -343,15 +382,10 @@ public class MapService {
      */
     public Zone getMapWithRandZone(int mapId) {
         Map map = MapService.gI().getMapById(mapId);
-        Zone zone = null;
-        try {
-            if (map != null) {
-                zone = map.zones.get(Util.nextInt(map.zones.size()));
-            }
-        } catch (Exception e) {
-            LoggerFactory.getLogger(MapService.class).error("Unhandled exception", e);
+        if (map == null || map.zones.isEmpty()) {
+            return null;
         }
-        return zone;
+        return map.zones.get(Util.nextInt(map.zones.size()));
     }
 
     public String getPlanetName(byte planetId) {
@@ -443,12 +477,7 @@ public class MapService {
     }
 
     public boolean isMapOffline(int mapId) {
-        for (Map map : Manager.MAPS) {
-            if (map.mapId == mapId) {
-                return map.type == ConstMap.MAP_OFFLINE;
-            }
-        }
-        return false;
+        return getMapType(mapId) == MapType.OFFLINE;
     }
 
     public boolean isMapBlackBallWar(int mapId) {
@@ -540,6 +569,10 @@ public class MapService {
     }
 
     public boolean isMapPhoBan(int mapId) {
+        Map map = getMapById(mapId);
+        if (map != null) {
+            return map.mapType.isDungeon;
+        }
         return isMapBanDoKhoBau(mapId) || isMapDoanhTrai(mapId) || isMapConDuongRanDoc(mapId) || isMapKhiGasHuyDiet(mapId);
     }
 

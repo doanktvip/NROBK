@@ -1,22 +1,25 @@
 package nro.domain.dungeon;
 
-import nro.domain.world.map.Zone;
-import nro.domain.player.Player;
-import nro.domain.common.Service;
-import nro.domain.world.map.ChangeMapService;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import nro.domain.common.Service;
+import nro.domain.player.Player;
+import nro.domain.world.map.ChangeMapService;
+import nro.domain.world.map.Map;
+import nro.domain.world.map.MapService;
+import nro.domain.world.map.Zone;
 import nro.utils.Util;
 
 /**
- *
- * @author By Mr Blue
- * 
+ * Dynamic session manager for Red Ribbon HQ (Doanh Trại Độc Nhãn, maps 53..62).
  */
-
 public class RedRibbonHQService {
 
+    private static final int[] MAP_IDS = {53, 54, 55, 56, 57, 58, 59, 60, 61, 62};
     private static RedRibbonHQService instance;
+
+    private final ConcurrentHashMap<Integer, RedRibbonHQ> activeSessions = new ConcurrentHashMap<>();
 
     public static RedRibbonHQService gI() {
         if (RedRibbonHQService.instance == null) {
@@ -25,17 +28,7 @@ public class RedRibbonHQService {
         return RedRibbonHQService.instance;
     }
 
-    public List<RedRibbonHQ> doanhTrais;
-
     private RedRibbonHQService() {
-        this.doanhTrais = new ArrayList<>();
-        for (int i = 0; i < RedRibbonHQ.AVAILABLE; i++) {
-            this.doanhTrais.add(new RedRibbonHQ(i));
-        }
-    }
-
-    public void addMapDoanhTrai(int id, Zone zone) {
-        this.doanhTrais.get(id).getZones().add(zone);
     }
 
     public void joinDoanhTrai(Player pl) {
@@ -56,17 +49,57 @@ public class RedRibbonHQService {
             ChangeMapService.gI().changeMapInYard(pl, 53, -1, 60);
             return;
         }
-        RedRibbonHQ doanhTrai = null;
-        for (RedRibbonHQ dt : this.doanhTrais) {
-            if (dt.getClan() == null) {
-                doanhTrai = dt;
-                break;
-            }
-        }
-        if (doanhTrai == null) {
+
+        int clanId = pl.clan.id;
+        if (activeSessions.size() >= RedRibbonHQ.AVAILABLE) {
             Service.gI().sendThongBao(pl, "Doanh trại đã đầy, hãy quay lại vào lúc khác!");
             return;
         }
+
+        List<Zone> allocatedZones = allocateZones(clanId);
+        if (allocatedZones == null) {
+            Service.gI().sendThongBao(pl, "Doanh trại đã đầy, hãy quay lại vào lúc khác!");
+            return;
+        }
+
+        RedRibbonHQ doanhTrai = new RedRibbonHQ(clanId);
+        doanhTrai.getZones().addAll(allocatedZones);
+        if (activeSessions.putIfAbsent(clanId, doanhTrai) != null) {
+            Service.gI().sendThongBao(pl, "Bang hội của bạn đã mở Doanh trại!");
+            return;
+        }
         doanhTrai.openDoanhTrai(pl);
+    }
+
+    public void releaseSession(int clanId) {
+        activeSessions.remove(clanId);
+        releaseZones(clanId);
+    }
+
+    private List<Zone> allocateZones(int clanId) {
+        List<Zone> allocated = new ArrayList<>(MAP_IDS.length);
+        for (int mapId : MAP_IDS) {
+            Map map = MapService.gI().getMapById(mapId);
+            if (map == null) {
+                releaseZones(clanId);
+                return null;
+            }
+            Zone zone = map.getOrCreateDynamicZone(clanId);
+            if (zone == null) {
+                releaseZones(clanId);
+                return null;
+            }
+            allocated.add(zone);
+        }
+        return allocated;
+    }
+
+    private void releaseZones(int clanId) {
+        for (int mapId : MAP_IDS) {
+            Map map = MapService.gI().getMapById(mapId);
+            if (map != null) {
+                map.releaseDynamicZone(clanId);
+            }
+        }
     }
 }

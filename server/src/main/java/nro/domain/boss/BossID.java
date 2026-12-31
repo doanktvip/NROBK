@@ -66,9 +66,9 @@ public class BossID {
     public static final int SUPER_BROLY = -82282;
 
     //================MINIBOSSS=============
-    public static final int SOI_HEC_QUYN1 = -77;
-    public static final int O_DO1 = -78;
-    public static final int Virut = -79;
+    public static final int SOI_HEC_QUYN1 = -75;
+    public static final int O_DO1 = -73;
+    public static final int Virut = -790;
     public static final int MAT_TROI = -799;
 
     //========================BOSS 12H========================

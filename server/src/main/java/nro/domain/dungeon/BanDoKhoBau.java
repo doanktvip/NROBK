@@ -270,22 +270,30 @@ public class BanDoKhoBau implements Runnable {
     }
 
     public void dispose() {
-        if (boss != null) {
-            this.boss.leaveMap();
-        }
-        for (Zone zone : zones) {
-            for (int i = zone.items.size() - 1; i >= 0; i--) {
-                if (i < zone.items.size()) {
-                    ItemMapService.gI().removeItemMap(zone.items.get(i));
+        int ownerClanId = this.clan != null ? this.clan.id : this.id;
+        try {
+            if (boss != null) {
+                this.boss.leaveMap();
+            }
+            for (Zone zone : zones) {
+                for (int i = zone.items.size() - 1; i >= 0; i--) {
+                    if (i < zone.items.size()) {
+                        ItemMapService.gI().removeItemMap(zone.items.get(i));
+                    }
                 }
             }
+            this.removeTextBanDoKhoBau();
+        } finally {
+            this.zones.clear();
+            this.allCharactersDead = false;
+            this.boss = null;
+            this.isOpened = false;
+            if (this.clan != null) {
+                this.clan.BanDoKhoBau = null;
+                this.clan = null;
+            }
+            this.kickoutbdkb = false;
+            TreasureUnderSeaService.gI().releaseSession(ownerClanId);
         }
-        this.removeTextBanDoKhoBau();
-        this.allCharactersDead = false;
-        this.boss = null;
-        this.isOpened = false;
-        this.clan.BanDoKhoBau = null;
-        this.clan = null;
-        this.kickoutbdkb = false;
     }
 }

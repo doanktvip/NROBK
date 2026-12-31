@@ -77,6 +77,8 @@ import nro.domain.player.Player;
 import nro.domain.player.badges.BagesTemplate;
 import nro.domain.shop.consign.ConsignItem;
 import nro.domain.shop.consign.ConsignShopManager;
+import java.util.concurrent.ConcurrentHashMap;
+import nro.consts.MapType;
 import nro.domain.task.BadgesTaskTemplate;
 import nro.domain.task.ClanTaskTemplate;
 import nro.utils.FileIO;
@@ -108,6 +110,11 @@ public final class Manager {
     public static volatile int MEMBERSHIP_FREE_TASK_ID = SettingsRepository.DEFAULT_MEMBERSHIP_FREE_TASK_ID;
     public static MapTemplate[] MAP_TEMPLATES;
     public static final List<nro.domain.world.map.Map> MAPS = new ArrayList<>();
+    public static volatile nro.domain.world.map.Map[] MAPS_BY_ID = new nro.domain.world.map.Map[0];
+    public static final Map<Integer, nro.domain.world.map.Map> MAPS_BY_ID_OVERFLOW = new ConcurrentHashMap<>();
+    private static final int MAX_DIRECT_MAP_ID = 4096;
+    private static final long CLAN_ZONE_IDLE_TTL_MS = 300_000L;
+    private static final long CLAN_ZONE_EVICT_INTERVAL_MS = 30_000L;
     private final ScheduledExecutorService mapUpdater = Executors.newSingleThreadScheduledExecutor();
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
     private static final ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
@@ -245,14 +252,38 @@ public final class Manager {
             );
             map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY, mapTemp.npcEventCode);
         }
+        rebuildMapIndex();
         new NonInteractiveNPC().initNonInteractiveNPC();
 
+        final long[] lastClanEvictMs = {System.currentTimeMillis()};
         scheduler.scheduleAtFixedRate(() -> {
             try {
+                long nowMs = System.currentTimeMillis();
+                boolean shouldEvictClan = (nowMs - lastClanEvictMs[0]) >= CLAN_ZONE_EVICT_INTERVAL_MS;
+                if (shouldEvictClan) {
+                    lastClanEvictMs[0] = nowMs;
+                }
+
                 List<Callable<Void>> tasks = new ArrayList<>();
                 for (nro.domain.world.map.Map map : MAPS) {
+                    if (shouldEvictClan && map.mapType == MapType.CLAN) {
+                        map.evictIdleClanZones(nowMs, CLAN_ZONE_IDLE_TTL_MS);
+                    }
                     List<Zone> batch = new ArrayList<>();
                     for (Zone zone : map.zones) {
+                        batch.add(zone);
+                        if (batch.size() >= 10) {
+                            List<Zone> finalBatch = new ArrayList<>(batch);
+                            tasks.add(() -> {
+                                for (Zone z : finalBatch) {
+                                    z.update();
+                                }
+                                return null;
+                            });
+                            batch.clear();
+                        }
+                    }
+                    for (Zone zone : map.getDynamicZones()) {
                         batch.add(zone);
                         if (batch.size() >= 10) {
                             List<Zone> finalBatch = new ArrayList<>(batch);
@@ -290,6 +321,32 @@ public final class Manager {
         }, 0, 1, TimeUnit.SECONDS);
 
         Logger.success(Logger.RED + "Update maps thread started success!\n");
+    }
+
+    /**
+     * Rebuilds the O(1) map lookup table from {@link #MAPS}.
+     * Uses a flat array for IDs in {@code 0..4096} (zero boxing) and an overflow map for larger IDs.
+     */
+    public static void rebuildMapIndex() {
+        int maxId = -1;
+        for (nro.domain.world.map.Map map : MAPS) {
+            if (map != null && map.mapId >= 0 && map.mapId <= MAX_DIRECT_MAP_ID && map.mapId > maxId) {
+                maxId = map.mapId;
+            }
+        }
+        nro.domain.world.map.Map[] table = maxId >= 0 ? new nro.domain.world.map.Map[maxId + 1] : new nro.domain.world.map.Map[0];
+        MAPS_BY_ID_OVERFLOW.clear();
+        for (nro.domain.world.map.Map map : MAPS) {
+            if (map == null) {
+                continue;
+            }
+            if (map.mapId >= 0 && map.mapId < table.length) {
+                table[map.mapId] = map;
+            } else {
+                MAPS_BY_ID_OVERFLOW.put(map.mapId, map);
+            }
+        }
+        MAPS_BY_ID = table;
     }
 
     public static void loadPart() {

@@ -295,7 +295,9 @@ public class FriendAndEnemyService {
             Player pl = Client.gI().getPlayer(playerId);
             if (pl != null) {
                 if (player.isAdmin() || player.nPoint.teleport) {
-                    if ((player.isAdmin() || !pl.zone.isFullPlayer()) && !MapService.gI().isMapOffline(pl.zone.map.mapId) && !MapService.gI().isMapBlackBallWar(pl.zone.map.mapId) && !MapService.gI().isMapPhoBan(pl.zone.map.mapId) && !MapService.gI().isMapMaBu(pl.zone.map.mapId)) {
+                    if (pl.zone != null && pl.zone.map != null
+                            && (player.isAdmin() || !pl.zone.isFullPlayer())
+                            && pl.zone.map.mapType.canTeleportToPlayer) {
                         ChangeMapService.gI().changeMapYardrat(player, ChangeMapService.gI().checkMapCanJoin(player, pl.zone), pl.location.x + Util.nextInt(-5, 5), pl.location.y);
                     } else {
                         Service.gI().sendThongBao(player, "Không thể thực hiện");
