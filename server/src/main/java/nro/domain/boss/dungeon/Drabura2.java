@@ -111,49 +111,30 @@ public class Drabura2 extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(200, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (plAtt != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO:
-                    case Skill.MASENKO:
-                    case Skill.ANTOMIC:
-                    case Skill.LIEN_HOAN:
-                        return 0;
-                }
-            }
-
-            if (plAtt.isPl() && Util.isTrue(1, 5)) {
-                plAtt.fightMabu.changePercentPoint((byte) 1);
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && damage >= 20000000) {
-                damage = 20000000;
-            }
-
-            if (damage >= this.nPoint.hp) {
-                this.changeStatus(BossStatus.AFK);
-                damage = 0;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        if (plAtt != null && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null) {
+            switch (plAtt.playerSkill.skillSelect.template.id) {
+                case Skill.KAMEJOKO:
+                case Skill.MASENKO:
+                case Skill.ANTOMIC:
+                case Skill.LIEN_HOAN:
+                    return 0;
+            }
+        }
+        if (plAtt != null && plAtt.isPl() && Util.isTrue(1, 5)) {
+            plAtt.fightMabu.changePercentPoint((byte) 1);
+        }
+        long preview = damage > 0 ? applyDbDamageMeta(damage, piercing) : 0;
+        if (preview <= 0) {
+            return 0;
+        }
+        if (preview >= this.nPoint.hp) {
+            this.changeStatus(BossStatus.AFK);
+            return 0;
+        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

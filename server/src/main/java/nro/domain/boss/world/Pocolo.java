@@ -83,38 +83,18 @@ public class Pocolo extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(10, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (plAtt != null && plAtt.idNRNM != -1) {
-                return 1;
-            }
-
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = 1;
-            }
-            if (damage >= this.nPoint.hp) {
-                this.laze();
-                damage = 0;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        long preview = damage > 0 ? applyDbDamageMeta(damage, piercing) : 0;
+        if (preview <= 0) {
+            return 0;
+        }
+        if (preview >= this.nPoint.hp) {
+            this.laze();
+            return 0;
+        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     public void laze() {

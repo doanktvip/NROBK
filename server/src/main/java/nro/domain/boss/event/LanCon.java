@@ -169,42 +169,28 @@ public class LanCon extends Boss {
         }
     }
 
-    @Override
-public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-    if (!this.isDie()) {
-        if (!piercing && Util.isTrue(100, 1000)) {
-            this.chat("Xí hụt");
+        @Override
+    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
+        if (this.isDie()) {
             return 0;
         }
-        damage = this.nPoint.subDameInjureWithDeff(damage);
-        damage = applyDbDamageMeta(damage, piercing);
-        if (damage <= 0) {
+        long effectiveDamage = (!hasDbDamageCapOverride() && damage > 500_000) ? 500_000 : damage;
+        long preview = effectiveDamage > 0 ? applyDbDamageMeta(effectiveDamage, piercing) : 0;
+        if (preview <= 0) {
             return 0;
         }
-        if (!piercing && effectSkill.isShielding) {
-            if (damage > nPoint.hpMax) {
-                EffectSkillService.gI().breakShield(this);
-            }
-            damage = 1;
-        }
-        if (!hasDbDamageCapOverride() && damage > 500_000) {
-            damage = 500_000;
-        }
-
-        if (damage >= this.nPoint.hp) {
+        if (preview >= this.nPoint.hp) {
             this.changeToTypeNonPK();
-            this.playerId = Math.abs(plAtt.id);
-            Service.gI().chat(plAtt, "Đi thôi lân con!");
+            if (plAtt != null) {
+                this.playerId = Math.abs(plAtt.id);
+                Service.gI().chat(plAtt, "Đi thôi lân con!");
+            }
             this.nPoint.hp = this.nPoint.hpMax;
             this.changeStatus(BossStatus.AFK);
             return 0;
         }
-        this.nPoint.subHP(damage);
-        return (int) damage;
-    } else {
-        return 0;
+        return super.injured(plAtt, effectiveDamage, piercing, isMobAttack);
     }
-}
 
     @Override
     public void reward(Player plKill) {

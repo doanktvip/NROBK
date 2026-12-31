@@ -11,7 +11,6 @@ import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
 import nro.domain.skill.Skill;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.common.Service;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
@@ -85,31 +84,6 @@ public class RobotVeSi extends Boss {
         }
         Service.gI().setPos(this, pl.location.x + Util.nextInt(-100, 100), 0);
         this.changeStatus(BossStatus.ACTIVE);
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = this.nPoint.subDameInjureWithDeff(damage / 2);
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 2;
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
-        }
     }
 
     @Override

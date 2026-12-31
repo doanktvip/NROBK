@@ -227,43 +227,26 @@ public abstract class Yardart extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(10, 100)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 1;
-            }
-
-            if (!hasDbDamageCapOverride() && !piercing && damage > this.nPoint.hpMax / 100) {
-                damage = this.nPoint.hpMax / 100;
-            }
-            if (this.nPoint.hp > damage) {
-                this.nPoint.subHP(damage);
-            } else {
-                Service.gI().hsChar(this, this.nPoint.hpMax, this.nPoint.mpMax);
-                this.nPoint.hp = 1;
-                if (Util.isTrue(1, 10)) {
-                    Service.gI().Send_Info_NV(this);
-                }
-                //setDie(plAtt);
-                //Service.gI().hsChar(this, this.nPoint.hpMax, this.nPoint.mpMax);
-                //this.changeToTypePK();
-                //this.changeStatus(BossStatus.AFK);
-                reward(plAtt);
-            }
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        long effectiveDamage = (!hasDbDamageCapOverride() && !piercing && damage > this.nPoint.hpMax / 100)
+                ? this.nPoint.hpMax / 100
+                : damage;
+        long preview = effectiveDamage > 0 ? applyDbDamageMeta(effectiveDamage, piercing) : 0;
+        if (preview <= 0) {
+            return 0;
+        }
+        if (preview < this.nPoint.hp) {
+            return super.injured(plAtt, effectiveDamage, piercing, isMobAttack);
+        }
+        Service.gI().hsChar(this, this.nPoint.hpMax, this.nPoint.mpMax);
+        this.nPoint.hp = 1;
+        if (Util.isTrue(1, 10)) {
+            Service.gI().Send_Info_NV(this);
+        }
+        reward(plAtt);
+        return preview;
     }
 //
 //    @Override

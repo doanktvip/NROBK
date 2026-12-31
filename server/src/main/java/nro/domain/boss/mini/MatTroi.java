@@ -199,17 +199,6 @@ public class MatTroi extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            int actualDamage = 1;
-            this.nPoint.subHP(actualDamage);
-
-            if (this.nPoint.hp <= 0) {
-                this.die(plAtt);
-            }
-
-            return actualDamage;
-        } else {
-            return 0;
-        }
+        return super.injured(plAtt, 1L, true, isMobAttack);
     }
 }

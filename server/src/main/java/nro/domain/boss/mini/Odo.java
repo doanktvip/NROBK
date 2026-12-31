@@ -59,18 +59,9 @@ public class Odo extends Boss {
     }
 
     @Override
-    public long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            damage = 50000;
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
-        }
+    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
+        long effectiveDamage = hasDbDamageCapOverride() ? damage : 50_000L;
+        return super.injured(plAtt, effectiveDamage, piercing, isMobAttack);
     }
 
     private void updateOdo() {

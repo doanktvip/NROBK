@@ -19,6 +19,7 @@ import nro.domain.boss.manager.HungVuongEventManager;
 import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.world.DeathBeam;
 import nro.domain.boss.manager.BossManager;
+import nro.app.GameScheduler;
 import nro.app.Manager;
 import nro.db.repository.common.BossRepository;
 import nro.domain.item.DropRateResolver;
@@ -747,21 +748,25 @@ public class Boss extends Player implements IBoss {
         return this.deathBeams;
     }
 
+    static boolean shouldNotifyGlobalKill(Player plKill, Zone zone) {
+        return plKill != null
+                && zone != null
+                && zone.map != null
+                && zone.map.mapId != 140
+                && !MapService.gI().isMapMaBu(zone.map.mapId)
+                && !MapService.gI().isMapMabu2H(zone.map.mapId)
+                && !MapService.gI().isMapDoanhTrai(zone.map.mapId)
+                && !MapService.gI().isMapBanDoKhoBau(zone.map.mapId);
+    }
+
     @Override
     public void die(Player plKill) {
         cleanupDeathBeams();
-
-        if (plKill != null
-                && (this.zone.map.mapId != 140 || !MapService.gI().isMapMaBu(this.zone.map.mapId)
-                || !MapService.gI().isMapDoanhTrai(this.zone.map.mapId)
-                || !MapService.gI().isMapBanDoKhoBau(this.zone.map.mapId))) {
-            handleBossRewards(plKill);
+        handleBossRewards(plKill);
+        if (shouldNotifyGlobalKill(plKill, this.zone)) {
             ServerNotify.gI().notify(plKill.name + ": Đã tiêu diệt được " + this.name + " mọi người đều ngưỡng mộ.");
-            this.changeStatus(BossStatus.DIE);
-        } else {
-            handleBossRewards(plKill);
-            this.changeStatus(BossStatus.DIE);
         }
+        this.changeStatus(BossStatus.DIE);
     }
 
     /**
@@ -1012,7 +1017,7 @@ public class Boss extends Player implements IBoss {
                 die(plAtt);
             }
 
-            return (int) damage;
+            return damage;
         } else {
             return 0;
         }
@@ -1118,56 +1123,57 @@ public class Boss extends Player implements IBoss {
 
     @Override
     public void setBom(Player plAtt) {
+        if (prepareBom) {
+            return;
+        }
+        prepareBom = true;
+        this.nPoint.hp = 1;
+        // gồng tự sát
+        Service.gI().chat(Boss.this, "Rồi, rồi, mày xong rồi!");
         try {
-            if (!prepareBom) {
-                prepareBom = true;
-                this.nPoint.hp = 1;
-                long lastTime = System.currentTimeMillis();
-                //gồng tự sát
-                Service.gI().chat(Boss.this, "Rồi, rồi, mày xong rồi!");
-                Message msg;
-                try {
-                    msg = new Message(-45);
-                    msg.writer().writeByte(7);
-                    msg.writer().writeInt((int) Boss.this.id);
-                    msg.writer().writeShort(104);
-                    msg.writer().writeShort(2000);
-                    Service.gI().sendMessAllPlayerInMap(Boss.this, msg);
-                    msg.cleanup();
-                } catch (IOException e) {
-                    LoggerFactory.getLogger(Boss.class).error("Unhandled exception", e);
+            Message msg = new Message(-45);
+            msg.writer().writeByte(7);
+            msg.writer().writeInt((int) Boss.this.id);
+            msg.writer().writeShort(104);
+            msg.writer().writeShort(2000);
+            Service.gI().sendMessAllPlayerInMap(Boss.this, msg);
+            msg.cleanup();
+        } catch (IOException e) {
+            LoggerFactory.getLogger(Boss.class).error("Unhandled exception sending self-destruct packet", e);
+        }
+
+        GameScheduler.schedule("boss-bom-" + this.id, () -> {
+            try {
+                Zone currentZone = Boss.this.zone;
+                if (Boss.this.isDie() || currentZone == null || currentZone.map == null) {
+                    return;
                 }
-                while (prepareBom) {
-                    if (Util.canDoWithTime(lastTime, 2500)) {
-                        setDie(this);
-                        die(plAtt);
-                        long dame = Boss.this.nPoint.hpMax;
-                        for (Mob mob : Boss.this.zone.mobs) {
-                            mob.injured(Boss.this, dame, true);
-                        }
-                        List<Player> playersMap = Boss.this.zone.getNotBosses();
-                        if (!MapService.gI().isMapOffline(Boss.this.zone.map.mapId)) {
-                            //Sử dụng vòng for lặp ngược để hạn chế lỗi đồng bộ
-                            for (int i = playersMap.size() - 1; i >= 0; i--) {
-                                Player pl = playersMap.get(i);
-                                if (!Boss.this.equals(pl)) {
-                                    pl.injured(Boss.this, dame, false, false);
-                                    PlayerService.gI().sendInfoHpMpMoney(pl);
-                                    Service.gI().Send_Info_NV(pl);
-                                }
-                            }
-                        }
-                        prepareBom = false;
+                setDie(Boss.this);
+                die(plAtt);
+                long dame = Boss.this.nPoint.hpMax;
+                for (int i = currentZone.mobs.size() - 1; i >= 0; i--) {
+                    Mob mob = currentZone.mobs.get(i);
+                    if (mob != null && !mob.isDie()) {
+                        mob.injured(Boss.this, dame, true);
                     }
                 }
-            }
-        } catch (Exception e) {
-            if (prepareBom) {
+                if (!MapService.gI().isMapOffline(currentZone.map.mapId)) {
+                    List<Player> playersMap = currentZone.getNotBosses();
+                    for (int i = playersMap.size() - 1; i >= 0; i--) {
+                        Player pl = playersMap.get(i);
+                        if (pl != null && !pl.isDie() && !Boss.this.equals(pl)) {
+                            pl.injured(Boss.this, dame, false, false);
+                            PlayerService.gI().sendInfoHpMpMoney(pl);
+                            Service.gI().Send_Info_NV(pl);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                LoggerFactory.getLogger(Boss.class).error("Unhandled exception in scheduled boss-bom for boss {}", Boss.this.id, e);
+            } finally {
                 prepareBom = false;
             }
-            setDie(this);
-            die(plAtt);
-        }
+        }, 2500L);
     }
 
 }

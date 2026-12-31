@@ -4,7 +4,6 @@ package nro.domain.boss.world;
 import org.slf4j.LoggerFactory;
 import nro.domain.skill.SkillService;
 import nro.domain.common.Service;
-import nro.domain.skill.EffectSkillService;
 import nro.utils.SkillUtil;
 import nro.utils.Util;
 import nro.utils.TimeUtil;
@@ -54,41 +53,6 @@ public class GoldenFrieza extends Boss {
     @Override
     public void active() {
         super.active();
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (this.isDie()) return 0;
-
-        if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-            this.chat("Xí hụt");
-            return 0;
-        }
-
-        damage = this.nPoint.subDameInjureWithDeff(damage);
-        damage = applyDbDamageMeta(damage, piercing);
-        if (damage <= 0) {
-            return 0;
-        }
-
-        if (!piercing && effectSkill.isShielding) {
-            if (damage > nPoint.hpMax) {
-                EffectSkillService.gI().breakShield(this);
-            }
-            damage = 1;
-        }
-
-        if (!hasDbDamageCapOverride()) {
-            damage = Math.min(damage, 50_000_000);
-        }
-        this.nPoint.subHP(damage);
-
-        if (isDie()) {
-            this.setDie(plAtt);
-            die(plAtt);
-        }
-
-        return (int) damage;
     }
 
     @Override

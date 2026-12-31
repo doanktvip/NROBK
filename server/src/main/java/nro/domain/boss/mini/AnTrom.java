@@ -54,20 +54,16 @@ public class AnTrom extends Boss {
     }
 
     @Override
-    public long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            damage = 1;
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, this.playerSkill.skills.size() - 1));
-            SkillService.gI().useSkill(this, plAtt, null, -1, null);
-            return (int) damage;
-        } else {
+    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
+        if (this.isDie()) {
             return 0;
         }
+        long dealt = super.injured(plAtt, hasDbDamageCapOverride() ? damage : 1L, piercing, isMobAttack);
+        if (!this.isDie() && !this.playerSkill.skills.isEmpty()) {
+            this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, this.playerSkill.skills.size() - 1));
+            SkillService.gI().useSkill(this, plAtt, null, -1, null);
+        }
+        return dealt;
     }
 
     @Override

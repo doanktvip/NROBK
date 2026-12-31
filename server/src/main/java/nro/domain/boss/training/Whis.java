@@ -64,23 +64,15 @@ public class Whis extends TrainingBoss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!piercing && Util.isTrue(400, 1000)) {
-            this.chat("Xí hụt");
-            return 0;
+        long scaled = level > 0 ? damage / level : damage;
+        long dealt = super.injured(plAtt, scaled, piercing, isMobAttack);
+        if (dealt > 0 && !this.isDie() && this.nPoint.hp < this.nPoint.hpMax / 3
+                && Util.canDoWithTime(lastTimeChat, 2000)) {
+            String[] text = {"AAAAAAAAA", "ai da"};
+            this.chat(text[Util.nextInt(text.length)]);
+            lastTimeChat = System.currentTimeMillis();
         }
-        damage /= level;
-        this.nPoint.subHP(damage);
-        if (this.nPoint.hp > 0 && this.nPoint.hp < this.nPoint.hpMax / 3) {
-            if (Util.canDoWithTime(lastTimeChat, 2000)) {
-                String[] text = {"AAAAAAAAA", "ai da"};
-                this.chat(text[Util.nextInt(text.length)]);
-            }
-        }
-        if (damage >= this.nPoint.hp) {
-            this.setDie(plAtt);
-            die(plAtt);
-        }
-        return (int) damage;
+        return dealt;
     }
 
     @Override

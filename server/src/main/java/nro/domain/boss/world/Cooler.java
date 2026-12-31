@@ -9,7 +9,6 @@ import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.common.Service;
 import nro.utils.Util;
 
@@ -86,29 +85,6 @@ public class Cooler extends Boss {
             ItemMap optionalItemMap = new ItemMap(this.zone, dropOptional, Util.nextInt(1, 3), x, y, plKill.id);
             Item optionalItem = ItemService.gI().createNewItem((short) dropOptional);
             Service.gI().dropItemMap(zone, optionalItemMap);
-        }
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (Util.isTrue(10, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = this.nPoint.subDameInjureWithDeff(damage);
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
         }
     }
 

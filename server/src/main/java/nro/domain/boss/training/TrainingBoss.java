@@ -152,36 +152,14 @@ public abstract class TrainingBoss extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(400, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (plAtt != null && plAtt.idNRNM != -1) {
-                return 1;
-            }
-//            if (damage > this.nPoint.hpMax / 10) {
-//                damage = this.nPoint.hpMax / 10;
-//            }
-            this.nPoint.subHP(damage);
-
-            if (this.nPoint.hp > 0 && this.nPoint.hp < this.nPoint.hpMax / 5) {
-                if (Util.canDoWithTime(lastTimeChat, 2000)) {
-                    String[] text = {"AAAAAAAAA", "ai da"};
-                    this.chat(text[Util.nextInt(text.length)]);
-                }
-            }
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
-            return 0;
+        long dealt = super.injured(plAtt, damage, piercing, isMobAttack);
+        if (dealt > 0 && !this.isDie() && this.nPoint.hp < this.nPoint.hpMax / 5
+                && Util.canDoWithTime(lastTimeChat, 2000)) {
+            String[] text = {"AAAAAAAAA", "ai da"};
+            this.chat(text[Util.nextInt(text.length)]);
+            lastTimeChat = System.currentTimeMillis();
         }
+        return dealt;
     }
 
     protected void notifyPlayeKill(Player player) {

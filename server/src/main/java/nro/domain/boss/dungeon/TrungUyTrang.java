@@ -131,27 +131,10 @@ public class TrungUyTrang extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie() && !this.zone.isbulon1Alive && !this.zone.isbulon2Alive) {
-            if (!piercing && Util.isTrue(20, 100)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = this.nPoint.subDameInjureWithDeff(damage / 2);
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 2;
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
+        if (this.zone == null || this.zone.isbulon1Alive || this.zone.isbulon2Alive) {
             return 0;
         }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

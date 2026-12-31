@@ -8,7 +8,6 @@ import nro.domain.boss.BossID;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.item.ItemService;
 import nro.domain.common.Service;
 import nro.domain.skill.SkillService;
@@ -116,43 +115,6 @@ public class Baby extends Boss {
             this.changeToTypePK();
         }
         this.attack();
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack
-    ) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (!hasDbDamageCapOverride()) {
-                damage = (long) (damage * 0.7);
-                damage = this.nPoint.subDameInjureWithDeff(damage / 2);
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 4;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
-        }
     }
 
 }

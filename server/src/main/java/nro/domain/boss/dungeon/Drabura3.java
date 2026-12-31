@@ -135,34 +135,6 @@ public class Drabura3 extends Boss {
     }
 
     @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && damage >= 20000000) {
-                damage = 20000000;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
-            return 0;
-        }
-    }
-
-    @Override
     public void afk() {
         if (Util.canDoWithTime(lastTimeChatAfk, timeChat)) {
             this.chat("Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi");

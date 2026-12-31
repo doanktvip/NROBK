@@ -78,34 +78,13 @@ public class SuperBu extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        Boss boss = FinalBossManager.gI().getBossById(BossID.MABU, 127, this.zone.zoneId);
-        if (boss != null) {
-            boss.injured(plAtt, damage, piercing, isMobAttack);
+        if (this.zone != null) {
+            Boss boss = FinalBossManager.gI().getBossById(BossID.MABU, 127, this.zone.zoneId);
+            if (boss != null) {
+                boss.injured(plAtt, damage, piercing, isMobAttack);
+            }
         }
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(10, 100)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && damage >= 30000000) {
-                damage = 30000000 + Util.nextInt(-10000, 10000);
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
-            return 0;
-        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

@@ -33,40 +33,6 @@ public class Doi extends Boss {
     }
 
     @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(10, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            if (!hasDbDamageCapOverride()) {
-                damage = this.nPoint.subDameInjureWithDeff(damage / 7);
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 1;
-            }
-            if (!hasDbDamageCapOverride() && damage > this.nPoint.hpMax / 50) {
-                damage = this.nPoint.hpMax / 50;
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
-        }
-    }
-
-    @Override
     public void attack() {
         if (Util.canDoWithTime(this.lastTimeAttack, Util.nextInt(500, 1000)) && this.typePk == ConstPlayer.PK_ALL) {
             this.lastTimeAttack = System.currentTimeMillis();

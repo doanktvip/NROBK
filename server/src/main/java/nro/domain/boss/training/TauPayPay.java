@@ -75,34 +75,13 @@ public class TauPayPay extends TrainingBoss {
   
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(400, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (!TaskService.gI().isAtTask(plAtt, "MAIN_07_KARIN_TAUPAYPAY", 4)) {
-                return 100;
-            }
-            damage = this.nPoint.subDameInjureWithDeff(damage);
-            this.nPoint.subHP(damage);
-
-            if (this.nPoint.hp > 0 && this.nPoint.hp < this.nPoint.hpMax / 5) {
-                if (Util.canDoWithTime(lastTimeChat, 2000)) {
-                    String[] text = {"AAAAAAAAA", "ai da"};
-                    this.chat(text[Util.nextInt(text.length)]);
-                }
-            }
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        if (!TaskService.gI().isAtTask(plAtt, "MAIN_07_KARIN_TAUPAYPAY", 4)) {
+            return 100;
+        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

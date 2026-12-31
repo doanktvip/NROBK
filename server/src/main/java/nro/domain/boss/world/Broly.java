@@ -110,36 +110,21 @@ public class Broly extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            if (Util.isTrue(1, 10)) {
-                this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, 6));
-                this.tangChiSo();
-                SkillService.gI().useSkill(this, null, null, -1, null);
-            }
-            damage = this.nPoint.subDameInjureWithDeff(damage);
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && !piercing && plAtt != null
-                    && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null
-                    && plAtt.playerSkill.skillSelect.template.id != Skill.TU_SAT
-                    && damage > this.nPoint.hpMax / 100) {
-                damage = this.nPoint.hpMax / 100;
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        if (Util.isTrue(1, 10) && this.playerSkill.skills.size() >= 7) {
+            this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, 6));
+            this.tangChiSo();
+            SkillService.gI().useSkill(this, null, null, -1, null);
+        }
+        if (!hasDbDamageCapOverride() && !piercing && plAtt != null
+                && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null
+                && plAtt.playerSkill.skillSelect.template.id != Skill.TU_SAT
+                && damage > this.nPoint.hpMax / 100) {
+            damage = this.nPoint.hpMax / 100;
+        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

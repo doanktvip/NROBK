@@ -8,7 +8,6 @@ import java.util.Random;
 import nro.consts.ConstTaskBadges;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.item.ItemService;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
@@ -73,37 +72,6 @@ public class XenBoHung extends Boss {
         this.chat("Haha, ngọt lắm đấy " + pl.name + "..");
         this.lastTimeHapThu = System.currentTimeMillis();
         this.timeHapThu = Util.nextInt(10000, 20000);
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            if (!hasDbDamageCapOverride()) {
-                damage = this.nPoint.subDameInjureWithDeff(damage / 2);
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 4;
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
-        }
     }
 
 }

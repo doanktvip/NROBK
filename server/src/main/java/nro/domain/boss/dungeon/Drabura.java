@@ -218,41 +218,21 @@ public class Drabura extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(10, 100)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            if (plAtt != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.TU_SAT:
-                        return 0;
-                }
-            }
-
-            if (plAtt.isPl() && Util.isTrue(1, 5)) {
-                plAtt.fightMabu.changePercentPoint((byte) 1);
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && damage >= 20000000) {
-                damage = 20000000;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                this.lastTimeAfk = System.currentTimeMillis();
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        if (plAtt != null && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null
+                && plAtt.playerSkill.skillSelect.template.id == Skill.TU_SAT) {
+            return 0;
+        }
+        if (plAtt != null && plAtt.isPl() && Util.isTrue(1, 5)) {
+            plAtt.fightMabu.changePercentPoint((byte) 1);
+        }
+        long dealt = super.injured(plAtt, damage, piercing, isMobAttack);
+        if (this.isDie()) {
+            this.lastTimeAfk = System.currentTimeMillis();
+        }
+        return dealt;
     }
 
 }

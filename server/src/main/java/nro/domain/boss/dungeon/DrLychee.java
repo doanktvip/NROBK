@@ -11,7 +11,6 @@ import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.skill.Skill;
 import nro.domain.common.Service;
 import nro.domain.world.map.ChangeMapService;
@@ -44,42 +43,6 @@ public class DrLychee extends Boss {
         this.zone = zone;
         this.level = level;
         this.clan = clan;
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.level, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (plAtt != null && plAtt.idNRNM != -1) {
-                return 1;
-            }
-
-            damage = this.nPoint.subDameInjureWithDeff(damage + Util.nextInt(-100 * this.level, 0));
-
-            damage -= damage / 100 * (this.level / 10);
-
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = 1;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
-            return 0;
-        }
     }
 
     @Override

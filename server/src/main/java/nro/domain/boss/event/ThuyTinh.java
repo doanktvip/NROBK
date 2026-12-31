@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.player.PlayerService;
 import nro.domain.common.Service;
 import nro.domain.skill.SkillService;
@@ -69,37 +68,6 @@ public class ThuyTinh extends Boss {
         }
         if (Util.canDoWithTime(lastTimeReward, 3000)) {
             this.leaveMap();
-        }
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 1;
-            }
-            if (!hasDbDamageCapOverride() && !piercing && damage > 1000000) {
-                damage = Util.nextInt(900000, 1000000);
-            }
-            this.nPoint.subHP(damage);
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-            return (int) damage;
-        } else {
-            return 0;
         }
     }
 

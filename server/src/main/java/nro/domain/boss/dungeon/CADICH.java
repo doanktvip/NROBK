@@ -112,31 +112,20 @@ public class CADICH extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-            if (gongBienKhi) {
-                return 0;
-            }
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = damage / 4;
-            }
-            if (damage >= this.nPoint.hp) {
-                this.effectSkill.removeSkillEffectWhenDie();
-                this.changeToTypeNonPK();
-                die(plAtt);
-                return 0;
-            }
-            this.nPoint.subHP(damage);
-            return (int) damage;
-        } else {
+        if (this.isDie() || gongBienKhi) {
             return 0;
         }
+        long preview = damage > 0 ? applyDbDamageMeta(damage, piercing) : 0;
+        if (preview <= 0) {
+            return 0;
+        }
+        if (preview >= this.nPoint.hp) {
+            this.effectSkill.removeSkillEffectWhenDie();
+            this.changeToTypeNonPK();
+            die(plAtt);
+            return 0;
+        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

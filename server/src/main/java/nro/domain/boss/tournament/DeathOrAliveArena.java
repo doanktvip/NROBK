@@ -9,7 +9,6 @@ import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.BossStatus;
 import nro.domain.boss.BossType;
 import nro.domain.player.Player;
-import nro.domain.skill.EffectSkillService;
 import nro.domain.player.PlayerService;
 import nro.domain.skill.SkillService;
 import nro.domain.world.map.ChangeMapService;
@@ -141,38 +140,6 @@ public abstract class DeathOrAliveArena extends Boss {
                     break;
             }
         } catch (Exception e) {
-        }
-    }
-
-    @Override
-    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(100, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (plAtt != null && plAtt.idNRNM != -1) {
-                return 1;
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && damage > this.nPoint.hpMax / 10) {
-                damage = this.nPoint.hpMax / 10;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
-            return 0;
         }
     }
 

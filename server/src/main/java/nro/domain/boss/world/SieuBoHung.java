@@ -150,46 +150,22 @@ public class SieuBoHung extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (prepareBom) {
+        if (this.isDie() || prepareBom) {
             return 0;
         }
-
-        if (!callCellCon && damage >= this.nPoint.hp) {
+        long preview = damage > 0 ? applyDbDamageMeta(damage, piercing) : 0;
+        if (preview <= 0) {
+            return 0;
+        }
+        if (!callCellCon && preview >= this.nPoint.hp) {
             callCellCon();
             return 0;
         }
-
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (!hasDbDamageCapOverride()) {
-                damage = this.nPoint.subDameInjureWithDeff(damage / 3);
-            }
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-
-            if (!piercing && effectSkill.isShielding) {
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage /= 4;
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                setBom(plAtt);
-                return 0;
-            }
-
-            return (int) damage;
+        if (preview >= this.nPoint.hp) {
+            setBom(plAtt);
+            return 0;
         }
-        return 0;
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override

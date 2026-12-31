@@ -100,44 +100,28 @@ public class Mabu2H extends Boss {
 
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (!piercing && Util.isTrue(10, 100)) {
-                this.chat("Xí hụt");
-                return 0;
-            }
-
-            if (plAtt.isPl() && Util.isTrue(1, 5)) {
-                plAtt.fightMabu.changePercentPoint((byte) 1);
-            }
-            if (this.currentLevel == this.data.length - 1) {
-                if (plAtt.playerSkill.skillSelect.template.id != Skill.QUA_CAU_KENH_KHI) {
-                    damage = damage >= this.nPoint.hp ? 0 : damage;
-                }
-            }
-
-            damage = applyDbDamageMeta(damage, piercing);
-            if (damage <= 0) {
-                return 0;
-            }
-            if (!hasDbDamageCapOverride() && damage >= 30000000) {
-                damage = 30000000 + Util.nextInt(-10000, 10000);
-            }
-
-            this.nPoint.subHP(damage);
-
-            if (isDie()) {
-                this.setDie(plAtt);
-                Boss boss = FinalBossManager.gI().getBossById(BossID.SUPERBU, 128, this.zone.zoneId);
-                if (boss != null) {
-                    boss.changeStatus(BossStatus.DIE);
-                }
-                die(plAtt);
-            }
-
-            return (int) damage;
-        } else {
+        if (this.isDie()) {
             return 0;
         }
+        if (plAtt != null && plAtt.isPl() && Util.isTrue(1, 5)) {
+            plAtt.fightMabu.changePercentPoint((byte) 1);
+        }
+        if (this.currentLevel == this.data.length - 1
+                && plAtt != null && plAtt.playerSkill != null && plAtt.playerSkill.skillSelect != null
+                && plAtt.playerSkill.skillSelect.template.id != Skill.QUA_CAU_KENH_KHI) {
+            long preview = damage > 0 ? applyDbDamageMeta(damage, piercing) : 0;
+            if (preview >= this.nPoint.hp) {
+                return 0;
+            }
+        }
+        long dealt = super.injured(plAtt, damage, piercing, isMobAttack);
+        if (this.isDie() && this.zone != null) {
+            Boss boss = FinalBossManager.gI().getBossById(BossID.SUPERBU, 128, this.zone.zoneId);
+            if (boss != null) {
+                boss.changeStatus(BossStatus.DIE);
+            }
+        }
+        return dealt;
     }
 
     @Override
