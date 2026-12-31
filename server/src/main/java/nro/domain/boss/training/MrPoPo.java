@@ -2,8 +2,8 @@ package nro.domain.boss.training;
 
 
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.PHOBAN;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.domain.player.Player;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
@@ -14,7 +14,7 @@ public class MrPoPo extends TrainingBoss {
     private long lastTimeBay2;
 
     public MrPoPo(Player player) throws Exception {
-        super(PHOBAN, BossID.MRPOPO);
+        super(THAP_KARIN, BossID.MRPOPO);
         this.playerAtt = player;
     }
 

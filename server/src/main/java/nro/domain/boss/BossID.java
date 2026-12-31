@@ -237,11 +237,9 @@ public class BossID {
     public static final int DEATH_BEAM_5 = -1055;
     public static final int HAKAI = -1056;
 
-    public static final int TDST = -1060;
     public static final int HIT = -1061;
     public static final int Virut = -1062;
     public static final int MAT_TROI = -1063;
-    public static final int TAU_PAIPAI = -1064;
     public static final int RONG_NHI = -1065;
     public static final int GAU_TUONG_CUOP = -1066;
 

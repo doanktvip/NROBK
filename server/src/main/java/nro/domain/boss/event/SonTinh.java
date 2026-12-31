@@ -5,8 +5,8 @@ package nro.domain.boss.event;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.HUNGVUONG_EVENT;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.EVENT_HUNGVUONG;
 
 import nro.domain.item.Item;
 import java.util.ArrayList;
@@ -31,7 +31,7 @@ public class SonTinh extends Boss {
     private long lastTimeReward;
 
     public SonTinh() throws Exception {
-        super(HUNGVUONG_EVENT, BossID.SON_TINH, true, false);
+        super(EVENT_HUNGVUONG, BossID.SON_TINH, true, false);
     }
 
     @Override

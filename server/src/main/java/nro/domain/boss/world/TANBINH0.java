@@ -2,7 +2,7 @@ package nro.domain.boss.world;
 
 
 import nro.domain.boss.BossID;
-import static nro.consts.BossType.YARDART;
+import static nro.domain.boss.BossType.YARDART;
 
 public class TANBINH0 extends Yardart {
 

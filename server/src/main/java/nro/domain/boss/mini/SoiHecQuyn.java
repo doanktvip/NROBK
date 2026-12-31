@@ -4,7 +4,7 @@ package nro.domain.boss.mini;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.manager.BossManager;
 import nro.consts.ConstTaskBadges;
 import java.util.ArrayList;

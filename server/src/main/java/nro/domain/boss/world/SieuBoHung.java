@@ -8,7 +8,7 @@ import nro.domain.task.TaskService;
 import nro.domain.item.ItemService;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;

@@ -4,10 +4,10 @@ package nro.domain.boss.dungeon.treasure;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.manager.TreasureUnderSeaManager;
-import static nro.consts.BossType.PHOBANBDKB;
+import static nro.domain.boss.BossType.BDKB;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
@@ -22,21 +22,19 @@ public class TrungUyXanhLo extends Boss {
     private static final int[][] FULL_DEMON = new int[][]{{Skill.DEMON, 1}, {Skill.DEMON, 2}, {Skill.DEMON, 3}, {Skill.DEMON, 4}, {Skill.DEMON, 5}, {Skill.DEMON, 6}, {Skill.DEMON, 7}};
 
     public TrungUyXanhLo(Zone zone, int level, int dame, int hp) throws Exception {
-        super(PHOBANBDKB, BossID.TRUNG_UY_XANH_LO, new BossData(
-                "Trung úy Xanh Lơ",
-                ConstPlayer.TRAI_DAT,
-                new short[]{135, 136, 137, -1, -1, -1},
-                (dame),
-                new int[]{hp},
-                new int[]{103},
-                (int[][]) Util.addArray(FULL_DEMON),
-                new String[]{},
-                new String[]{"|-1|Các ngươi tới số rồi mới gặp phải ta",
+        super(BDKB, BossID.TRUNG_UY_XANH_LO, BossData.builder()
+                .name("Trung úy Xanh Lơ")
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{135, 136, 137, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(new int[]{103})
+                .skillTemp((int[][]) Util.addArray(FULL_DEMON))
+                .textM(new String[]{"|-1|Các ngươi tới số rồi mới gặp phải ta",
                     "|-1|He he he",
-                    "|-1|Xem các ngươi mạnh đến đâu"},
-                new String[]{},
-                60
-        ));
+                    "|-1|Xem các ngươi mạnh đến đâu"})
+                .secondsRest(60)
+                .build());
         this.zone = zone;
     }
 

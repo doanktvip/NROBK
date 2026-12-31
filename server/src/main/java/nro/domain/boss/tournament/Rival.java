@@ -2,7 +2,7 @@ package nro.domain.boss.tournament;
 
 
 import nro.domain.boss.BossData;
-import static nro.consts.BossType.PHOBAN;
+import static nro.domain.boss.BossType.DHVT;
 import java.util.ArrayList;
 import java.util.List;
 import nro.domain.player.Player;
@@ -11,7 +11,7 @@ import nro.domain.skill.Skill;
 public class Rival extends SuperRankBoss {
 
     public Rival(Player player, Player rival) throws Exception {
-        super(PHOBAN, (int) -rival.id, bossData(rival));
+        super(DHVT, (int) -rival.id, bossData(rival));
         this.player = rival;
         this.playerAtt = player;
     }
@@ -33,19 +33,16 @@ public class Rival extends SuperRankBoss {
                 skillTemp[i][2] = skill.coolDown;
             }
         }
-        return new BossData(
-                player.name,
-                player.gender,
-                new short[]{player.getHead(), player.getBody(), player.getLeg(), player.getFlagBag(), player.getAura(), player.getEffFront()},
-                player.nPoint.dameg,
-                new long[]{player.nPoint.hpg},
-                new int[]{113},
-                skillTemp,
-                new String[]{}, //text chat 1
-                new String[]{}, //text chat 2
-                new String[]{}, //text chat 3
-                60
-        );
+        return BossData.builder()
+                .name(player.name)
+                .gender(player.gender)
+                .outfit(new short[]{player.getHead(), player.getBody(), player.getLeg(), player.getFlagBag(), player.getAura(), player.getEffFront()})
+                .dame(player.nPoint.dameg)
+                .hp(new long[]{player.nPoint.hpg})
+                .mapJoin(new int[]{113})
+                .skillTemp(skillTemp)
+                .secondsRest(60)
+                .build();
     }
 
 }

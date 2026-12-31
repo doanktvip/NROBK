@@ -1,14 +1,11 @@
 package nro.domain.boss;
 
+import lombok.Builder;
 import lombok.Data;
-import nro.consts.AppearType;
 
 @Data
+@Builder(toBuilder = true)
 public class BossData {
-
-    public static final int DEFAULT_APPEAR = 0;
-    public static final int APPEAR_WITH_ANOTHER = 1;
-    public static final int ANOTHER_LEVEL = 2;
 
     private String name;
 
@@ -20,100 +17,25 @@ public class BossData {
 
     private long[] hp;
 
-    private int[] mapJoin;
+    @Builder.Default
+    private int[] mapJoin = new int[0];
 
-    private int[][] skillTemp;
+    @Builder.Default
+    private int[][] skillTemp = new int[0][0];
 
-    private String[] textS;
+    @Builder.Default
+    private String[] textS = new String[0];
 
-    private String[] textM;
+    @Builder.Default
+    private String[] textM = new String[0];
 
-    private String[] textE;
+    @Builder.Default
+    private String[] textE = new String[0];
 
     private int secondsRest;
 
-    private AppearType typeAppear;
+    @Builder.Default
+    private AppearType typeAppear = AppearType.DEFAULT_APPEAR;
 
     private int[] bossesAppearTogether;
-
-    private BossData(String name, byte gender, short[] outfit, long dame, long[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE) {
-        this.name = name;
-        this.gender = gender;
-        this.outfit = outfit;
-        this.dame = dame;
-        this.hp = hp;
-        this.mapJoin = mapJoin;
-        this.skillTemp = skillTemp;
-        this.textS = textS;
-        this.textM = textM;
-        this.textE = textE;
-        this.secondsRest = 0;
-        this.typeAppear = AppearType.DEFAULT_APPEAR;
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, long[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, int secondsRest) {
-        this(name, gender, outfit, dame, hp, mapJoin, skillTemp, textS, textM, textE);
-        this.secondsRest = secondsRest;
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, long[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, int secondsRest, int[] bossesAppearTogether) {
-        this(name, gender, outfit, dame, hp, mapJoin, skillTemp, textS, textM, textE, secondsRest);
-        this.bossesAppearTogether = bossesAppearTogether;
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, long[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, AppearType typeAppear) {
-        this(name, gender, outfit, dame, hp, mapJoin, skillTemp, textS, textM, textE);
-        this.typeAppear = typeAppear;
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, long[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, int secondsRest, AppearType typeAppear) {
-        this(name, gender, outfit, dame, hp, mapJoin, skillTemp, textS, textM, textE, secondsRest);
-        this.typeAppear = typeAppear;
-    }
-
-    // Legacy int[] HP overloads for existing static boss definitions
-    public BossData(String name, byte gender, short[] outfit, long dame, int[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, int secondsRest) {
-        this(name, gender, outfit, dame, toLongArray(hp), mapJoin, skillTemp, textS, textM, textE, secondsRest);
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, int[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, int secondsRest, int[] bossesAppearTogether) {
-        this(name, gender, outfit, dame, toLongArray(hp), mapJoin, skillTemp, textS, textM, textE, secondsRest, bossesAppearTogether);
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, int[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, AppearType typeAppear) {
-        this(name, gender, outfit, dame, toLongArray(hp), mapJoin, skillTemp, textS, textM, textE, typeAppear);
-    }
-
-    public BossData(String name, byte gender, short[] outfit, long dame, int[] hp,
-            int[] mapJoin, int[][] skillTemp, String[] textS, String[] textM,
-            String[] textE, int secondsRest, AppearType typeAppear) {
-        this(name, gender, outfit, dame, toLongArray(hp), mapJoin, skillTemp, textS, textM, textE, secondsRest, typeAppear);
-    }
-
-    private static long[] toLongArray(int[] arr) {
-        if (arr == null) {
-            return new long[0];
-        }
-        long[] res = new long[arr.length];
-        for (int i = 0; i < arr.length; i++) {
-            res[i] = arr[i];
-        }
-        return res;
-    }
 }

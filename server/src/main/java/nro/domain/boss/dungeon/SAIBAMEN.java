@@ -4,11 +4,11 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.manager.SnakeWayManager;
 import nro.utils.Functions;
 import nro.consts.ConstPlayer;
-import static nro.consts.BossType.PHOBANCDRD;
+import static nro.domain.boss.BossType.CON_DUONG_RAN_DOC;
 import nro.domain.clan.Clan;
 import nro.network.Message;
 import java.util.List;
@@ -31,19 +31,16 @@ public class SAIBAMEN extends Boss {
     private static final int[][] FULL_GALICK = new int[][]{{Skill.GALICK, 1}, {Skill.GALICK, 2}, {Skill.GALICK, 3}, {Skill.GALICK, 4}, {Skill.GALICK, 5}, {Skill.GALICK, 6}, {Skill.GALICK, 7}};
 
     public SAIBAMEN(Zone zone, Clan clan, int id, int dame, int hp) throws Exception {
-        super(PHOBANCDRD, BossID.SAIBAMEN - id, new BossData(
-                "Số " + id,
-                ConstPlayer.XAYDA,
-                new short[]{642, 643, 644, -1, -1, -1},
-                ((10000 + dame)),
-                new int[]{((500000 + hp))},
-                new int[]{144},
-                (int[][]) Util.addArray(FULL_GALICK),
-                new String[]{},
-                new String[]{},
-                new String[]{},
-                60
-        ));
+        super(CON_DUONG_RAN_DOC, BossID.SAIBAMEN - id, BossData.builder()
+                .name("Số " + id)
+                .gender(ConstPlayer.XAYDA)
+                .outfit(new short[]{642, 643, 644, -1, -1, -1})
+                .dame(10000L + dame)
+                .hp(new long[]{500000L + hp})
+                .mapJoin(new int[]{144})
+                .skillTemp((int[][]) Util.addArray(FULL_GALICK))
+                .secondsRest(60)
+                .build());
         this.zone = zone;
         this.clan = clan;
         this.idboss = id;

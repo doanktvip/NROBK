@@ -6,9 +6,9 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
-import static nro.consts.BossType.PHOBAN;
+import static nro.domain.boss.BossType.DHVT;
 import nro.domain.boss.manager.OtherBossManager;
 import nro.network.Message;
 import java.io.IOException;
@@ -41,14 +41,14 @@ public class Pocolo extends Boss {
     private int indexChat = 0;
 
     public Pocolo(Zone zone, Player player, int dame, int hp) throws Exception {
-        super(PHOBAN, BossID.POCOLO, new BossData(
-                "Ma vương Pôcôlô",
-                ConstPlayer.NAMEC,
-                new short[]{739, 740, 741, -1, -1, -1},
-                dame,
-                new int[]{hp},
-                new int[]{146},
-                new int[][]{
+        super(DHVT, BossID.POCOLO, BossData.builder()
+                .name("Ma vương Pôcôlô")
+                .gender(ConstPlayer.NAMEC)
+                .outfit(new short[]{739, 740, 741, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(new int[]{146})
+                .skillTemp(new int[][]{
                     {Skill.DEMON, 7, 1000},
                     {Skill.MASENKO, 1, 1000},
                     {Skill.MASENKO, 2, 1000},
@@ -71,12 +71,12 @@ public class Pocolo extends Boss {
                     {Skill.ANTOMIC, 5, 1000},
                     {Skill.ANTOMIC, 6, 1000},
                     {Skill.ANTOMIC, 7, 1000},
-                    {Skill.TAI_TAO_NANG_LUONG, 7, 15000},},//skill
-                new String[]{"|-1|Được! Mi muốn chết thì ta cho chết!"},
-                new String[]{"|-1|Khí công pháo"},
-                new String[]{"|-1|Hâyaaaa"},
-                60
-        ));
+                    {Skill.TAI_TAO_NANG_LUONG, 7, 15000}})
+                .textS(new String[]{"|-1|Được! Mi muốn chết thì ta cho chết!"})
+                .textM(new String[]{"|-1|Khí công pháo"})
+                .textE(new String[]{"|-1|Hâyaaaa"})
+                .secondsRest(60)
+                .build());
         this.zone = zone;
         this.playerCall = player;
     }

@@ -5,9 +5,9 @@ package nro.domain.boss.tournament;
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.BossID;
-import static nro.consts.BossType.PHOBAN;
+import static nro.domain.boss.BossType.DHVT;
 import nro.domain.pvp.tournament.The23rdMartialArtCongressService;
 import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
@@ -22,7 +22,7 @@ public class ThienXinHangClone extends The23rdMartialArtCongress {
     private long lastUpdate = System.currentTimeMillis();
 
     public ThienXinHangClone(int id, Player player) throws Exception {
-        super(PHOBAN, id, BossID.THIEN_XIN_HANG_CLONE);
+        super(DHVT, id, BossID.THIEN_XIN_HANG_CLONE);
         this.playerAtt = player;
         timeLive = 10;
 //        this.bossStatus = BossStatus.JOIN_MAP;

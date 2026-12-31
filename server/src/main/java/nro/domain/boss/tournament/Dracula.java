@@ -2,7 +2,7 @@ package nro.domain.boss.tournament;
 
 
 import nro.domain.boss.BossID;
-import static nro.consts.BossType.PHOBAN;
+import static nro.domain.boss.BossType.VO_DAI_BHM;
 import nro.consts.ConstRatio;
 import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
@@ -16,7 +16,7 @@ public class Dracula extends DeathOrAliveArena {
     private long lastTimeHutMau = System.currentTimeMillis();
 
     public Dracula(Player player) throws Exception {
-        super(PHOBAN, BossID.DRACULA);
+        super(VO_DAI_BHM, BossID.DRACULA);
         this.playerAtt = player;
     }
 

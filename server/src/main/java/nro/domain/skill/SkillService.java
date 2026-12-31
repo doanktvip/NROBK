@@ -21,6 +21,7 @@ import nro.domain.world.mob.Mob;
 import nro.domain.world.mob.MobMe;
 import nro.domain.world.mob.bigboss.GauTuongCuop;
 import nro.domain.player.Pet;
+import nro.domain.boss.Boss;
 import nro.domain.player.Player;
 import nro.domain.player.NewSkill;
 import nro.network.Message;
@@ -33,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import nro.domain.boss.Boss;
+import nro.domain.player.Player;
 import nro.domain.boss.BossID;
 import nro.domain.world.npc.NonInteractiveNPC;
 import nro.domain.world.map.EffectMapService;
@@ -90,6 +92,12 @@ public class SkillService {
         if (player.playerSkill == null
                 || player.playerSkill.skillSelect == null
                 || player.playerSkill.skillSelect.template == null) {
+            return false;
+        }
+        if (Skill.isBossOnlySkill(player.playerSkill.skillSelect.template.id)) {
+            if (player instanceof Boss boss) {
+                return BossSkillDispatcher.tryExecute(boss, plTarget, player.playerSkill.skillSelect);
+            }
             return false;
         }
         if (player.playerSkill.skillSelect.template.type == 2 && canUseSkillWithMana(player) && canUseSkillWithCooldown(player)) {

@@ -6,11 +6,11 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.manager.SnakeWayManager;
 import nro.utils.Functions;
 import nro.consts.ConstPlayer;
-import static nro.consts.BossType.PHOBANCDRD;
+import static nro.domain.boss.BossType.CON_DUONG_RAN_DOC;
 import nro.domain.clan.Clan;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
@@ -34,24 +34,23 @@ public class CADICH extends Boss {
     private boolean bienKhi;
 
     public CADICH(Zone zone, Clan clan, int dame, int hp) throws Exception {
-        super(PHOBANCDRD, BossID.CADICH, new BossData(
-                "Cađích",
-                ConstPlayer.XAYDA,
-                new short[]{645, 646, 647, -1, -1, -1},
-                ((10000 + dame)),
-                new int[]{((500000 + hp))},
-                new int[]{144},
-                new int[][]{
+        super(CON_DUONG_RAN_DOC, BossID.CADICH, BossData.builder()
+                .name("Cađích")
+                .gender(ConstPlayer.XAYDA)
+                .outfit(new short[]{645, 646, 647, -1, -1, -1})
+                .dame(10000L + dame)
+                .hp(new long[]{500000L + hp})
+                .mapJoin(new int[]{144})
+                .skillTemp(new int[][]{
                     {Skill.GALICK, 7, 1000},
                     {Skill.MASENKO, 1, 1000},
                     {Skill.ANTOMIC, 1, 1000},
                     {Skill.KAMEJOKO, 4, 1000},
-                    {Skill.BIEN_KHI, 1, 1000}},//skill
-                new String[]{"|-1|Vĩnh biệt chú mày nhé, Na đíc"},
-                new String[]{},
-                new String[]{"|-1|Tốt lắm phi thuyền đã đến đón ta"},
-                60
-        ));
+                    {Skill.BIEN_KHI, 1, 1000}})
+                .textS(new String[]{"|-1|Vĩnh biệt chú mày nhé, Na đíc"})
+                .textE(new String[]{"|-1|Tốt lắm phi thuyền đã đến đón ta"})
+                .secondsRest(60)
+                .build());
         this.zone = zone;
         this.clan = clan;
     }

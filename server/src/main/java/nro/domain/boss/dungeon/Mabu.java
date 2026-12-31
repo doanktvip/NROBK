@@ -5,9 +5,9 @@ package nro.domain.boss.dungeon;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import nro.consts.AppearType;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import nro.domain.boss.AppearType;
+import static nro.domain.boss.BossType.MABU_12H;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
@@ -32,7 +32,7 @@ public class Mabu extends Boss {
     private int percent;
 
     public Mabu() throws Exception {
-        super(FINAL, BossID.MABU_12H);
+        super(MABU_12H, BossID.MABU_12H);
     }
 
         @Override

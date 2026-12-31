@@ -4,7 +4,7 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.db.repository.common.BossRepository;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;

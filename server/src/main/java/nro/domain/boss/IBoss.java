@@ -1,6 +1,5 @@
 package nro.domain.boss;
 
-import nro.consts.BossStatus;
 import nro.domain.player.Player;
 
 public interface IBoss {

@@ -1,7 +1,7 @@
 package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;

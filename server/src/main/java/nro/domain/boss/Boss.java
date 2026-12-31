@@ -17,38 +17,13 @@ import nro.domain.boss.manager.YardartManager;
 import nro.domain.boss.manager.SnakeWayManager;
 import nro.domain.boss.manager.HungVuongEventManager;
 import nro.domain.boss.manager.OtherBossManager;
+import nro.domain.boss.world.DeathBeam;
 import nro.domain.boss.manager.BossManager;
-import nro.consts.AppearType;
 import nro.app.Manager;
 import nro.db.repository.common.BossRepository;
 import nro.domain.item.DropRateResolver;
 import nro.domain.world.map.ItemMap;
-import nro.consts.BossStatus;
-import nro.consts.BossType;
 import nro.consts.ConstPlayer;
-import static nro.consts.BossStatus.ACTIVE;
-import static nro.consts.BossStatus.AFK;
-import static nro.consts.BossStatus.CHAT_E;
-import static nro.consts.BossStatus.CHAT_S;
-import static nro.consts.BossStatus.DIE;
-import static nro.consts.BossStatus.JOIN_MAP;
-import static nro.consts.BossStatus.LEAVE_MAP;
-import static nro.consts.BossStatus.RESPAWN;
-import static nro.consts.BossStatus.REST;
-import static nro.consts.BossType.BROLY;
-import static nro.consts.BossType.CHRISTMAS_EVENT;
-import static nro.consts.BossType.FINAL;
-import static nro.consts.BossType.HALLOWEEN_EVENT;
-import static nro.consts.BossType.HUNGVUONG_EVENT;
-import static nro.consts.BossType.PHOBAN;
-import static nro.consts.BossType.PHOBANBDKB;
-import static nro.consts.BossType.PHOBANCDRD;
-import static nro.consts.BossType.PHOBANDT;
-import static nro.consts.BossType.PHOBANKGHD;
-import static nro.consts.BossType.SKILLSUMMONED;
-import static nro.consts.BossType.TET_EVENT;
-import static nro.consts.BossType.TRUNGTHU_EVENT;
-import static nro.consts.BossType.YARDART;
 import nro.network.Message;
 import java.util.List;
 import nro.domain.world.map.Zone;
@@ -111,6 +86,8 @@ public class Boss extends Player implements IBoss {
 
     public boolean isNotifyDisabled;
     public boolean isZone01SpawnDisabled;
+
+    private DeathBeam[] deathBeams;
 
     public Boss(int id) throws Exception {
         this(id, BossRepository.requireBossData(id));
@@ -179,33 +156,35 @@ public class Boss extends Player implements IBoss {
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         switch (bossType) {
+            case WORLD, MAIN_TASK, MINI, EVENT, EVENT_CHUNHAT ->
+                BossManager.gI().addBoss(this);
             case YARDART ->
                 YardartManager.gI().addBoss(this);
-            case FINAL ->
+            case MABU_12H, MABU_2H ->
                 FinalBossManager.gI().addBoss(this);
-            case SKILLSUMMONED ->
+            case SKILL_SUMMONED ->
                 SkillSummonedManager.gI().addBoss(this);
             case BROLY ->
                 BrolyManager.gI().addBoss(this);
-            case PHOBAN ->
+            case DHVT, VO_DAI_BHM, THAP_KARIN ->
                 OtherBossManager.gI().addBoss(this);
-            case PHOBANDT ->
+            case DOANH_TRAI ->
                 RedRibbonHQManager.gI().addBoss(this);
-            case PHOBANBDKB ->
+            case BDKB ->
                 TreasureUnderSeaManager.gI().addBoss(this);
-            case PHOBANCDRD ->
+            case CON_DUONG_RAN_DOC ->
                 SnakeWayManager.gI().addBoss(this);
-            case PHOBANKGHD ->
+            case KHI_GAS ->
                 GasDestroyManager.gI().addBoss(this);
-            case TRUNGTHU_EVENT ->
+            case EVENT_TRUNGTHU ->
                 TrungThuEventManager.gI().addBoss(this);
-            case HALLOWEEN_EVENT ->
+            case EVENT_HALLOWEEN ->
                 HalloweenEventManager.gI().addBoss(this);
-            case CHRISTMAS_EVENT ->
-                ChristmasEventManager.gI().addBoss(this);
-            case HUNGVUONG_EVENT ->
+            case EVENT_HUNGVUONG ->
                 HungVuongEventManager.gI().addBoss(this);
-            case TET_EVENT ->
+            case EVENT_NOEL ->
+                ChristmasEventManager.gI().addBoss(this);
+            case EVENT_TET ->
                 LunarNewYearEventManager.gI().addBoss(this);
         }
 
@@ -250,8 +229,14 @@ public class Boss extends Player implements IBoss {
         this.playerSkill.skillSelect = null;
         int[][] skillTemps = data[this.currentLevel].getSkillTemp();
         for (int[] skillTemp : skillTemps) {
+            if (skillTemp == null || skillTemp.length < 2) {
+                continue;
+            }
             Skill skill = SkillUtil.createSkill(skillTemp[0], skillTemp[1]);
-            if (skillTemp.length == 3) {
+            if (skill == null) {
+                continue;
+            }
+            if (skillTemp.length >= 3) {
                 skill.coolDown = skillTemp[2];
             }
             this.playerSkill.skills.add(skill);
@@ -648,7 +633,10 @@ public class Boss extends Player implements IBoss {
                 if (pl == null || pl.isDie()) {
                     return;
                 }
-                this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, this.playerSkill.skills.size() - 1));
+                this.playerSkill.skillSelect = selectReadySkill();
+                if (this.playerSkill.skillSelect == null) {
+                    return;
+                }
                 if (Util.getDistance(this, pl) <= this.getRangeCanAttackWithSkillSelect()) {
                     if (Util.isTrue(5, 20)) {
                         if (SkillUtil.isUseSkillChuong(this)) {
@@ -689,8 +677,79 @@ public class Boss extends Player implements IBoss {
         return 500;
     }
 
+    protected Skill selectReadySkill() {
+        List<Skill> skills = this.playerSkill.skills;
+        int size = skills.size();
+        if (size == 0) {
+            return null;
+        }
+        int start = Util.nextInt(0, size - 1);
+        Skill normalFallback = null;
+        for (int i = 0; i < size; i++) {
+            Skill candidate = skills.get((start + i) % size);
+            if (candidate == null || candidate.template == null) {
+                continue;
+            }
+            if (!Skill.isBossOnlySkill(candidate.template.id)) {
+                if (Util.canDoWithTime(candidate.lastTimeUseThisSkill, candidate.coolDown)) {
+                    return candidate;
+                }
+                if (normalFallback == null) {
+                    normalFallback = candidate;
+                }
+            } else if (Util.canDoWithTime(candidate.lastTimeUseThisSkill, candidate.coolDown)) {
+                return candidate;
+            }
+        }
+        return normalFallback != null ? normalFallback : skills.get(start);
+    }
+
+    public void triggerDeathBeam() {
+        if (this.zone == null || this.isDie()) {
+            return;
+        }
+        if (this.deathBeams == null) {
+            int[] beamIds = {
+                BossID.DEATH_BEAM_1, BossID.DEATH_BEAM_2, BossID.DEATH_BEAM_3,
+                BossID.DEATH_BEAM_4, BossID.DEATH_BEAM_5
+            };
+            DeathBeam[] beams = new DeathBeam[beamIds.length];
+            for (int i = 0; i < beamIds.length; i++) {
+                try {
+                    beams[i] = new DeathBeam(beamIds[i], this);
+                } catch (Exception ex) {
+                    LoggerFactory.getLogger(Boss.class).warn("Failed to initialize DeathBeam {}", beamIds[i], ex);
+                }
+            }
+            this.deathBeams = beams;
+        }
+        for (DeathBeam beam : this.deathBeams) {
+            if (beam != null && beam.bossStatus == BossStatus.REST) {
+                beam.parentBoss = this;
+                beam.playerUseSkill = this;
+                beam.changeStatus(BossStatus.RESPAWN);
+            }
+        }
+    }
+
+    public void cleanupDeathBeams() {
+        if (this.deathBeams == null) {
+            return;
+        }
+        for (DeathBeam beam : this.deathBeams) {
+            if (beam != null && beam.bossStatus != BossStatus.REST) {
+                beam.leaveMap();
+            }
+        }
+    }
+
+    public DeathBeam[] getDeathBeams() {
+        return this.deathBeams;
+    }
+
     @Override
     public void die(Player plKill) {
+        cleanupDeathBeams();
 
         if (plKill != null
                 && (this.zone.map.mapId != 140 || !MapService.gI().isMapMaBu(this.zone.map.mapId)
@@ -823,22 +882,7 @@ public class Boss extends Player implements IBoss {
             if (db != null) {
                 if (fb != null && (db.getMapJoin() == null || db.getMapJoin().length == 0)
                         && fb.getMapJoin() != null && fb.getMapJoin().length > 0) {
-                    BossData patched = new BossData(
-                            db.getName(),
-                            db.getGender(),
-                            db.getOutfit(),
-                            db.getDame(),
-                            db.getHp(),
-                            fb.getMapJoin(),
-                            db.getSkillTemp(),
-                            db.getTextS(),
-                            db.getTextM(),
-                            db.getTextE(),
-                            db.getSecondsRest(),
-                            db.getTypeAppear()
-                    );
-                    patched.setBossesAppearTogether(db.getBossesAppearTogether());
-                    merged[i] = patched;
+                    merged[i] = db.toBuilder().mapJoin(fb.getMapJoin()).build();
                 } else {
                     merged[i] = db;
                 }
@@ -882,6 +926,7 @@ public class Boss extends Player implements IBoss {
 
     @Override
     public void leaveMap() {
+        cleanupDeathBeams();
         if (this.currentLevel < this.data.length - 1) {
             this.lastZone = this.zone;
             this.changeStatus(BossStatus.RESPAWN);

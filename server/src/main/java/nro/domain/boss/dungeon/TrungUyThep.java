@@ -3,10 +3,10 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.manager.RedRibbonHQManager;
-import static nro.consts.BossType.PHOBANDT;
+import static nro.domain.boss.BossType.DOANH_TRAI;
 import nro.consts.ConstRatio;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
@@ -25,24 +25,22 @@ public class TrungUyThep extends Boss {
     private long lastTimeMove;
 
     public TrungUyThep(Zone zone, int dame, int hp) throws Exception {
-        super(PHOBANDT, BossID.TRUNG_UY_THEP, new BossData(
-                "Trung uý Thép", //name
-                ConstPlayer.TRAI_DAT, //gender
-                new short[]{129, 130, 131, -1, -1, -1}, //outfit {head, body, leg, bag, aura, eff}
-                ((dame)), //dame
-                new int[]{((hp))}, //hp
-                new int[]{55}, //map join
-                new int[][]{
-                    {Skill.DEMON, 3, 1}, {Skill.DEMON, 6, 2}, {Skill.DRAGON, 7, 3}, {Skill.DRAGON, 1, 4}, {Skill.GALICK, 5, 5}, //                    {Skill.KAMEJOKO, 7, 6}, {Skill.KAMEJOKO, 6, 7}, {Skill.KAMEJOKO, 5, 8}, {Skill.KAMEJOKO, 4, 9}, {Skill.KAMEJOKO, 3, 10}, {Skill.KAMEJOKO, 2, 11}, {Skill.KAMEJOKO, 1, 12},
+        super(DOANH_TRAI, BossID.TRUNG_UY_THEP, BossData.builder()
+                .name("Trung uý Thép")
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{129, 130, 131, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(new int[]{55})
+                .skillTemp(new int[][]{
+                    {Skill.DEMON, 3, 1}, {Skill.DEMON, 6, 2}, {Skill.DRAGON, 7, 3}, {Skill.DRAGON, 1, 4}, {Skill.GALICK, 5, 5},
                     {Skill.ANTOMIC, 1, 13}, {Skill.ANTOMIC, 2, 14}, {Skill.ANTOMIC, 3, 15}, {Skill.ANTOMIC, 4, 16}, {Skill.ANTOMIC, 5, 17}, {Skill.ANTOMIC, 6, 19}, {Skill.ANTOMIC, 7, 20},
                     {Skill.MASENKO, 1, 21}, {Skill.MASENKO, 5, 22}, {Skill.MASENKO, 6, 23},
-                    {Skill.KAMEJOKO, 7, 1000},},
-                new String[]{}, //text chat 1
-                new String[]{"|-1|Nếu bọn mi muốn lên tiếp tầng lầu trên",
-                    "|-1|Phải bước qua xác chết của ta đã"}, //text chat 2
-                new String[]{}, //text chat 3
-                60
-        ));
+                    {Skill.KAMEJOKO, 7, 1000}})
+                .textM(new String[]{"|-1|Nếu bọn mi muốn lên tiếp tầng lầu trên",
+                    "|-1|Phải bước qua xác chết của ta đã"})
+                .secondsRest(60)
+                .build());
 
         this.zone = zone;
     }

@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTaskBadges;
 import nro.domain.item.Item;
@@ -33,18 +33,16 @@ public class MatTroi extends Boss {
     private long st;
 
     public MatTroi() throws Exception {
-        super(BossID.Virut, new BossData(
-                "Mặt Trời " + Util.nextInt(1, 49),
-                ConstPlayer.TRAI_DAT,
-                new short[]{1501, 1502, 1503, -1, -1, -1},
-                10,
-                new int[]{100},
-                new int[]{5, 7, 0, 14},
-                new int[][]{{Skill.DRAGON, 7, 1000}},
-                new String[]{}, // Text chat 1
-                new String[]{}, // Text chat 2
-                new String[]{},
-                600));
+        super(BossID.Virut, BossData.builder()
+                .name("Mặt Trời " + Util.nextInt(1, 49))
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{1501, 1502, 1503, -1, -1, -1})
+                .dame(10)
+                .hp(new long[]{100})
+                .mapJoin(new int[]{5, 7, 0, 14})
+                .skillTemp(new int[][]{{Skill.DRAGON, 7, 1000}})
+                .secondsRest(600)
+                .build());
     }
 
     @Override

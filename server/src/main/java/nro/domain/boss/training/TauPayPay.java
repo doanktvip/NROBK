@@ -12,15 +12,15 @@ import nro.utils.Util;
 import java.io.IOException;
 
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.PHOBAN;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.domain.world.map.ChangeMapService;
 import nro.domain.world.map.MapService;
 
 public class TauPayPay extends TrainingBoss {
 
     public TauPayPay(Player player) throws Exception {
-        super(PHOBAN, BossID.TAUPAYPAY);
+        super(THAP_KARIN, BossID.TAUPAYPAY);
         this.playerAtt = player;
     }
 

@@ -3,8 +3,8 @@ package nro.domain.boss.dungeon;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.MABU_12H;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
 import java.util.List;
@@ -32,7 +32,7 @@ public class Yacon extends Boss {
     private int timeChat;
 
     public Yacon() throws Exception {
-        super(FINAL, BossID.YA_CON);
+        super(MABU_12H, BossID.YA_CON);
     }
 
     @Override

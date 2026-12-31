@@ -3,9 +3,9 @@ package nro.domain.boss.dungeon;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import nro.consts.AppearType;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import nro.domain.boss.AppearType;
+import static nro.domain.boss.BossType.MABU_12H;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
@@ -25,7 +25,7 @@ public class Drabura2 extends Boss {
     private long lastTimeJoin;
 
     public Drabura2() throws Exception {
-        super(FINAL, BossID.DRABURA_2);
+        super(MABU_12H, BossID.DRABURA_2);
     }
 
     @Override

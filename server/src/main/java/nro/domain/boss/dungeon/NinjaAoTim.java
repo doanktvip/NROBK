@@ -3,10 +3,10 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.manager.RedRibbonHQManager;
-import static nro.consts.BossType.PHOBANDT;
+import static nro.domain.boss.BossType.DOANH_TRAI;
 import nro.domain.clan.Clan;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
@@ -22,25 +22,23 @@ public class NinjaAoTim extends Boss {
     private boolean calledNinja;
 
     public NinjaAoTim(Zone zone, Clan clan, int dame, int hp) throws Exception {
-        super(PHOBANDT, BossID.NINJA_AO_TIM, new BossData(
-                "Ninja Áo Tím", //name
-                ConstPlayer.TRAI_DAT, //gender
-                new short[]{123, 124, 125, -1, -1, -1}, //outfit {head, body, leg, bag, aura, eff}
-                ((dame)), //dame
-                new int[]{((hp))}, //hp
-                new int[]{54}, //map join
-                new int[][]{
+        super(DOANH_TRAI, BossID.NINJA_AO_TIM, BossData.builder()
+                .name("Ninja Áo Tím")
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{123, 124, 125, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(new int[]{54})
+                .skillTemp(new int[][]{
                     {Skill.DEMON, 3, 1}, {Skill.DEMON, 6, 2}, {Skill.DRAGON, 7, 3}, {Skill.DRAGON, 1, 4}, {Skill.GALICK, 5, 5},
                     {Skill.KAMEJOKO, 7, 6}, {Skill.KAMEJOKO, 6, 7}, {Skill.KAMEJOKO, 5, 8}, {Skill.KAMEJOKO, 4, 9}, {Skill.KAMEJOKO, 3, 10}, {Skill.KAMEJOKO, 2, 11}, {Skill.KAMEJOKO, 1, 12},
                     {Skill.ANTOMIC, 1, 13}, {Skill.ANTOMIC, 2, 14}, {Skill.ANTOMIC, 3, 15}, {Skill.ANTOMIC, 4, 16}, {Skill.ANTOMIC, 5, 17}, {Skill.ANTOMIC, 6, 19}, {Skill.ANTOMIC, 7, 20},
                     {Skill.MASENKO, 1, 21}, {Skill.MASENKO, 5, 22}, {Skill.MASENKO, 6, 23},
-                    {Skill.KAMEJOKO, 7, 1000},},
-                new String[]{}, //text chat 1
-                new String[]{"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh",
-                    "|-1|Ha ha ha"}, //text chat 2
-                new String[]{}, //text chat 3
-                60
-        ));
+                    {Skill.KAMEJOKO, 7, 1000}})
+                .textM(new String[]{"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh",
+                    "|-1|Ha ha ha"})
+                .secondsRest(60)
+                .build());
 
         this.zone = zone;
         this.clan = clan;

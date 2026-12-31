@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import nro.db.repository.server.SuperRankRepository;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.tournament.Rival;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstSuperRank;

@@ -2,8 +2,8 @@ package nro.domain.boss.training;
 
 
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.PHOBAN;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.domain.player.Player;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.Util;
@@ -11,7 +11,7 @@ import nro.utils.Util;
 public class Yajiro extends TrainingBoss {
 
     public Yajiro(Player player) throws Exception {
-        super(PHOBAN, BossID.YAJIRO);
+        super(THAP_KARIN, BossID.YAJIRO);
         this.playerAtt = player;
     }
 

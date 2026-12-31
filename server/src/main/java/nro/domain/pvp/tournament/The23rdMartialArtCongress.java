@@ -13,7 +13,7 @@ import nro.domain.boss.tournament.ChanXu;
 import nro.domain.boss.tournament.Xinbato;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
 import nro.domain.item.ItemTimeService;

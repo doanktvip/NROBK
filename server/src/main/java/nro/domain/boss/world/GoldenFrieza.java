@@ -10,7 +10,7 @@ import nro.utils.Util;
 import nro.utils.TimeUtil;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -32,7 +32,6 @@ public class GoldenFrieza extends Boss {
     private int status;
     private long lastStatusChange;
     private int timeChanges;
-    private boolean callDeathBeam;
 
     public GoldenFrieza() throws Exception {
         super(BossID.GOLDEN_FRIEZA);
@@ -121,10 +120,9 @@ public class GoldenFrieza extends Boss {
             this.lastTimeAttack = System.currentTimeMillis();
 
             if (Util.canDoWithTime(lastStatusChange, timeChanges)) {
-                callDeathBeam = false;
                 timeChanges = Util.nextInt(5000, 10000);
                 lastStatusChange = System.currentTimeMillis();
-                status = Util.nextInt(3);
+                status = Util.nextInt(2);
             }
 
             try {
@@ -134,32 +132,13 @@ public class GoldenFrieza extends Boss {
                         timeChanges = 5000;
                         break;
 
-                    case 1:
-                        if (callDeathBeam) {
-                            boolean allResting = Arrays.stream(this.bossAppearTogether[this.currentLevel])
-                                                       .allMatch(b -> b.bossStatus == BossStatus.REST);
-                            if (allResting) {
-                                status = 2;
-                                lastStatusChange = System.currentTimeMillis();
-                                timeChanges = 30000;
-                            }
-                            return;
-                        }
-                        callDeathBeam = true;
-                        for (Boss boss : this.bossAppearTogether[this.currentLevel]) {
-                            if (boss.bossStatus == BossStatus.REST) {
-                                boss.changeStatus(BossStatus.RESPAWN);
-                            }
-                        }
-                        timeChanges = 15000;
-                        break;
-
                     default:
                         timeChanges = 30000;
                         Player pl = getPlayerAttack();
                         if (pl == null || pl.isDie()) return;
 
-                        this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, this.playerSkill.skills.size() - 1));
+                        this.playerSkill.skillSelect = selectReadySkill();
+                        if (this.playerSkill.skillSelect == null) return;
 
                         if (Util.getDistance(this, pl) <= this.getRangeCanAttackWithSkillSelect()) {
                             if (Util.isTrue(5, 20)) {
@@ -221,8 +200,11 @@ public class GoldenFrieza extends Boss {
 
     @Override
     public void leaveMap() {
-        this.zone.isGoldenFriezaAlive = false;
-        ChangeMapService.gI().exitMap(this);
+        cleanupDeathBeams();
+        if (this.zone != null) {
+            this.zone.isGoldenFriezaAlive = false;
+            ChangeMapService.gI().exitMap(this);
+        }
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);

@@ -423,7 +423,7 @@ class AdminBossRepository
     }
 
     /**
-     * Danh sách tên kỹ năng từ `skill_template`, kèm 3 skill riêng của boss (27..29) nếu DB chưa có.
+     * Danh sách tên kỹ năng từ `skill_template`, kèm 3 boss-only virtual skills (101..103).
      * @return array<int, array{id: int, name: string}>
      */
     public static function listSkillTemplates(): array
@@ -444,9 +444,9 @@ class AdminBossRepository
         } catch (\Throwable) {
         }
         $bossOnly = [
-            27 => 'Nuốt chửng (Boss)',
-            28 => 'Đá độn thổ (Boss)',
-            29 => 'Death Beam (Boss)',
+            101 => 'Tia Tử Thần — Death Beam (Boss)',
+            102 => 'Nuốt chửng (Boss)',
+            103 => 'Độn thổ / Chưởng Mabư (Boss)',
         ];
         foreach ($bossOnly as $id => $label) {
             if (!isset($map[$id])) {

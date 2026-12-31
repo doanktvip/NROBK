@@ -2,7 +2,7 @@ package nro.domain.boss.tournament;
 
 
 import nro.domain.boss.BossID;
-import static nro.consts.BossType.PHOBAN;
+import static nro.domain.boss.BossType.VO_DAI_BHM;
 import nro.consts.ConstRatio;
 import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
@@ -13,7 +13,7 @@ import nro.utils.Util;
 public class BongBang extends DeathOrAliveArena {
 
     public BongBang(Player player) throws Exception {
-        super(PHOBAN, BossID.BONG_BANG);
+        super(VO_DAI_BHM, BossID.BONG_BANG);
         this.playerAtt = player;
     }
     @Override

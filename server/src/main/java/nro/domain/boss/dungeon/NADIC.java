@@ -6,10 +6,10 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.manager.SnakeWayManager;
-import static nro.consts.BossType.PHOBANCDRD;
+import static nro.domain.boss.BossType.CON_DUONG_RAN_DOC;
 import nro.domain.clan.Clan;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
@@ -28,21 +28,19 @@ public class NADIC extends Boss {
     private long lastTimeTTNL;
 
     public NADIC(Zone zone, Clan clan, int dame, int hp) throws Exception {
-        super(PHOBANCDRD, BossID.NADIC, new BossData(
-                "Nađíc",
-                ConstPlayer.XAYDA,
-                new short[]{648, 649, 650, -1, -1, -1},
-                ((10000 + dame)),
-                new int[]{((500000 + hp))},
-                new int[]{144},
-                new int[][]{
+        super(CON_DUONG_RAN_DOC, BossID.NADIC, BossData.builder()
+                .name("Nađíc")
+                .gender(ConstPlayer.XAYDA)
+                .outfit(new short[]{648, 649, 650, -1, -1, -1})
+                .dame(10000L + dame)
+                .hp(new long[]{500000L + hp})
+                .mapJoin(new int[]{144})
+                .skillTemp(new int[][]{
                     {Skill.GALICK, 7, 1000},
-                    {Skill.TAI_TAO_NANG_LUONG, 5, 10000},},//skill
-                new String[]{},
-                new String[]{},
-                new String[]{"|-1|Sếp hãy giết nó, trả thù cho em!"},
-                60
-        ));
+                    {Skill.TAI_TAO_NANG_LUONG, 5, 10000}})
+                .textE(new String[]{"|-1|Sếp hãy giết nó, trả thù cho em!"})
+                .secondsRest(60)
+                .build());
         this.zone = zone;
         this.clan = clan;
     }

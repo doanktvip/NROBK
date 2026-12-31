@@ -5,8 +5,8 @@ package nro.domain.boss.dungeon;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.MABU_12H;
 import nro.domain.item.Item;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +43,7 @@ public class Cadic extends Boss {
     private boolean ttnl;
 
     public Cadic() throws Exception {
-        super(FINAL, BossID.CADIC);
+        super(MABU_12H, BossID.CADIC);
     }
 
     @Override

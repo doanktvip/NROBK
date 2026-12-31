@@ -2,15 +2,15 @@ package nro.domain.boss.training;
 
 
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.PHOBAN;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.domain.player.Player;
 import nro.utils.Util;
 
 public class KhiBubbles extends TrainingBoss {
 
     public KhiBubbles(Player player) throws Exception {
-        super(PHOBAN, BossID.KHI_BUBBLES);
+        super(THAP_KARIN, BossID.KHI_BUBBLES);
         playerAtt = player;
     }
 

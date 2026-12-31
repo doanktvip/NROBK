@@ -5,8 +5,8 @@ package nro.domain.boss.dungeon;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.MABU_12H;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
 import java.util.List;
@@ -34,7 +34,7 @@ public class BuiBui2 extends Boss {
     private int timeChat;
 
     public BuiBui2() throws Exception {
-        super(FINAL, BossID.BUI_BUI_2);
+        super(MABU_12H, BossID.BUI_BUI_2);
     }
 
     @Override

@@ -3,8 +3,8 @@ package nro.domain.boss.dungeon;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.MABU_12H;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
@@ -26,7 +26,7 @@ public class BuiBui extends Boss {
     private int timeChat;
 
     public BuiBui() throws Exception {
-        super(FINAL, BossID.BUI_BUI);
+        super(MABU_12H, BossID.BUI_BUI);
     }
     @Override
     protected void onBossKilled(Player plKill) {

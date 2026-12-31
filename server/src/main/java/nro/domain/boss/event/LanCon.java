@@ -1,9 +1,9 @@
 package nro.domain.boss.event;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.manager.BossManager;
-import static nro.consts.BossType.TET_EVENT;
+import static nro.domain.boss.BossType.EVENT_TET;
 import nro.domain.player.Player;
 import nro.app.Client;
 import nro.domain.skill.EffectSkillService;
@@ -21,7 +21,7 @@ public class LanCon extends Boss {
     private boolean afk;
 
     public LanCon() throws Exception {
-        super(TET_EVENT, BossID.LAN_CON - Util.nextInt(1000000));
+        super(EVENT_TET, BossID.LAN_CON - Util.nextInt(1000000));
     }
 
     @Override

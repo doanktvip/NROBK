@@ -1,4 +1,5 @@
-package nro.consts;
+package nro.domain.boss;
+
 public enum BossStatus {
     REST,
     RESPAWN,

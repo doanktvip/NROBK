@@ -1,11 +1,12 @@
 package nro.domain.boss.dungeon;
 
 
+import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.manager.FinalBossManager;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.FINAL;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.MABU_2H;
 import java.util.ArrayList;
 import java.util.List;
 import nro.domain.player.Player;
@@ -20,11 +21,8 @@ import nro.utils.SkillUtil;
 
 public class SuperBu extends Boss {
 
-    private long lastTimeUseSkill;
-    private long timeUseSkill;
-
     public SuperBu() throws Exception {
-        super(FINAL, BossID.SUPERBU);
+        super(MABU_2H, BossID.SUPERBU);
     }
 
     @Override
@@ -45,13 +43,10 @@ public class SuperBu extends Boss {
                 if (pl == null || pl.isDie()) {
                     return;
                 }
-                if (Util.canDoWithTime(lastTimeUseSkill, timeUseSkill)) {
-                    Service.gI().sendMabuAttackSkill(this);
-                    lastTimeUseSkill = System.currentTimeMillis();
-                    timeUseSkill = Util.nextInt(5000, 10000);
+                this.playerSkill.skillSelect = selectReadySkill();
+                if (this.playerSkill.skillSelect == null) {
                     return;
                 }
-                this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, this.playerSkill.skills.size() - 1));
                 if (Util.getDistance(this, pl) <= this.getRangeCanAttackWithSkillSelect()) {
                     if (Util.isTrue(5, 20)) {
                         if (SkillUtil.isUseSkillChuong(this)) {
@@ -68,6 +63,7 @@ public class SuperBu extends Boss {
                     }
                 }
             } catch (Exception ex) {
+                LoggerFactory.getLogger(SuperBu.class).error("Unhandled exception in SuperBu.attack", ex);
             }
         }
     }

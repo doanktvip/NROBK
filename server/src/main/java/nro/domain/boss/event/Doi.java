@@ -3,7 +3,7 @@ package nro.domain.boss.event;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import static nro.consts.BossType.HALLOWEEN_EVENT;
+import static nro.domain.boss.BossType.EVENT_HALLOWEEN;
 import nro.consts.ConstPlayer;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -16,7 +16,7 @@ import nro.utils.Util;
 public class Doi extends Boss {
 
     public Doi() throws Exception {
-        super(HALLOWEEN_EVENT, BossID.DOI, true, true);
+        super(EVENT_HALLOWEEN, BossID.DOI, true, true);
     }
 
     @Override

@@ -3,8 +3,8 @@ package nro.domain.boss.training;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.PHOBAN;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.db.repository.server.PlayerRepository;
 import nro.domain.player.Player;
 import nro.domain.common.Service;
@@ -16,7 +16,7 @@ import nro.utils.Util;
 public class Whis extends TrainingBoss {
 
     public Whis(Player player) throws Exception {
-        super(PHOBAN, BossID.WHIS);
+        super(THAP_KARIN, BossID.WHIS);
         playerAtt = player;
         Service.gI().setPos0(player, 488, 360);
     }

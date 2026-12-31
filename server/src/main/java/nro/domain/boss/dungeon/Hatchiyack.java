@@ -2,10 +2,10 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.manager.GasDestroyManager;
-import static nro.consts.BossType.PHOBANKGHD;
+import static nro.domain.boss.BossType.KHI_GAS;
 import nro.domain.clan.Clan;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
@@ -25,21 +25,21 @@ public class Hatchiyack extends Boss {
     private static final int[][] FULL_DEMON = new int[][]{{Skill.DEMON, 1}, {Skill.DEMON, 2}, {Skill.DEMON, 3}, {Skill.DEMON, 4}, {Skill.DEMON, 5}, {Skill.DEMON, 6}, {Skill.DEMON, 7}};
 
     public Hatchiyack(Zone zone, Clan clan, int level, int dame, int hp) throws Exception {
-        super(PHOBANKGHD, BossID.HATCHIYACK, new BossData(
-                " ",
-                ConstPlayer.TRAI_DAT,
-                new short[]{639, 640, 641, -1, -1, -1},
-                (dame),
-                new int[]{hp},
-                new int[]{148},
-                (int[][]) Util.addArray(FULL_DEMON),
-                new String[]{"|-1|Các ngươi dám hạ sư phụ ta",
-                    "|-1|Ta sẽ tiêu diệt hết các ngươi"},
-                new String[]{"|-1|Đại bác báo thù...",
-                    "|-1|Heyyyyyyyy Yaaaaa"},
-                new String[]{"|-1|Các ngươi khó mà rời khỏi nơi đây"},
-                60
-        ));
+        super(KHI_GAS, BossID.HATCHIYACK, BossData.builder()
+                .name(" ")
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{639, 640, 641, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(new int[]{148})
+                .skillTemp((int[][]) Util.addArray(FULL_DEMON))
+                .textS(new String[]{"|-1|Các ngươi dám hạ sư phụ ta",
+                    "|-1|Ta sẽ tiêu diệt hết các ngươi"})
+                .textM(new String[]{"|-1|Đại bác báo thù...",
+                    "|-1|Heyyyyyyyy Yaaaaa"})
+                .textE(new String[]{"|-1|Các ngươi khó mà rời khỏi nơi đây"})
+                .secondsRest(60)
+                .build());
         this.zone = zone;
         this.level = level;
         this.clan = clan;

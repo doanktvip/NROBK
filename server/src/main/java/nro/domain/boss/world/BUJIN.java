@@ -3,7 +3,7 @@ package nro.domain.boss.world;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;

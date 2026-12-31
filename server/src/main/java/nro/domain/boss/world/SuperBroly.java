@@ -6,8 +6,8 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.manager.BrolyManager;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.BROLY;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.BROLY;
 import nro.consts.ConstPlayer;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
@@ -23,28 +23,27 @@ public class SuperBroly extends Boss {
 
     public SuperBroly(Zone zone, int x, int y) throws Exception {
 
-        super(BROLY, BossID.SUPER_BROLY, false, false, new BossData(
-                "Super Broly", //name
-                ConstPlayer.XAYDA, //gender
-                new short[]{294, 295, 296, -1, -1, -1}, //outfit {head, body, leg, bag, aura, eff}
-                100, //dame
-                new int[]{1000}, //hp
-                new int[]{5, 13, 20, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38}, //map join
-                new int[][]{
+        super(BROLY, BossID.SUPER_BROLY, false, false, BossData.builder()
+                .name("Super Broly")
+                .gender(ConstPlayer.XAYDA)
+                .outfit(new short[]{294, 295, 296, -1, -1, -1})
+                .dame(100)
+                .hp(new long[]{1000})
+                .mapJoin(new int[]{5, 13, 20, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38})
+                .skillTemp(new int[][]{
                     {Skill.TAI_TAO_NANG_LUONG, 1, 1000}, {Skill.TAI_TAO_NANG_LUONG, 2, 1000}, {Skill.TAI_TAO_NANG_LUONG, 3, 1000}, {Skill.TAI_TAO_NANG_LUONG, 4, 1000}, {Skill.TAI_TAO_NANG_LUONG, 5, 1000}, {Skill.TAI_TAO_NANG_LUONG, 6, 1000}, {Skill.TAI_TAO_NANG_LUONG, 7, 1000},
                     {Skill.DRAGON, 1, 1000}, {Skill.DRAGON, 2, 1000}, {Skill.DRAGON, 3, 1000}, {Skill.DRAGON, 4, 1000}, {Skill.DRAGON, 5, 1000}, {Skill.DRAGON, 6, 1000}, {Skill.DRAGON, 7, 1000},
                     {Skill.DEMON, 1, 1000}, {Skill.DEMON, 2, 1000}, {Skill.DEMON, 3, 1000}, {Skill.DEMON, 4, 1000}, {Skill.DEMON, 5, 1000}, {Skill.DEMON, 6, 1000}, {Skill.DEMON, 7, 1000},
                     {Skill.GALICK, 1, 1000}, {Skill.GALICK, 2, 1000}, {Skill.GALICK, 3, 1000}, {Skill.GALICK, 4, 1000}, {Skill.GALICK, 5, 1000}, {Skill.GALICK, 6, 1000}, {Skill.GALICK, 7, 1000},
                     {Skill.KAMEJOKO, 1, 1000}, {Skill.KAMEJOKO, 2, 1000}, {Skill.KAMEJOKO, 3, 1000}, {Skill.KAMEJOKO, 4, 1000}, {Skill.KAMEJOKO, 5, 1000}, {Skill.KAMEJOKO, 6, 1000}, {Skill.KAMEJOKO, 7, 1000},
                     {Skill.MASENKO, 1, 1000}, {Skill.MASENKO, 2, 1000}, {Skill.MASENKO, 3, 1000}, {Skill.MASENKO, 4, 1000}, {Skill.MASENKO, 5, 1000}, {Skill.MASENKO, 6, 1000}, {Skill.MASENKO, 7, 1000},
-                    {Skill.ANTOMIC, 1, 1000}, {Skill.ANTOMIC, 2, 1000}, {Skill.ANTOMIC, 3, 1000}, {Skill.ANTOMIC, 4, 1000}, {Skill.ANTOMIC, 5, 1000}, {Skill.ANTOMIC, 6, 1000}, {Skill.ANTOMIC, 7, 1000},}, //skill
-                new String[]{}, //text chat 1
-                new String[]{"|-1|Haha! ta sẽ giết hết các ngươi",
+                    {Skill.ANTOMIC, 1, 1000}, {Skill.ANTOMIC, 2, 1000}, {Skill.ANTOMIC, 3, 1000}, {Skill.ANTOMIC, 4, 1000}, {Skill.ANTOMIC, 5, 1000}, {Skill.ANTOMIC, 6, 1000}, {Skill.ANTOMIC, 7, 1000}})
+                .textM(new String[]{"|-1|Haha! ta sẽ giết hết các ngươi",
                     "|-1|Sức mạnh của ta là tuyệt đối",
-                    "|-1|Vào hết đây!!!",}, //text chat 2
-                new String[]{"|-1|Các ngươi giỏi lắm. Ta sẽ quay lại."}, //text chat 3
-                1//type appear
-        ));
+                    "|-1|Vào hết đây!!!"})
+                .textE(new String[]{"|-1|Các ngươi giỏi lắm. Ta sẽ quay lại."})
+                .secondsRest(1)
+                .build());
         this.zone = zone;
         this.location.x = x;
         this.location.y = y;

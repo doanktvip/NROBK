@@ -880,19 +880,19 @@ public class Service {
                 skillTemp[i][2] = skill.coolDown;
             }
         }
-        BossData bossDataClone = new BossData(
-                player.name,
-                player.gender,
-                new short[]{player.getHead(), player.getBody(), player.getLeg(), player.getFlagBag(), player.getAura(), player.getEffFront()},
-                Functions.maxint(player.nPoint.dame * 10L),
-                new int[]{Functions.maxint(player.nPoint.hpMax * 10L)},
-                new int[]{140},
-                skillTemp,
-                new String[]{"|-2|Boss nhân bản đã xuất hiện rồi"}, //text chat 1
-                new String[]{"|-1|Ta sẽ thay thế ngươi, haha"}, //text chat 2
-                new String[]{"|-1|Lần khác ta sẽ xử đẹp ngươi"}, //text chat 3
-                60
-        );
+        BossData bossDataClone = BossData.builder()
+                .name(player.name)
+                .gender(player.gender)
+                .outfit(new short[]{player.getHead(), player.getBody(), player.getLeg(), player.getFlagBag(), player.getAura(), player.getEffFront()})
+                .dame(Functions.maxint(player.nPoint.dame * 10L))
+                .hp(new long[]{Functions.maxint(player.nPoint.hpMax * 10L)})
+                .mapJoin(new int[]{140})
+                .skillTemp(skillTemp)
+                .textS(new String[]{"|-2|Boss nhân bản đã xuất hiện rồi"})
+                .textM(new String[]{"|-1|Ta sẽ thay thế ngươi, haha"})
+                .textE(new String[]{"|-1|Lần khác ta sẽ xử đẹp ngươi"})
+                .secondsRest(60)
+                .build();
 
         try {
             new NhanBan(player, bossDataClone);

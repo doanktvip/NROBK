@@ -5,8 +5,7 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.ANTROM;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
@@ -21,8 +20,7 @@ import nro.utils.Util;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.ANTROM;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTaskBadges;
 import java.util.List;
@@ -48,19 +46,16 @@ public class Odo extends Boss {
     private long lastTimeHpRegen;
 
     public Odo() throws Exception {
-        super(BossID.O_DO1, new BossData(
-                "Ở Dơ " + Util.nextInt(1, 49),
-                ConstPlayer.TRAI_DAT,
-                new short[]{400, 401, 402, -1, -1, -1},
-                1000,
-                new int[]{500000},
-                new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 82, 83, 84, 92, 93, 94, 96, 97, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110}, //map join
-                new int[][]{
-                    {Skill.TAI_TAO_NANG_LUONG, 1}},
-                new String[]{}, //text chat 1
-                new String[]{}, //text chat 2
-                new String[]{},
-                600000));
+        super(BossID.O_DO1, BossData.builder()
+                .name("Ở Dơ " + Util.nextInt(1, 49))
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{400, 401, 402, -1, -1, -1})
+                .dame(1000)
+                .hp(new long[]{500000})
+                .mapJoin(new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 82, 83, 84, 92, 93, 94, 96, 97, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110})
+                .skillTemp(new int[][]{{Skill.TAI_TAO_NANG_LUONG, 1}})
+                .secondsRest(600000)
+                .build());
     }
 
     @Override

@@ -8,7 +8,7 @@ import nro.domain.boss.dungeon.SAIBAMEN;
 import nro.domain.boss.dungeon.NADIC;
 import nro.domain.boss.dungeon.CADICH;
 import nro.domain.boss.Boss;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.clan.Clan;
 import nro.domain.world.map.Zone;
 import nro.domain.world.mob.Mob;

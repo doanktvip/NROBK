@@ -11,13 +11,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import nro.app.Manager;
-import nro.consts.AppearType;
+import nro.domain.boss.AppearType;
 import nro.db.codec.JsonCodec;
 import nro.domain.boss.BossData;
 
 /**
  * Repository for {@code boss_template} and {@code boss_drop_template} in {@code nrobakhi_common}.
- * Provides DB-backed {@link BossData} lookup with safe fallback to hardcoded {@code BossesData} definitions.
+ * Provides DB-backed {@link BossData} lookup with optional fallback.
  */
 public final class BossRepository {
 
@@ -137,23 +137,21 @@ public final class BossRepository {
                     continue;
                 }
 
-                BossData data = new BossData(
-                        name,
-                        gender,
-                        outfit,
-                        damage,
-                        new long[]{hp},
-                        mapJoin,
-                        skillTemp,
-                        textS,
-                        textM,
-                        textE,
-                        secondsRest,
-                        appearType
-                );
-                if (appearTogether.length > 0) {
-                    data.setBossesAppearTogether(appearTogether);
-                }
+                BossData data = BossData.builder()
+                        .name(name)
+                        .gender(gender)
+                        .outfit(outfit)
+                        .dame(damage)
+                        .hp(new long[]{hp})
+                        .mapJoin(mapJoin)
+                        .skillTemp(skillTemp)
+                        .textS(textS)
+                        .textM(textM)
+                        .textE(textE)
+                        .secondsRest(secondsRest)
+                        .typeAppear(appearType)
+                        .bossesAppearTogether(appearTogether.length > 0 ? appearTogether : null)
+                        .build();
 
                 rawById.put(id, data);
             }
@@ -251,7 +249,7 @@ public final class BossRepository {
     }
 
     /**
-     * Resolve a boss's primary {@link BossData} from DB cache with safe fallback to hardcoded {@code BossesData}.
+     * Resolve a boss's primary {@link BossData} from DB cache with optional fallback.
      */
     public static BossData resolveBossData(int bossId, BossData fallback) {
         List<BossData> fromDb = BOSS_DATA_CACHE.get(bossId);

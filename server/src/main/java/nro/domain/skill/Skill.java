@@ -43,6 +43,16 @@ public class Skill {
     public static final byte LIEN_HOAN_CHUONG = 25;
     public static final byte MA_PHONG_BA = 26;
 
+    // Boss-only virtual skills (id >= 100, never sent to Player skill list)
+    public static final int BOSS_ONLY_SKILL_MIN_ID = 100;
+    public static final byte BOSS_DEATH_BEAM = 101;
+    public static final byte BOSS_MABU_EAT = 102;
+    public static final byte BOSS_MABU_ATTACK = 103;
+
+    public static boolean isBossOnlySkill(int skillId) {
+        return skillId >= BOSS_ONLY_SKILL_MIN_ID;
+    }
+
     public SkillTemplate template;
 
     public short skillId;

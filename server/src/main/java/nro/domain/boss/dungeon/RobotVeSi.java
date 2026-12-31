@@ -3,10 +3,10 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.manager.RedRibbonHQManager;
-import static nro.consts.BossType.PHOBANDT;
+import static nro.domain.boss.BossType.DOANH_TRAI;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Player;
@@ -19,24 +19,21 @@ import nro.utils.Util;
 public class RobotVeSi extends Boss {
 
     public RobotVeSi(Zone zone, int id, int dame, int hp) throws Exception {
-        super(PHOBANDT, BossID.ROBOT_VE_SI - id, new BossData(
-                "Rôbốt Vệ Sĩ 0" + id, //name
-                ConstPlayer.TRAI_DAT, //gender
-                new short[]{138, 139, 140, -1, -1, -1}, //outfit {head, body, leg, bag, aura, eff}
-                ((dame)), //dame
-                new int[]{((hp))}, //hp
-                new int[]{57}, //map join
-                new int[][]{
+        super(DOANH_TRAI, BossID.ROBOT_VE_SI - id, BossData.builder()
+                .name("Rôbốt Vệ Sĩ 0" + id)
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{138, 139, 140, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(new int[]{57})
+                .skillTemp(new int[][]{
                     {Skill.DEMON, 3, 1}, {Skill.DEMON, 6, 2}, {Skill.DRAGON, 7, 3}, {Skill.DRAGON, 1, 4}, {Skill.GALICK, 5, 5},
                     {Skill.KAMEJOKO, 7, 6}, {Skill.KAMEJOKO, 6, 7}, {Skill.KAMEJOKO, 5, 8}, {Skill.KAMEJOKO, 4, 9}, {Skill.KAMEJOKO, 3, 10}, {Skill.KAMEJOKO, 2, 11}, {Skill.KAMEJOKO, 1, 12},
                     {Skill.ANTOMIC, 1, 13}, {Skill.ANTOMIC, 2, 14}, {Skill.ANTOMIC, 3, 15}, {Skill.ANTOMIC, 4, 16}, {Skill.ANTOMIC, 5, 17}, {Skill.ANTOMIC, 6, 19}, {Skill.ANTOMIC, 7, 20},
                     {Skill.MASENKO, 1, 21}, {Skill.MASENKO, 5, 22}, {Skill.MASENKO, 6, 23},
-                    {Skill.KAMEJOKO, 7, 1000},},
-                new String[]{}, //text chat 1
-                new String[]{}, //text chat 2
-                new String[]{}, //text chat 3
-                60
-        ));
+                    {Skill.KAMEJOKO, 7, 1000}})
+                .secondsRest(60)
+                .build());
 
         this.zone = zone;
     }

@@ -3,8 +3,8 @@ package nro.domain.boss.training;
 
 import nro.domain.boss.BossID;
 import nro.domain.boss.manager.OtherBossManager;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.PHOBAN;
+import nro.domain.boss.BossStatus;
+import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.domain.dungeon.TrainingService;
 import nro.domain.player.Player;
 import nro.domain.world.map.MapService;
@@ -17,7 +17,7 @@ public class ThuongDe extends TrainingBoss {
     public long lastTimeJoinMap = System.currentTimeMillis();
 
     public ThuongDe(Player player) throws Exception {
-        super(PHOBAN, BossID.THUONG_DE);
+        super(THAP_KARIN, BossID.THUONG_DE);
         this.playerAtt = player;
     }
 

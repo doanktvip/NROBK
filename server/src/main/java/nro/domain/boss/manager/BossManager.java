@@ -34,11 +34,6 @@ import nro.domain.boss.world.KOGU;
 import nro.domain.boss.world.SUPER_BOJACK;
 import nro.domain.boss.world.ZANGYA;
 import nro.domain.boss.world.Fide;
-import nro.domain.boss.world.DeathBeam1;
-import nro.domain.boss.world.DeathBeam2;
-import nro.domain.boss.world.DeathBeam3;
-import nro.domain.boss.world.DeathBeam4;
-import nro.domain.boss.world.DeathBeam5;
 import nro.domain.boss.world.GoldenFrieza;
 import nro.domain.boss.dungeon.BuiBui;
 import nro.domain.boss.dungeon.BuiBui2;
@@ -64,7 +59,7 @@ import nro.domain.boss.world.SO2;
 import nro.domain.boss.world.SO3;
 import nro.domain.boss.world.SO4;
 import nro.domain.boss.world.TDT;
-import nro.domain.boss.world.TaoPaiPai;
+import nro.domain.boss.mini.TaoPaiPai;
 import nro.domain.boss.world.CHIENBINH0;
 import nro.domain.boss.world.CHIENBINH1;
 import nro.domain.boss.world.CHIENBINH2;
@@ -99,8 +94,8 @@ import nro.domain.world.map.MapService;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
-import nro.consts.AppearType;
-import nro.consts.BossStatus;
+import nro.domain.boss.AppearType;
+import nro.domain.boss.BossStatus;
 import nro.db.repository.common.BossRepository;
 import nro.domain.boss.BossData;
 import nro.domain.boss.GenericDbBoss;
@@ -379,16 +374,6 @@ public class BossManager implements Runnable {
                     new NhatThan();
                 case BossID.GOLDEN_FRIEZA ->
                     new GoldenFrieza();
-                case BossID.DEATH_BEAM_1 ->
-                    new DeathBeam1();
-                case BossID.DEATH_BEAM_2 ->
-                    new DeathBeam2();
-                case BossID.DEATH_BEAM_3 ->
-                    new DeathBeam3();
-                case BossID.DEATH_BEAM_4 ->
-                    new DeathBeam4();
-                case BossID.DEATH_BEAM_5 ->
-                    new DeathBeam5();
                 case BossID.BIMA ->
                     new BiMa();
                 case BossID.MATROI ->

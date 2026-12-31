@@ -20,12 +20,15 @@ public class SkillUtil {
     private final static NClass nClassXD;
 
     static {
-        nClassTD = Manager.NCLASS.get(0);
-        nClassNM = Manager.NCLASS.get(1);
-        nClassXD = Manager.NCLASS.get(2);
+        nClassTD = Manager.NCLASS.size() > 0 ? Manager.NCLASS.get(0) : null;
+        nClassNM = Manager.NCLASS.size() > 1 ? Manager.NCLASS.get(1) : null;
+        nClassXD = Manager.NCLASS.size() > 2 ? Manager.NCLASS.get(2) : null;
     }
 
     public static Skill createSkill(int tempId, int level) {
+        if (Skill.isBossOnlySkill(tempId)) {
+            return createBossOnlySkill(tempId, level);
+        }
         Skill skill = null;
         SkillTemplate template = findSkillTemplate(tempId);
         if (template != null) {
@@ -37,23 +40,49 @@ public class SkillUtil {
         return skill != null ? new Skill(skill) : null;
     }
 
+    private static Skill createBossOnlySkill(int tempId, int level) {
+        Skill skill = new Skill();
+        SkillTemplate template = new SkillTemplate();
+        template.id = (byte) tempId;
+        template.type = 1;
+        template.name = switch (tempId) {
+            case Skill.BOSS_DEATH_BEAM -> "Tia Tử Thần";
+            case Skill.BOSS_MABU_EAT -> "Nuốt Chửng";
+            case Skill.BOSS_MABU_ATTACK -> "Độn Thổ";
+            default -> "Boss Skill #" + tempId;
+        };
+        skill.template = template;
+        skill.skillId = (short) tempId;
+        skill.point = Math.max(1, level);
+        skill.dx = 400;
+        skill.dy = 400;
+        skill.manaUse = 0;
+        skill.coolDown = switch (tempId) {
+            case Skill.BOSS_DEATH_BEAM -> 15_000;
+            case Skill.BOSS_MABU_EAT -> 10_000;
+            case Skill.BOSS_MABU_ATTACK -> 7_000;
+            default -> 10_000;
+        };
+        return skill;
+    }
+
     public static SkillTemplate findSkillTemplate(int tempId) {
-        SkillTemplate template = nClassTD.getSkillTemplate(tempId);
-        if (template == null) {
+        SkillTemplate template = nClassTD != null ? nClassTD.getSkillTemplate(tempId) : null;
+        if (template == null && nClassNM != null) {
             template = nClassNM.getSkillTemplate(tempId);
         }
-        if (template == null) {
+        if (template == null && nClassXD != null) {
             template = nClassXD.getSkillTemplate(tempId);
         }
         return template;
     }
 
     public static List<Skill> findSkills(int tempId) {
-        List skills = nClassTD.getSkills(tempId);
-        if (skills == null) {
+        List skills = nClassTD != null ? nClassTD.getSkills(tempId) : null;
+        if (skills == null && nClassNM != null) {
             skills = nClassNM.getSkills(tempId);
         }
-        if (skills == null) {
+        if (skills == null && nClassXD != null) {
             skills = nClassXD.getSkills(tempId);
         }
         return skills;

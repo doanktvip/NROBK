@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import nro.app.Manager;
-import nro.consts.AppearType;
+import nro.domain.boss.AppearType;
 import nro.consts.ConstMob;
 import nro.db.repository.common.BossRepository.BossDropTemplate;
 import nro.db.repository.common.BossRepository.BossTemplateMeta;
@@ -25,20 +25,17 @@ class BossDataDrivenTest {
     }
 
     private static BossData sampleBossData(String name, long hp, long dame, int[] mapJoin, AppearType appearType) {
-        return new BossData(
-                name,
-                (byte) 2,
-                new short[]{183, 184, 185, -1, -1, -1},
-                dame,
-                new long[]{hp},
-                mapJoin,
-                new int[][]{{3, 7}},
-                new String[]{},
-                new String[]{},
-                new String[]{},
-                600,
-                appearType
-        );
+        return BossData.builder()
+                .name(name)
+                .gender((byte) 2)
+                .outfit(new short[]{183, 184, 185, -1, -1, -1})
+                .dame(dame)
+                .hp(new long[]{hp})
+                .mapJoin(mapJoin)
+                .skillTemp(new int[][]{{3, 7}})
+                .secondsRest(600)
+                .typeAppear(appearType)
+                .build();
     }
 
     @Test

@@ -5,8 +5,7 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.consts.BossStatus;
-import static nro.consts.BossType.ANTROM;
+import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTaskBadges;
 import nro.domain.world.map.ItemMap;
@@ -30,19 +29,16 @@ public class AnTrom extends Boss {
     private static final long timeChangeMap = 1000;
 
     public AnTrom() throws Exception {
-        super(BossID.AN_TROM, new BossData(
-                "Ăn Trộm ",
-                ConstPlayer.TRAI_DAT,
-                new short[]{201, 202, 203, -1, -1, -1},
-                1,
-                new int[]{100},
-                new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 82, 83, 84, 92, 93, 94, 96, 97, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110}, //map join
-                new int[][]{
-                    {Skill.THAI_DUONG_HA_SAN, 3, 50000}},
-                new String[]{}, //text chat 1
-                new String[]{}, //text chat 2
-                new String[]{}, //text chat 3
-                600));
+        super(BossID.AN_TROM, BossData.builder()
+                .name("Ăn Trộm ")
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{201, 202, 203, -1, -1, -1})
+                .dame(1)
+                .hp(new long[]{100})
+                .mapJoin(new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 82, 83, 84, 92, 93, 94, 96, 97, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110})
+                .skillTemp(new int[][]{{Skill.THAI_DUONG_HA_SAN, 3, 50000}})
+                .secondsRest(600)
+                .build());
 
     }
 

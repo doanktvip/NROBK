@@ -1,7 +1,7 @@
 package nro.domain.pvp.tournament;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
-import nro.consts.BossStatus;
+import nro.domain.boss.BossStatus;
 import nro.domain.boss.tournament.BongBang;
 import nro.domain.boss.tournament.Dracula;
 import nro.domain.boss.tournament.NguoiVoHinh;

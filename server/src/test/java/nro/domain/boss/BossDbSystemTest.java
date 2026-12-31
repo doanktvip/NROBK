@@ -12,8 +12,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import nro.app.Manager;
-import nro.consts.AppearType;
-import nro.consts.BossStatus;
 import nro.consts.ConstMap;
 import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.BossRepository.BossTemplateMeta;
@@ -37,20 +35,17 @@ class BossDbSystemTest {
     }
 
     private static BossData sampleData(String name, int[] mapJoin, AppearType appearType) {
-        return new BossData(
-                name,
-                (byte) 0,
-                new short[]{100, 101, 102, -1, -1, -1},
-                1000L,
-                new long[]{100_000L},
-                mapJoin,
-                new int[][]{{0, 1}},
-                new String[]{},
-                new String[]{},
-                new String[]{},
-                60,
-                appearType
-        );
+        return BossData.builder()
+                .name(name)
+                .gender((byte) 0)
+                .outfit(new short[]{100, 101, 102, -1, -1, -1})
+                .dame(1000L)
+                .hp(new long[]{100_000L})
+                .mapJoin(mapJoin)
+                .skillTemp(new int[][]{{0, 1}})
+                .secondsRest(60)
+                .typeAppear(appearType)
+                .build();
     }
 
     private static nro.domain.world.map.Map createMap(int id, byte type, int zones) {
