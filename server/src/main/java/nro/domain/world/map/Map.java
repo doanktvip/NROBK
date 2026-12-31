@@ -195,7 +195,6 @@ public class Map {
 
     /**
      * Evicts idle {@link MapType#CLAN} zones that have been empty for at least {@code idleTimeoutMs}.
-     * Never evicts {@link MapType#CLAN_DUNGEON} or {@link MapType#SOLO_DUNGEON} zones.
      */
     public int evictIdleClanZones(long nowMs, long idleTimeoutMs) {
         if (this.mapType != MapType.CLAN || dynamicZones.isEmpty()) {
@@ -207,6 +206,33 @@ public class Map {
             dynamicZones.computeIfPresent(key, (k, zone) -> {
                 long emptySince = zone.getLastEmptyAtMs();
                 if (zone.getPlayers().isEmpty() && emptySince > 0L && (nowMs - emptySince) >= idleTimeoutMs) {
+                    zone.disposeDynamic();
+                    didEvict[0] = true;
+                    return null;
+                }
+                return zone;
+            });
+            if (didEvict[0]) {
+                evicted++;
+            }
+        }
+        return evicted;
+    }
+
+    /**
+     * Safety-net eviction for {@link MapType#SOLO_DUNGEON} zones that remain without
+     * any real player for at least {@code idleTimeoutMs} (e.g., abnormal disconnect).
+     */
+    public int evictIdleSoloZones(long nowMs, long idleTimeoutMs) {
+        if (this.mapType != MapType.SOLO_DUNGEON || dynamicZones.isEmpty()) {
+            return 0;
+        }
+        int evicted = 0;
+        for (Long key : dynamicZones.keySet()) {
+            final boolean[] didEvict = {false};
+            dynamicZones.computeIfPresent(key, (k, zone) -> {
+                long emptySince = zone.getLastEmptyAtMs();
+                if (!zone.hasAnyRealPlayer() && emptySince > 0L && (nowMs - emptySince) >= idleTimeoutMs) {
                     zone.disposeDynamic();
                     didEvict[0] = true;
                     return null;
@@ -389,10 +415,8 @@ public class Map {
 
     public void initBoss() {
         for (Zone zone : zones) {
-            short bossId = -1;
+            int bossId = Integer.MIN_VALUE;
             switch (this.mapId) {
-                case 111 ->
-                    bossId = BossID.TAU_PAY_PAY_DONG_NAM_KARIN;
                 case 114 ->
                     bossId = BossID.DRABURA;
                 case 115 ->
@@ -416,10 +440,12 @@ public class Map {
                 case 133 ->
                     bossId = BossID.DOI_TRUONG_5;
             }
-            if (bossId != -1) {
+            if (bossId != Integer.MIN_VALUE) {
                 Boss boss = BossManager.gI().createBoss(bossId);
-                boss.zoneFinal = zone;
-                boss.joinMapByZone(zone);
+                if (boss != null) {
+                    boss.zoneFinal = zone;
+                    boss.joinMapByZone(zone);
+                }
             }
         }
     }

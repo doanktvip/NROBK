@@ -269,6 +269,8 @@ public final class Manager {
                 for (nro.domain.world.map.Map map : MAPS) {
                     if (shouldEvictClan && map.mapType == MapType.CLAN) {
                         map.evictIdleClanZones(nowMs, CLAN_ZONE_IDLE_TTL_MS);
+                    } else if (shouldEvictClan && map.mapType == MapType.SOLO_DUNGEON) {
+                        map.evictIdleSoloZones(nowMs, 60_000L);
                     }
                     List<Zone> batch = new ArrayList<>();
                     for (Zone zone : map.zones) {

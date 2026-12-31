@@ -96,7 +96,10 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import nro.domain.boss.AppearType;
 import nro.domain.boss.BossStatus;
+import nro.consts.MapType;
 import nro.db.repository.common.BossRepository;
+import nro.domain.world.map.Map;
+import nro.domain.world.map.MapService;
 import nro.domain.boss.BossData;
 import nro.domain.boss.GenericDbBoss;
 import nro.domain.boss.world.Baby;
@@ -184,11 +187,37 @@ public class BossManager implements Runnable {
     }
 
     public static boolean isAutoSpawnEligible(BossRepository.BossTemplateMeta meta) {
-        return meta != null
-                && meta.active()
-                && meta.typeAppear() == AppearType.DEFAULT_APPEAR
-                && meta.bossGroup() != null
-                && AUTO_SPAWN_GROUPS.contains(meta.bossGroup());
+        if (meta == null
+                || !meta.active()
+                || meta.typeAppear() != AppearType.DEFAULT_APPEAR
+                || meta.bossGroup() == null
+                || !AUTO_SPAWN_GROUPS.contains(meta.bossGroup())) {
+            return false;
+        }
+        return !pointsOnlyToNonWorldMaps(meta.id());
+    }
+
+    private static boolean pointsOnlyToNonWorldMaps(int bossId) {
+        List<BossData> phases = BossRepository.getBossData(bossId);
+        if (phases.isEmpty()) {
+            return false;
+        }
+        int[] mapJoin = phases.get(0).getMapJoin();
+        if (mapJoin == null || mapJoin.length == 0) {
+            return false;
+        }
+        boolean foundAnyMap = false;
+        for (int mapId : mapJoin) {
+            Map map = MapService.gI().getMapById(mapId);
+            if (map == null) {
+                return false;
+            }
+            foundAnyMap = true;
+            if (map.mapType != MapType.SOLO_DUNGEON && map.mapType != MapType.OFFLINE) {
+                return false;
+            }
+        }
+        return foundAnyMap;
     }
 
     private int countActiveInstances(int bossId) {

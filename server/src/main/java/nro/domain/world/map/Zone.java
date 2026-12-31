@@ -4,8 +4,10 @@ package nro.domain.world.map;
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstTask;
 import nro.consts.MapType;
+import nro.db.repository.common.BossRepository;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
+import nro.domain.boss.manager.BossManager;
 import nro.domain.item.Item;
 import nro.domain.world.mob.Mob;
 import nro.domain.world.npc.Npc;
@@ -91,12 +93,30 @@ public class Zone {
         this.lastEmptyAtMs = timestampMs;
     }
 
+    private volatile boolean disposed;
+
+    public boolean isDisposed() {
+        return this.disposed;
+    }
+
+    public boolean hasAnyRealPlayer() {
+        for (int i = this.players.size() - 1; i >= 0; i--) {
+            Player pl = this.players.get(i);
+            if (pl != null && pl.isPl()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void disposeDynamic() {
+        this.disposed = true;
         for (int i = this.bosses.size() - 1; i >= 0; i--) {
             Player b = this.bosses.get(i);
             if (b instanceof Boss boss) {
                 try {
                     boss.leaveMap();
+                    BossManager.gI().removeBoss(boss);
                 } catch (Exception e) {
                     Logger.logException(Zone.class, e, "Error leaving boss during dynamic zone dispose");
                 }
@@ -281,6 +301,32 @@ public class Zone {
                 this.pets.add(player);
             }
 
+            if (player.isPl() && this.map != null && this.map.mapType == MapType.SOLO_DUNGEON && !this.disposed) {
+                handleSoloDungeonJoin();
+            }
+
+        }
+    }
+
+    private void handleSoloDungeonJoin() {
+        if (this.map.mapId != 111) {
+            return;
+        }
+        for (int i = this.bosses.size() - 1; i >= 0; i--) {
+            Player b = this.bosses.get(i);
+            if (b != null && (int) b.id == BossID.TAU_PAY_PAY_DONG_NAM_KARIN) {
+                return;
+            }
+        }
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
+        if (meta == null || !meta.active()) {
+            return;
+        }
+        Boss boss = BossManager.gI().createBoss(BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
+        if (boss != null) {
+            boss.zoneFinal = this;
+            boss.respawn();
+            boss.joinMap();
         }
     }
 
@@ -302,6 +348,10 @@ public class Zone {
         this.pets.remove(player);
         if (this.players.isEmpty()) {
             this.lastEmptyAtMs = System.currentTimeMillis();
+        }
+        if (player != null && player.isPl() && this.map != null
+                && this.map.mapType == MapType.SOLO_DUNGEON && !this.disposed && !hasAnyRealPlayer()) {
+            this.map.releaseDynamicZone(player.id);
         }
     }
 

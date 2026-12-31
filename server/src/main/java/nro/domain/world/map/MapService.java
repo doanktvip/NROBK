@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import nro.consts.ConstMap;
 import nro.consts.MapType;
 import nro.domain.world.mob.Mob;
+import nro.domain.player.Pet;
 import nro.domain.player.Player;
 import nro.app.Manager;
 import nro.network.Message;
@@ -108,7 +109,10 @@ public class MapService {
             if (player == null) {
                 return null;
             }
-            return targetMap.getOrCreateDynamicZone(player.id);
+            long ownerId = (player.isPet && player instanceof Pet pet && pet.master != null)
+                    ? pet.master.id
+                    : player.id;
+            return targetMap.getOrCreateDynamicZone(ownerId);
         }
 
         if (this.isMapDoanhTrai(mapId) && (player.zone == null || player.clan == null || player.clan.doanhTrai == null)) {
