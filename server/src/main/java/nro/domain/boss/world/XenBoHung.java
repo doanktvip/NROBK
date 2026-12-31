@@ -1,7 +1,6 @@
 package nro.domain.boss.world;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.domain.item.Item;
 import java.util.List;
@@ -24,7 +23,7 @@ public class XenBoHung extends Boss {
     private int timeHapThu;
 
     public XenBoHung() throws Exception {
-        super(BossID.XEN_BO_HUNG, BossesData.XEN_BO_HUNG_1, BossesData.XEN_BO_HUNG_2, BossesData.XEN_BO_HUNG_3);
+        super(BossID.XEN_BO_HUNG);
     }
 
     @Override

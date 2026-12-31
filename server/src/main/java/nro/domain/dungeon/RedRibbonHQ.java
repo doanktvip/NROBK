@@ -4,6 +4,7 @@ import java.util.Map;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
+import nro.domain.boss.BossID;
 import nro.domain.boss.dungeon.NinjaAoTim;
 import nro.domain.boss.dungeon.RobotVeSi;
 import nro.domain.boss.dungeon.TrungUyThep;
@@ -403,7 +404,7 @@ public class RedRibbonHQ implements Runnable {
                     long bossMaxHealth = (long) (hp * 1.2);
                     bossDamage = Math.min(bossDamage, 200000000L);
                     bossMaxHealth = Math.min(bossMaxHealth, 2000000000L);
-                    if (boss.id >= -14 && boss.id <= -9) {
+                    if (BossID.isNinjaAoTimClone(boss.id)) {
                         bossDamage /= 10;
                         bossMaxHealth /= 10;
                     }

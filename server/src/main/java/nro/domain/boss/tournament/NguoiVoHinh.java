@@ -2,7 +2,6 @@ package nro.domain.boss.tournament;
 
 
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.consts.ConstRatio;
 import nro.domain.player.Player;
@@ -18,7 +17,7 @@ public class NguoiVoHinh extends DeathOrAliveArena {
     private boolean goToPlayer;
 
     public NguoiVoHinh(Player player) throws Exception {
-        super(PHOBAN, BossID.NGUOI_VO_HINH, BossesData.NGUOI_VO_HINH);
+        super(PHOBAN, BossID.NGUOI_VO_HINH);
         this.playerAtt = player;
         lastTimeTanHinh = System.currentTimeMillis();
     }

@@ -4,7 +4,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
@@ -18,7 +17,7 @@ public class BOJACK extends Boss {
     private long st;
 
     public BOJACK() throws Exception {
-        super(BossID.BOJACK, false, true, BossesData.BOJACK, BossesData.SUPER_BOJACK);
+        super(BossID.BOJACK, false, true);
     }
 
     @Override

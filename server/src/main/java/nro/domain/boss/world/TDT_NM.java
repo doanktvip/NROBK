@@ -4,7 +4,6 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
 import java.util.List;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -17,7 +16,7 @@ public class TDT_NM extends Boss {
     private long st;
 
     public TDT_NM() throws Exception {
-        super(BossID.TIEU_DOI_TRUONG_NM, false, true, BossesData.TIEU_DOI_TRUONG_NM);
+        super(BossID.TIEU_DOI_TRUONG_NM, false, true);
     }
 
     @Override

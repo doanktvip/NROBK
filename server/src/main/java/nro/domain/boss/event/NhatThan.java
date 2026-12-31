@@ -4,7 +4,6 @@ package nro.domain.boss.event;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
 import static nro.consts.BossType.TRUNGTHU_EVENT;
@@ -32,7 +31,7 @@ public class NhatThan extends Boss {
     private long lastTimeReward;
 
     public NhatThan() throws Exception {
-        super(TRUNGTHU_EVENT, BossID.NHATTHAN, true, true, BossesData.NHATTTHAN);
+        super(TRUNGTHU_EVENT, BossID.NHATTHAN, true, true);
     }
 
     @Override

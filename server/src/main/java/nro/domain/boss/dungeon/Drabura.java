@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.FINAL;
 import nro.domain.item.Item;
 import java.util.ArrayList;
@@ -39,7 +38,7 @@ public class Drabura extends Boss {
     private int timeChat;
 
     public Drabura() throws Exception {
-        super(FINAL, BossID.DRABURA, BossesData.DRABURA);
+        super(FINAL, BossID.DRABURA);
     }
 
     @Override

@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.FINAL;
 import nro.domain.item.Item;
 import java.util.ArrayList;
@@ -43,7 +42,7 @@ public class Goku extends Boss {
     private boolean ttnl;
 
     public Goku() throws Exception {
-        super(FINAL, BossID.GOKU, BossesData.GOKU);
+        super(FINAL, BossID.GOKU);
     }
 
     @Override

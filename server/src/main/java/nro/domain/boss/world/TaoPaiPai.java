@@ -3,7 +3,7 @@ package nro.domain.boss.world;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
+import nro.db.repository.common.BossRepository;
 import static nro.consts.BossType.FINAL;
 import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
@@ -13,7 +13,7 @@ import nro.utils.Util;
 public class TaoPaiPai extends Boss {
 
     public TaoPaiPai() throws Exception {
-        super(FINAL, Util.randomBossId(), BossesData.TAU_PAY_PAY_DONG_NAM_KARIN);
+        super(FINAL, Util.randomBossId(), BossRepository.requireBossData(BossID.TAU_PAY_PAY_DONG_NAM_KARIN));
     }
 
     @Override

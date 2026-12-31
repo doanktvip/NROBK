@@ -1,6 +1,5 @@
 package nro.domain.boss.event;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
 import nro.domain.boss.manager.BossManager;
@@ -22,7 +21,7 @@ public class LanCon extends Boss {
     private boolean afk;
 
     public LanCon() throws Exception {
-        super(TET_EVENT, BossID.LAN_CON - Util.nextInt(1000000), BossesData.LAN_CON);
+        super(TET_EVENT, BossID.LAN_CON - Util.nextInt(1000000));
     }
 
     @Override

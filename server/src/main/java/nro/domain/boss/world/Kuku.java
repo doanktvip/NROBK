@@ -2,7 +2,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
@@ -17,7 +16,7 @@ public class Kuku extends Boss {
     private long st;
 
     public Kuku() throws Exception {
-        super(BossID.KUKU, true, true, BossesData.KUKU);
+        super(BossID.KUKU, true, true);
     }
 
     @Override

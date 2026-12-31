@@ -67,15 +67,24 @@ public class DestronGasService {
                         return;
                     }
                 }
-                List<Zone> allocatedZones = allocateZones(clanId);
-                if (allocatedZones == null) {
-                    Service.gI().sendThongBao(player, "Destron Gas đã đầy, hãy quay lại sau 30 phút");
-                    return;
-                }
                 DestronGas khiGasHuyDiet = new DestronGas(clanId);
-                khiGasHuyDiet.getZones().addAll(allocatedZones);
                 if (activeSessions.putIfAbsent(clanId, khiGasHuyDiet) == null) {
-                    khiGasHuyDiet.openKhiGasHuyDiet(player, player.clan, level);
+                    boolean started = false;
+                    try {
+                        List<Zone> allocatedZones = allocateZones(clanId);
+                        if (allocatedZones == null) {
+                            Service.gI().sendThongBao(player, "Destron Gas đã đầy, hãy quay lại sau 30 phút");
+                            return;
+                        }
+                        khiGasHuyDiet.getZones().addAll(allocatedZones);
+                        khiGasHuyDiet.openKhiGasHuyDiet(player, player.clan, level);
+                        started = true;
+                    } finally {
+                        if (!started) {
+                            activeSessions.remove(clanId, khiGasHuyDiet);
+                            releaseZones(clanId);
+                        }
+                    }
                 }
             }
         }

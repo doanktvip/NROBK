@@ -112,6 +112,22 @@ public class Boss extends Player implements IBoss {
     public boolean isNotifyDisabled;
     public boolean isZone01SpawnDisabled;
 
+    public Boss(int id) throws Exception {
+        this(id, BossRepository.requireBossData(id));
+    }
+
+    public Boss(int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled) throws Exception {
+        this(id, isNotifyDisabled, isZone01SpawnDisabled, BossRepository.requireBossData(id));
+    }
+
+    public Boss(BossType bossType, int id) throws Exception {
+        this(bossType, id, BossRepository.requireBossData(id));
+    }
+
+    public Boss(BossType bossType, int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled) throws Exception {
+        this(bossType, id, isNotifyDisabled, isZone01SpawnDisabled, BossRepository.requireBossData(id));
+    }
+
     public Boss(int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled, BossData... data) throws Exception {
         this(id, data);
         this.isNotifyDisabled = isNotifyDisabled;
@@ -217,6 +233,10 @@ public class Boss extends Player implements IBoss {
         this.nPoint.dameg = data.getDame();
         this.nPoint.hpg = data.getHp()[Util.nextInt(0, data.getHp().length - 1)];
         this.nPoint.hp = nPoint.hpg;
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        if (meta != null && meta.defense() > 0) {
+            this.nPoint.defg = meta.defense();
+        }
         this.nPoint.calPoint();
         this.initSkill();
         this.resetBase();
@@ -302,10 +322,12 @@ public class Boss extends Player implements IBoss {
         if (mapJoin == null || mapJoin.length == 0) {
             return null;
         }
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        byte spawnMode = meta != null ? meta.zoneSpawnMode() : (this.isZone01SpawnDisabled ? (byte) 1 : (byte) 2);
         int startIdx = Util.nextInt(0, mapJoin.length - 1);
         for (int i = 0; i < mapJoin.length; i++) {
             int mapId = mapJoin[(startIdx + i) % mapJoin.length];
-            Zone zone = MapService.gI().getMapWithRandZone(mapId);
+            Zone zone = MapService.gI().getZoneForBossSpawn(mapId, spawnMode);
             if (zone != null) {
                 return zone;
             }
@@ -426,6 +448,13 @@ public class Boss extends Player implements IBoss {
 
     @Override
     public void respawn() {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        if (meta != null && !meta.active()) {
+            this.changeStatus(BossStatus.LEAVE_MAP);
+            BossManager.gI().removeBoss(this);
+            BrolyManager.gI().removeBoss(this);
+            return;
+        }
         this.currentLevel++;
         if (this.currentLevel >= this.data.length) {
             this.currentLevel = 0;
@@ -477,36 +506,31 @@ public class Boss extends Player implements IBoss {
             try {
                 if (this.currentLevel == 0) {
                     if (this.parentBoss == null) {
-                        int zoneid = 0;
-                        //this.zone.map.mapId == 80 || this.zone.map.mapId == 103 || this.zone.map.mapId == 97 || this.zone.map.mapId == 102
-                        // Chỉ cho boss xuất hiện từ khu 2 trở lên ở map thường
-                        if (this.isZone01SpawnDisabled && this.zone.map.zones.size() > 2) {
-                            zoneid = Util.nextInt(2, this.zone.map.zones.size() - 1);
-                            while (zoneid < this.zone.map.zones.size() && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
-                                zoneid++;
+                        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+                        byte spawnMode = meta != null ? meta.zoneSpawnMode() : (this.isZone01SpawnDisabled ? (byte) 1 : (byte) 2);
+                        int zoneCount = this.zone.map.zones.size();
+                        if (zoneCount > 0) {
+                            int minZone = (spawnMode == 1 && zoneCount > 2) ? 2 : 0;
+                            int maxZoneExclusive = (spawnMode == 0) ? Math.min(2, zoneCount) : zoneCount;
+                            int zoneid = this.zone.zoneId;
+                            if (zoneid < minZone || zoneid >= maxZoneExclusive) {
+                                zoneid = Util.nextInt(minZone, maxZoneExclusive - 1);
                             }
-
-                            if (zoneid < this.zone.map.zones.size()) {
+                            int checked = 0;
+                            int range = maxZoneExclusive - minZone;
+                            while (checked < range && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
+                                zoneid = minZone + ((zoneid - minZone + 1) % range);
+                                checked++;
+                            }
+                            if (checked < range) {
                                 this.zone = this.zone.map.zones.get(zoneid);
-                            } else {
+                            } else if (spawnMode == 1 && zoneCount > 2) {
                                 this.changeStatus(BossStatus.REST);
                                 this.zone = null;
                                 this.lastZone = null;
                                 return;
-                            }
-                        } else {
-                            // Check trong khu lớn hơn 10 người chuyển sang khu n + 1
-                            while (zoneid < this.zone.map.zones.size() && this.zone.map.zones.get(zoneid).getNumOfPlayers() > 10) {
-                                zoneid++;
-                            }
-                            // Check trong khu có boss sẽ chuyển sang khu n + 1
-                            while (zoneid < this.zone.map.zones.size() && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
-                                zoneid++;
-                            }
-                            if (zoneid < this.zone.map.zones.size()) {
-                                this.zone = this.zone.map.zones.get(zoneid);
                             } else {
-                                this.zone = this.zone.map.zones.get(0);
+                                this.zone = this.zone.map.zones.get(minZone);
                             }
                         }
                         int x = this.zone.map.mapWidth > 100 ? Util.nextInt(100, this.zone.map.mapWidth - 100) : Util.nextInt(100);

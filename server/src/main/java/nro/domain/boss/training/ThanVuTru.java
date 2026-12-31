@@ -3,7 +3,6 @@ package nro.domain.boss.training;
 
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.domain.player.Player;
 import nro.domain.world.map.ChangeMapService;
@@ -12,7 +11,7 @@ import nro.utils.Util;
 public class ThanVuTru extends TrainingBoss {
 
     public ThanVuTru(Player player) throws Exception {
-        super(PHOBAN, BossID.THAN_VU_TRU, BossesData.THAN_VU_TRU);
+        super(PHOBAN, BossID.THAN_VU_TRU);
         playerAtt = player;
     }
 

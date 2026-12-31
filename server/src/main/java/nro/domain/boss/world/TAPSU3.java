@@ -2,13 +2,12 @@ package nro.domain.boss.world;
 
 
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.YARDART;
 
 public class TAPSU3 extends Yardart {
 
     public TAPSU3() throws Exception {
-        super(YARDART, BossID.TAP_SU_3, BossesData.TAP_SU_3);
+        super(YARDART, BossID.TAP_SU_3, BossID.TAP_SU);
     }
 
     @Override

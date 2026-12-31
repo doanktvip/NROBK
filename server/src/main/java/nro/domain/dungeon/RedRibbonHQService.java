@@ -56,19 +56,27 @@ public class RedRibbonHQService {
             return;
         }
 
-        List<Zone> allocatedZones = allocateZones(clanId);
-        if (allocatedZones == null) {
-            Service.gI().sendThongBao(pl, "Doanh trại đã đầy, hãy quay lại vào lúc khác!");
-            return;
-        }
-
         RedRibbonHQ doanhTrai = new RedRibbonHQ(clanId);
-        doanhTrai.getZones().addAll(allocatedZones);
         if (activeSessions.putIfAbsent(clanId, doanhTrai) != null) {
             Service.gI().sendThongBao(pl, "Bang hội của bạn đã mở Doanh trại!");
             return;
         }
-        doanhTrai.openDoanhTrai(pl);
+        boolean started = false;
+        try {
+            List<Zone> allocatedZones = allocateZones(clanId);
+            if (allocatedZones == null) {
+                Service.gI().sendThongBao(pl, "Doanh trại đã đầy, hãy quay lại vào lúc khác!");
+                return;
+            }
+            doanhTrai.getZones().addAll(allocatedZones);
+            doanhTrai.openDoanhTrai(pl);
+            started = true;
+        } finally {
+            if (!started) {
+                activeSessions.remove(clanId, doanhTrai);
+                releaseZones(clanId);
+            }
+        }
     }
 
     public void releaseSession(int clanId) {

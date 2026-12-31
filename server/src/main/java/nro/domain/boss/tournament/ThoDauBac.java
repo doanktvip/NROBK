@@ -2,7 +2,6 @@ package nro.domain.boss.tournament;
 
 
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.consts.ConstRatio;
 import nro.domain.player.Player;
@@ -14,7 +13,7 @@ import nro.utils.Util;
 public class ThoDauBac extends DeathOrAliveArena {
 
     public ThoDauBac(Player player) throws Exception {
-        super(PHOBAN, BossID.THO_DAU_BAC, BossesData.THO_DAU_BAC);
+        super(PHOBAN, BossID.THO_DAU_BAC);
         this.playerAtt = player;
     }
 

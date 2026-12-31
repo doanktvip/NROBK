@@ -2,7 +2,6 @@ package nro.domain.boss.event;
 
 
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import static nro.consts.BossType.HALLOWEEN_EVENT;
 import nro.consts.ConstPlayer;
@@ -17,7 +16,7 @@ import nro.utils.Util;
 public class BiMa extends Boss {
 
     public BiMa() throws Exception {
-        super(HALLOWEEN_EVENT, BossID.BIMA, true, true, BossesData.BI_MA);
+        super(HALLOWEEN_EVENT, BossID.BIMA, true, true);
     }
 
     @Override

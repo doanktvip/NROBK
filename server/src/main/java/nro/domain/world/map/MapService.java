@@ -388,6 +388,29 @@ public class MapService {
         return map.zones.get(Util.nextInt(map.zones.size()));
     }
 
+    /**
+     * Zero-allocation O(1) zone selector for World/Task/Mini Boss spawning.
+     * Rejects dynamic-zone maps ({@code CLAN}, {@code CLAN_DUNGEON}, {@code SOLO_DUNGEON})
+     * and {@code OFFLINE} maps so World Bosses never leak into private/clan instances.
+     *
+     * @param mapId         target map ID
+     * @param zoneSpawnMode {@code 0}: zones 0..1 only; {@code 1}: zones 2..N-1 (fallback 0..N-1 if size <= 2);
+     *                      {@code 2}: all static zones
+     */
+    public Zone getZoneForBossSpawn(int mapId, byte zoneSpawnMode) {
+        Map map = getMapById(mapId);
+        if (map == null || map.mapType.dynamicZone || map.mapType == MapType.OFFLINE || map.zones.isEmpty()) {
+            return null;
+        }
+        int size = map.zones.size();
+        int idx = switch (zoneSpawnMode) {
+            case 0 -> Util.nextInt(0, Math.min(2, size) - 1);
+            case 1 -> size > 2 ? Util.nextInt(2, size - 1) : Util.nextInt(0, size - 1);
+            default -> Util.nextInt(0, size - 1);
+        };
+        return map.zones.get(idx);
+    }
+
     public String getPlanetName(byte planetId) {
         switch (planetId) {
             case 0:

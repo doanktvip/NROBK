@@ -4,7 +4,6 @@ package nro.domain.boss.tournament;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.domain.player.Player;
 import nro.domain.skill.EffectSkillService;
@@ -15,7 +14,7 @@ public class ThienXinHang extends The23rdMartialArtCongress {
     private long lastTimePhanThan = System.currentTimeMillis();
 
     public ThienXinHang(Player player) throws Exception {
-        super(PHOBAN, BossID.THIEN_XIN_HANG, BossesData.THIEN_XIN_HANG);
+        super(PHOBAN, BossID.THIEN_XIN_HANG);
         this.playerAtt = player;
     }
 

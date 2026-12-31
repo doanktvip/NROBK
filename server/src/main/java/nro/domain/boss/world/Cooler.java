@@ -5,7 +5,6 @@ package nro.domain.boss.world;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
@@ -25,7 +24,7 @@ public class Cooler extends Boss {
     private long st;
 
     public Cooler() throws Exception {
-        super(BossID.COOLER, BossesData.COOLER, BossesData.COOLER_2);
+        super(BossID.COOLER);
     }
 
     @Override

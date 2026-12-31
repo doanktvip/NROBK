@@ -4,7 +4,6 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import nro.consts.AppearType;
 import static nro.consts.BossType.FINAL;
 import nro.domain.item.Item;
@@ -26,7 +25,7 @@ public class Drabura2 extends Boss {
     private long lastTimeJoin;
 
     public Drabura2() throws Exception {
-        super(FINAL, BossID.DRABURA_2, BossesData.DRABURA_2);
+        super(FINAL, BossID.DRABURA_2);
     }
 
     @Override

@@ -2,7 +2,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -15,7 +14,7 @@ public class MapDauDinh extends Boss {
     private long st;
 
     public MapDauDinh() throws Exception {
-        super(BossID.MAP_DAU_DINH, true, true, BossesData.MAP_DAU_DINH);
+        super(BossID.MAP_DAU_DINH, true, true);
     }
 
     @Override

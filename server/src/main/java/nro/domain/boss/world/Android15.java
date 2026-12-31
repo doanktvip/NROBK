@@ -1,7 +1,6 @@
 package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -15,7 +14,7 @@ public class Android15 extends Boss {
     public boolean callApk13;
 
     public Android15() throws Exception {
-        super(BossID.ANDROID_15, BossesData.ANDROID_15);
+        super(BossID.ANDROID_15);
     }
 
    @Override

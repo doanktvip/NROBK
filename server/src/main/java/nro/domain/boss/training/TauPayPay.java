@@ -1,6 +1,5 @@
 package nro.domain.boss.training;
 
-import nro.domain.boss.BossesData;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTask;
 import nro.network.Message;
@@ -21,7 +20,7 @@ import nro.domain.world.map.MapService;
 public class TauPayPay extends TrainingBoss {
 
     public TauPayPay(Player player) throws Exception {
-        super(PHOBAN, BossID.TAUPAYPAY, BossesData.TAUPAYPAY);
+        super(PHOBAN, BossID.TAUPAYPAY);
         this.playerAtt = player;
     }
 

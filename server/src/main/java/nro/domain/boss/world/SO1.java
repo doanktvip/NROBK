@@ -2,7 +2,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -15,7 +14,7 @@ public class SO1 extends Boss {
     private long st;
 
     public SO1() throws Exception {
-        super(BossID.SO_1, false, true, BossesData.SO_1);
+        super(BossID.SO_1, false, true);
     }
 
     @Override

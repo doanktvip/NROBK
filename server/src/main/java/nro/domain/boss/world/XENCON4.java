@@ -4,7 +4,7 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
+import nro.db.repository.common.BossRepository;
 import java.util.Random;
 import nro.consts.ConstTaskBadges;
 import nro.domain.world.map.ItemMap;
@@ -20,7 +20,7 @@ public class XENCON4 extends Boss {
     private long st;
 
     public XENCON4() throws Exception {
-        super(BossID.XEN_CON_4, BossesData.XEN_CON_4);
+        super(BossID.XEN_CON_4, BossRepository.requireBossData(BossID.XEN_CON_1));
     }
 
     @Override

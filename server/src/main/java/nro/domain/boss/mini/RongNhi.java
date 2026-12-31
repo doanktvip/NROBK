@@ -3,7 +3,7 @@ package nro.domain.boss.mini;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
+import nro.db.repository.common.BossRepository;
 import nro.consts.BossStatus;
 import nro.consts.ConstPlayer;
 import java.util.Random;
@@ -28,7 +28,7 @@ public class RongNhi extends Boss {
     private long st;
 
     public RongNhi() throws Exception {
-        super(BossID.RONG_NHI, true, true, BossesData.RONG_NHI);
+        super(BossID.RONG_NHI, true, true, BossRepository.requireBossData(BossID.RONG_NHI_1));
     }
 
     @Override

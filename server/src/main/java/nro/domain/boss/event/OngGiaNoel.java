@@ -2,7 +2,6 @@ package nro.domain.boss.event;
 
 
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
 import nro.domain.boss.manager.BossManager;
@@ -21,7 +20,7 @@ public class OngGiaNoel extends Boss {
     private int timeLeave;
 
     public OngGiaNoel() throws Exception {
-        super(CHRISTMAS_EVENT, BossID.ONG_GIA_NOEL, BossesData.ONG_GIA_NOEL);
+        super(CHRISTMAS_EVENT, BossID.ONG_GIA_NOEL);
     }
 
     @Override

@@ -3,7 +3,6 @@ package nro.domain.boss.training;
 
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.domain.dungeon.TrainingService;
 import nro.domain.player.Player;
@@ -16,7 +15,7 @@ public class ToSuKaio extends TrainingBoss {
     private long lastTimeLuyenTap;
 
     public ToSuKaio(Player player) throws Exception {
-        super(PHOBAN, BossID.TO_SU_KAIO, BossesData.TO_SU_KAIO);
+        super(PHOBAN, BossID.TO_SU_KAIO);
         this.playerAtt = player;
     }
 

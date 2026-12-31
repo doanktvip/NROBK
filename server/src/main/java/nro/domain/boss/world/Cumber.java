@@ -3,7 +3,6 @@ package nro.domain.boss.world;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTask;
@@ -26,7 +25,7 @@ public class Cumber extends Boss {
     private int timeLeaveMap;
 
     public Cumber() throws Exception {
-        super(BossID.CUMBER, false, true, BossesData.CUMBER, BossesData.SUPER_CUMBER);
+        super(BossID.CUMBER, false, true);
     }
 
     @Override

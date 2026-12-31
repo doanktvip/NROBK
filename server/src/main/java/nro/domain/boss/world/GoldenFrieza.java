@@ -10,7 +10,6 @@ import nro.utils.Util;
 import nro.utils.TimeUtil;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import nro.consts.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
@@ -36,7 +35,7 @@ public class GoldenFrieza extends Boss {
     private boolean callDeathBeam;
 
     public GoldenFrieza() throws Exception {
-        super(BossID.GOLDEN_FRIEZA, BossesData.GOLDEN_FRIEZA);
+        super(BossID.GOLDEN_FRIEZA);
     }
 
     @Override

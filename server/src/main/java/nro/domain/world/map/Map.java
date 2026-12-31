@@ -100,7 +100,7 @@ public class Map {
         this.mapType = MapType.fromCode(type);
         this.maxPlayerPerZone = Math.max(1, maxPlayer);
         if (this.mapType == MapType.CLAN) {
-            this.maxDynamicZones = zones > 0 ? Math.max(zones, DEFAULT_MAX_CLAN_DYNAMIC_ZONES) : DEFAULT_MAX_CLAN_DYNAMIC_ZONES;
+            this.maxDynamicZones = 0;
         } else {
             this.maxDynamicZones = zones > 0 ? zones : 50;
         }

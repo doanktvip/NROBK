@@ -8,7 +8,6 @@ import nro.domain.task.TaskService;
 import nro.domain.item.ItemService;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import nro.consts.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
@@ -40,7 +39,7 @@ public class SieuBoHung extends Boss {
     };
 
     public SieuBoHung() throws Exception {
-        super(BossID.SIEU_BO_HUNG, BossesData.SIEU_BO_HUNG_1, BossesData.SIEU_BO_HUNG_2);
+        super(BossID.SIEU_BO_HUNG);
     }
 
     @Override

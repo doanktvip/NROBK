@@ -5,7 +5,6 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.manager.FinalBossManager;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.FINAL;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +31,7 @@ public class Mabu2H extends Boss {
     public List<Player> maBuEat = new ArrayList<>();
 
     public Mabu2H() throws Exception {
-        super(FINAL, BossID.MABU, BossesData.MABU, BossesData.SUPER_BU, BossesData.BU_TENK, BossesData.BU_HAN, BossesData.KID_BU);
+        super(FINAL, BossID.MABU);
     }
 
     @Override

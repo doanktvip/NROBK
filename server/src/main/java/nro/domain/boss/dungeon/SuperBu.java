@@ -5,7 +5,6 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.manager.FinalBossManager;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.FINAL;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +24,7 @@ public class SuperBu extends Boss {
     private long timeUseSkill;
 
     public SuperBu() throws Exception {
-        super(FINAL, BossID.SUPERBU, BossesData.SUPER_BU_BUNG);
+        super(FINAL, BossID.SUPERBU);
     }
 
     @Override

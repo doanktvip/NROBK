@@ -4,7 +4,6 @@ package nro.domain.boss.training;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.db.repository.server.PlayerRepository;
 import nro.domain.player.Player;
@@ -17,7 +16,7 @@ import nro.utils.Util;
 public class Whis extends TrainingBoss {
 
     public Whis(Player player) throws Exception {
-        super(PHOBAN, BossID.WHIS, BossesData.WHIS);
+        super(PHOBAN, BossID.WHIS);
         playerAtt = player;
         Service.gI().setPos0(player, 488, 360);
     }

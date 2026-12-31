@@ -59,22 +59,29 @@ public class TreasureUnderSeaService {
             Service.gI().sendThongBao(player, "Hang kho báu đã đầy, hãy quay lại sau 30 phút");
             return;
         }
-        List<Zone> allocatedZones = allocateZones(clanId);
-        if (allocatedZones == null) {
-            Service.gI().sendThongBao(player, "Hang kho báu đã đầy, hãy quay lại sau 30 phút");
-            return;
-        }
-
         BanDoKhoBau banDoKhoBau = new BanDoKhoBau(clanId);
-        banDoKhoBau.getZones().addAll(allocatedZones);
         if (activeSessions.putIfAbsent(clanId, banDoKhoBau) != null) {
             Service.gI().sendThongBao(player, "Không thể thực hiện");
             return;
         }
-
-        InventoryService.gI().subQuantityItemsBag(player, item, 1);
-        InventoryService.gI().sendItemBags(player);
-        banDoKhoBau.openBanDoKhoBau(player, player.clan, level);
+        boolean started = false;
+        try {
+            List<Zone> allocatedZones = allocateZones(clanId);
+            if (allocatedZones == null) {
+                Service.gI().sendThongBao(player, "Hang kho báu đã đầy, hãy quay lại sau 30 phút");
+                return;
+            }
+            banDoKhoBau.getZones().addAll(allocatedZones);
+            InventoryService.gI().subQuantityItemsBag(player, item, 1);
+            InventoryService.gI().sendItemBags(player);
+            banDoKhoBau.openBanDoKhoBau(player, player.clan, level);
+            started = true;
+        } finally {
+            if (!started) {
+                activeSessions.remove(clanId, banDoKhoBau);
+                releaseZones(clanId);
+            }
+        }
     }
 
     public void releaseSession(int clanId) {

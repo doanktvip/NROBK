@@ -4,7 +4,6 @@ package nro.domain.boss.tournament;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.consts.ConstRatio;
 import nro.domain.player.Player;
@@ -19,7 +18,7 @@ public class ChanXu extends The23rdMartialArtCongress {
     private long timeChoang;
 
     public ChanXu(Player player) throws Exception {
-        super(PHOBAN, BossID.CHAN_XU, BossesData.CHAN_XU);
+        super(PHOBAN, BossID.CHAN_XU);
         this.playerAtt = player;
     }
 

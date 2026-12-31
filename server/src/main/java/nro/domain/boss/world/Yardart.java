@@ -1,6 +1,7 @@
 package nro.domain.boss.world;
 
 
+import nro.db.repository.common.BossRepository;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.consts.BossStatus;
@@ -32,6 +33,10 @@ public abstract class Yardart extends Boss {
     protected int timeHoiHP;
 
     protected int rewardRatio;
+
+    public Yardart(BossType Yardart, int id, int templateId) throws Exception {
+        super(Yardart, id, BossRepository.requireBossData(templateId));
+    }
 
     public Yardart(BossType Yardart, int id, BossData... data) throws Exception {
         super(Yardart, id, data);

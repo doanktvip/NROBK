@@ -63,15 +63,24 @@ public class SnakeWayService {
                 Service.gI().sendThongBao(player, "Con đường rắn độc đã đầy, hãy quay lại sau 30 phút");
                 return;
             }
-            List<Zone> allocatedZones = allocateZones(clanId);
-            if (allocatedZones == null) {
-                Service.gI().sendThongBao(player, "Con đường rắn độc đã đầy, hãy quay lại sau 30 phút");
-                return;
-            }
             SnakeWay conDuongRanDoc = new SnakeWay(clanId);
-            conDuongRanDoc.getZones().addAll(allocatedZones);
             if (activeSessions.putIfAbsent(clanId, conDuongRanDoc) == null) {
-                conDuongRanDoc.openConDuongRanDoc(player, player.clan, level);
+                boolean started = false;
+                try {
+                    List<Zone> allocatedZones = allocateZones(clanId);
+                    if (allocatedZones == null) {
+                        Service.gI().sendThongBao(player, "Con đường rắn độc đã đầy, hãy quay lại sau 30 phút");
+                        return;
+                    }
+                    conDuongRanDoc.getZones().addAll(allocatedZones);
+                    conDuongRanDoc.openConDuongRanDoc(player, player.clan, level);
+                    started = true;
+                } finally {
+                    if (!started) {
+                        activeSessions.remove(clanId, conDuongRanDoc);
+                        releaseZones(clanId);
+                    }
+                }
             }
         }
         if (player.clan.ConDuongRanDoc != null) {

@@ -3,7 +3,6 @@ package nro.domain.boss.world;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.consts.ConstPlayer;
 import nro.domain.item.Item;
@@ -25,7 +24,7 @@ public class BlackGoku extends Boss {
     private int timeLeaveMap;
 
     public BlackGoku() throws Exception {
-        super(BossID.BLACK_GOKU, false, true, BossesData.BLACK_GOKU, BossesData.SUPER_BLACK_GOKU);
+        super(BossID.BLACK_GOKU, false, true);
     }
 
     @Override

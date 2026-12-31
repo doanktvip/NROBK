@@ -3,7 +3,6 @@ package nro.domain.boss.training;
 
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.domain.player.Player;
 import nro.domain.world.map.ChangeMapService;
@@ -15,7 +14,7 @@ public class Karin extends TrainingBoss {
     private long lastTimeBay2;
 
     public Karin(Player player) throws Exception {
-        super(PHOBAN, BossID.KARIN, BossesData.KARIN);
+        super(PHOBAN, BossID.KARIN);
         this.playerAtt = player;
     }
 

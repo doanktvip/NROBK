@@ -4,7 +4,6 @@ package nro.domain.boss.dungeon;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.FINAL;
 import nro.domain.item.Item;
 import java.util.List;
@@ -27,7 +26,7 @@ public class BuiBui extends Boss {
     private int timeChat;
 
     public BuiBui() throws Exception {
-        super(FINAL, BossID.BUI_BUI, BossesData.BUI_BUI);
+        super(FINAL, BossID.BUI_BUI);
     }
     @Override
     protected void onBossKilled(Player plKill) {

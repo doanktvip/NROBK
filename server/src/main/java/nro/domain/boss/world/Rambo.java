@@ -4,7 +4,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -17,7 +16,7 @@ public class Rambo extends Boss {
     private long st;
 
     public Rambo() throws Exception {
-        super(BossID.RAMBO, true, true, BossesData.RAMBO);
+        super(BossID.RAMBO, true, true);
     }
 
     @Override

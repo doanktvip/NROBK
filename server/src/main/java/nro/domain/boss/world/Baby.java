@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.domain.item.Item;
 import nro.domain.world.map.ItemMap;
@@ -18,7 +17,7 @@ import nro.utils.Util;
 public class Baby extends Boss {
 
     public Baby() throws Exception {
-        super(BossID.BABY, BossesData.BABY, BossesData.BABY_2, BossesData.BABY_3);
+        super(BossID.BABY);
     }
 
     @Override

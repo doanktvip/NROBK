@@ -1,7 +1,6 @@
 package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.Arrays;
 import java.util.List;
@@ -16,7 +15,7 @@ import nro.utils.Util;
 public class Android13 extends Boss {
 
     public Android13() throws Exception {
-        super(BossID.ANDROID_13, BossesData.ANDROID_13);
+        super(BossID.ANDROID_13);
     }
     @Override
     public void reward(Player plKill) {

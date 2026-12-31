@@ -96,8 +96,14 @@ import nro.domain.boss.event.OngGiaNoel;
 import nro.domain.player.Player;
 import nro.network.Message;
 import nro.domain.world.map.MapService;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import nro.consts.AppearType;
+import nro.consts.BossStatus;
+import nro.db.repository.common.BossRepository;
+import nro.domain.boss.BossData;
+import nro.domain.boss.GenericDbBoss;
 import nro.domain.boss.world.Baby;
 import nro.domain.boss.mini.MatTroi;
 import nro.domain.boss.world.Cumber;
@@ -120,8 +126,10 @@ public class BossManager implements Runnable {
         return instance;
     }
 
+    public static final Set<String> AUTO_SPAWN_GROUPS = Set.of("WORLD", "MAIN_TASK", "MINI", "BROLY");
+
     public BossManager() {
-        this.bosses = new ArrayList<>();
+        this.bosses = new CopyOnWriteArrayList<>();
     }
 
     protected final List<Boss> bosses;
@@ -131,37 +139,89 @@ public class BossManager implements Runnable {
     }
 
     public void addBoss(Boss boss) {
-        this.bosses.add(boss);
+        if (boss != null && !this.bosses.contains(boss)) {
+            this.bosses.add(boss);
+        }
     }
 
     public void removeBoss(Boss boss) {
-        this.bosses.remove(boss);
+        if (boss != null) {
+            this.bosses.remove(boss);
+        }
     }
 
     public void loadBoss() {
-        this.createBoss(BossID.TIEU_DOI_TRUONG);
-        this.createBoss(BossID.TIEU_DOI_TRUONG_NM);
-        this.createBoss(BossID.BOJACK);
-        this.createBoss(BossID.SUPER_BOJACK);
-        this.createBoss(BossID.KING_KONG);
-        this.createBoss(BossID.XEN_BO_HUNG, 1);
-        this.createBoss(BossID.SIEU_BO_HUNG, 1);
-        this.createBoss(BossID.KUKU, 5);
-        this.createBoss(BossID.MAP_DAU_DINH, 5);
-        this.createBoss(BossID.RAMBO, 5);
-        this.createBoss(BossID.FIDE);
-        this.createBoss(BossID.ANDROID_14);
-        this.createBoss(BossID.DR_KORE);
-        this.createBoss(BossID.CUMBER);
-        this.createBoss(BossID.COOLER, 1);
-        this.createBoss(BossID.BLACK_GOKU, 2);
-        this.createBoss(BossID.GOLDEN_FRIEZA, 1);
-        this.createBoss(BossID.SOI_HEC_QUYN1, 2);
-        this.createBoss(BossID.AN_TROM, 5);
-        this.createBoss(BossID.O_DO1, 5);
-        this.createBoss(BossID.BABY, 2);
-        this.createBoss(BossID.MAT_TROI, 20);
+        int spawnedCount = 0;
+        for (BossRepository.BossTemplateMeta meta : BossRepository.getAllBossMeta()) {
+            if (!isAutoSpawnEligible(meta)) {
+                continue;
+            }
+            int targetCount = Math.max(1, meta.maxAlive());
+            for (int i = 0; i < targetCount; i++) {
+                if (this.createBoss(meta.id()) != null) {
+                    spawnedCount++;
+                }
+            }
+        }
+        Logger.success("Loaded " + spawnedCount + " world/task/mini/broly bosses from boss_template.\n");
+    }
 
+    /**
+     * Reconciles active world bosses with {@link BossRepository} after a hot-reload from WebBaKhi:
+     * removes resting bosses that were disabled ({@code is_active = 0}) and spawns missing instances
+     * for newly enabled bosses or increased {@code max_alive}.
+     */
+    public synchronized void syncWorldBossesWithDb() {
+        for (BossRepository.BossTemplateMeta meta : BossRepository.getAllBossMeta()) {
+            if (!meta.active()) {
+                removeRestingBossesById(meta.id());
+                continue;
+            }
+            if (!isAutoSpawnEligible(meta)) {
+                continue;
+            }
+            int desired = Math.max(1, meta.maxAlive());
+            int current = countActiveInstances(meta.id());
+            for (int i = current; i < desired; i++) {
+                this.createBoss(meta.id());
+            }
+        }
+    }
+
+    public static boolean isAutoSpawnEligible(BossRepository.BossTemplateMeta meta) {
+        return meta != null
+                && meta.active()
+                && meta.typeAppear() == AppearType.DEFAULT_APPEAR
+                && meta.bossGroup() != null
+                && AUTO_SPAWN_GROUPS.contains(meta.bossGroup());
+    }
+
+    private int countActiveInstances(int bossId) {
+        int count = 0;
+        for (Boss b : this.bosses) {
+            if (b != null && (int) b.id == bossId) {
+                count++;
+            }
+        }
+        for (Boss b : BrolyManager.gI().getBosses()) {
+            if (b != null && (int) b.id == bossId) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void removeRestingBossesById(int bossId) {
+        for (Boss b : this.bosses) {
+            if (b != null && (int) b.id == bossId && b.bossStatus == BossStatus.REST) {
+                this.bosses.remove(b);
+            }
+        }
+        for (Boss b : BrolyManager.gI().getBosses()) {
+            if (b != null && (int) b.id == bossId && b.bossStatus == BossStatus.REST) {
+                BrolyManager.gI().removeBoss(b);
+            }
+        }
     }
 
     public void createBoss(int bossID, int total) {
@@ -361,11 +421,13 @@ public class BossManager implements Runnable {
                     new RongNhi();
                 case BossID.BABY ->
                     new Baby();
-                default ->
-                    null;
+                default -> {
+                    List<BossData> dbData = BossRepository.getBossData(bossID);
+                    yield !dbData.isEmpty() ? new GenericDbBoss(bossID, dbData.toArray(BossData[]::new)) : null;
+                }
             };
         } catch (Exception e) {
-            Logger.error(e + "\n");
+            Logger.logException(BossManager.class, e, "Error creating boss " + bossID);
             return null;
         }
     }
@@ -444,8 +506,9 @@ public class BossManager implements Runnable {
                 for (Boss boss : this.bosses) {
                     boss.update();
                 }
-                Functions.sleep(1500 - (System.currentTimeMillis() - st));
-            } catch (Exception ignored) {
+                Functions.sleep(Math.max(50, 1500 - (System.currentTimeMillis() - st)));
+            } catch (Exception e) {
+                Logger.logException(BossManager.class, e, "Error in BossManager update loop");
             }
         }
     }

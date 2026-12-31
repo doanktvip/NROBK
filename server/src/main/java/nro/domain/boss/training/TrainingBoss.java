@@ -4,6 +4,7 @@ package nro.domain.boss.training;
 
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstRatio;
+import nro.db.repository.common.BossRepository;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.manager.OtherBossManager;
@@ -34,6 +35,10 @@ public abstract class TrainingBoss extends Boss {
     public long lastTimeChat;
     protected boolean isPlayerDie;
     public long lastTimeBuff;
+
+    public TrainingBoss(BossType LuyenTap, int id) throws Exception {
+        this(LuyenTap, id, BossRepository.requireFirstBossData(id));
+    }
 
     public TrainingBoss(BossType LuyenTap, int id, BossData data) throws Exception {
         super(LuyenTap, id, data);

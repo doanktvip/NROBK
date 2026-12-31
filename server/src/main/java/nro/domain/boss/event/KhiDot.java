@@ -2,7 +2,6 @@ package nro.domain.boss.event;
 
 
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import static nro.consts.BossType.TRUNGTHU_EVENT;
 import nro.domain.world.map.ItemMap;
@@ -14,7 +13,7 @@ import nro.utils.Util;
 public class KhiDot extends Boss {
 
     public KhiDot() throws Exception {
-        super(TRUNGTHU_EVENT, BossID.KHIDOT, true, true, BossesData.KHIDOT);
+        super(TRUNGTHU_EVENT, BossID.KHIDOT, true, true);
     }
 
     @Override

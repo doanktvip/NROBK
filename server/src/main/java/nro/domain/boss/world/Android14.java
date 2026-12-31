@@ -5,7 +5,6 @@ import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -19,7 +18,7 @@ public class Android14 extends Boss {
     public boolean callApk13;
 
     public Android14() throws Exception {
-        super(BossID.ANDROID_14, BossesData.ANDROID_14);
+        super(BossID.ANDROID_14);
     }
 
     @Override

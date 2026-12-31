@@ -4,7 +4,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.List;
 import nro.domain.world.map.ItemMap;
@@ -18,7 +17,7 @@ public class ZANGYA extends Boss {
     private long st;
 
     public ZANGYA() throws Exception {
-        super(BossID.ZANGYA, false, true, BossesData.ZANGYA);
+        super(BossID.ZANGYA, false, true);
     }
 
     @Override

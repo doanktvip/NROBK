@@ -2,7 +2,6 @@ package nro.domain.boss.tournament;
 
 
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.PHOBAN;
 import nro.consts.ConstRatio;
 import nro.domain.player.Player;
@@ -16,7 +15,7 @@ public class VuaQuySaTang extends DeathOrAliveArena {
     private long lastTimeBay;
 
     public VuaQuySaTang(Player player) throws Exception {
-        super(PHOBAN, BossID.VUA_QUY_SA_TANG, BossesData.VUA_QUY_SA_TANG);
+        super(PHOBAN, BossID.VUA_QUY_SA_TANG);
         this.playerAtt = player;
     }
 

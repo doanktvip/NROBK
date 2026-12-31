@@ -1,7 +1,6 @@
 package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -14,7 +13,7 @@ import nro.utils.Util;
 public class DrKore extends Boss {
 
     public DrKore() throws Exception {
-        super(BossID.DR_KORE, BossesData.DR_KORE);
+        super(BossID.DR_KORE);
     }
 
     @Override

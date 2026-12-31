@@ -2,13 +2,12 @@ package nro.domain.boss.world;
 
 
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import static nro.consts.BossType.YARDART;
 
 public class DOITRUONG5 extends Yardart {
 
     public DOITRUONG5() throws Exception {
-        super(YARDART, BossID.DOI_TRUONG_5, BossesData.DOI_TRUONG_5);
+        super(YARDART, BossID.DOI_TRUONG_5, BossID.DOI_TRUONG);
     }
 
     @Override

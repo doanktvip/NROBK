@@ -79,6 +79,7 @@ import nro.domain.shop.consign.ConsignItem;
 import nro.domain.shop.consign.ConsignShopManager;
 import java.util.concurrent.ConcurrentHashMap;
 import nro.consts.MapType;
+import nro.domain.boss.manager.BossManager;
 import nro.domain.task.BadgesTaskTemplate;
 import nro.domain.task.ClanTaskTemplate;
 import nro.utils.FileIO;
@@ -149,8 +150,8 @@ public final class Manager {
     public static final Map<Integer, List<ItemRepository.ItemBoxDropTemplate>> ITEM_BOX_DROP_TEMPLATES = new HashMap<>();
     public static final Map<Integer, ItemBuffTemplate> ITEM_BUFF_TEMPLATES = new ConcurrentHashMap<>();
     public static final List<CombineRepository.CombineRecipeTemplate> COMBINE_RECIPES = new ArrayList<>();
-    public static final Map<Integer, List<BossData>> BOSS_TEMPLATES = new ConcurrentHashMap<>();
-    public static final Map<Integer, List<BossRepository.BossDropTemplate>> BOSS_DROP_TEMPLATES = new ConcurrentHashMap<>();
+    public static volatile Map<Integer, List<BossData>> BOSS_TEMPLATES = new ConcurrentHashMap<>();
+    public static volatile Map<Integer, List<BossRepository.BossDropTemplate>> BOSS_DROP_TEMPLATES = new ConcurrentHashMap<>();
     public static final List<NClass> NCLASS = new ArrayList<>();
     public static final List<Npc> NPCS = new ArrayList<>();
     public static List<Shop> SHOPS = new ArrayList<>();
@@ -848,10 +849,9 @@ public final class Manager {
         try (Connection con = CommonDataSource.getConnection()) {
             Map<Integer, List<BossData>> freshTemplates = BossRepository.loadBossTemplates(con);
             Map<Integer, List<BossRepository.BossDropTemplate>> freshDrops = BossRepository.loadBossDropTemplates(con);
-            BOSS_TEMPLATES.clear();
-            BOSS_TEMPLATES.putAll(freshTemplates);
-            BOSS_DROP_TEMPLATES.clear();
-            BOSS_DROP_TEMPLATES.putAll(freshDrops);
+            BOSS_TEMPLATES = new ConcurrentHashMap<>(freshTemplates);
+            BOSS_DROP_TEMPLATES = new ConcurrentHashMap<>(freshDrops);
+            BossManager.gI().syncWorldBossesWithDb();
             Logger.success("Hot-reloaded boss_template (" + BOSS_TEMPLATES.size() + "), boss_drop (" + BOSS_DROP_TEMPLATES.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading bosses");

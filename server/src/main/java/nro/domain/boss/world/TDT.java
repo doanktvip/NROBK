@@ -2,7 +2,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import java.util.Random;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -18,7 +17,7 @@ public class TDT extends Boss {
     private long lastBodyChangeTime;
 
     public TDT() throws Exception {
-        super(BossID.TIEU_DOI_TRUONG, false, true, BossesData.TIEU_DOI_TRUONG);
+        super(BossID.TIEU_DOI_TRUONG, false, true);
     }
 
     private void bodyChangePlayerInMap() {

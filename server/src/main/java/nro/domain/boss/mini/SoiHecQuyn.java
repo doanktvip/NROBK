@@ -3,7 +3,6 @@ package nro.domain.boss.mini;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.BossesData;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
 import nro.domain.boss.manager.BossManager;
@@ -29,7 +28,7 @@ public class SoiHecQuyn extends Boss {
     private long lastTimRestPawn;
 
     public SoiHecQuyn() throws Exception {
-        super(BossID.SOI_HEC_QUYN1, BossesData.SOI_HEC_QUYN);
+        super(BossID.SOI_HEC_QUYN1);
     }
 
     @Override

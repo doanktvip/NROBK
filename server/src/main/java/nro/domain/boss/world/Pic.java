@@ -2,7 +2,6 @@ package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.consts.BossStatus;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.List;
 import java.util.Random;
@@ -16,7 +15,7 @@ import nro.utils.Util;
 public class Pic extends Boss {
 
     public Pic() throws Exception {
-        super(BossID.PIC, BossesData.PIC);
+        super(BossID.PIC);
     }
 
    @Override

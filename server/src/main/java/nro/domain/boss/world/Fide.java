@@ -1,7 +1,6 @@
 package nro.domain.boss.world;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.BossesData;
 import nro.domain.item.Item;
 import java.util.Arrays;
 import java.util.List;
@@ -18,7 +17,7 @@ public class Fide extends Boss {
     private long st;
 
     public Fide() throws Exception {
-        super(BossID.FIDE, BossesData.FIDE_DAI_CA_1, BossesData.FIDE_DAI_CA_2, BossesData.FIDE_DAI_CA_3);
+        super(BossID.FIDE);
     }
 
     @Override
