@@ -1633,7 +1633,7 @@ namespace Game1
 					{
 						Account account = (Account)p;
 						Rms.saveRMSString("acc", account.getUsername());
-						Rms.deleteRecord("pass");
+						Rms.saveRMSString("pass", account.getPassword());
 						if (GameCanvas.loginScr != null && GameCanvas.currentScreen == GameCanvas.loginScr)
 						{
 							GameCanvas.loginScr.setUserPass();
@@ -2043,11 +2043,12 @@ namespace Game1
 				{
 					string[] array2 = array[i].Split('$');
 					string savedUser = array2.Length > 0 ? array2[0] : string.Empty;
+					string savedPass = array2.Length > 1 ? array2[1] : string.Empty;
 					if (string.IsNullOrEmpty(savedUser))
 					{
 						continue;
 					}
-					Account account = new Account(savedUser, string.Empty);
+					Account account = new Account(savedUser, savedPass);
 					accounts.Add(account);
 					Command command = new Command(account.getUsername(), this, 102, account);
 					command.setType();
@@ -2065,7 +2066,7 @@ namespace Game1
 			{
 				return;
 			}
-			Account item = new Account(user, string.Empty);
+			Account item = new Account(user, pass ?? string.Empty);
 			int num = accounts.IndexOf(item);
 			if (num != -1)
 			{
@@ -2081,13 +2082,12 @@ namespace Game1
 
 		private void SaveAcc()
 		{
-			// Only persist usernames; never store plaintext passwords in PlayerPrefs.
 			string text = "";
 			foreach (Account account in accounts)
 			{
 				if (!string.IsNullOrEmpty(account.getUsername()))
 				{
-					text += account.getUsername() + "|";
+					text += string.Join('$', account.getUsername(), account.getPassword()) + "|";
 				}
 			}
 			Rms.saveRMSString("accManager", text.Trim('|'));

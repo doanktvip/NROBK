@@ -183,7 +183,7 @@ namespace Game1
 				break;
 			}
 			tfUser.setText(Rms.loadRMSString("acc"));
-			tfPass.setText(string.Empty);
+			tfPass.setText(Rms.loadRMSString("pass"));
 			focus = 0;
 			cmdLogin = new Command((GameCanvas.w <= 200) ? mResources.login2 : mResources.login, GameCanvas.instance, 888393, null);
 			cmdCheck = new Command(mResources.remember, this, 2001, null);
@@ -351,7 +351,7 @@ namespace Game1
 			sessionPassword = passRe;
 			Service.gI().requestRegister(user, tfPass.getText(), Rms.loadRMSString("userAo" + ServerListScreen.ipSelect), Rms.loadRMSString("passAo" + ServerListScreen.ipSelect), GameMidlet.VERSION);
 			Rms.saveRMSString("acc", user);
-			Rms.deleteRecord("pass");
+			Rms.saveRMSString("pass", passRe);
 			t = 20;
 			isRegistering = true;
 		}
@@ -363,7 +363,7 @@ namespace Game1
 				: Rms.loadRMSString("acc");
 			string text2 = (tfPass != null && !string.IsNullOrEmpty(tfPass.getText()))
 				? tfPass.getText()
-				: sessionPassword;
+				: (!string.IsNullOrEmpty(sessionPassword) ? sessionPassword : Rms.loadRMSString("pass"));
 			if (text != null && !text.Equals(string.Empty))
 			{
 				isLogin2 = false;
@@ -425,17 +425,17 @@ namespace Game1
 
 		public void savePass()
 		{
-			// TODO: Integrate server-issued session token if "remember login" is needed. Never persist plaintext passwords.
-			Rms.deleteRecord("pass");
 			if (isCheck)
 			{
 				Rms.saveRMSInt("check", 1);
 				Rms.saveRMSString("acc", tfUser.getText().ToLower().Trim());
+				Rms.saveRMSString("pass", tfPass.getText());
 			}
 			else
 			{
 				Rms.saveRMSInt("check", 2);
 				Rms.saveRMSString("acc", string.Empty);
+				Rms.saveRMSString("pass", string.Empty);
 			}
 		}
 
@@ -892,9 +892,9 @@ namespace Game1
 				string text = tfUser.getText().Trim();
 				string text2 = tfPass.getText();
 				sessionPassword = text2;
-				ModFunc.GI().AddAccount(text, string.Empty);
+				ModFunc.GI().AddAccount(text, text2);
 				Rms.saveRMSString("acc", text);
-				Rms.deleteRecord("pass");
+				Rms.saveRMSString("pass", text2);
 				if (ServerListScreen.loadScreen)
 				{
 					GameCanvas.serverScreen.switchToMe();

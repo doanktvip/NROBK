@@ -197,11 +197,6 @@ namespace Game1
 
         private static void __saveRMS(string filename, sbyte[] data)
         {
-            if (string.Equals(filename, "pass", StringComparison.OrdinalIgnoreCase))
-            {
-                PlayerPrefs.DeleteKey(filename + TabType.Tab1);
-                return;
-            }
             string value = ByteArrayToString(ArrayCast.cast(data));
             PlayerPrefs.SetString(filename + TabType.Tab1, value);
         }
