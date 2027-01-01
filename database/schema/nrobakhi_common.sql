@@ -1578,7 +1578,7 @@ INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `dam
 (-4, 'PILAP', 'Pi-láp', 0, '[612, 613, 614, -1, -1, -1]', 200, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[4, 1], [5, 1]]', '[\"|-1|Hô hô hô! Ta là Đại Đế Pi-láp, ngọc rồng ở đây là của ta!\"]', '[\"|-1|Mai! Su! Xử lý tên nhóc này cho ta!\", \"|-1|Ước mơ thống trị thế giới sắp thành sự thật rồi!\", \"|-1|Dám cản đường bổn đại đế à?!\"]', '[\"|-1|Không thể nào... Ngọc rồng của ta... Rút quân thôi Mai, Su!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1),
 (-3, 'MAI', 'Mai', 0, '[615, 616, 617, -1, -1, -1]', 150, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[2, 1], [3, 1]]', '[\"|-1|Khôn hồn thì giao ngọc rồng ra, đừng để ta động thủ!\"]', '[\"|-1|Su! Cầm chân hắn lại cho ta!\", \"|-1|Lũ nhóc ranh mà đòi cản đường băng Pi-láp à?\", \"|-1|Đại ca Pi-láp đứng sau chỉ đạo là ta không sợ ai hết!\"]', '[\"|-1|Hự... Đại ca Pi-láp, rút lui thôi!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1),
 (-2, 'SU', 'Su', 0, '[618, 619, 620, -1, -1, -1]', 100, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[0, 1], [1, 1]]', '[\"|-1|Gâu gâu! Đưa ngọc rồng cho băng Pi-láp bọn ta mau!\"]', '[\"|-1|Chị Mai ơi, tên này mạnh quá!\", \"|-1|Đại ca Pi-láp sắp thành bá chủ thế giới rồi!\", \"|-1|Đừng hòng lấy lại ngọc rồng!\"]', '[\"|-1|Ẳng... Chị Mai, đại ca Pi-láp cứu em...\"]', 60, 2, 0, '[-3, -4]', 'MAIN_TASK', 1),
-(-1, 'TAU_PAY_PAY_DONG_NAM_KARIN', 'Tàu Pảy Pảy', 0, '[338, 339, 340, -1, -1, -1]', 100, 10000, 0, 1.00, 0, 0, 0, '[111]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MAIN_TASK', 1);
+(-1, 'TAU_PAY_PAY_DONG_NAM_KARIN', 'Tàu Pảy Pảy', 0, '[338, 339, 340, -1, -1, -1]', 100, 10000, 2, 0.10, 0, 0, 0, '[111]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MINI', 1);
 
 -- --------------------------------------------------------
 
@@ -9556,7 +9556,7 @@ INSERT INTO `map_template` (`id`, `NAME`, `zones`, `max_player`, `type`, `planet
 (108, 'Dòng sông băng', 26, 15, 0, 2, 5, 25, 8, 3, 1, NULL),
 (109, 'Rừng băng', 26, 15, 0, 2, 5, 25, 8, 3, 1, NULL),
 (110, 'Hang băng', 26, 15, 0, 2, 5, 25, 8, 3, 1, NULL),
-(111, 'Đông Nam Karin', 52, 1, 0, 2, 0, 4, 3, -1, 1, NULL),
+(111, 'Đông Nam Karin', 15, 15, 0, 2, 0, 4, 3, -1, 1, NULL),
 (112, 'Võ đài Hạt Mít', 26, 15, 0, 2, 0, 26, 15, -1, 1, NULL),
 (113, 'Đại hội võ thuật', 20, 12, 0, 2, 0, 23, 8, -1, 1, NULL),
 (114, 'Cổng Phi Thuyền', 9, 9, 3, 2, 2, 12, 11, -1, 1, NULL),

@@ -561,7 +561,7 @@ public class Boss extends Player implements IBoss {
         }
     }
 
-    protected boolean canSendNotify() {
+    boolean canSendNotify() {
         if (this.isNotifyDisabled || this.zone == null || this.zone.map == null) {
             return false;
         }

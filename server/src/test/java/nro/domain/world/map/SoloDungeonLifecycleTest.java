@@ -12,7 +12,9 @@ import nro.domain.boss.AppearType;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
+import nro.domain.boss.GenericDbBoss;
 import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.mini.TaoPaiPai;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
 import org.junit.jupiter.api.AfterEach;
@@ -54,7 +56,7 @@ class SoloDungeonLifecycleTest {
         BossRepository.BossTemplateMeta meta = new BossRepository.BossTemplateMeta(
                 BossID.TAU_PAY_PAY_DONG_NAM_KARIN,
                 "TAU_PAY_PAY_DONG_NAM_KARIN",
-                (byte) 1, 1.0, 0, 0, 0, (byte) 2, 1, group, active, AppearType.DEFAULT_APPEAR
+                (byte) 2, 0.10, 0, 0, 0, (byte) 2, 1, group, active, AppearType.DEFAULT_APPEAR
         );
         BossRepository.replaceCachesAtomic(
                 java.util.Map.of(BossID.TAU_PAY_PAY_DONG_NAM_KARIN, List.of(data)),
@@ -65,8 +67,8 @@ class SoloDungeonLifecycleTest {
     }
 
     @Test
-    void soloDungeonMapsHaveZeroStaticZones() {
-        int[] soloIds = {111, 169, 170, 171};
+    void soloDungeonTrainingMapsHaveZeroStaticZones() {
+        int[] soloIds = {169, 170, 171};
         for (int id : soloIds) {
             Map m = createSoloMap(id);
             assertEquals(MapType.SOLO_DUNGEON, m.mapType);
@@ -99,38 +101,37 @@ class SoloDungeonLifecycleTest {
     }
 
     @Test
-    void leavingSoloDungeonRemovesBossesFromBossManagerAndReleasesZone() {
-        Map map111 = createSoloMap(111);
+    void leavingSoloDungeonRemovesBossesFromBossManagerAndReleasesZone() throws Exception {
+        Map map169 = createSoloMap(169);
         Manager.rebuildMapIndex();
-        registerTaoPaiPaiInDb(true, "MINI");
-
-        // Auto-spawn guard must reject boss pointing only to SOLO_DUNGEON map 111
-        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
-        assertFalse(BossManager.isAutoSpawnEligible(meta),
-                "Boss whose map_join_json only contains SOLO_DUNGEON must not auto-spawn in BossManager.loadBoss()");
 
         Player player = new Player();
         player.id = 5555L;
-        Zone zone = MapService.gI().getMapCanJoin(player, 111, 0);
+        Zone zone = MapService.gI().getMapCanJoin(player, 169, 0);
         assertNotNull(zone);
-        assertSame(zone, map111.getDynamicZone(player.id));
+        assertSame(zone, map169.getDynamicZone(player.id));
 
-        // Player enters map 111 -> TaoPaiPai (#-1) auto-spawns in this solo zone
         zone.addPlayer(player);
-        boolean hasTaoPaiPaiInZone = zone.getBosses().stream()
-                .anyMatch(b -> b != null && (int) b.id == BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
-        boolean hasTaoPaiPaiInManager = BossManager.gI().getBosses().stream()
-                .anyMatch(b -> b != null && (int) b.id == BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
-        assertTrue(hasTaoPaiPaiInZone, "TaoPaiPai must auto-spawn when player joins map 111");
-        assertTrue(hasTaoPaiPaiInManager, "Spawned TaoPaiPai must be registered in BossManager");
+        BossData dummyData = BossData.builder()
+                .name("SoloDummy")
+                .gender(ConstPlayer.TRAI_DAT)
+                .outfit(new short[]{100, 101, 102, -1, -1, -1})
+                .dame(100L)
+                .hp(new long[]{10_000L})
+                .mapJoin(new int[]{169})
+                .secondsRest(60)
+                .typeAppear(AppearType.DEFAULT_APPEAR)
+                .build();
+        Boss dummyBoss = new GenericDbBoss(-9971, new BossData[]{dummyData});
+        zone.addPlayer(dummyBoss);
+        assertTrue(BossManager.gI().getBosses().contains(dummyBoss));
 
         // Player leaves -> boss cleaned from BossManager & dynamic zone released
         zone.removePlayer(player);
-        assertNull(map111.getDynamicZone(player.id), "Dynamic zone must be released after last real player leaves");
+        assertNull(map169.getDynamicZone(player.id), "Dynamic zone must be released after last real player leaves");
         assertTrue(zone.isDisposed(), "Zone must be marked disposed");
-        boolean stillInManager = BossManager.gI().getBosses().stream()
-                .anyMatch(b -> b != null && (int) b.id == BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
-        assertFalse(stillInManager, "Boss in released SOLO_DUNGEON zone must be removed from BossManager");
+        assertFalse(BossManager.gI().getBosses().contains(dummyBoss),
+                "Boss in released SOLO_DUNGEON zone must be removed from BossManager");
     }
 
     @Test
@@ -148,5 +149,58 @@ class SoloDungeonLifecycleTest {
         assertEquals(1, map169.evictIdleSoloZones(65_000L, 60_000L));
         assertNull(map169.getDynamicZone(9999L));
         assertTrue(orphan.isDisposed());
+    }
+
+    @Test
+    void map111PowerLimitBlocksAt150MillionAndAllowsBelowAndPets() {
+        Player under = new Player();
+        under.nPoint.power = 149_999_999L;
+        assertFalse(ChangeMapService.isBlockedByMap111PowerLimit(under, 111),
+                "Player with power 149,999,999 must be allowed into map 111");
+
+        Player atLimit = new Player();
+        atLimit.nPoint.power = 150_000_000L;
+        assertTrue(ChangeMapService.isBlockedByMap111PowerLimit(atLimit, 111),
+                "Player with power 150,000,000 must be blocked from map 111");
+        assertFalse(ChangeMapService.isBlockedByMap111PowerLimit(atLimit, 47),
+                "Power limit must only apply to map 111");
+
+        Pet strongPet = new Pet(under);
+        strongPet.isPet = true;
+        strongPet.nPoint.power = 200_000_000L;
+        assertFalse(ChangeMapService.isBlockedByMap111PowerLimit(strongPet, 111),
+                "Pet must not be blocked by map 111 player power limit");
+    }
+
+    @Test
+    void taoPaiPaiInjuredGrantsTnsmFromRawDamageAndSkipsWhenDeadOrMissed() throws Exception {
+        registerTaoPaiPaiInDb(true, "MINI");
+        TaoPaiPai boss = new TaoPaiPai();
+        boss.currentLevel = 0;
+        boss.initBase();
+        boss.nPoint.hpMax = 10_000L;
+        boss.nPoint.hp = 10_000L;
+        boss.nPoint.tlNeDon = 0;
+
+        Player attacker = new Player();
+        attacker.nPoint.power = 2_000L;
+        attacker.nPoint.tiemNang = 2_000L;
+        attacker.nPoint.limitPower = 0;
+
+        long rawDamage = 5_000L;
+        long actualDamage = boss.injured(attacker, rawDamage, true, false);
+        assertEquals(10L, actualDamage, "Fixed 0.10% of 10,000 HP must be 10 damage");
+        assertTrue(attacker.nPoint.tiemNang > 2_000L + 1_000L,
+                "TNSM must be computed from rawDamage (5,000), not capped actualDamage (10)");
+        assertTrue(attacker.nPoint.power > 2_000L + 1_000L,
+                "Power must increase alongside TNSM");
+
+        // Dead boss -> actualDamage == 0 -> no TNSM granted
+        long tiemNangBeforeDeadHit = attacker.nPoint.tiemNang;
+        boss.nPoint.hp = 0L;
+        long deadHit = boss.injured(attacker, rawDamage, true, false);
+        assertEquals(0L, deadHit);
+        assertEquals(tiemNangBeforeDeadHit, attacker.nPoint.tiemNang,
+                "Hitting a dead boss must not grant TNSM");
     }
 }

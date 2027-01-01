@@ -4,7 +4,6 @@ package nro.domain.world.map;
 import org.slf4j.LoggerFactory;
 import nro.consts.ConstTask;
 import nro.consts.MapType;
-import nro.db.repository.common.BossRepository;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.boss.manager.BossManager;
@@ -301,32 +300,6 @@ public class Zone {
                 this.pets.add(player);
             }
 
-            if (player.isPl() && this.map != null && this.map.mapType == MapType.SOLO_DUNGEON && !this.disposed) {
-                handleSoloDungeonJoin();
-            }
-
-        }
-    }
-
-    private void handleSoloDungeonJoin() {
-        if (this.map.mapId != 111) {
-            return;
-        }
-        for (int i = this.bosses.size() - 1; i >= 0; i--) {
-            Player b = this.bosses.get(i);
-            if (b != null && (int) b.id == BossID.TAU_PAY_PAY_DONG_NAM_KARIN) {
-                return;
-            }
-        }
-        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
-        if (meta == null || !meta.active()) {
-            return;
-        }
-        Boss boss = BossManager.gI().createBoss(BossID.TAU_PAY_PAY_DONG_NAM_KARIN);
-        if (boss != null) {
-            boss.zoneFinal = this;
-            boss.respawn();
-            boss.joinMap();
         }
     }
 

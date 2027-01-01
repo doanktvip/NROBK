@@ -163,9 +163,20 @@ public class ChangeMapService {
      * @param pl
      * @param zoneId
      */
+    public static final long MAP_111_POWER_LIMIT = 150_000_000L;
+
+    public static boolean isBlockedByMap111PowerLimit(Player pl, int mapId) {
+        return mapId == 111 && pl != null && pl.isPl() && pl.nPoint != null
+                && pl.nPoint.power >= MAP_111_POWER_LIMIT;
+    }
+
     public void changeZone(Player pl, int zoneId) {
         if (pl.zone == null) {
             NpcService.gI().createTutorial(pl, -1, "Không thể đến khu vực này");
+            return;
+        }
+        if (isBlockedByMap111PowerLimit(pl, pl.zone.map.mapId)) {
+            Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
             return;
         }
         if (!pl.isAdmin() && !pl.isBoss) {
@@ -205,6 +216,10 @@ public class ChangeMapService {
      */
     public void changeMapBySpaceShip(Player pl, int mapId, int zone, int x) {
         if (!pl.isBoss) {
+            if (isBlockedByMap111PowerLimit(pl, mapId)) {
+                Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
+                return;
+            }
             changeMap(pl, null, mapId, zone, x, 5, AUTO_SPACE_SHIP);
             if (pl.isDie()) {
                 if (pl.haveTennisSpaceShip) {
@@ -222,6 +237,10 @@ public class ChangeMapService {
     }
 
     public void changeMapBySpaceShip(Player pl, Zone zoneJoin, int x) {
+        if (zoneJoin != null && zoneJoin.map != null && isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
+            Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
+            return;
+        }
         if (pl.isDie()) {
             if (pl.haveTennisSpaceShip) {
                 Service.gI().hsChar(pl, pl.nPoint.hpMax, pl.nPoint.mpMax);
@@ -246,6 +265,10 @@ public class ChangeMapService {
      * @param x
      */
     public void changeMapInYard(Player pl, int mapId, int zoneId, int x) {
+        if (isBlockedByMap111PowerLimit(pl, mapId)) {
+            Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
+            return;
+        }
         Zone zoneJoin = MapService.gI().getMapCanJoin(pl, mapId, zoneId);
         if (zoneJoin != null) {
             if (zoneJoin.map.mapWidth - 100 < 100) {
@@ -265,6 +288,10 @@ public class ChangeMapService {
      * @param x
      */
     public void changeMapInYard(Player pl, Zone zoneJoin, int x) {
+        if (zoneJoin != null && zoneJoin.map != null && isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
+            Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
+            return;
+        }
         changeMap(pl, zoneJoin, -1, -1, x, zoneJoin.map.yPhysicInTop(x, 100), NON_SPACE_SHIP);
     }
 
@@ -365,16 +392,18 @@ public class ChangeMapService {
                     pl.location.x = 100;
                 }
             }
-            // Chặn vào map nếu sức mạnh quá 1.500.000
-            if (zoneJoin.map.mapId == 111 && pl.nPoint.power >= 1_500_000L) {
-                int plX = pl.location.x;
-                if (pl.location.x >= pl.zone.map.mapWidth - 900) {
-                    plX = pl.zone.map.mapWidth - 100;
-                } else if (pl.location.x <= 100) {
-                    plX = 100;
+            // Chặn vào map 111 nếu sức mạnh từ 150.000.000 trở lên
+            if (isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
+                if (pl.zone != null && pl.zone.map != null) {
+                    int plX = pl.location.x;
+                    if (pl.location.x >= pl.zone.map.mapWidth - 900) {
+                        plX = pl.zone.map.mapWidth - 100;
+                    } else if (pl.location.x <= 100) {
+                        plX = 100;
+                    }
+                    Service.gI().resetPoint(pl, plX, pl.location.y);
                 }
-                Service.gI().resetPoint(pl, plX, pl.location.y);
-                Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 1,5 triệu mới vào được");
+                Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
                 return;
             }
 
