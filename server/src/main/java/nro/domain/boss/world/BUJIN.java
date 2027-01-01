@@ -17,7 +17,7 @@ public class BUJIN extends Boss {
     private long st;
 
     public BUJIN() throws Exception {
-        super(BossID.BUJIN, false, true);
+        super(BossID.BUJIN);
     }
 
     @Override

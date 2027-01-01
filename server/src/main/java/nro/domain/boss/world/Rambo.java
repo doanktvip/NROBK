@@ -16,7 +16,7 @@ public class Rambo extends Boss {
     private long st;
 
     public Rambo() throws Exception {
-        super(BossID.RAMBO, true, true);
+        super(BossID.RAMBO);
     }
 
     @Override

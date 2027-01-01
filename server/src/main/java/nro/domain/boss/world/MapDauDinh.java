@@ -14,7 +14,7 @@ public class MapDauDinh extends Boss {
     private long st;
 
     public MapDauDinh() throws Exception {
-        super(BossID.MAP_DAU_DINH, true, true);
+        super(BossID.MAP_DAU_DINH);
     }
 
     @Override

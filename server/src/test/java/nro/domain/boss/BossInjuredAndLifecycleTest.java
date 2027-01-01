@@ -95,62 +95,68 @@ class BossInjuredAndLifecycleTest {
     }
 
     @Test
-    void canSendNotifyRespectsBossGroupAndSuperBrolyException() throws Exception {
+    void canSendNotifyAndKillNotifyFollowDbIsNotifyAndMapGuards() throws Exception {
         Zone normalZone = createZone(6, ConstMap.MAP_NORMAL);
+        Zone map111Zone = createZone(111, ConstMap.MAP_NORMAL);
+        Zone map140Zone = createZone(140, ConstMap.MAP_NORMAL);
+        Zone dungeonZone = createZone(53, ConstMap.MAP_CLAN_DUNGEON);
+        Player killer = new Player();
+        killer.name = "Tester";
 
-        BossRepository.BossTemplateMeta mainTaskMeta = new BossRepository.BossTemplateMeta(
-                -5, "KUKU", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "MAIN_TASK", true, AppearType.DEFAULT_APPEAR);
-        BossRepository.BossTemplateMeta worldMeta = new BossRepository.BossTemplateMeta(
-                -30, "COOLER", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.DEFAULT_APPEAR);
-        BossRepository.BossTemplateMeta brolyMeta = new BossRepository.BossTemplateMeta(
-                BossID.BROLY, "BROLY", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "BROLY", true, AppearType.DEFAULT_APPEAR);
-        BossRepository.BossTemplateMeta superBrolyMeta = new BossRepository.BossTemplateMeta(
-                BossID.SUPER_BROLY, "SUPER_BROLY", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "BROLY", true, AppearType.DEFAULT_APPEAR);
-        BossRepository.BossTemplateMeta miniMeta = new BossRepository.BossTemplateMeta(
-                -72, "AN_TROM", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "MINI", true, AppearType.DEFAULT_APPEAR);
-        BossRepository.BossTemplateMeta eventMeta = new BossRepository.BossTemplateMeta(
-                -133, "GOLDEN_FRIEZA", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "EVENT", true, AppearType.DEFAULT_APPEAR);
+        BossRepository.BossTemplateMeta notifyOnMeta = new BossRepository.BossTemplateMeta(
+                -5, "KUKU", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "MAIN_TASK", true, AppearType.DEFAULT_APPEAR, true);
+        BossRepository.BossTemplateMeta notifyOffWorldMeta = new BossRepository.BossTemplateMeta(
+                -30, "COOLER", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.DEFAULT_APPEAR, false);
+        BossRepository.BossTemplateMeta notifyOffBrolyMeta = new BossRepository.BossTemplateMeta(
+                BossID.BROLY, "BROLY", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "BROLY", true, AppearType.DEFAULT_APPEAR, false);
+        BossRepository.BossTemplateMeta notifyOnBrolyMeta = new BossRepository.BossTemplateMeta(
+                BossID.SUPER_BROLY, "SUPER_BROLY", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "BROLY", true, AppearType.DEFAULT_APPEAR, true);
 
         BossRepository.replaceCachesAtomic(
                 java.util.Map.of(),
                 java.util.Map.of(
-                        -5, mainTaskMeta,
-                        -30, worldMeta,
-                        BossID.BROLY, brolyMeta,
-                        BossID.SUPER_BROLY, superBrolyMeta,
-                        -72, miniMeta,
-                        -133, eventMeta
+                        -5, notifyOnMeta,
+                        -30, notifyOffWorldMeta,
+                        BossID.BROLY, notifyOffBrolyMeta,
+                        BossID.SUPER_BROLY, notifyOnBrolyMeta
                 ),
                 java.util.Map.of()
         );
 
-        Boss mainTaskBoss = createTestBoss(-5, 100_000L);
-        mainTaskBoss.zone = normalZone;
-        assertTrue(mainTaskBoss.canSendNotify(), "MAIN_TASK boss should broadcast");
+        // 1. is_notify = true on normal map -> broadcast spawn & kill
+        Boss notifyOnBoss = createTestBoss(-5, 100_000L);
+        notifyOnBoss.zone = normalZone;
+        assertTrue(notifyOnBoss.canSendNotify(), "DB is_notify=1 on normal map must allow spawn notify");
+        assertTrue(notifyOnBoss.willNotifyOnKill(killer), "DB is_notify=1 on normal map must allow kill notify");
 
-        Boss worldBoss = createTestBoss(-30, 100_000L);
-        worldBoss.zone = normalZone;
-        assertTrue(worldBoss.canSendNotify(), "WORLD boss should broadcast");
+        // 2. is_notify = false on normal map (even WORLD) -> silent spawn & kill
+        Boss notifyOffWorld = createTestBoss(-30, 100_000L);
+        notifyOffWorld.zone = normalZone;
+        assertFalse(notifyOffWorld.canSendNotify(), "DB is_notify=0 must silence spawn notify even for WORLD");
+        assertFalse(notifyOffWorld.willNotifyOnKill(killer), "DB is_notify=0 must silence kill notify");
 
         Boss broly = new Broly();
         broly.zone = normalZone;
-        assertTrue(broly.isNotifyDisabled, "Broly constructor must set isNotifyDisabled = true");
-        assertFalse(broly.canSendNotify(), "Regular BROLY (#-70) must be silent");
+        assertFalse(broly.canSendNotify(), "BROLY with is_notify=0 must be silent");
 
         Boss superBroly = createTestBoss(BossID.SUPER_BROLY, 100_000L);
         superBroly.zone = normalZone;
-        assertTrue(superBroly.canSendNotify(), "SUPER_BROLY (#-71) should broadcast");
+        assertTrue(superBroly.canSendNotify(), "SUPER_BROLY with is_notify=1 must broadcast");
 
-        Boss miniBoss = createTestBoss(-72, 100_000L);
-        miniBoss.zone = normalZone;
-        assertFalse(miniBoss.canSendNotify(), "MINI boss must be silent");
+        // 3. is_notify = true on excluded maps (111, 140, dungeon) -> still blocked
+        notifyOnBoss.zone = map111Zone;
+        assertFalse(notifyOnBoss.canSendNotify(), "Map 111 must block spawn notify even when is_notify=1");
+        notifyOnBoss.zone = map140Zone;
+        assertFalse(notifyOnBoss.canSendNotify(), "Map 140 must block spawn notify even when is_notify=1");
+        assertFalse(notifyOnBoss.willNotifyOnKill(killer), "Map 140 must block kill notify even when is_notify=1");
+        notifyOnBoss.zone = dungeonZone;
+        assertFalse(notifyOnBoss.canSendNotify(), "Dungeon map must block spawn notify even when is_notify=1");
+        assertFalse(notifyOnBoss.willNotifyOnKill(killer), "Dungeon map must block kill notify even when is_notify=1");
 
-        Boss eventBoss = createTestBoss(-133, 100_000L);
-        eventBoss.zone = normalZone;
-        assertFalse(eventBoss.canSendNotify(), "EVENT boss must be silent");
-
-        Boss unknownMetaBoss = createTestBoss(-9999, 100_000L);
-        unknownMetaBoss.zone = normalZone;
-        assertFalse(unknownMetaBoss.canSendNotify(), "Boss without DB meta must not accidentally broadcast");
+        // 4. Runtime boss without DB meta -> silent by default (never spams)
+        Boss runtimeBoss = createTestBoss(-9999, 100_000L);
+        runtimeBoss.zone = normalZone;
+        assertFalse(runtimeBoss.canSendNotify(), "Runtime boss without DB meta must be silent by default");
+        assertFalse(runtimeBoss.willNotifyOnKill(killer), "Runtime boss without DB meta must not send kill notify");
     }
 }

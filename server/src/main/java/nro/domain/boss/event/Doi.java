@@ -16,7 +16,7 @@ import nro.utils.Util;
 public class Doi extends Boss {
 
     public Doi() throws Exception {
-        super(EVENT_HALLOWEEN, BossID.DOI, true, true);
+        super(EVENT_HALLOWEEN, BossID.DOI);
     }
 
     @Override

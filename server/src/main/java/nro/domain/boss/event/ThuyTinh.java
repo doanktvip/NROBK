@@ -29,7 +29,7 @@ public class ThuyTinh extends Boss {
     private long lastTimeReward;
 
     public ThuyTinh() throws Exception {
-        super(EVENT_HUNGVUONG, BossID.THUY_TINH, true, false);
+        super(EVENT_HUNGVUONG, BossID.THUY_TINH);
     }
 
     @Override

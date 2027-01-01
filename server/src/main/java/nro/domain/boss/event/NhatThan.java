@@ -30,7 +30,7 @@ public class NhatThan extends Boss {
     private long lastTimeReward;
 
     public NhatThan() throws Exception {
-        super(EVENT_TRUNGTHU, BossID.NHATTHAN, true, true);
+        super(EVENT_TRUNGTHU, BossID.NHATTHAN);
     }
 
     @Override

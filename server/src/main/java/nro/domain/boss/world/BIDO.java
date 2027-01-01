@@ -16,7 +16,7 @@ public class BIDO extends Boss {
     private long st;
 
     public BIDO() throws Exception {
-        super(BossID.BIDO, false, true);
+        super(BossID.BIDO);
     }
 
     @Override

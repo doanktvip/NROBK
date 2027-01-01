@@ -17,7 +17,7 @@ public class BOJACK extends Boss {
     private long st;
 
     public BOJACK() throws Exception {
-        super(BossID.BOJACK, false, true);
+        super(BossID.BOJACK);
     }
 
     @Override

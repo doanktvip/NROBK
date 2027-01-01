@@ -104,6 +104,7 @@ class AdminBossController extends Controller
             'appear_together_json' => null,
             'boss_group'           => 'WORLD',
             'is_active'            => 1,
+            'is_notify'            => 1,
         ];
 
         $this->renderForm($boss, true, [], $returnUrl);

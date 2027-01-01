@@ -23,7 +23,7 @@ public class BlackGoku extends Boss {
     private int timeLeaveMap;
 
     public BlackGoku() throws Exception {
-        super(BossID.BLACK_GOKU, false, true);
+        super(BossID.BLACK_GOKU);
     }
 
     @Override

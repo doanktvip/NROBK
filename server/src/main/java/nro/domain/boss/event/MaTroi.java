@@ -16,7 +16,7 @@ import nro.utils.Util;
 public class MaTroi extends Boss {
 
     public MaTroi() throws Exception {
-        super(EVENT_HALLOWEEN, BossID.MATROI, true, true);
+        super(EVENT_HALLOWEEN, BossID.MATROI);
     }
 
     @Override

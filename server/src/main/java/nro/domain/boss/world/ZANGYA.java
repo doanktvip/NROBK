@@ -17,7 +17,7 @@ public class ZANGYA extends Boss {
     private long st;
 
     public ZANGYA() throws Exception {
-        super(BossID.ZANGYA, false, true);
+        super(BossID.ZANGYA);
     }
 
     @Override

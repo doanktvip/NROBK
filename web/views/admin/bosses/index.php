@@ -104,7 +104,15 @@ $returnAmp       = $currentListUrl !== '/admin/bosses' ? '&return_url=' . rawurl
                             · Part: [<?= $head ?>, <?= $body ?>, <?= $leg ?>]
                         </div>
                     </td>
-                    <td><span class="badge"><?= e($b['boss_group']) ?></span></td>
+                    <td>
+                        <span class="badge"><?= e($b['boss_group']) ?></span>
+                        <?php $notifyOn = (int) ($b['is_notify'] ?? 1) === 1; ?>
+                        <div style="margin-top:4px;">
+                            <span class="badge <?= $notifyOn ? 'badge--green' : '' ?>" style="font-size:.75em;<?= $notifyOn ? '' : 'opacity:.65;' ?>" title="<?= $notifyOn ? 'Có thông báo toàn server' : 'Tắt thông báo toàn server' ?>">
+                                <?= $notifyOn ? 'Thông báo' : 'Im lặng' ?>
+                            </span>
+                        </div>
+                    </td>
                     <td style="font-size:.9em;">
                         <div>HP: <strong><?= number_format((int) $b['hp']) ?></strong></div>
                         <div style="opacity:.8;">Dame: <?= number_format((int) $b['damage']) ?></div>

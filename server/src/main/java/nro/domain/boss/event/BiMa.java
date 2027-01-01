@@ -16,7 +16,7 @@ import nro.utils.Util;
 public class BiMa extends Boss {
 
     public BiMa() throws Exception {
-        super(EVENT_HALLOWEEN, BossID.BIMA, true, true);
+        super(EVENT_HALLOWEEN, BossID.BIMA);
     }
 
     @Override

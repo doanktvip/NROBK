@@ -17,7 +17,7 @@ public class KOGU extends Boss {
     private long st;
 
     public KOGU() throws Exception {
-        super(BossID.KOGU, false, true);
+        super(BossID.KOGU);
     }
 
     @Override

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 30, 2026 lúc 02:53 PM
+-- Thời gian đã tạo: Th1 01, 2027 lúc 11:46 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -27,10 +27,11 @@ SET time_zone = "+00:00";
 -- Cấu trúc bảng cho bảng `account`
 --
 
+DROP TABLE IF EXISTS `account`;
 CREATE TABLE `account` (
   `id` int(11) NOT NULL,
   `username` varchar(20) NOT NULL,
-  `password` varchar(255) NOT NULL,
+  `password` varchar(100) NOT NULL,
   `email` varchar(255) DEFAULT '',
   `create_time` timestamp NULL DEFAULT current_timestamp(),
   `update_time` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -57,8 +58,8 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, '1', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-30 08:23:46', 0, 1, '2026-12-30 06:51:48', '2026-12-30 06:57:41', '::1', 1, 278100, 0, 6500000, 10000000, '5e1e0bd4a8f5e3c998837fe8aed779fce61e9532a6875f8b906146a3af52d3e3|1799223826', '0d50011570be38cf21e40ac1f1772bb1984033c79b489f05e36139681db35639', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
-(2, '2', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-29 09:47:27', 0, 0, '2026-12-29 09:47:25', '2026-12-29 09:47:27', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
+(1, '1', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2027-01-01 10:45:54', 0, 1, '2026-12-31 14:33:32', '2026-12-31 14:39:15', '::1', 1, 278100, 0, 6500000, 10000000, '7deb2b4f46fa88a6f30e8102cfcc8ce89a9ba522ec3618e1ef3f94b715327e2e|1799405154', '134ae81bfa56b6f48a5fbc477203680dce89bb4c3484b859847ab91064cdbed2', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(2, '2', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2027-01-01 03:44:22', 0, 0, '2027-01-01 03:40:29', '2027-01-01 03:44:22', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
 (3, '3', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-29 09:47:22', 0, 0, '2026-12-29 09:47:19', '2026-12-29 09:47:22', '127.0.0.1', 1, 12189189, 0, 90000, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -67,6 +68,7 @@ INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `up
 -- Cấu trúc bảng cho bảng `achievement_template`
 --
 
+DROP TABLE IF EXISTS `achievement_template`;
 CREATE TABLE `achievement_template` (
   `id` int(11) NOT NULL COMMENT 'ID thành tựu (1 -> 20)',
   `info1` varchar(255) NOT NULL COMMENT 'Tên thành tựu',
@@ -107,6 +109,7 @@ INSERT INTO `achievement_template` (`id`, `info1`, `info2`, `money`, `max_count`
 -- Cấu trúc bảng cho bảng `admin_audit_logs`
 --
 
+DROP TABLE IF EXISTS `admin_audit_logs`;
 CREATE TABLE `admin_audit_logs` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `admin_id` int(11) NOT NULL DEFAULT 0,
@@ -249,6 +252,7 @@ INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `t
 -- Cấu trúc bảng cho bảng `array_head_2_frames`
 --
 
+DROP TABLE IF EXISTS `array_head_2_frames`;
 CREATE TABLE `array_head_2_frames` (
   `id` int(11) NOT NULL,
   `data` text NOT NULL
@@ -318,6 +322,7 @@ INSERT INTO `array_head_2_frames` (`id`, `data`) VALUES
 -- Cấu trúc bảng cho bảng `bank_transfers`
 --
 
+DROP TABLE IF EXISTS `bank_transfers`;
 CREATE TABLE `bank_transfers` (
   `id` int(11) NOT NULL,
   `transaction_id` varchar(100) NOT NULL COMMENT 'Mã giao dịch ngân hàng (chống cộng tiền trùng lặp)',
@@ -338,6 +343,7 @@ CREATE TABLE `bank_transfers` (
 -- Cấu trúc bảng cho bảng `bg_item_template`
 --
 
+DROP TABLE IF EXISTS `bg_item_template`;
 CREATE TABLE `bg_item_template` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh mẫu đạo cụ cảnh nền bản đồ (BgItem Template ID)',
   `image_id` int(11) NOT NULL COMMENT 'Mã hình ảnh tài nguyên (trỏ tới file data/item_bg_temp/xN/<image_id>.png)',
@@ -955,6 +961,7 @@ INSERT INTO `bg_item_template` (`id`, `image_id`, `layer`, `dx`, `dy`) VALUES
 -- Cấu trúc bảng cho bảng `boss_drop_template`
 --
 
+DROP TABLE IF EXISTS `boss_drop_template`;
 CREATE TABLE `boss_drop_template` (
   `id` int(11) NOT NULL COMMENT 'Khóa chính tự tăng',
   `boss_id` int(11) NOT NULL COMMENT 'Khớp boss_template.id (hỗ trợ số âm)',
@@ -1392,6 +1399,7 @@ INSERT INTO `boss_drop_template` (`id`, `boss_id`, `group_code`, `item_id`, `qua
 -- Cấu trúc bảng cho bảng `boss_template`
 --
 
+DROP TABLE IF EXISTS `boss_template`;
 CREATE TABLE `boss_template` (
   `id` int(11) NOT NULL COMMENT 'Khớp trực tiếp BossID (hỗ trợ số âm)',
   `code` varchar(64) NOT NULL COMMENT 'Mã định danh duy nhất, vd: KUKU, FIDE, COOLER',
@@ -1416,6 +1424,7 @@ CREATE TABLE `boss_template` (
   `type_appear` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0: mặc định, 1: xuất hiện cùng boss khác, 2: dạng biến hình/cấp khác, 3: được boss khác gọi ra',
   `appear_together_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Mảng BossID xuất hiện cùng' CHECK (json_valid(`appear_together_json`)),
   `boss_group` varchar(32) NOT NULL DEFAULT 'WORLD' COMMENT 'Nhóm boss: MAIN_TASK, WORLD, BROLY, MINI, DOANH_TRAI, BDKB, CON_DUONG_RAN_DOC, KHI_GAS, MABU_12H, MABU_2H, DHVT, VO_DAI_BHM, YARDART, THAP_KARIN, EVENT, EVENT_CHUNHAT, EVENT_TRUNGTHU, EVENT_HALLOWEEN, EVENT_HUNGVUONG, EVENT_NOEL, EVENT_TET',
+  `is_notify` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: bật thông báo toàn server (xuất hiện & bị hạ), 0: tắt thông báo',
   `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: bật, 0: tắt từ WebBaKhi'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1423,162 +1432,162 @@ CREATE TABLE `boss_template` (
 -- Đang đổ dữ liệu cho bảng `boss_template`
 --
 
-INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `damage`, `hp`, `damage_taken_type`, `damage_cap_pct`, `defense`, `dodge_rate`, `damage_reduction_pct`, `map_join_json`, `zone_spawn_mode`, `skill_temp_json`, `text_start_json`, `text_mid_json`, `text_end_json`, `seconds_rest`, `max_alive`, `type_appear`, `appear_together_json`, `boss_group`, `is_active`) VALUES
-(-154, 'MIU_MIU', 'Miu Miu', 0, '[1926,1927,1928,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1),
-(-153, 'MUSASHI', 'Musashi', 0, '[1923,1924,1925,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7],[1,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1),
-(-152, 'KOJIRO', 'Kojiro', 0, '[1920,1921,1922,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7],[1,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1),
-(-151, 'LAN_CON', 'Lân con', 2, '[763, 764, 765, -1, -1, -1]', 5000, 5000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[8, 7]]', NULL, '[\"|-1|Tùng tùng xèng xèng\"]', NULL, 60, 1, 0, NULL, 'EVENT_TET', 1),
-(-150, 'ONG_GIA_NOEL', 'Ông già Noel', 2, '[657, 658, 659, -1, -1, -1]', 5000000, 500, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[8, 7]]', NULL, '[\"|-1|Mé ri chịch mệt\", \"|-1|Hô hô hô\", \"|-1|Giáng sinh vui vẻ!\"]', '[\"|-1|Giáng sinh vui vẻ!\"]', 60, 1, 0, NULL, 'EVENT_NOEL', 1),
-(-149, 'THUY_TINH', 'Thủy Tinh', 2, '[1686, 1687, 1688, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 1], [5, 1]]', NULL, '[\"|-1|Trả Mị Nương lại cho ta\", \"|-1|Ta cho nước dâng chìm cả lũ bây giờ\"]', NULL, 900, 1, 0, '[-148]', 'EVENT_HUNGVUONG', 1),
-(-148, 'SON_TINH', 'Sơn Tinh', 2, '[1683, 1684, 1685, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 1], [5, 1]]', NULL, '[\"|-1|Còn lâu á, chậm chân ráng chịu đi cưng\", \"|-1|Ta thách, chiêu này quá quen rồi\"]', NULL, 0, 1, 1, NULL, 'EVENT_HUNGVUONG', 1),
-(-147, 'BIMA', 'Bí ma', 2, '[760, 761, 762, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 1),
-(-146, 'DOI', 'Dơi', 2, '[654, 655, 656, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 1),
-(-145, 'MATROI', 'Ma trơi', 2, '[651, 652, 653, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 1),
-(-144, 'THO_DAI_CA', 'Thỏ đại ca', 0, '[403,404,405,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,7],[1,7]]', '[\"|-1|Trung thu đến rồi, mau giao cà rốt cho ta!\"]', '[\"|-1|Biến thành cà rốt hết đi hahaha!\",\"|-1|Đỡ đòn của Thỏ đại ca đây!\"]', '[\"|-1|Hừ... năm sau ta sẽ quay lại đòi cà rốt!\"]', 900, 1, 0, NULL, 'EVENT_TRUNGTHU', 1),
-(-143, 'NHATTHAN', 'Nhật thần', 2, '[1293,1294,1295,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,1],[5,1]]', NULL, NULL, NULL, 0, 1, 1, NULL, 'EVENT_TRUNGTHU', 1),
-(-142, 'NGUYETTHAN', 'Nguyệt thần', 2, '[1282,1283,1284,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,1],[5,1]]', NULL, NULL, NULL, 900, 1, 0, '[-143]', 'EVENT_TRUNGTHU', 1),
-(-141, 'KHIDOT', 'Khỉ đột', 2, '[198, 193, 194, -1, -1, -1]', 100000, 100000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4, 7], [5, 7], [13, 7]]', NULL, NULL, NULL, 900, 1, 0, NULL, 'EVENT_TRUNGTHU', 1),
-(-140, 'RONG_NHI_7', 'Rồng nhí 7 sao', 0, '[1662,1663,1664,-1,-1,-1]', 1, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-139, 'RONG_NHI_6', 'Rồng nhí 6 sao', 0, '[1665,1666,1667,-1,-1,-1]', 1, 60000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-138, 'RONG_NHI_5', 'Rồng nhí 5 sao', 0, '[1668,1669,1670,-1,-1,-1]', 1, 75000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-137, 'RONG_NHI_4', 'Rồng nhí 4 sao', 0, '[1671,1672,1673,-1,-1,-1]', 1, 90000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-136, 'RONG_NHI_3', 'Rồng nhí 3 sao', 0, '[1674,1675,1676,-1,-1,-1]', 1, 110000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-135, 'RONG_NHI_2', 'Rồng nhí 2 sao', 0, '[1677,1678,1679,-1,-1,-1]', 1, 140000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-134, 'RONG_NHI_1', 'Rồng nhí 1 sao', 0, '[1680,1681,1682,-1,-1,-1]', 1, 180000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
-(-133, 'GOLDEN_FRIEZA', 'Fide Vàng', 2, '[502,503,504,-1,-1,-1]', 100000, 1000000000, 1, 5.00, 0, 0, 0, '[6]', 1, '[[8,1],[4,7],[1,7],[3,7],[5,7],[19,7,15000],[101,1,15000]]', NULL, '[\"|-1|He he he\",\"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\",\"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 300, 1, 0, NULL, 'EVENT', 1),
-(-132, 'WHIS', 'Whis', 0, '[838,839,840,-1,-1,-1]', 10000, 550000, 0, 1.00, 0, 0, 0, '[154]', 2, '[[0,7]]', '[\"|-1|Ta sẽ dạy ngươi vài chiêu\"]', '[\"|-1|Xem đây\",\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|AAAAAAAAAA\"]', NULL, 60, 1, 0, NULL, 'THAP_KARIN', 1),
-(-131, 'TO_SU_KAIO', 'Tổ sư Kaio', 2, '[448,449,450,-1,-1,-1]', 45000, 45000, 0, 1.00, 0, 0, 0, '[50]', 2, '[[4,1]]', NULL, NULL, NULL, 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-130, 'THAN_VU_TRU', 'Thần Vũ Trụ', 2, '[98,99,100,-1,-1,-1]', 45000, 45000, 0, 1.00, 0, 0, 0, '[48]', 2, '[[4,7],[6,7]]', '[\"|-1|Ta sẽ dạy ngươi chiêu kaio-ken\",\"|-1|Ngươi cũng to gan lắm\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|Tại hôm nay ta...ta hơi bị đau bụng\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-129, 'KHI_BUBBLES', 'Khỉ Bubbles', 0, '[95,96,97,-1,-1,-1]', 30000, 30000, 0, 1.00, 0, 0, 0, '[48]', 2, '[[4,7],[13,7]]', '[\"|-1|Ù ù khẹt khẹt\",\"|-1|Ù ù khẹt khẹt\"]', '[\"|-1|Ù ù khẹt khẹt\",\"|-1|khẹt khẹt\",\"|-1|ù ù khẹc khẹc\",\"|-1|khẹc khẹc\",\"|-1|éc éc\"]', '[\"|-1|Éc Éc Éc Éc!\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-128, 'THUONG_DE', 'Thượng đế', 2, '[86,87,88,-1,-1,-1]', 10000, 1000, 0, 1.00, 0, 0, 0, '[49]', 2, '[[0,1]]', '[\"|-1|Ta sẽ dạy võ cho con trong phòng tập thời gian này\",\"|-1|Con hãy đánh hết sức nhé, ta sẽ không nương tay đâu\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|Ta rất tự hào về con\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-127, 'MRPOPO', 'Mr.PôPô', 2, '[83,84,85,-1,-1,-1]', 1100, 5100, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[1,1],[6,3]]', '[\"|-1|Đánh trúng ta 1 cái coi như ngươi thắng\",\"|-1|Đánh trúng ta 3 cái coi như ngươi thắng\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\",\"|-1|Phù..\"]', '[\"|-1|Thua thì thua\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-126, 'YAJIRO', 'Yajirô', 2, '[77,78,79,-1,-1,-1]', 1100, 1100, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[8,1]]', '[\"|-1|Ngon nhào vô\",\"|-1|Cho mi biết sự lợi hại của ta\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|Ngươi thật lợi hại\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-125, 'KARIN', 'Karin', 2, '[89,90,91,-1,-1,-1]', 500, 500, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[8,1]]', '[\"|-1|Ta sẽ dạy ngươi vài chiêu\",\"|-1|Ta sẽ đánh hết sức, ngươi cẩn thận nhé\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|OK ta chịu thua\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-124, 'TAUPAYPAY', 'Tàu Pảy Pảy', 2, '[92,93,94,-1,-1,-1]', 500, 1000, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[8,1]]', '[\"|-1|Ta sẽ dạy ngươi vài chiêu\",\"|-1|Ta sẽ đánh hết sức, ngươi cẩn thận nhé\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|OK ta chịu thua\"]', 1, 1, 0, NULL, 'THAP_KARIN', 1),
-(-123, 'DOI_TRUONG', 'Đội trưởng', 0, '[529, 525, 524, -1, -1, -1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[133]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 1, 1, 0, '[-122]', 'YARDART', 1),
-(-122, 'CHIEN_BINH', 'Chiến binh', 0, '[528, 525, 524, -1, -1, -1]', 10000, 500000, 0, 1.00, 0, 0, 0, '[132]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 1, 6, 0, '[-121]', 'YARDART', 1),
-(-121, 'TAN_BINH', 'Tân binh', 0, '[527, 525, 524, -1, -1, -1]', 10000, 450000, 0, 1.00, 0, 0, 0, '[131]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 1, 6, 0, '[-120]', 'YARDART', 1),
-(-120, 'TAP_SU', 'Tập sự', 0, '[526, 525, 524, -1, -1, -1]', 10000, 350000, 0, 1.00, 0, 0, 0, '[131]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 0, 5, 1, NULL, 'YARDART', 1),
-(-119, 'THO_DAU_BAC', 'Thỏ Đầu Bạc', 2, '[347, 348, 349, -1, -1, -1]', 3000, 30000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 1),
-(-118, 'VUA_QUY_SA_TANG', 'Vua Quỷ Sa tăng', 2, '[344, 345, 346, -1, -1, -1]', 2000, 20000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 1),
-(-117, 'BONG_BANG', 'Bông băng', 2, '[350, 351, 352, -1, -1, -1]', 2000, 15000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 1),
-(-116, 'NGUOI_VO_HINH', 'Người vô hình', 2, '[377, 378, 379, -1, -1, -1]', 1000, 10000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 1),
-(-115, 'DRACULA', 'Đracula', 2, '[353, 354, 355, -1, -1, -1]', 1000, 5000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 1),
-(-114, 'POCOLO', 'PôCôLô', 0, '[9, 12, 13, -1, -1, -1]', 50000, 100000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-113, 'LIU_LIU', 'Liu Liu', 0, '[397, 398, 399, -1, -1, -1]', 30000, 150000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-112, 'THIEN_XIN_HANG_CLONE', 'Thiên xin hăng', 0, '[368, 369, 370, -1, -1, -1]', 5000, 20000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 3, NULL, 'DHVT', 1),
-(-111, 'THIEN_XIN_HANG', 'Thiên xin hăng', 0, '[368, 369, 370, -1, -1, -1]', 22000, 75000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, '[-112]', 'DHVT', 1),
-(-110, 'JACKY_CHUN', 'Jacky Chun', 0, '[356, 357, 358, -1, -1, -1]', 20000, 25000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-109, 'YAMCHA', 'Yamcha', 0, '[374, 375, 376, -1, -1, -1]', 15000, 5000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-108, 'CHAN_XU', 'Chan xư', 0, '[371, 372, 373, -1, -1, -1]', 10000, 500000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-107, 'PON_PUT', 'Pon put', 0, '[365, 366, 367, -1, -1, -1]', 10000, 250000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-106, 'CHA_PA', 'Cha pa', 0, '[362, 363, 364, -1, -1, -1]', 9000, 100000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-105, 'XINBATO', 'Xinbatô', 0, '[359, 360, 361, -1, -1, -1]', 6000, 50000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-104, 'O_DO', 'Ở dơ', 0, '[400, 401, 402, -1, -1, -1]', 3000, 25000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 1),
-(-103, 'SOI_HEC_QUYN', 'Sói hẹc quyn', 0, '[394, 395, 396, -1, -1, -1]', 1000, 10000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'DHVT', 1),
-(-102, 'SUPER_BU_BUNG', 'Super Bư', 2, '[421, 422, 423, -1, -1, -1]', 500000, 50000000, 0, 1.00, 0, 0, 0, '[127, 128]', 2, '[[1,7],[0,7],[103,1,7000]]', '[\"|-1|Các ngươi dám vào tận bụng ta sao?!\", \"|-1|Đừng hòng thoát khỏi đây!\"]', '[\"|-1|Khí công pháo!\", \"|-1|Các ngươi sẽ bị tiêu hóa tại đây!\"]', NULL, 10, 1, 0, NULL, 'MABU_2H', 1),
-(-101, 'KID_BU', 'Kid Bư', 2, '[439, 440, 441, -1, -1, -1]', 500000, 150000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[18,7],[8,7],[19,7,60000],[22,7,15000],[102,1,10000],[103,1,7000]]', '[\"|-1|Ke... ke... ke...!\", \"|-1|Gaaaaahhhhhh!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Kyaaaahahaha!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 1),
-(-100, 'BU_HAN', 'Bư Han', 2, '[427, 428, 429, -1, -1, -1]', 500000, 100000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[18,7],[8,5],[19,7,60000],[22,7,15000],[102,1,10000],[103,1,7000]]', '[\"|-1|Ta là Bư Han bất khả chiến bại!\", \"|-1|Không ai có thể vượt qua ta!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Chịu chết đi!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 1),
-(-99, 'BU_TENK', 'Bư Tênk', 2, '[424, 425, 426, -1, -1, -1]', 500000, 80000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[8,7],[19,7,60000],[18,7,6000],[102,1,10000],[103,1,7000]]', '[\"|-1|Sức mạnh của Gotenks giờ là của ta!\", \"|-1|Xem tuyệt kỹ của ta đây!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Ui da đau bụng quá!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 1),
-(-98, 'SUPER_BU', 'Super Bư', 2, '[421, 422, 423, -1, -1, -1]', 500000, 60000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[19,7,60000],[18,7,6000],[102,1,10000],[103,1,7000]]', '[\"|-1|Ta là Super Bư!\", \"|-1|Các ngươi chỉ là lũ sâu bọ!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Các ngươi không thoát khỏi tay ta đâu!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 1),
-(-97, 'MABU', 'Mabư mập', 2, '[297, 298, 299, -1, -1, -1]', 500000, 50000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[18,7],[102,1,10000]]', '[\"|-1|Bư! Bư! Bư!\", \"|-1|Ai cho Bư kẹo đi!\", \"|-1|Mau cho Bư kẹo không Bư biến thành kẹo bây giờ!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Úm ba la xì bùa, biến thành kẹo hết đi!\", \"|-1|Măm măm... Ngon quá!\"]', '[\"|-1|Biến hình!\"]', 600, 1, 0, '[-98, -99, -100, -101]', 'MABU_2H', 1),
-(-96, 'DRABURA_3', 'Drabura', 2, '[418, 419, 420, -1, -1, -1]', 100000, 20000000, 0, 1.00, 0, 0, 0, '[114]', 2, '[[4, 7], [8, 7]]', NULL, NULL, '[\"|-1|Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi\"]', 0, 1, 3, NULL, 'MABU_12H', 1),
-(-95, 'MABU_12H', 'Mabư', 2, '[297, 298, 299, -1, -1, -1]', 10000, 100000000, 0, 1.00, 0, 0, 0, '[120]', 2, '[[8, 3], [4, 7]]', '[\"|-1|Bư! Bư! Bư!\", \"|-1|Bư! Bư!\"]', '[\"|-1|Oe Oe\"]', NULL, 60, 1, 0, '[-96]', 'MABU_12H', 1),
-(-94, 'CADIC', 'Ca Đít', 2, '[103, 16, 17, -1, -1, -1]', 1000, 60000000, 0, 1.00, 0, 0, 0, '[119]', 2, '[[4, 7], [5, 7], [8, 7]]', '[\"|-1|Không, còn điện thoại mới, xe mới, nhà mới thì sao\", \"|-1|Khônggggggggggggggggggg!\", \"|-1|Tối nay ta chuẩn bị ăn gà ngập mồm rồi\", \"|-1|Từ giờ hãy gọi ta là CađícMẹc\"]', '[\"|-1|Chúng ta sẽ 1 mất 1 còn!\", \"|-1|Hãy xem đây\", \"|-1|Ngươi có một tội rất lớn là...\", \"|-1|Dám qua mặt ta\", \"|-1|Kakalốt! Ta chờ đợi giây phút này đã từ lâu!\"]', NULL, 0, 1, 3, NULL, 'MABU_12H', 1),
-(-93, 'GOKU', 'Gôku', 2, '[101, 65, 66, -1, -1, -1]', 1000, 60000000, 0, 1.00, 0, 0, 0, '[119]', 2, '[[4, 7], [1, 7], [8, 7], [6, 1]]', '[\"|-1|Tỉnh lại đi Cađíc!\", \"|-1|Đừng lùa gà nữa\", \"|-1|Một Server là quá đủ rồi!\", \"|-1|Các em chỉ có 10k ăn sáng thôi\"]', '[\"|-1|Cađíc tỉnh lại đi!\", \"|-1|Trời ơi...Hắn định giết mọi người ở đây chắc?\", \"|-1|Cađíc! dừng tay lại! Cậu điên mất rồi!\", \"|-1|Cađíc tỉnh lại đi!\"]', NULL, 0, 1, 3, NULL, 'MABU_12H', 1),
-(-92, 'DRABURA_2', 'Drabura', 2, '[418, 419, 420, -1, -1, -1]', 200000, 20000000, 0, 1.00, 0, 0, 0, '[119]', 2, '[[4, 7]]', '[\"|-1|Ta đã trở lại, lợi hại gấp hai, hahaha\"]', NULL, '[\"|-1|Hêhê..ta chẳng cần tốn sức đánh với các ngươi nữa\", \"|-1|Mà ta sẽ để cho các ngươi tự thanh toán lẫn nhau, xin chào\", \"|-2|Hắn nói sẽ để chúng ta tự tiêu diệt lẫn nhau\", \"|-2|Nghĩa là sao nhỉ?\"]', 300, 1, 0, '[-93, -94]', 'MABU_12H', 1),
-(-91, 'YA_CON', 'Ya côn', 2, '[415, 416, 417, -1, -1, -1]', 200000, 50000000, 0, 1.00, 0, 0, 0, '[118]', 2, '[[4, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MABU_12H', 1),
-(-90, 'BUI_BUI_2', 'Bui Bui', 2, '[451, 452, 453, -1, -1, -1]', 200000, 40000000, 0, 1.00, 0, 0, 0, '[117]', 2, '[[4, 7]]', NULL, '[\"|-1|Trọng lực bây giờ đã tăng gấp 10 lần\", \"|-1|Đó là điều kiện không gian lý tưởng của ta\", \"|-1|Nhưng lại rất bất lợi cho bọn mi\"]', '[\"|-1|Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi\"]', 60, 1, 0, NULL, 'MABU_12H', 1),
-(-89, 'BUI_BUI', 'Bui Bui', 2, '[451, 452, 453, -1, -1, -1]', 200000, 40000000, 0, 1.00, 0, 0, 0, '[115]', 2, '[[4, 7]]', NULL, '[\"|-1|Hãy xem đây nhóc\"]', NULL, 60, 1, 0, NULL, 'MABU_12H', 1),
-(-88, 'DRABURA', 'Drabura', 2, '[418, 419, 420, -1, -1, -1]', 10000, 20000000, 0, 1.00, 0, 0, 0, '[114]', 2, '[[4, 7]]', NULL, NULL, '[\"|-1|Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi\"]', 60, 1, 0, NULL, 'MABU_12H', 1),
-(-87, 'HATCHIYACK', 'Hatchiyack', 0, '[639,640,641,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[148]', 2, '[[2,7]]', '[\"|-1|Các ngươi dám hạ sư phụ ta\",\"|-1|Ta sẽ tiêu diệt hết các ngươi\"]', '[\"|-1|Đại bác báo thù...\",\"|-1|Heyyyyyyyy Yaaaaa\"]', '[\"|-1|Các ngươi khó mà rời khỏi nơi đây\"]', 60, 1, 0, NULL, 'KHI_GAS', 1),
-(-86, 'DR_LYCHEE', 'Dr Lychee', 0, '[742,743,744,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[148]', 2, '[[2,7]]', '[\"|-1|Ta đợi các ngươi mãi\",\"|-1|Bọn xayda các ngươi mau đền tội đi\"]', '[\"|-1|Đại bác báo thù...\",\"|-1|Heyyyyyyyy Yaaaaa\"]', '[\"|-1|Các ngươi khá lắm\",\"|-1|Hatchiyack sẽ báo thù cho ta\"]', 60, 1, 0, NULL, 'KHI_GAS', 1),
-(-85, 'CADICH', 'Cađích', 2, '[645,646,647,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[144]', 2, '[[4,7],[3,1],[5,1],[1,4],[13,1]]', '[\"|-1|Vĩnh biệt chú mày nhé, Na đíc\"]', NULL, '[\"|-1|Tốt lắm phi thuyền đã đến đón ta\"]', 60, 1, 0, NULL, 'CON_DUONG_RAN_DOC', 1),
-(-84, 'NADIC', 'Nađíc', 2, '[648,649,650,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[144]', 2, '[[4,7],[8,5]]', NULL, NULL, '[\"|-1|Sếp hãy giết nó, trả thù cho em!\"]', 60, 1, 0, NULL, 'CON_DUONG_RAN_DOC', 1),
-(-83, 'SAIBAMEN', 'Saibamen', 2, '[642,643,644,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[144]', 2, '[[4,7]]', NULL, NULL, NULL, 60, 7, 0, NULL, 'CON_DUONG_RAN_DOC', 1),
-(-82, 'TRUNG_UY_XANH_LO_BDKB', 'Trung úy Xanh Lơ', 0, '[135, 136, 137, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[103]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7], [6, 7]]', NULL, '[\"|-1|Các ngươi tới số rồi mới gặp phải ta\", \"|-1|He he he\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 60, 1, 0, NULL, 'BDKB', 1),
-(-81, 'ROBOT_VE_SI', 'Rôbốt Vệ Sĩ', 0, '[138, 139, 140, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[57]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 1),
-(-80, 'NINJA_AO_TIM_CLONE', 'Ninja Áo Tím', 0, '[123, 124, 125, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[54]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Ha ha ha\"]', NULL, 0, 6, 3, NULL, 'DOANH_TRAI', 1),
-(-79, 'NINJA_AO_TIM', 'Ninja Áo Tím', 0, '[123, 124, 125, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[54]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Ha ha ha\"]', NULL, 60, 1, 0, '[-80]', 'DOANH_TRAI', 1),
-(-78, 'TRUNG_UY_XANH_LO', 'Trung uý Xanh Lơ', 0, '[135, 136, 137, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[62]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7], [6, 7]]', NULL, '[\"|-1|Xem các ngươi mạnh đến đâu\", \"|-1|He he he\"]', NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 1),
-(-77, 'TRUNG_UY_THEP', 'Trung uý Thép', 0, '[129, 130, 131, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[55]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Nếu bọn mi muốn lên tiếp tầng lầu trên\", \"|-1|Phải bước qua xác chết của ta đã\"]', NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 1),
-(-76, 'TRUNG_UY_TRANG', 'Trung uý Trắng', 0, '[141, 142, 143, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[59]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Xem mi dùng cách nào hạ được ta\", \"|-1|Ha ha ha\", \"|-1|Bulon đâu tiêu diệt hết bọn chúng cho ta\"]', NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 1),
-(-75, 'SOI_HEC_QUYN_MINI', 'Sói hẹc quyn', 0, '[394,395,396,-1,-1,-1]', 1000, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[1,7],[4,7]]', '[\"|-1|Gâu gâu! Ai dám chặn đường ta!\"]', '[\"|-1|Đuổi kịp ta không nào?\",\"|-1|Xem đây!\"]', '[\"|-1|Ái... chạy thôi!\"]', 600, 1, 0, NULL, 'MINI', 1),
-(-74, 'XINBATO_MINI', 'Xinbatô', 0, '[359,360,361,-1,-1,-1]', 6000, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[1,7],[4,7]]', '[\"|-1|Cho ta xin ít nước uống đi nào!\"]', '[\"|-1|Đánh hụt rồi hahaha!\",\"|-1|Chịu thua chưa?\"]', '[\"|-1|Lần sau ta sẽ đòi lại!\"]', 600, 1, 0, NULL, 'MINI', 1),
-(-73, 'O_DO_MINI', 'Ở dơ', 0, '[400,401,402,-1,-1,-1]', 3000, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[1,7],[4,7]]', '[\"|-1|Khà khà, đừng lại gần ta nếu không muốn hôi hám!\"]', '[\"|-1|Mùi của ta lợi hại chứ?\",\"|-1|Hahaha!\"]', '[\"|-1|Hừ, để ta đi tắm đã!\"]', 600, 1, 0, NULL, 'MINI', 1),
-(-72, 'AN_TROM', 'Ăn trộm', 0, '[201,202,203,-1,-1,-1]', 1, 100, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[6,5]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MINI', 1),
-(-71, 'SUPER_BROLY', 'Super Broly', 2, '[294,295,296,-1,-1,-1]', 100, 1000, 0, 1.00, 0, 0, 0, '[5,13,20,27,28,29,30,31,32,33,34,35,36,37,38]', 1, '[[8,7],[0,7],[2,7],[4,7],[1,7],[3,7],[5,7]]', NULL, '[\"|-1|Haha! ta sẽ giết hết các ngươi\",\"|-1|Sức mạnh của ta là tuyệt đối\",\"|-1|Vào hết đây!!!\"]', '[\"|-1|Các ngươi giỏi lắm. Ta sẽ quay lại.\"]', 1, 1, 2, NULL, 'BROLY', 1),
-(-70, 'BROLY', 'Broly', 2, '[291,292,293,-1,-1,-1]', 100, 500, 0, 1.00, 0, 0, 0, '[5,13,20,27,28,29,30,31,32,33,34,35,36,37,38]', 1, '[[8,7],[0,7],[2,7],[4,7],[1,7],[3,7],[5,7]]', NULL, '[\"|-1|Haha! ta sẽ giết hết các ngươi\",\"|-1|Sức mạnh của ta là tuyệt đối\",\"|-1|Vào hết đây!!!\"]', '[\"|-1|Các ngươi giỏi lắm. Ta sẽ quay lại.\"]', 600, 1, 0, '[-71]', 'BROLY', 1),
-(-69, 'SUPER_JIREN', 'Super Jiren', 0, '[1137,1138,1139,-1,-1,-1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[6,7],[8,7],[19,7],[1,7],[4,7]]', '[\"|-1|Hãy chứng kiến toàn bộ sức mạnh thật sự của Jiren!\"]', '[\"|-1|Không kẻ nào có thể vượt qua bức tường này!\",\"|-1|Gaaaaahhhhhh!\"]', '[\"|-1|Không thể nào... ta lại thua vì tin tưởng sao...\"]', 0, 1, 2, NULL, 'WORLD', 1),
-(-68, 'JIREN', 'Jiren', 0, '[1134,1135,1136,-1,-1,-1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[1,7],[8,7],[19,7],[4,7]]', '[\"|-1|Sức mạnh chính là công lý tuyệt đối!\",\"|-1|Lũ yếu đuối các ngươi không xứng đứng trước mặt ta!\"]', '[\"|-1|Chỉ có vậy thôi sao?\",\"|-1|Đòn đánh vô nghĩa!\",\"|-1|Biến mất đi!\"]', '[\"|-1|Khá lắm... đã lâu rồi mới có kẻ ép ta nghiêm túc đến vậy!\"]', 300, 1, 0, '[-69]', 'WORLD', 1),
-(-67, 'BABY_3', 'Baby', 2, '[1721,1722,1723,-1,-1,-1]', 30000, 2000000000, 0, 1.00, 0, 0, 0, '[14]', 1, '[[4,7],[0,7],[2,7],[3,7],[5,7],[1,7],[17,7],[24,7]]', '[\"|-2|Cuối cùng hắn cũng đã biến đổi\",\"|-2|Khốn kiếp! Phải kết liễu hắn ngay lúc này!\"]', '[\"|-2|Baby đã đạt đến dạng hoàn hảo rồi!\",\"|-2|Đồ khốn, sao ngươi dám làm vậy với vegeta!!\",\"|-2|Không ấn tượng lắm với dạng hoàn hảo của ngươi..\",\"|-2|Sao hắn không hề hấn gì?\",\"|-1|Xin lỗi.. Ngươi có thể giúp ta làm nóng cơ thể lên không !?\",\"|-2|Tình hình nguy cấp rồi!\",\"|-2|Khốn kiếp! Ngươi không chú tâm vào trận đấu!\",\"|-1|Thì ta đã bảo đây chỉ là làm nóng cơ thể mà!!\",\"|-1|Giờ ngươi chỉ là rác rưởi mà thôi!\",\"|-2|Không thể nào! Ngươi dù sao cũng chỉ là đồ sâu bọ!\"]', '[\"|-1|Oái.. không...\",\"|-1|Cơ thể hoàn hảo của ta!!\",\"|-1|Ta không tin chuyện này sẽ xảy ra!!\",\"|-1|Đồ khốn kiếp!! Rồi ngươi sẽ phải trả giá\"]', 0, 1, 2, NULL, 'WORLD', 1),
-(-66, 'BABY_2', 'Baby', 2, '[1718,1719,1720,-1,-1,-1]', 250000, 2000000000, 0, 1.00, 0, 0, 0, '[14]', 1, '[[4,7],[0,7],[2,7],[3,7],[5,7],[1,7],[17,7],[24,7]]', NULL, '[\"|-2|Nguy rồi... thực sự nguy to rồi!\",\"|-1|Các ngươi nghĩ có thể chạy được sao!?\",\"|-1|Muốn chạy khỏi ta thì đừng hòng!!\",\"|-1|Ta cũng ngạc nhiên với tốc độ của mình! Đó tất nhiên là do ta kí sinh được vegeta!\",\"|-2|Hắn nhanh quá!!\",\"|-1|Ta muốn thử xem sức mạnh này đến đâu...\",\"|-1|Hmm.. có vẻ như sức mạnh này đã tăng lên gấp bội!\",\"|-1|Đã đến lúc ta đạt đến trạng thái hoàn hảo.!\",\"|-1|Có vẻ như ngươi muốn bị ép hơn là tự nguyện!!\",\"|-2|Bây giờ ta chưa thể thắng được ngươi!! Nhưng ngươi đừng hòng huyênh hoang!!!\",\"|-1|Muốn chạy à!!? Ta sẽ không để ngươi thoát đâu!!\"]', '[\"|-1|Đến lúc rồi!\"]', 0, 1, 2, NULL, 'WORLD', 1),
-(-65, 'BABY', 'Baby', 2, '[1715,1716,1717,-1,-1,-1]', 200000, 2000000000, 0, 1.00, 0, 0, 0, '[14]', 1, '[[4,7],[0,7],[2,7],[3,7],[5,7],[1,7],[17,7],[24,7]]', '[\"|-2|Cái gì kia vậy!? Đó là loài gì thế!!?\",\"|-1|Hôm nay sẽ là ngày đáng nhớ đây!\",\"|-1|Ta sẽ kí sinh vào người của vegeta để đạt được dạng hoàn hảo!\",\"|-1|Sao vậy, goku? Nếu ngươi muốn ngăn ta lại thì xong lên đi chứ!?\"]', '[\"|-2|Hắn làm ta bất ngờ đấy! Khốn kiếp!\",\"|-2|Tên đó muốn kí sinh vào vegeta sao?\",\"|-1|Đến đây nào! Khi kết hợp với ta, ngươi sẽ trở nên bất bại, trở thành một thể sống hoàn mỹ!\",\"|-2|Mơ đi, sao ta phải để ngươi kí sinh hả!?\",\"|-2|Dù muốn hay không, ngươi cũng sẽ bị ta kí sinh thôi..\",\"|-2|Chúng ta không thể để hắn đạt đến dạng hoàn hảo được!\",\"|-2|Mục tiêu của hắn không phải là Sôngôku.., mà là biến cả vũ trụ này thành nô lệ của hắn!\",\"|-2|Vậy thì để ngăn cản ngươi đạt đến dạng hoàn hảo, ta phải tiêu diệt ngươi!\",\"|-2|Hắn quá mạnh! Mình có thể làm được gì đây!?\",\"|-1|Có vẻ như ta đã trở nên quá mạnh, chắc là ta đã giết nhiều người hơn dự tính!!\",\"|-1|Ngươi không thể thắng nổi ta! Từ bỏ đi!!\",\"|-1|Đến lúc ta hấp thu ngươi rồi\",\"|-2|Đồ quái vật chết tiệt...\",\"|-1|Hê hê hê, rồi ngươi sẽ trở thành một phần của con quái vật này thôi!\",\"|-1|Lại thêm một tên ngốc nữa chán sống!\"]', '[\"|-2|Khốn kiếp, vegeta.. hắn bị baby kí sinh rồi!!\"]', 900, 1, 0, '[-66, -67]', 'WORLD', 1),
-(-64, 'CADIC_M', 'Cadic M', 0, '[1639,1632,1633,-1,-1,-1]', 10000, 6000000, 0, 1.00, 0, 0, 0, '[165]', 1, '[[0,1],[2,1],[4,1],[3,1],[5,1],[1,1],[17,1],[20,7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 0, 1, 1, NULL, 'WORLD', 1),
-(-63, 'CHAIEN', 'Chaien', 2, '[847,848,849,-1,-1,-1]', 30000, 60000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[4,7],[5,7],[17,7],[21,5]]', '[\"|-1|Ta là đại ca của sân sau siêu thị này!\"]', '[\"|-1|Nghe ta hát đây: Ồ ô ô ô!\",\"|-1|Của ngươi cũng là của ta!\"]', '[\"|-1|Ái... đau quá! Mẹ ơi tha cho con!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-62, 'XEKO', 'Xekô', 0, '[850,851,852,-1,-1,-1]', 18000, 35000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[2,7],[5,7],[6,5]]', '[\"|-1|Nhà tớ giàu nhất khu này đấy nhé!\"]', '[\"|-1|Chaien! Xử lý bọn họ đi!\",\"|-1|Không sợ đâu... mẹ ơi!\"]', '[\"|-1|Mẹ ơi! Có người bắt nạt con!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-61, 'NOBITA', 'Nobita', 0, '[844,845,846,-1,-1,-1]', 18000, 30000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[1,7],[4,5],[17,5]]', '[\"|-1|Đôrêmon ơi cứu tớ với!\"]', '[\"|-1|Đừng xem thường tài bắn súng của tớ!\",\"|-1|Chạy mau thôi!\"]', '[\"|-1|Hu hu... hôm nay lại bị điểm 0 rồi!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-60, 'XUKA', 'Xuka', 0, '[802,803,804,-1,-1,-1]', 15000, 30000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3,7],[6,5],[8,5]]', '[\"|-1|Đừng bắt nạt bạn của tớ nữa!\"]', '[\"|-1|Đánh nhau không tốt đâu nhé!\",\"|-1|Đôrêmon cứu tớ với!\"]', '[\"|-1|Tớ đi về tắm đây...\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-59, 'DORAEMON', 'Đôrêmon', 0, '[790,791,792,-1,-1,-1]', 25000, 50000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[4,7],[1,7],[19,5],[8,5]]', '[\"|-1|Ta là mèo máy đến từ tương lai, không phải chồn đâu nhé!\"]', '[\"|-1|Để ta lôi bảo bối ra xử lý các ngươi!\",\"|-1|Nobita, cẩn thận đấy!\"]', '[\"|-1|Chết rồi... hết pin mất rồi!\"]', 900, 1, 0, '[-60, -61, -62, -63]', 'WORLD', 1),
-(-58, 'SA_TANG', 'Sa Tăng', 0, '[1291,1292,1319,-1,-1,-1]', 15000, 35000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[2,7],[3,7],[6,5]]', '[\"|-1|Đại ca, nhị ca! Đệ sẽ canh hành lý và hỗ trợ!\"]', '[\"|-1|Đỡ đòn của ta đi!\",\"|-1|Chớ động tới sư phụ!\"]', '[\"|-1|Sư phụ... bảo trọng!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-57, 'TRU_BAT_GIOI', 'Trư Bát Giới', 0, '[465,466,464,-1,-1,-1]', 20000, 40000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[4,7],[5,7],[8,5]]', '[\"|-1|Hừ, lại đánh nhau à? Ta đói bụng lắm rồi!\"]', '[\"|-1|Ăn một cào của lão Trư đây!\",\"|-1|Đại ca cứu đệ với!\"]', '[\"|-1|Hu hu, sư phụ ơi đệ về Cao Lão Trang đây...\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-56, 'TON_NGO_KHONG', 'Tôn Ngộ Không', 0, '[462,463,464,-1,-1,-1]', 30000, 50000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[4,7],[1,7],[17,7],[20,7]]', '[\"|-1|Yêu quái đâu, nạp mạng đi!\",\"|-1|Lão Tôn tới đây!\"]', '[\"|-1|Ăn một gậy của Lão Tôn đây!\",\"|-1|Cân đẩu vân!\"]', '[\"|-1|Sư phụ! Lão Tôn đi trước một bước...\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-55, 'DUONG_TANG', 'Đường Tăng', 0, '[467,468,469,-1,-1,-1]', 1, 10000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[8,5],[19,5]]', '[\"|-1|A di đà phật, các đồ đệ mau bảo vệ vi sư!\"]', '[\"|-1|Ngộ Không, chớ sát sinh bừa bãi!\",\"|-1|Bát Giới, đừng có lười biếng!\"]', '[\"|-1|Thiện tai, thiện tai...\"]', 900, 1, 0, '[-56, -57, -58]', 'WORLD', 1),
-(-54, 'SOI_BERGAMO', 'Sói Bergamo', 2, '[751,752,753,-1,-1,-1]', 15000, 2000000, 0, 1.00, 0, 0, 0, '[63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]', 1, '[[4,7],[5,7],[17,7]]', '[\"|-1|Ta là Sói Bergamo! Càng đánh ta càng mạnh!\"]', '[\"|-1|Đánh mạnh lên nào, chỉ thế thôi sao?\",\"|-1|Không thoát được móng vuốt của ta đâu!\"]', '[\"|-1|Khá đấy... hẹn gặp lại ở lần sau!\"]', 600, 1, 0, NULL, 'WORLD', 1),
-(-53, 'SOI_LAVENDER', 'Sói Lavender', 2, '[748,749,750,-1,-1,-1]', 12000, 1500000, 0, 1.00, 0, 0, 0, '[63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]', 1, '[[4,7],[5,7]]', '[\"|-1|Khà khà, Sói Lavender đã tới!\"]', '[\"|-1|Nếm thử độc chiêu của ta đi!\",\"|-1|Đứng lại nào con mồi!\"]', '[\"|-1|Hừ... lần sau ta sẽ tính sổ!\"]', 600, 1, 0, NULL, 'WORLD', 1),
-(-52, 'SOI_BASIL', 'Sói Basil', 2, '[745,746,747,-1,-1,-1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]', 1, '[[4,7],[5,7]]', '[\"|-1|Sói Basil ta đã đến đây! Ai dám so tốc độ với ta?\"]', '[\"|-1|Nhanh quá không kịp thấy gì đúng không?\",\"|-1|Xem cú đá hủy diệt của ta đây!\"]', '[\"|-1|Khá lắm... để ta rút lui trước!\"]', 600, 1, 0, NULL, 'WORLD', 1),
-(-51, 'SUPER_BOJACK', 'Super Bojack', 0, '[326,327,328,-1,-1,-1]', 300000, 150000000, 0, 1.00, 0, 0, 0, '[3,4,5,6,27,28,29,30]', 1, '[[8,7],[22,7],[19,7],[4,7]]', NULL, '[\"|-1|Hahaha\"]', '[\"|-1|Hahaha\"]', 1800, 1, 2, NULL, 'WORLD', 1),
-(-50, 'BOJACK', 'Bojack', 0, '[323, 324, 325, -1, -1, -1]', 300000, 100000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [23, 7], [3, 7], [4, 7]]', NULL, '[\"|-1|Hahaha\"]', '[\"|-1|Hahaha\"]', 900, 1, 0, '[-46, -47, -49, -48, -51]', 'WORLD', 1),
-(-49, 'BIDO', 'Bido', 0, '[335, 336, 337, -1, -1, -1]', 250200, 80000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [0, 7], [1, 4]]', NULL, '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Cay quá!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-48, 'ZANGYA', 'Zangya', 0, '[332, 333, 334, -1, -1, -1]', 207200, 60000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [4, 7], [23, 5], [5, 3]]', NULL, '[\"|-1|Trói\"]', '[\"|-1|Cứu\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-47, 'KOGU', 'Kogu', 0, '[329, 330, 331, -1, -1, -1]', 180000, 40000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [0, 7], [23, 4], [5, 4]]', NULL, '[\"|-1|Trói\"]', '[\"|-1|Cứu\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-46, 'BUJIN', 'Bujin', 0, '[341, 342, 343, -1, -1, -1]', 170000, 20000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[2, 7], [3, 7]]', NULL, '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Các ngươi không nhúc nhích được sao?\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Cay quá!\", \"|-1|Ta mà lại thua được sao?\", \"|-1|Hãy trả thù cho ta!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-45, 'SUPER_BLACK_GOKU', 'Super Black Goku', 0, '[553, 551, 552, -1, -1, -1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[102, 92, 93, 94, 96, 97, 98, 99, 100]', 1, '[[6, 7], [8, 7], [19, 7], [1, 7], [4, 7]]', NULL, '[\"|-1|Ta chính là người mang thân thể của Songoku\", \"|-1|Sức mạnh của ta là không có giới hạn\", \"|-1|Ta sẽ thống trị vũ trụ\", \"|-1|Để ta nói cho nghe, người Saiyan sau khi hồi phục sức mạnh sẽ tăng lên rất nhiều\", \"|-2|Tại sao ngươi lại lấy thân thể của Songoku chứ?\"]', '[\"|-1|Chúng ta sẽ gặp lại nhau sớm thôi\", \"|-2|Ngươi nói gì chứ?\"]', 0, 1, 2, NULL, 'WORLD', 1),
-(-44, 'BLACK_GOKU', 'Black Goku', 0, '[550, 551, 552, -1, -1, -1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[102, 92, 93, 94, 96, 97, 98, 99, 100]', 1, '[[1, 7], [8, 7], [19, 7], [4, 7]]', '[\"|-1|Ta là Sôn Gô Ku\", \"|-1|Cơ thể này, sức mạnh này\", \"|-1|Ta khá thích việc loại bỏ các ngươi\", \"|-1|Mau chấp nhận số phận đi lũ sâu bọ\"]', '[\"|-1|Các ngươi chỉ có vậy thôi sao?\", \"|-1|Đúng là loài người thấp kém\", \"|-2|Ngươi nói như thể ngươi không phải con người vậy?\", \"|-2|Chiếc nhẫn kia lẽ nào ngươi là một Kaioshin?!\", \"|-1|Các ngươi không nên biết quá nhiều\", \"|-2|Xem đòn đánh của ta đây!\", \"|-1|Được thôi, nếu muốn chết đến vậy, ta rất vui lòng!!\"]', '[\"|-1|Biến hình! Super Saiyan Rose\"]', 1800, 1, 0, '[-45]', 'WORLD', 1),
-(-43, 'TIEU_DOI_TRUONG_NM', 'Tiểu đội trưởng Namek', 2, '[180, 181, 182, -1, -1, -1]', 15000, 5000000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Đích thân Tiểu Đội Trưởng Namek sẽ dẹp sạch lũ tép riu các ngươi!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Đại ca Fide vĩ đại... Ta không hoàn thành nhiệm vụ rồi...\"]', 600, 1, 0, '[-39, -40, -41, -42]', 'WORLD', 1),
-(-42, 'SO_1_NM', 'Số 1 Namek', 2, '[177, 178, 179, -1, -1, -1]', 13200, 4000000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 1 Namek xuất trận! Tốc độ tối thượng sẽ kết liễu các ngươi!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Không thể nào... Tốc độ của ta sao lại bị đánh bại?!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-41, 'SO_2_NM', 'Số 2 Namek', 2, '[171, 172, 173, -1, -1, -1]', 12200, 3500000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 2 Namek tới đây! Ngọn lửa hủy diệt sẽ thiêu rụi bọn mày!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Khốn kiếp... Đại ca hãy trả thù cho em!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-40, 'SO_3_NM', 'Số 3 Namek', 2, '[174, 175, 176, -1, -1, -1]', 10000, 3000000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 3 Namek xuất trận! Chuẩn bị nếm mùi cơ bắp bọc thép của ta!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Đau quá... Ta mà lại thua lũ sâu bọ này sao?!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-39, 'SO_4_NM', 'Số 4 Namek', 2, '[168, 169, 170, -1, -1, -1]', 10000, 2500000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 4 Namek đã đến! Đừng hòng sống sót rời khỏi hành tinh Namek!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Các ngươi không nhúc nhích được sao?\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Cay quá! Các ngươi hãy đợi đấy, anh em ta sẽ trả thù!\"]', 0, 1, 1, NULL, 'WORLD', 1),
-(-38, 'SUPER_CUMBER', 'Super Cumber', 0, '[1257, 1255, 1256, -1, -1, -1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[6, 7], [8, 7], [19, 7], [1, 7], [4, 7]]', NULL, '[\"|-1|Sức mạnh tà ác của ta là vô hạn!\", \"|-1|Hãy tan biến vào hư vô đi!\", \"|-1|Gaaaaahhhhhh!!!!\"]', '[\"|-1|Không thể nào... ta lại bị đánh bại sao?!\", \"|-1|Các ngươi hãy đợi đấy...\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-37, 'CUMBER', 'Cumber', 0, '[1254, 1255, 1256, -1, -1, -1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[1, 7], [8, 7], [19, 7], [4, 7]]', '[\"|-1|Ta là Cumber ác quỷ Saiyan!\", \"|-1|Cơ thể này, sức mạnh này sẽ nghiền nát tất cả!\", \"|-1|Mau chấp nhận số phận đi lũ sâu bọ!\"]', '[\"|-1|Các ngươi chỉ có vậy thôi sao?\", \"|-1|Đúng là lũ sâu bọ yếu ớt!\", \"|-1|Xem đòn tà khí hủy diệt của ta đây!!\"]', '[\"|-1|Biến hình! Super Saiyan Tà Ác!!\"]', 1800, 1, 0, '[-38]', 'MAIN_TASK', 1),
-(-36, 'CHILL_2', 'Chill cấp 2', 2, '[1021,1022,1023,-1,-1,-1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[160,161,162,163]', 1, '[[6,7],[8,7],[19,7],[1,7],[4,7]]', '[\"|-1|Bây giờ thì đừng hòng sống sót rời khỏi đây!\"]', '[\"|-1|Sức mạnh của ta là không có giới hạn!\",\"|-1|Xem chiêu đây lũ yếu đuối!\"]', '[\"|-1|Không thể nào... ta lại thua một tên Saiyan hạ đẳng sao...\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-35, 'CHILL_1', 'Chill', 2, '[1024,1025,1026,-1,-1,-1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[160,161,162,163]', 1, '[[1,7],[8,7],[19,7],[4,7]]', '[\"|-1|Ta là hải tặc vũ trụ Chill!\",\"|-1|Hành tinh này sẽ là mồ chôn của các ngươi!\"]', '[\"|-1|Các ngươi chỉ có vậy thôi sao?\",\"|-1|Đúng là lũ sâu bọ thấp kém!\"]', '[\"|-1|Khá lắm... để ta cho các ngươi thấy sức mạnh thật sự!\"]', 300, 1, 0, '[-36]', 'MAIN_TASK', 1),
-(-34, 'FROST_3', 'Frost 3', 2, '[499,500,501,-1,-1,-1]', 50000, 350000000, 0, 1.00, 0, 0, 0, '[105,106,107,108,109,110]', 1, '[[3,7],[4,7],[17,7],[6,7]]', '[\"|-1|Ta sẽ cho các ngươi thấy sức mạnh thật sự của Frost này!\"]', '[\"|-1|Sức mạnh của ta còn đáng sợ hơn cả cái lạnh nơi đây!\",\"|-1|Hô hô hô, kết thúc rồi!\"]', '[\"|-1|Không thể tin được... ta lại bại dưới tay ngươi!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-33, 'FROST_2', 'Frost 2', 2, '[496,497,498,-1,-1,-1]', 38000, 220000000, 0, 1.00, 0, 0, 0, '[105,106,107,108,109,110]', 1, '[[3,7],[4,7],[17,7],[6,7]]', '[\"|-1|Nếu đã biến thành thế này thì ta sẽ không nương tay nữa đâu!\"]', '[\"|-1|Oải rồi hả? Cố lên nào!\",\"|-1|Hahaha! Có giỏi thì đỡ đòn này đi!\"]', '[\"|-1|Không thể nào... buộc ta phải dùng hình thái cuối rồi!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-32, 'FROST_1', 'Frost 1', 2, '[493,494,495,-1,-1,-1]', 28000, 120000000, 0, 1.00, 0, 0, 0, '[105,106,107,108,109,110]', 1, '[[3,7],[4,7],[17,7],[6,7]]', '[\"|-1|Khẩu khí ngang tàng lắm, để xem bản lĩnh của ngươi thế nào!\"]', '[\"|-1|Đừng hòng thoát khỏi hành tinh băng giá này!\",\"|-1|Xem đây!\"]', '[\"|-1|Khá lắm... nhưng ta chưa tung hết sức đâu!\"]', 300, 1, 0, '[-33, -34]', 'MAIN_TASK', 1),
-(-31, 'COOLER_2', 'Cooler 2', 2, '[320, 321, 322, -1, -1, -1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[110]', 1, '[[4, 1], [5, 1]]', '[\"|-1|Ta sẽ cho chúng bây biết sức mạnh thực sự của dân tộc Frost Demons\"]', '[\"|-1|Tụi mày có giỏi thì xông vào cứu hắn đi\", \"|-1|Trận địa pháo mini\", \"|-1|Nên giải quyết con sâu nào trước đây\", \"|-1|HA HA HA\", \"|-1|Ta chính là Vũ Trụ Đệ Nhất Cao Thủ\", \"|-1|Xí hụt ha ha\", \"|-1|Ta đã giấu hết ngọc rồng rồi, các ngươi tìm vô ích hahaha\", \"|-1|Chúng mày nghĩ kiến lại thắng nổi khủng long sao\", \"|-1|Hô hô hô\", \"|-1|Được thôi, nếu muốn chết đến vậy, ta rất vui lòng!!\"]', '[\"|-1|Mọi chuyện chưa kết thúc đâu\", \"|-1|Mọi chuyện chưa kết thúc đâu\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-30, 'COOLER', 'Cooler', 2, '[317, 318, 319, -1, -1, -1]', 32000, 200000000, 0, 1.00, 0, 0, 0, '[110]', 1, '[[4, 1], [5, 1]]', '[\"|-1|Ta sẽ cho chúng bây biết sức mạnh thực sự của dân tộc Frost Demons\"]', '[\"|-1|Tụi mày có giỏi thì xông vào cứu hắn đi\", \"|-1|Trận địa pháo mini\", \"|-1|Nên giải quyết con sâu nào trước đây\", \"|-1|HA HA HA\", \"|-1|Ta chính là Vũ Trụ Đệ Nhất Cao Thủ\", \"|-1|Xí hụt ha ha\", \"|-1|Ta đã giấu hết ngọc rồng rồi, các ngươi tìm vô ích hahaha\", \"|-1|Chúng mày nghĩ kiến lại thắng nổi khủng long sao\", \"|-1|Hô hô hô\", \"|-1|Được thôi, nếu muốn chết đến vậy, ta rất vui lòng!!\"]', '[\"|-1|Nãy giờ ta chưa thèm tung hết sức đâu\", \"|-1|Biến hình, hây aaaa...\"]', 1800, 1, 0, '[-31]', 'MAIN_TASK', 1),
-(-29, 'SIEU_BO_HUNG_2', 'Siêu Bọ Hung', 2, '[234, 235, 236, -1, -1, -1]', 45000, 200000000, 0, 1.00, 0, 0, 0, '[103]', 1, '[[1, 7], [17, 7], [20, 7], [19, 7], [6, 7]]', '[\"|-1|Hahaha! Nhờ có tế bào Saiyan, ta đã hồi sinh từ cõi chết!\", \"|-1|Và bây giờ, ta đã đạt đến sức mạnh tối thượng - Siêu Bọ Hung!!\"]', '[\"|-1|Sức mạnh này vượt xa những gì các ngươi có thể tưởng tượng!\", \"|-1|Biến mất cùng với hành tinh này đi! Kamejoko toàn lực!!\", \"|-1|Không ai có thể cứu được Trái Đất này nữa đâu!\"]', '[\"|-1|Guh... Không thể nào... Ta là tạo vật hoàn mỹ nhất của tiến sĩ Gero mà...!!\", \"|-1|Aaaaaaaarrrrghhhhhhh!!!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-28, 'SIEU_BO_HUNG_1', 'Xên Hoàn Thiện', 2, '[234, 235, 236, -1, -1, -1]', 35000, 150000000, 0, 1.00, 0, 0, 0, '[103]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Chào mừng các ngươi đến với võ đài Xên bọ hung!\", \"|-1|Kẻ nào dám bước lên đây thách đấu với ta!?\"]', '[\"|-1|Chỉ có bấy nhiêu thực lực thôi sao?\", \"|-1|Võ đài này sẽ là mồ chôn của tất cả các ngươi!\", \"|-1|Hahaha! Tuyệt vọng chưa lũ sâu bọ?\"]', '[\"|-1|Không thể nào... Ta lại thua lũ sâu bọ này sao?!\", \"|-1|Các ngươi đừng vội mừng... Hãy nếm thử sức mạnh tự hủy diệt của ta!!\"]', 1800, 1, 0, '[-27, -29]', 'MAIN_TASK', 1),
-(-27, 'XEN_CON', 'Xên con', 2, '[264, 265, 266, -1, -1, -1]', 15000, 5000000, 0, 1.00, 0, 0, 0, '[103]', 1, '[[1, 7], [17, 7], [4, 7]]', '[\"|-1|Tụi tao là Xên con đây!\", \"|-1|Xông lên anh em ơi, đánh hội đồng chúng nó!!\"]', '[\"|-1|Lêu lêu! Đánh không trúng kìa!\", \"|-1|Yếu thế này mà đòi đấu với bố ta sao!?\", \"|-1|Bắn chưởng nè! Haha!\"]', '[\"|-1|Oan quá... bố ơi trả thù cho con...\"]', 0, 7, 3, NULL, 'MAIN_TASK', 1),
-(-26, 'XEN_BO_HUNG_3', 'Xên hoàn thiện', 2, '[234, 235, 236, -1, -1, -1]', 30000, 150000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Cuối cùng ta cũng đã đạt được trạng thái hoàn hảo tuyệt đối!!\"]', '[\"|-1|Xin lỗi.. Ngươi có thể giúp ta làm nóng cơ thể lên không!?\", \"|-1|Thì ta đã bảo đây chỉ là khởi động làm nóng người thôi mà!!\", \"|-1|Giờ các ngươi chỉ là rác rưởi trước mặt ta mà thôi!\", \"|-1|Không một ai có thể đánh bại được thể sống hoàn hảo này!!\"]', '[\"|-1|Oái.. không...\", \"|-1|Cơ thể hoàn hảo của ta!!\", \"|-1|Ta không tin chuyện này sẽ xảy ra!!\", \"|-1|Đồ khốn kiếp!! Rồi các ngươi sẽ phải trả giá...!!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-25, 'XEN_BO_HUNG_2', 'Xên bọ hung 2', 2, '[231, 232, 233, -1, -1, -1]', 26000, 100000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Các ngươi hãy run sợ trước hình thái cấp 2 của Xên bọ hung ta đi!\"]', '[\"|-1|Các ngươi nghĩ có thể chạy được sao!?\", \"|-1|Muốn chạy khỏi ta thì đừng hòng!!\", \"|-1|Ta cũng ngạc nhiên với tốc độ của mình! Đó tất nhiên là do ta hấp thụ được số 17!\", \"|-1|Sức mạnh này đã tăng lên gấp bội!\", \"|-1|Đã đến lúc ta tìm số 18 để đạt đến trạng thái hoàn hảo!\"]', '[\"|-1|Số 18... Ngươi trốn đi đâu được chứ? Đến lúc rồi... Graaaaa!!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-24, 'XEN_BO_HUNG_1', 'Xên bọ hung', 2, '[228, 229, 230, -1, -1, -1]', 22000, 50000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Hôm nay sẽ là ngày đáng nhớ đây!\", \"|-1|Ta sẽ hấp thụ số 17 và 18 để đạt được dạng hoàn hảo!\", \"|-1|Sao vậy? Nếu muốn ngăn cản ta thì xông lên hết đi!\"]', '[\"|-1|Đến đây nào! Khi kết hợp với ta, các ngươi sẽ trở thành một phần của thể sống hoàn mỹ!\", \"|-1|Làm đứt đuôi ta ư? Đừng quên ta có tế bào của Picôlô, ta có thể tái tạo mọi bộ phận cơ thể!\", \"|-1|Có vẻ như ta đã trở nên quá mạnh, ta đã giết nhiều người hơn dự tính!!\", \"|-1|Các ngươi không thể thắng nổi ta đâu! Mau từ bỏ đi!!\", \"|-1|Hê hê hê, rồi ngươi sẽ trở thành một phần của con quái vật này thôi!\"]', '[\"|-1|Á... Hahaha! Cảm ơn số 17! Chuẩn bị chiêm ngưỡng hình thái mới của ta đây!!\"]', 600, 1, 0, '[-25, -26]', 'MAIN_TASK', 1),
-(-23, 'KING_KONG', 'King Kong', 0, '[243, 244, 245, -1, -1, -1]', 12000, 20000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|King Kong đã tới! Mau đền mạng cho đồng đội của ta!\"]', '[\"|-1|Sức mạnh của ta chênh nhau với các ngươi một trời một vực đấy!\", \"|-1|Đừng ép ta phải dùng đến toàn bộ sức mạnh!\"]', '[\"|-1|Bảo vệ tự nhiên... và những loài chim nhỏ bé...\"]', 600, 1, 0, '[-22, -21]', 'MAIN_TASK', 1),
-(-22, 'PIC', 'Pic', 0, '[237, 238, 239, -1, -1, -1]', 17022, 10000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Chào! Có Goku ở đây không? Mau nói cho bọn ta biết!\"]', '[\"|-1|Lần này ta không nương tay đâu!\", \"|-1|Ngươi thực sự rất nhanh, nhưng chưa đủ thực lực đâu!\"]', '[\"|-1|Pic tiêu rồi, King Kong lên báo thù cho bọn ta!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-21, 'POC', 'Poc', 0, '[240, 241, 242, -1, -1, -1]', 18000, 15000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Đừng tưởng ta là con gái mà dễ bắt nạt nhé!\"]', '[\"|-1|Đừng có mà trọng nam khinh nữ!\", \"|-1|Khôn hồn thì chỉ chỗ Goku cho bọn ta nhanh đi!\"]', '[\"|-1|Poc tiêu rồi, Pic lên tiếp chiêu đi!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1);
-INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `damage`, `hp`, `damage_taken_type`, `damage_cap_pct`, `defense`, `dodge_rate`, `damage_reduction_pct`, `map_join_json`, `zone_spawn_mode`, `skill_temp_json`, `text_start_json`, `text_mid_json`, `text_end_json`, `seconds_rest`, `max_alive`, `type_appear`, `appear_together_json`, `boss_group`, `is_active`) VALUES
-(-20, 'ANDROID_13', 'Android 13', 0, '[252, 253, 254, -1, -1, -1]', 12500, 6000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mục tiêu của bọn ta là Songoku, kẻ nào cản đường đều phải chết!\"]', '[\"|-1|Sao thế hả? Ta mới chỉ khởi động thôi mà!\", \"|-1|Đừng có tưởng bở lũ sâu bọ, ta sẽ tiêu diệt tất cả!\"]', '[\"|-1|Sô.. Songoku.....\"]', 600, 1, 0, '[-18, -19]', 'MAIN_TASK', 1),
-(-19, 'ANDROID_14', 'Android 14', 0, '[246, 247, 248, -1, -1, -1]', 12000, 5000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Bọn ta là rôbốt sát thủ, sinh ra từ lòng căm thù để giết Songoku!\"]', '[\"|-1|Cản đường bọn ta chỉ có một con đường chết!\", \"|-1|Các ngươi không thể cảm nhận được khí của bọn ta đâu!\"]', '[\"|-1|Số 14 và số 15 tiêu tùng cả rồi à?\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-18, 'ANDROID_15', 'Android 15', 0, '[261, 262, 263, -1, -1, -1]', 12200, 4000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Android 15 xuất trận! Đừng hòng sống sót rời khỏi đây!\"]', '[\"|-1|Lũ con người yếu ớt!\", \"|-1|Ngươi chỉ đang tốn sức vô ích thôi!\"]', '[\"|-1|Thì ra vẫn chỉ là một đống sắt vụn!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-17, 'DR_KORE', 'Dr.Kôrê', 0, '[255, 256, 257, -1, -1, -1]', 12000, 2000000, 0, 1.00, 0, 0, 0, '[96, 94, 93]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mau đền mạng cho thằng em trai ta!\"]', '[\"|-1|Cho dù ngươi có mạnh đến đâu.. thì cũng không đánh bại được rôbốt bọn ta!\", \"|-1|Lôi Công Trảo! Hút hết năng lượng của các ngươi!\", \"|-1|Số 19! Xuất chiêu đi nào!\"]', '[\"|-1|Chết tiệt... không thể tin được ta lại thua lũ sâu bọ này...\"]', 600, 1, 0, '[-16]', 'MAIN_TASK', 1),
-(-16, 'ANDROID_19', 'Android 19', 0, '[249, 250, 251, -1, -1, -1]', 12200, 1000000, 0, 1.00, 0, 0, 0, '[96, 94, 93]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Tuân lệnh đại ca Dr. Kôrê, em sẽ xử lý bọn này!\"]', '[\"|-1|Oải rồi hả? Cố lên nhóc!\", \"|-1|Ngươi sẽ không bao giờ thắng được người máy sát thủ đâu!\"]', '[\"|-1|Đại ca Kôrê... cứu em với...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-15, 'FIDE_DAI_CA_3', 'Fide đại ca 3', 2, '[189, 190, 191, -1, -1, -1]', 30000, 30000000, 0, 1.00, 0, 0, 0, '[80]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Ta sẽ cho các ngươi thấy đâu mới là sức mạnh thật sự của Fide này!!\"]', '[\"|-1|Sức mạnh này của ta còn đáng sợ hơn địa ngục!!\", \"|-1|Hô hô hô hô, để ta tiễn ngươi về địa ngục!\"]', '[\"|-1|Lũ khốn... Một ngày nào đó ta sẽ quay lại trả thù các ngươi!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-14, 'FIDE_DAI_CA_2', 'Fide đại ca 2', 2, '[186, 187, 188, -1, -1, -1]', 25000, 20000000, 0, 1.00, 0, 0, 0, '[80]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Nếu đã biến thành thế này thì ta sẽ không nương tay như trước đâu!\"]', '[\"|-1|Oải rồi hả? Cố lên nhóc!\", \"|-1|Hahaha! Tốc độ kinh hoàng này ai mà né nổi chứ!\", \"|-1|Mấy đòn vừa rồi cũng đau đấy, nhưng đối thủ của mày là Fide này!\"]', '[\"|-1|Ác quỷ biến hình, Graaaaa....\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1),
-(-13, 'FIDE_DAI_CA_1', 'Fide đại ca 1', 2, '[183, 184, 185, -1, -1, -1]', 22000, 10000000, 0, 1.00, 0, 0, 0, '[80]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Khẩu khí ngang tàng lắm, để xem bản lĩnh của ngươi thế nào!\"]', '[\"|-1|Các ngươi tới số rồi mới gặp phải ta!\", \"|-1|Trận địa pháo mini đây!\"]', '[\"|-1|Ác quỷ biến hình, hây aaaa...\"]', 600, 1, 0, '[-14, -15]', 'MAIN_TASK', 1),
-(-12, 'TIEU_DOI_TRUONG', 'Tiểu đội trưởng', 2, '[180, 181, 182, -1, -1, -1]', 15000, 50000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Đích thân Tiểu Đội Trưởng ta sẽ cho các ngươi biết thế nào là sức mạnh tối thượng!\"]', '[\"|-1|Chiêm ngưỡng đẳng cấp của người dẫn đầu Tiểu Đội Sát Thủ!\", \"|-1|Úm ba la xì bùa! Xem biến hóa đây!\", \"|-1|Bản lĩnh của các ngươi chỉ đến đây thôi sao?\"]', '[\"|-1|Không thể tin được... ta là Tiểu Đội Trưởng mà lại bại trận...\"]', 600, 1, 0, '[-8, -9, -10, -11]', 'MAIN_TASK', 1),
-(-11, 'SO_1', 'Số 1', 2, '[177, 178, 179, -1, -1, -1]', 13000, 40000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 1 xuất trận! Tốc độ tối thượng sẽ kết liễu các ngươi!\"]', '[\"|-1|Quá chậm! Ngươi chỉ đang đánh vào tàn ảnh của ta thôi!\", \"|-1|Tốc độ ánh sáng! Ngươi còn không nhìn thấy đòn đánh của ta!\", \"|-1|Đuổi kịp ta đi nếu có bản lĩnh!\"]', '[\"|-1|Không thể tin được... tốc độ của ta lại bị vượt qua...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-10, 'SO_2', 'Số 2', 2, '[171, 172, 173, -1, -1, -1]', 12000, 35000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 2 đã tới! Ngọn lửa hủy diệt của ta sẽ thiêu rụi tất cả!\"]', '[\"|-1|Cầu lửa hủy diệt nung nấu vạn vật đây!\", \"|-1|Phối hợp tác chiến cùng Số 1 là bất khả chiến bại!\", \"|-1|Chạy đằng trời nhé lũ chuột nhắt!\"]', '[\"|-1|Chết tiệt... ngọn lửa của ta bị dập tắt rồi...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-9, 'SO_3', 'Số 3', 2, '[174, 175, 176, -1, -1, -1]', 11000, 30000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 3 đã xuất trận! Chuẩn bị nếm mùi cơ bắp thép của ta đi!\"]', '[\"|-1|Một đấm ngàn cân! Đỡ nổi không nhóc con?\", \"|-1|Cơ bắp của ta là mình đồng da sắt, đấm nữa đi!\", \"|-1|Chỉ như gãi ngứa thôi, hết sức rồi à?\"]', '[\"|-1|Hự... đòn nặng đô đấy... ta rút lui trước...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-8, 'SO_4', 'Số 4', 2, '[168, 169, 170, -1, -1, -1]', 10000, 25000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 4 ta đây! Kẻ nào dám bước vào lãnh địa này?\"]', '[\"|-1|Thời gian... hãy ngưng đọng lại cho ta!\", \"|-1|Đứng im như tượng gỗ đi nào lũ nhóc!\", \"|-1|Chiêu thức của các ngươi quá chậm chạp!\"]', '[\"|-1|Không thể nào... ma thuật ngưng đọng thời gian của ta...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-7, 'RAMBO', 'Rambo', 2, '[162, 163, 164, -1, -1, -1]', 12400, 1500000, 0, 1.00, 0, 0, 0, '[73, 74, 75, 76, 77]', 1, '[[4, 7], [5, 7]]', '[\"|-1|Rambo vĩ đại đã xuất hiện!\", \"|-1|Thấy thân hình vạm vỡ và cơ bắp cuồn cuộn của ta chưa?\"]', '[\"|-1|HAHAHA, thấy ta đẹp trai và phong độ không?\", \"|-1|Mày sợ cơ bắp của tao chưa hả nhóc?\", \"|-1|Đỡ một chiêu sấm sét của ta đây!\", \"|-1|Cơ bắp của ta là mình đồng da sắt đấy!\", \"|-1|Đánh chả xi-nhê gì cả, hết sức rồi à?\"]', '[\"|-1|Ôi bạn ơi... đấm gì mà thốn thế...\", \"|-1|Gãy hết cơ bắp rồi... ta rút lui trước!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 1),
-(-6, 'MAP_DAU_DINH', 'Mập Đầu Đinh', 2, '[165, 166, 167, -1, -1, -1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[63, 64, 65, 66, 67]', 1, '[[4, 7], [5, 7]]', '[\"|-1|HAHAHA! Mập Đầu Đinh ta đến rồi đây!\", \"|-1|Đứa nào dám cản đường tao đập bẹp dí!\"]', '[\"|-1|HAHAHA, tao chỉ cần 10 giây để dọn sạch bọn mày!\", \"|-1|Đỡ lấy quả đấm ngàn cân của tao đây!\", \"|-1|Đứng lại! Đừng có chạy lung tung!\", \"|-1|Gãi ngứa cho tao à, đánh mạnh lên xem nào!\", \"|-1|Hôm nay không đứa nào thoát được đâu!\"]', '[\"|-1|Đau quá... đông đánh một không chột cũng què...\", \"|-1|Nhớ mặt tao đấy, lần sau tao đập nát!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 1),
-(-5, 'KUKU', 'Kuku', 2, '[159, 160, 161, -1, -1, -1]', 9000, 500000, 0, 1.00, 0, 0, 0, '[68, 69, 70, 71, 72]', 1, '[[4, 7], [5, 7]]', '[\"|-1|Kuku ta đã xuất hiện, đứa nào ngon bước ra đây!\", \"|-1|Hôm nay ta sẽ cho cả khu này biết thế nào là lễ độ!\"]', '[\"|-1|Sức chiến đấu của bọn mày chỉ có thế thôi à?\", \"|-1|Haha, đứng lại, né đòn giỏi đấy nhưng vô ích thôi!\", \"|-1|Mày yếu quá, về tập luyện thêm đi con trai!\", \"|-1|Chạy đi đâu, hôm nay không có đường lui đâu!\", \"|-1|Một đòn là nằm, đỡ thử chiêu này xem nào!\"]', '[\"|-1|Khá lắm... đợi đấy, ta sẽ trở lại!\", \"|-1|Hôm nay coi như bọn mày may mắn...!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 1),
-(-4, 'PILAP', 'Pi-láp', 0, '[612, 613, 614, -1, -1, -1]', 200, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[4, 1], [5, 1]]', '[\"|-1|Hô hô hô! Ta là Đại Đế Pi-láp, ngọc rồng ở đây là của ta!\"]', '[\"|-1|Mai! Su! Xử lý tên nhóc này cho ta!\", \"|-1|Ước mơ thống trị thế giới sắp thành sự thật rồi!\", \"|-1|Dám cản đường bổn đại đế à?!\"]', '[\"|-1|Không thể nào... Ngọc rồng của ta... Rút quân thôi Mai, Su!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1),
-(-3, 'MAI', 'Mai', 0, '[615, 616, 617, -1, -1, -1]', 150, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[2, 1], [3, 1]]', '[\"|-1|Khôn hồn thì giao ngọc rồng ra, đừng để ta động thủ!\"]', '[\"|-1|Su! Cầm chân hắn lại cho ta!\", \"|-1|Lũ nhóc ranh mà đòi cản đường băng Pi-láp à?\", \"|-1|Đại ca Pi-láp đứng sau chỉ đạo là ta không sợ ai hết!\"]', '[\"|-1|Hự... Đại ca Pi-láp, rút lui thôi!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1),
-(-2, 'SU', 'Su', 0, '[618, 619, 620, -1, -1, -1]', 100, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[0, 1], [1, 1]]', '[\"|-1|Gâu gâu! Đưa ngọc rồng cho băng Pi-láp bọn ta mau!\"]', '[\"|-1|Chị Mai ơi, tên này mạnh quá!\", \"|-1|Đại ca Pi-láp sắp thành bá chủ thế giới rồi!\", \"|-1|Đừng hòng lấy lại ngọc rồng!\"]', '[\"|-1|Ẳng... Chị Mai, đại ca Pi-láp cứu em...\"]', 60, 2, 0, '[-3, -4]', 'MAIN_TASK', 1),
-(-1, 'TAU_PAY_PAY_DONG_NAM_KARIN', 'Tàu Pảy Pảy', 0, '[338, 339, 340, -1, -1, -1]', 100, 10000, 2, 0.10, 0, 0, 0, '[111]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MINI', 1);
+INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `damage`, `hp`, `damage_taken_type`, `damage_cap_pct`, `defense`, `dodge_rate`, `damage_reduction_pct`, `map_join_json`, `zone_spawn_mode`, `skill_temp_json`, `text_start_json`, `text_mid_json`, `text_end_json`, `seconds_rest`, `max_alive`, `type_appear`, `appear_together_json`, `boss_group`, `is_notify`, `is_active`) VALUES
+(-154, 'MIU_MIU', 'Miu Miu', 0, '[1926,1927,1928,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1, 1),
+(-153, 'MUSASHI', 'Musashi', 0, '[1923,1924,1925,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7],[1,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1, 1),
+(-152, 'KOJIRO', 'Kojiro', 0, '[1920,1921,1922,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7],[1,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1, 1),
+(-151, 'LAN_CON', 'Lân con', 2, '[763, 764, 765, -1, -1, -1]', 5000, 5000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[8, 7]]', NULL, '[\"|-1|Tùng tùng xèng xèng\"]', NULL, 60, 1, 0, NULL, 'EVENT_TET', 0, 1),
+(-150, 'ONG_GIA_NOEL', 'Ông già Noel', 2, '[657, 658, 659, -1, -1, -1]', 5000000, 500, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[8, 7]]', NULL, '[\"|-1|Mé ri chịch mệt\", \"|-1|Hô hô hô\", \"|-1|Giáng sinh vui vẻ!\"]', '[\"|-1|Giáng sinh vui vẻ!\"]', 60, 1, 0, NULL, 'EVENT_NOEL', 0, 1),
+(-149, 'THUY_TINH', 'Thủy Tinh', 2, '[1686, 1687, 1688, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 1], [5, 1]]', NULL, '[\"|-1|Trả Mị Nương lại cho ta\", \"|-1|Ta cho nước dâng chìm cả lũ bây giờ\"]', NULL, 900, 1, 0, '[-148]', 'EVENT_HUNGVUONG', 0, 1),
+(-148, 'SON_TINH', 'Sơn Tinh', 2, '[1683, 1684, 1685, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 1], [5, 1]]', NULL, '[\"|-1|Còn lâu á, chậm chân ráng chịu đi cưng\", \"|-1|Ta thách, chiêu này quá quen rồi\"]', NULL, 0, 1, 1, NULL, 'EVENT_HUNGVUONG', 0, 1),
+(-147, 'BIMA', 'Bí ma', 2, '[760, 761, 762, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 0, 1),
+(-146, 'DOI', 'Dơi', 2, '[654, 655, 656, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 0, 1),
+(-145, 'MATROI', 'Ma trơi', 2, '[651, 652, 653, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 0, 1),
+(-144, 'THO_DAI_CA', 'Thỏ đại ca', 0, '[403,404,405,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,7],[1,7]]', '[\"|-1|Trung thu đến rồi, mau giao cà rốt cho ta!\"]', '[\"|-1|Biến thành cà rốt hết đi hahaha!\",\"|-1|Đỡ đòn của Thỏ đại ca đây!\"]', '[\"|-1|Hừ... năm sau ta sẽ quay lại đòi cà rốt!\"]', 900, 1, 0, NULL, 'EVENT_TRUNGTHU', 0, 1),
+(-143, 'NHATTHAN', 'Nhật thần', 2, '[1293,1294,1295,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,1],[5,1]]', NULL, NULL, NULL, 0, 1, 1, NULL, 'EVENT_TRUNGTHU', 0, 1),
+(-142, 'NGUYETTHAN', 'Nguyệt thần', 2, '[1282,1283,1284,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,1],[5,1]]', NULL, NULL, NULL, 900, 1, 0, '[-143]', 'EVENT_TRUNGTHU', 0, 1),
+(-141, 'KHIDOT', 'Khỉ đột', 2, '[198, 193, 194, -1, -1, -1]', 100000, 100000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4, 7], [5, 7], [13, 7]]', NULL, NULL, NULL, 900, 1, 0, NULL, 'EVENT_TRUNGTHU', 0, 1),
+(-140, 'RONG_NHI_7', 'Rồng nhí 7 sao', 0, '[1662,1663,1664,-1,-1,-1]', 1, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-139, 'RONG_NHI_6', 'Rồng nhí 6 sao', 0, '[1665,1666,1667,-1,-1,-1]', 1, 60000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-138, 'RONG_NHI_5', 'Rồng nhí 5 sao', 0, '[1668,1669,1670,-1,-1,-1]', 1, 75000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-137, 'RONG_NHI_4', 'Rồng nhí 4 sao', 0, '[1671,1672,1673,-1,-1,-1]', 1, 90000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-136, 'RONG_NHI_3', 'Rồng nhí 3 sao', 0, '[1674,1675,1676,-1,-1,-1]', 1, 110000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-135, 'RONG_NHI_2', 'Rồng nhí 2 sao', 0, '[1677,1678,1679,-1,-1,-1]', 1, 140000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-134, 'RONG_NHI_1', 'Rồng nhí 1 sao', 0, '[1680,1681,1682,-1,-1,-1]', 1, 180000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 0, 1),
+(-133, 'GOLDEN_FRIEZA', 'Fide Vàng', 2, '[502,503,504,-1,-1,-1]', 100000, 1000000000, 1, 5.00, 0, 0, 0, '[6]', 1, '[[8,1],[4,7],[1,7],[3,7],[5,7],[19,7,15000],[101,1,15000]]', NULL, '[\"|-1|He he he\",\"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\",\"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 300, 1, 0, NULL, 'EVENT', 0, 1),
+(-132, 'WHIS', 'Whis', 0, '[838,839,840,-1,-1,-1]', 10000, 550000, 0, 1.00, 0, 0, 0, '[154]', 2, '[[0,7]]', '[\"|-1|Ta sẽ dạy ngươi vài chiêu\"]', '[\"|-1|Xem đây\",\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|AAAAAAAAAA\"]', NULL, 60, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-131, 'TO_SU_KAIO', 'Tổ sư Kaio', 2, '[448,449,450,-1,-1,-1]', 45000, 45000, 0, 1.00, 0, 0, 0, '[50]', 2, '[[4,1]]', NULL, NULL, NULL, 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-130, 'THAN_VU_TRU', 'Thần Vũ Trụ', 2, '[98,99,100,-1,-1,-1]', 45000, 45000, 0, 1.00, 0, 0, 0, '[48]', 2, '[[4,7],[6,7]]', '[\"|-1|Ta sẽ dạy ngươi chiêu kaio-ken\",\"|-1|Ngươi cũng to gan lắm\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|Tại hôm nay ta...ta hơi bị đau bụng\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-129, 'KHI_BUBBLES', 'Khỉ Bubbles', 0, '[95,96,97,-1,-1,-1]', 30000, 30000, 0, 1.00, 0, 0, 0, '[48]', 2, '[[4,7],[13,7]]', '[\"|-1|Ù ù khẹt khẹt\",\"|-1|Ù ù khẹt khẹt\"]', '[\"|-1|Ù ù khẹt khẹt\",\"|-1|khẹt khẹt\",\"|-1|ù ù khẹc khẹc\",\"|-1|khẹc khẹc\",\"|-1|éc éc\"]', '[\"|-1|Éc Éc Éc Éc!\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-128, 'THUONG_DE', 'Thượng đế', 2, '[86,87,88,-1,-1,-1]', 10000, 1000, 0, 1.00, 0, 0, 0, '[49]', 2, '[[0,1]]', '[\"|-1|Ta sẽ dạy võ cho con trong phòng tập thời gian này\",\"|-1|Con hãy đánh hết sức nhé, ta sẽ không nương tay đâu\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|Ta rất tự hào về con\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-127, 'MRPOPO', 'Mr.PôPô', 2, '[83,84,85,-1,-1,-1]', 1100, 5100, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[1,1],[6,3]]', '[\"|-1|Đánh trúng ta 1 cái coi như ngươi thắng\",\"|-1|Đánh trúng ta 3 cái coi như ngươi thắng\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\",\"|-1|Phù..\"]', '[\"|-1|Thua thì thua\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-126, 'YAJIRO', 'Yajirô', 2, '[77,78,79,-1,-1,-1]', 1100, 1100, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[8,1]]', '[\"|-1|Ngon nhào vô\",\"|-1|Cho mi biết sự lợi hại của ta\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|Ngươi thật lợi hại\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-125, 'KARIN', 'Karin', 2, '[89,90,91,-1,-1,-1]', 500, 500, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[8,1]]', '[\"|-1|Ta sẽ dạy ngươi vài chiêu\",\"|-1|Ta sẽ đánh hết sức, ngươi cẩn thận nhé\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|OK ta chịu thua\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-124, 'TAUPAYPAY', 'Tàu Pảy Pảy', 2, '[92,93,94,-1,-1,-1]', 500, 1000, 0, 1.00, 0, 0, 0, '[46]', 2, '[[4,1],[8,1]]', '[\"|-1|Ta sẽ dạy ngươi vài chiêu\",\"|-1|Ta sẽ đánh hết sức, ngươi cẩn thận nhé\"]', '[\"|-1|Haizzzzz\",\"|-1|Hahaha\",\"|-1|Xem đây\"]', '[\"|-1|OK ta chịu thua\"]', 1, 1, 0, NULL, 'THAP_KARIN', 0, 1),
+(-123, 'DOI_TRUONG', 'Đội trưởng', 0, '[529, 525, 524, -1, -1, -1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[133]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 1, 1, 0, '[-122]', 'YARDART', 0, 1),
+(-122, 'CHIEN_BINH', 'Chiến binh', 0, '[528, 525, 524, -1, -1, -1]', 10000, 500000, 0, 1.00, 0, 0, 0, '[132]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 1, 6, 0, '[-121]', 'YARDART', 0, 1),
+(-121, 'TAN_BINH', 'Tân binh', 0, '[527, 525, 524, -1, -1, -1]', 10000, 450000, 0, 1.00, 0, 0, 0, '[131]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 1, 6, 0, '[-120]', 'YARDART', 0, 1),
+(-120, 'TAP_SU', 'Tập sự', 0, '[526, 525, 524, -1, -1, -1]', 10000, 350000, 0, 1.00, 0, 0, 0, '[131]', 2, '[[0, 1], [2, 1], [4, 1], [3, 1], [5, 1], [1, 1], [17, 1], [20, 7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 0, 5, 1, NULL, 'YARDART', 0, 1),
+(-119, 'THO_DAU_BAC', 'Thỏ Đầu Bạc', 2, '[347, 348, 349, -1, -1, -1]', 3000, 30000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 0, 1),
+(-118, 'VUA_QUY_SA_TANG', 'Vua Quỷ Sa tăng', 2, '[344, 345, 346, -1, -1, -1]', 2000, 20000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 0, 1),
+(-117, 'BONG_BANG', 'Bông băng', 2, '[350, 351, 352, -1, -1, -1]', 2000, 15000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 0, 1),
+(-116, 'NGUOI_VO_HINH', 'Người vô hình', 2, '[377, 378, 379, -1, -1, -1]', 1000, 10000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 0, 1),
+(-115, 'DRACULA', 'Đracula', 2, '[353, 354, 355, -1, -1, -1]', 1000, 5000, 0, 1.00, 0, 0, 0, '[112]', 2, '[[8, 1]]', NULL, '[\"|-1|He he he\", \"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 1, 1, 0, NULL, 'VO_DAI_BHM', 0, 1),
+(-114, 'POCOLO', 'PôCôLô', 0, '[9, 12, 13, -1, -1, -1]', 50000, 100000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-113, 'LIU_LIU', 'Liu Liu', 0, '[397, 398, 399, -1, -1, -1]', 30000, 150000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-112, 'THIEN_XIN_HANG_CLONE', 'Thiên xin hăng', 0, '[368, 369, 370, -1, -1, -1]', 5000, 20000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 3, NULL, 'DHVT', 0, 1),
+(-111, 'THIEN_XIN_HANG', 'Thiên xin hăng', 0, '[368, 369, 370, -1, -1, -1]', 22000, 75000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, '[-112]', 'DHVT', 0, 1),
+(-110, 'JACKY_CHUN', 'Jacky Chun', 0, '[356, 357, 358, -1, -1, -1]', 20000, 25000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-109, 'YAMCHA', 'Yamcha', 0, '[374, 375, 376, -1, -1, -1]', 15000, 5000000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-108, 'CHAN_XU', 'Chan xư', 0, '[371, 372, 373, -1, -1, -1]', 10000, 500000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-107, 'PON_PUT', 'Pon put', 0, '[365, 366, 367, -1, -1, -1]', 10000, 250000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-106, 'CHA_PA', 'Cha pa', 0, '[362, 363, 364, -1, -1, -1]', 9000, 100000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-105, 'XINBATO', 'Xinbatô', 0, '[359, 360, 361, -1, -1, -1]', 6000, 50000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-104, 'O_DO', 'Ở dơ', 0, '[400, 401, 402, -1, -1, -1]', 3000, 25000, 0, 1.00, 0, 0, 0, '[168]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 5, 1, 0, NULL, 'DHVT', 0, 1),
+(-103, 'SOI_HEC_QUYN', 'Sói hẹc quyn', 0, '[394, 395, 396, -1, -1, -1]', 1000, 10000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 2, '[[1, 7], [4, 7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'DHVT', 0, 1),
+(-102, 'SUPER_BU_BUNG', 'Super Bư', 2, '[421, 422, 423, -1, -1, -1]', 500000, 50000000, 0, 1.00, 0, 0, 0, '[127, 128]', 2, '[[1,7],[0,7],[103,1,7000]]', '[\"|-1|Các ngươi dám vào tận bụng ta sao?!\", \"|-1|Đừng hòng thoát khỏi đây!\"]', '[\"|-1|Khí công pháo!\", \"|-1|Các ngươi sẽ bị tiêu hóa tại đây!\"]', NULL, 10, 1, 0, NULL, 'MABU_2H', 0, 1),
+(-101, 'KID_BU', 'Kid Bư', 2, '[439, 440, 441, -1, -1, -1]', 500000, 150000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[18,7],[8,7],[19,7,60000],[22,7,15000],[102,1,10000],[103,1,7000]]', '[\"|-1|Ke... ke... ke...!\", \"|-1|Gaaaaahhhhhh!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Kyaaaahahaha!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 0, 1),
+(-100, 'BU_HAN', 'Bư Han', 2, '[427, 428, 429, -1, -1, -1]', 500000, 100000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[18,7],[8,5],[19,7,60000],[22,7,15000],[102,1,10000],[103,1,7000]]', '[\"|-1|Ta là Bư Han bất khả chiến bại!\", \"|-1|Không ai có thể vượt qua ta!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Chịu chết đi!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 0, 1),
+(-99, 'BU_TENK', 'Bư Tênk', 2, '[424, 425, 426, -1, -1, -1]', 500000, 80000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[8,7],[19,7,60000],[18,7,6000],[102,1,10000],[103,1,7000]]', '[\"|-1|Sức mạnh của Gotenks giờ là của ta!\", \"|-1|Xem tuyệt kỹ của ta đây!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Ui da đau bụng quá!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 0, 1),
+(-98, 'SUPER_BU', 'Super Bư', 2, '[421, 422, 423, -1, -1, -1]', 500000, 60000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[19,7,60000],[18,7,6000],[102,1,10000],[103,1,7000]]', '[\"|-1|Ta là Super Bư!\", \"|-1|Các ngươi chỉ là lũ sâu bọ!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Các ngươi không thoát khỏi tay ta đâu!\"]', '[\"|-1|Biến hình!\"]', 0, 1, 2, NULL, 'MABU_2H', 0, 1),
+(-97, 'MABU', 'Mabư mập', 2, '[297, 298, 299, -1, -1, -1]', 500000, 50000000, 0, 1.00, 0, 0, 0, '[127]', 2, '[[1,7],[0,7],[18,7],[102,1,10000]]', '[\"|-1|Bư! Bư! Bư!\", \"|-1|Ai cho Bư kẹo đi!\", \"|-1|Mau cho Bư kẹo không Bư biến thành kẹo bây giờ!\"]', '[\"|-1|Xem đòn Độn Thổ Đá Ngầm của ta đây!\", \"|-1|Úm ba la xì bùa, biến thành kẹo hết đi!\", \"|-1|Măm măm... Ngon quá!\"]', '[\"|-1|Biến hình!\"]', 600, 1, 0, '[-98, -99, -100, -101]', 'MABU_2H', 0, 1),
+(-96, 'DRABURA_3', 'Drabura', 2, '[418, 419, 420, -1, -1, -1]', 100000, 20000000, 0, 1.00, 0, 0, 0, '[114]', 2, '[[4, 7], [8, 7]]', NULL, NULL, '[\"|-1|Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi\"]', 0, 1, 3, NULL, 'MABU_12H', 0, 1),
+(-95, 'MABU_12H', 'Mabư', 2, '[297, 298, 299, -1, -1, -1]', 10000, 100000000, 0, 1.00, 0, 0, 0, '[120]', 2, '[[8, 3], [4, 7]]', '[\"|-1|Bư! Bư! Bư!\", \"|-1|Bư! Bư!\"]', '[\"|-1|Oe Oe\"]', NULL, 60, 1, 0, '[-96]', 'MABU_12H', 0, 1),
+(-94, 'CADIC', 'Ca Đít', 2, '[103, 16, 17, -1, -1, -1]', 1000, 60000000, 0, 1.00, 0, 0, 0, '[119]', 2, '[[4, 7], [5, 7], [8, 7]]', '[\"|-1|Không, còn điện thoại mới, xe mới, nhà mới thì sao\", \"|-1|Khônggggggggggggggggggg!\", \"|-1|Tối nay ta chuẩn bị ăn gà ngập mồm rồi\", \"|-1|Từ giờ hãy gọi ta là CađícMẹc\"]', '[\"|-1|Chúng ta sẽ 1 mất 1 còn!\", \"|-1|Hãy xem đây\", \"|-1|Ngươi có một tội rất lớn là...\", \"|-1|Dám qua mặt ta\", \"|-1|Kakalốt! Ta chờ đợi giây phút này đã từ lâu!\"]', NULL, 0, 1, 3, NULL, 'MABU_12H', 0, 1),
+(-93, 'GOKU', 'Gôku', 2, '[101, 65, 66, -1, -1, -1]', 1000, 60000000, 0, 1.00, 0, 0, 0, '[119]', 2, '[[4, 7], [1, 7], [8, 7], [6, 1]]', '[\"|-1|Tỉnh lại đi Cađíc!\", \"|-1|Đừng lùa gà nữa\", \"|-1|Một Server là quá đủ rồi!\", \"|-1|Các em chỉ có 10k ăn sáng thôi\"]', '[\"|-1|Cađíc tỉnh lại đi!\", \"|-1|Trời ơi...Hắn định giết mọi người ở đây chắc?\", \"|-1|Cađíc! dừng tay lại! Cậu điên mất rồi!\", \"|-1|Cađíc tỉnh lại đi!\"]', NULL, 0, 1, 3, NULL, 'MABU_12H', 0, 1),
+(-92, 'DRABURA_2', 'Drabura', 2, '[418, 419, 420, -1, -1, -1]', 200000, 20000000, 0, 1.00, 0, 0, 0, '[119]', 2, '[[4, 7]]', '[\"|-1|Ta đã trở lại, lợi hại gấp hai, hahaha\"]', NULL, '[\"|-1|Hêhê..ta chẳng cần tốn sức đánh với các ngươi nữa\", \"|-1|Mà ta sẽ để cho các ngươi tự thanh toán lẫn nhau, xin chào\", \"|-2|Hắn nói sẽ để chúng ta tự tiêu diệt lẫn nhau\", \"|-2|Nghĩa là sao nhỉ?\"]', 300, 1, 0, '[-93, -94]', 'MABU_12H', 0, 1),
+(-91, 'YA_CON', 'Ya côn', 2, '[415, 416, 417, -1, -1, -1]', 200000, 50000000, 0, 1.00, 0, 0, 0, '[118]', 2, '[[4, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MABU_12H', 0, 1),
+(-90, 'BUI_BUI_2', 'Bui Bui', 2, '[451, 452, 453, -1, -1, -1]', 200000, 40000000, 0, 1.00, 0, 0, 0, '[117]', 2, '[[4, 7]]', NULL, '[\"|-1|Trọng lực bây giờ đã tăng gấp 10 lần\", \"|-1|Đó là điều kiện không gian lý tưởng của ta\", \"|-1|Nhưng lại rất bất lợi cho bọn mi\"]', '[\"|-1|Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi\"]', 60, 1, 0, NULL, 'MABU_12H', 0, 1),
+(-89, 'BUI_BUI', 'Bui Bui', 2, '[451, 452, 453, -1, -1, -1]', 200000, 40000000, 0, 1.00, 0, 0, 0, '[115]', 2, '[[4, 7]]', NULL, '[\"|-1|Hãy xem đây nhóc\"]', NULL, 60, 1, 0, NULL, 'MABU_12H', 0, 1),
+(-88, 'DRABURA', 'Drabura', 2, '[418, 419, 420, -1, -1, -1]', 10000, 20000000, 0, 1.00, 0, 0, 0, '[114]', 2, '[[4, 7]]', NULL, NULL, '[\"|-1|Đừng vội mừng, ta sẽ hồi sinh và thịt hết bọn mi\"]', 60, 1, 0, NULL, 'MABU_12H', 0, 1),
+(-87, 'HATCHIYACK', 'Hatchiyack', 0, '[639,640,641,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[148]', 2, '[[2,7]]', '[\"|-1|Các ngươi dám hạ sư phụ ta\",\"|-1|Ta sẽ tiêu diệt hết các ngươi\"]', '[\"|-1|Đại bác báo thù...\",\"|-1|Heyyyyyyyy Yaaaaa\"]', '[\"|-1|Các ngươi khó mà rời khỏi nơi đây\"]', 60, 1, 0, NULL, 'KHI_GAS', 0, 1),
+(-86, 'DR_LYCHEE', 'Dr Lychee', 0, '[742,743,744,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[148]', 2, '[[2,7]]', '[\"|-1|Ta đợi các ngươi mãi\",\"|-1|Bọn xayda các ngươi mau đền tội đi\"]', '[\"|-1|Đại bác báo thù...\",\"|-1|Heyyyyyyyy Yaaaaa\"]', '[\"|-1|Các ngươi khá lắm\",\"|-1|Hatchiyack sẽ báo thù cho ta\"]', 60, 1, 0, NULL, 'KHI_GAS', 0, 1),
+(-85, 'CADICH', 'Cađích', 2, '[645,646,647,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[144]', 2, '[[4,7],[3,1],[5,1],[1,4],[13,1]]', '[\"|-1|Vĩnh biệt chú mày nhé, Na đíc\"]', NULL, '[\"|-1|Tốt lắm phi thuyền đã đến đón ta\"]', 60, 1, 0, NULL, 'CON_DUONG_RAN_DOC', 0, 1),
+(-84, 'NADIC', 'Nađíc', 2, '[648,649,650,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[144]', 2, '[[4,7],[8,5]]', NULL, NULL, '[\"|-1|Sếp hãy giết nó, trả thù cho em!\"]', 60, 1, 0, NULL, 'CON_DUONG_RAN_DOC', 0, 1),
+(-83, 'SAIBAMEN', 'Saibamen', 2, '[642,643,644,-1,-1,-1]', 0, 0, 0, 1.00, 0, 0, 0, '[144]', 2, '[[4,7]]', NULL, NULL, NULL, 60, 7, 0, NULL, 'CON_DUONG_RAN_DOC', 0, 1),
+(-82, 'TRUNG_UY_XANH_LO_BDKB', 'Trung úy Xanh Lơ', 0, '[135, 136, 137, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[103]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7], [6, 7]]', NULL, '[\"|-1|Các ngươi tới số rồi mới gặp phải ta\", \"|-1|He he he\", \"|-1|Xem các ngươi mạnh đến đâu\"]', NULL, 60, 1, 0, NULL, 'BDKB', 0, 1),
+(-81, 'ROBOT_VE_SI', 'Rôbốt Vệ Sĩ', 0, '[138, 139, 140, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[57]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 0, 1),
+(-80, 'NINJA_AO_TIM_CLONE', 'Ninja Áo Tím', 0, '[123, 124, 125, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[54]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Ha ha ha\"]', NULL, 0, 6, 3, NULL, 'DOANH_TRAI', 0, 1),
+(-79, 'NINJA_AO_TIM', 'Ninja Áo Tím', 0, '[123, 124, 125, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[54]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Ta sẽ xé xác ngươi ra thành trăm mảnh\", \"|-1|Ha ha ha\"]', NULL, 60, 1, 0, '[-80]', 'DOANH_TRAI', 0, 1),
+(-78, 'TRUNG_UY_XANH_LO', 'Trung uý Xanh Lơ', 0, '[135, 136, 137, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[62]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7], [6, 7]]', NULL, '[\"|-1|Xem các ngươi mạnh đến đâu\", \"|-1|He he he\"]', NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 0, 1),
+(-77, 'TRUNG_UY_THEP', 'Trung uý Thép', 0, '[129, 130, 131, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[55]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Nếu bọn mi muốn lên tiếp tầng lầu trên\", \"|-1|Phải bước qua xác chết của ta đã\"]', NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 0, 1),
+(-76, 'TRUNG_UY_TRANG', 'Trung uý Trắng', 0, '[141, 142, 143, -1, -1, -1]', 0, 0, 0, 1.00, 0, 0, 0, '[59]', 2, '[[2, 7], [0, 7], [4, 7], [3, 7], [1, 7], [5, 7]]', NULL, '[\"|-1|Xem mi dùng cách nào hạ được ta\", \"|-1|Ha ha ha\", \"|-1|Bulon đâu tiêu diệt hết bọn chúng cho ta\"]', NULL, 60, 1, 0, NULL, 'DOANH_TRAI', 0, 1),
+(-75, 'SOI_HEC_QUYN_MINI', 'Sói hẹc quyn', 0, '[394,395,396,-1,-1,-1]', 1000, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[1,7],[4,7]]', '[\"|-1|Gâu gâu! Ai dám chặn đường ta!\"]', '[\"|-1|Đuổi kịp ta không nào?\",\"|-1|Xem đây!\"]', '[\"|-1|Ái... chạy thôi!\"]', 600, 1, 0, NULL, 'MINI', 0, 1),
+(-74, 'XINBATO_MINI', 'Xinbatô', 0, '[359,360,361,-1,-1,-1]', 6000, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[1,7],[4,7]]', '[\"|-1|Cho ta xin ít nước uống đi nào!\"]', '[\"|-1|Đánh hụt rồi hahaha!\",\"|-1|Chịu thua chưa?\"]', '[\"|-1|Lần sau ta sẽ đòi lại!\"]', 600, 1, 0, NULL, 'MINI', 0, 1),
+(-73, 'O_DO_MINI', 'Ở dơ', 0, '[400,401,402,-1,-1,-1]', 3000, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[1,7],[4,7]]', '[\"|-1|Khà khà, đừng lại gần ta nếu không muốn hôi hám!\"]', '[\"|-1|Mùi của ta lợi hại chứ?\",\"|-1|Hahaha!\"]', '[\"|-1|Hừ, để ta đi tắm đã!\"]', 600, 1, 0, NULL, 'MINI', 0, 1),
+(-72, 'AN_TROM', 'Ăn trộm', 0, '[201,202,203,-1,-1,-1]', 1, 100, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[6,5]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MINI', 0, 1),
+(-71, 'SUPER_BROLY', 'Super Broly', 2, '[294,295,296,-1,-1,-1]', 100, 1000, 0, 1.00, 0, 0, 0, '[5,13,20,27,28,29,30,31,32,33,34,35,36,37,38]', 1, '[[8,7],[0,7],[2,7],[4,7],[1,7],[3,7],[5,7]]', NULL, '[\"|-1|Haha! ta sẽ giết hết các ngươi\",\"|-1|Sức mạnh của ta là tuyệt đối\",\"|-1|Vào hết đây!!!\"]', '[\"|-1|Các ngươi giỏi lắm. Ta sẽ quay lại.\"]', 1, 1, 2, NULL, 'BROLY', 1, 1),
+(-70, 'BROLY', 'Broly', 2, '[291,292,293,-1,-1,-1]', 100, 500, 0, 1.00, 0, 0, 0, '[5,13,20,27,28,29,30,31,32,33,34,35,36,37,38]', 1, '[[8,7],[0,7],[2,7],[4,7],[1,7],[3,7],[5,7]]', NULL, '[\"|-1|Haha! ta sẽ giết hết các ngươi\",\"|-1|Sức mạnh của ta là tuyệt đối\",\"|-1|Vào hết đây!!!\"]', '[\"|-1|Các ngươi giỏi lắm. Ta sẽ quay lại.\"]', 600, 1, 0, '[-71]', 'BROLY', 0, 1),
+(-69, 'SUPER_JIREN', 'Super Jiren', 0, '[1137,1138,1139,-1,-1,-1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[6,7],[8,7],[19,7],[1,7],[4,7]]', '[\"|-1|Hãy chứng kiến toàn bộ sức mạnh thật sự của Jiren!\"]', '[\"|-1|Không kẻ nào có thể vượt qua bức tường này!\",\"|-1|Gaaaaahhhhhh!\"]', '[\"|-1|Không thể nào... ta lại thua vì tin tưởng sao...\"]', 0, 1, 2, NULL, 'WORLD', 1, 1),
+(-68, 'JIREN', 'Jiren', 0, '[1134,1135,1136,-1,-1,-1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[1,7],[8,7],[19,7],[4,7]]', '[\"|-1|Sức mạnh chính là công lý tuyệt đối!\",\"|-1|Lũ yếu đuối các ngươi không xứng đứng trước mặt ta!\"]', '[\"|-1|Chỉ có vậy thôi sao?\",\"|-1|Đòn đánh vô nghĩa!\",\"|-1|Biến mất đi!\"]', '[\"|-1|Khá lắm... đã lâu rồi mới có kẻ ép ta nghiêm túc đến vậy!\"]', 300, 1, 0, '[-69]', 'WORLD', 1, 1),
+(-67, 'BABY_3', 'Baby', 2, '[1721,1722,1723,-1,-1,-1]', 30000, 2000000000, 0, 1.00, 0, 0, 0, '[14]', 1, '[[4,7],[0,7],[2,7],[3,7],[5,7],[1,7],[17,7],[24,7]]', '[\"|-2|Cuối cùng hắn cũng đã biến đổi\",\"|-2|Khốn kiếp! Phải kết liễu hắn ngay lúc này!\"]', '[\"|-2|Baby đã đạt đến dạng hoàn hảo rồi!\",\"|-2|Đồ khốn, sao ngươi dám làm vậy với vegeta!!\",\"|-2|Không ấn tượng lắm với dạng hoàn hảo của ngươi..\",\"|-2|Sao hắn không hề hấn gì?\",\"|-1|Xin lỗi.. Ngươi có thể giúp ta làm nóng cơ thể lên không !?\",\"|-2|Tình hình nguy cấp rồi!\",\"|-2|Khốn kiếp! Ngươi không chú tâm vào trận đấu!\",\"|-1|Thì ta đã bảo đây chỉ là làm nóng cơ thể mà!!\",\"|-1|Giờ ngươi chỉ là rác rưởi mà thôi!\",\"|-2|Không thể nào! Ngươi dù sao cũng chỉ là đồ sâu bọ!\"]', '[\"|-1|Oái.. không...\",\"|-1|Cơ thể hoàn hảo của ta!!\",\"|-1|Ta không tin chuyện này sẽ xảy ra!!\",\"|-1|Đồ khốn kiếp!! Rồi ngươi sẽ phải trả giá\"]', 0, 1, 2, NULL, 'WORLD', 1, 1),
+(-66, 'BABY_2', 'Baby', 2, '[1718,1719,1720,-1,-1,-1]', 250000, 2000000000, 0, 1.00, 0, 0, 0, '[14]', 1, '[[4,7],[0,7],[2,7],[3,7],[5,7],[1,7],[17,7],[24,7]]', NULL, '[\"|-2|Nguy rồi... thực sự nguy to rồi!\",\"|-1|Các ngươi nghĩ có thể chạy được sao!?\",\"|-1|Muốn chạy khỏi ta thì đừng hòng!!\",\"|-1|Ta cũng ngạc nhiên với tốc độ của mình! Đó tất nhiên là do ta kí sinh được vegeta!\",\"|-2|Hắn nhanh quá!!\",\"|-1|Ta muốn thử xem sức mạnh này đến đâu...\",\"|-1|Hmm.. có vẻ như sức mạnh này đã tăng lên gấp bội!\",\"|-1|Đã đến lúc ta đạt đến trạng thái hoàn hảo.!\",\"|-1|Có vẻ như ngươi muốn bị ép hơn là tự nguyện!!\",\"|-2|Bây giờ ta chưa thể thắng được ngươi!! Nhưng ngươi đừng hòng huyênh hoang!!!\",\"|-1|Muốn chạy à!!? Ta sẽ không để ngươi thoát đâu!!\"]', '[\"|-1|Đến lúc rồi!\"]', 0, 1, 2, NULL, 'WORLD', 1, 1),
+(-65, 'BABY', 'Baby', 2, '[1715,1716,1717,-1,-1,-1]', 200000, 2000000000, 0, 1.00, 0, 0, 0, '[14]', 1, '[[4,7],[0,7],[2,7],[3,7],[5,7],[1,7],[17,7],[24,7]]', '[\"|-2|Cái gì kia vậy!? Đó là loài gì thế!!?\",\"|-1|Hôm nay sẽ là ngày đáng nhớ đây!\",\"|-1|Ta sẽ kí sinh vào người của vegeta để đạt được dạng hoàn hảo!\",\"|-1|Sao vậy, goku? Nếu ngươi muốn ngăn ta lại thì xong lên đi chứ!?\"]', '[\"|-2|Hắn làm ta bất ngờ đấy! Khốn kiếp!\",\"|-2|Tên đó muốn kí sinh vào vegeta sao?\",\"|-1|Đến đây nào! Khi kết hợp với ta, ngươi sẽ trở nên bất bại, trở thành một thể sống hoàn mỹ!\",\"|-2|Mơ đi, sao ta phải để ngươi kí sinh hả!?\",\"|-2|Dù muốn hay không, ngươi cũng sẽ bị ta kí sinh thôi..\",\"|-2|Chúng ta không thể để hắn đạt đến dạng hoàn hảo được!\",\"|-2|Mục tiêu của hắn không phải là Sôngôku.., mà là biến cả vũ trụ này thành nô lệ của hắn!\",\"|-2|Vậy thì để ngăn cản ngươi đạt đến dạng hoàn hảo, ta phải tiêu diệt ngươi!\",\"|-2|Hắn quá mạnh! Mình có thể làm được gì đây!?\",\"|-1|Có vẻ như ta đã trở nên quá mạnh, chắc là ta đã giết nhiều người hơn dự tính!!\",\"|-1|Ngươi không thể thắng nổi ta! Từ bỏ đi!!\",\"|-1|Đến lúc ta hấp thu ngươi rồi\",\"|-2|Đồ quái vật chết tiệt...\",\"|-1|Hê hê hê, rồi ngươi sẽ trở thành một phần của con quái vật này thôi!\",\"|-1|Lại thêm một tên ngốc nữa chán sống!\"]', '[\"|-2|Khốn kiếp, vegeta.. hắn bị baby kí sinh rồi!!\"]', 900, 1, 0, '[-66, -67]', 'WORLD', 1, 1),
+(-64, 'CADIC_M', 'Cadic M', 0, '[1639,1632,1633,-1,-1,-1]', 10000, 6000000, 0, 1.00, 0, 0, 0, '[165]', 1, '[[0,1],[2,1],[4,1],[3,1],[5,1],[1,1],[17,1],[20,7]]', NULL, '[\"|-1|Khí công pháo\"]', NULL, 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-63, 'CHAIEN', 'Chaien', 2, '[847,848,849,-1,-1,-1]', 30000, 60000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[4,7],[5,7],[17,7],[21,5]]', '[\"|-1|Ta là đại ca của sân sau siêu thị này!\"]', '[\"|-1|Nghe ta hát đây: Ồ ô ô ô!\",\"|-1|Của ngươi cũng là của ta!\"]', '[\"|-1|Ái... đau quá! Mẹ ơi tha cho con!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-62, 'XEKO', 'Xekô', 0, '[850,851,852,-1,-1,-1]', 18000, 35000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[2,7],[5,7],[6,5]]', '[\"|-1|Nhà tớ giàu nhất khu này đấy nhé!\"]', '[\"|-1|Chaien! Xử lý bọn họ đi!\",\"|-1|Không sợ đâu... mẹ ơi!\"]', '[\"|-1|Mẹ ơi! Có người bắt nạt con!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-61, 'NOBITA', 'Nobita', 0, '[844,845,846,-1,-1,-1]', 18000, 30000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[1,7],[4,5],[17,5]]', '[\"|-1|Đôrêmon ơi cứu tớ với!\"]', '[\"|-1|Đừng xem thường tài bắn súng của tớ!\",\"|-1|Chạy mau thôi!\"]', '[\"|-1|Hu hu... hôm nay lại bị điểm 0 rồi!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-60, 'XUKA', 'Xuka', 0, '[802,803,804,-1,-1,-1]', 15000, 30000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3,7],[6,5],[8,5]]', '[\"|-1|Đừng bắt nạt bạn của tớ nữa!\"]', '[\"|-1|Đánh nhau không tốt đâu nhé!\",\"|-1|Đôrêmon cứu tớ với!\"]', '[\"|-1|Tớ đi về tắm đây...\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-59, 'DORAEMON', 'Đôrêmon', 0, '[790,791,792,-1,-1,-1]', 25000, 50000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[4,7],[1,7],[19,5],[8,5]]', '[\"|-1|Ta là mèo máy đến từ tương lai, không phải chồn đâu nhé!\"]', '[\"|-1|Để ta lôi bảo bối ra xử lý các ngươi!\",\"|-1|Nobita, cẩn thận đấy!\"]', '[\"|-1|Chết rồi... hết pin mất rồi!\"]', 900, 1, 0, '[-60, -61, -62, -63]', 'WORLD', 1, 1),
+(-58, 'SA_TANG', 'Sa Tăng', 0, '[1291,1292,1319,-1,-1,-1]', 15000, 35000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[2,7],[3,7],[6,5]]', '[\"|-1|Đại ca, nhị ca! Đệ sẽ canh hành lý và hỗ trợ!\"]', '[\"|-1|Đỡ đòn của ta đi!\",\"|-1|Chớ động tới sư phụ!\"]', '[\"|-1|Sư phụ... bảo trọng!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-57, 'TRU_BAT_GIOI', 'Trư Bát Giới', 0, '[465,466,464,-1,-1,-1]', 20000, 40000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[4,7],[5,7],[8,5]]', '[\"|-1|Hừ, lại đánh nhau à? Ta đói bụng lắm rồi!\"]', '[\"|-1|Ăn một cào của lão Trư đây!\",\"|-1|Đại ca cứu đệ với!\"]', '[\"|-1|Hu hu, sư phụ ơi đệ về Cao Lão Trang đây...\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-56, 'TON_NGO_KHONG', 'Tôn Ngộ Không', 0, '[462,463,464,-1,-1,-1]', 30000, 50000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[4,7],[1,7],[17,7],[20,7]]', '[\"|-1|Yêu quái đâu, nạp mạng đi!\",\"|-1|Lão Tôn tới đây!\"]', '[\"|-1|Ăn một gậy của Lão Tôn đây!\",\"|-1|Cân đẩu vân!\"]', '[\"|-1|Sư phụ! Lão Tôn đi trước một bước...\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-55, 'DUONG_TANG', 'Đường Tăng', 0, '[467,468,469,-1,-1,-1]', 1, 10000000, 0, 1.00, 0, 0, 0, '[122,123,124]', 1, '[[8,5],[19,5]]', '[\"|-1|A di đà phật, các đồ đệ mau bảo vệ vi sư!\"]', '[\"|-1|Ngộ Không, chớ sát sinh bừa bãi!\",\"|-1|Bát Giới, đừng có lười biếng!\"]', '[\"|-1|Thiện tai, thiện tai...\"]', 900, 1, 0, '[-56, -57, -58]', 'WORLD', 1, 1),
+(-54, 'SOI_BERGAMO', 'Sói Bergamo', 2, '[751,752,753,-1,-1,-1]', 15000, 2000000, 0, 1.00, 0, 0, 0, '[63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]', 1, '[[4,7],[5,7],[17,7]]', '[\"|-1|Ta là Sói Bergamo! Càng đánh ta càng mạnh!\"]', '[\"|-1|Đánh mạnh lên nào, chỉ thế thôi sao?\",\"|-1|Không thoát được móng vuốt của ta đâu!\"]', '[\"|-1|Khá đấy... hẹn gặp lại ở lần sau!\"]', 600, 1, 0, NULL, 'WORLD', 1, 1),
+(-53, 'SOI_LAVENDER', 'Sói Lavender', 2, '[748,749,750,-1,-1,-1]', 12000, 1500000, 0, 1.00, 0, 0, 0, '[63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]', 1, '[[4,7],[5,7]]', '[\"|-1|Khà khà, Sói Lavender đã tới!\"]', '[\"|-1|Nếm thử độc chiêu của ta đi!\",\"|-1|Đứng lại nào con mồi!\"]', '[\"|-1|Hừ... lần sau ta sẽ tính sổ!\"]', 600, 1, 0, NULL, 'WORLD', 1, 1),
+(-52, 'SOI_BASIL', 'Sói Basil', 2, '[745,746,747,-1,-1,-1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]', 1, '[[4,7],[5,7]]', '[\"|-1|Sói Basil ta đã đến đây! Ai dám so tốc độ với ta?\"]', '[\"|-1|Nhanh quá không kịp thấy gì đúng không?\",\"|-1|Xem cú đá hủy diệt của ta đây!\"]', '[\"|-1|Khá lắm... để ta rút lui trước!\"]', 600, 1, 0, NULL, 'WORLD', 1, 1),
+(-51, 'SUPER_BOJACK', 'Super Bojack', 0, '[326,327,328,-1,-1,-1]', 300000, 150000000, 0, 1.00, 0, 0, 0, '[3,4,5,6,27,28,29,30]', 1, '[[8,7],[22,7],[19,7],[4,7]]', NULL, '[\"|-1|Hahaha\"]', '[\"|-1|Hahaha\"]', 1800, 1, 2, NULL, 'WORLD', 1, 1),
+(-50, 'BOJACK', 'Bojack', 0, '[323, 324, 325, -1, -1, -1]', 300000, 100000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [23, 7], [3, 7], [4, 7]]', NULL, '[\"|-1|Hahaha\"]', '[\"|-1|Hahaha\"]', 900, 1, 0, '[-46, -47, -49, -48, -51]', 'WORLD', 1, 1),
+(-49, 'BIDO', 'Bido', 0, '[335, 336, 337, -1, -1, -1]', 250200, 80000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [0, 7], [1, 4]]', NULL, '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Cay quá!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-48, 'ZANGYA', 'Zangya', 0, '[332, 333, 334, -1, -1, -1]', 207200, 60000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [4, 7], [23, 5], [5, 3]]', NULL, '[\"|-1|Trói\"]', '[\"|-1|Cứu\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-47, 'KOGU', 'Kogu', 0, '[329, 330, 331, -1, -1, -1]', 180000, 40000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[8, 7], [0, 7], [23, 4], [5, 4]]', NULL, '[\"|-1|Trói\"]', '[\"|-1|Cứu\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-46, 'BUJIN', 'Bujin', 0, '[341, 342, 343, -1, -1, -1]', 170000, 20000000, 0, 1.00, 0, 0, 0, '[3, 4, 5, 6, 27, 28, 29, 30]', 1, '[[2, 7], [3, 7]]', NULL, '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Các ngươi không nhúc nhích được sao?\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Cay quá!\", \"|-1|Ta mà lại thua được sao?\", \"|-1|Hãy trả thù cho ta!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-45, 'SUPER_BLACK_GOKU', 'Super Black Goku', 0, '[553, 551, 552, -1, -1, -1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[102, 92, 93, 94, 96, 97, 98, 99, 100]', 1, '[[6, 7], [8, 7], [19, 7], [1, 7], [4, 7]]', NULL, '[\"|-1|Ta chính là người mang thân thể của Songoku\", \"|-1|Sức mạnh của ta là không có giới hạn\", \"|-1|Ta sẽ thống trị vũ trụ\", \"|-1|Để ta nói cho nghe, người Saiyan sau khi hồi phục sức mạnh sẽ tăng lên rất nhiều\", \"|-2|Tại sao ngươi lại lấy thân thể của Songoku chứ?\"]', '[\"|-1|Chúng ta sẽ gặp lại nhau sớm thôi\", \"|-2|Ngươi nói gì chứ?\"]', 0, 1, 2, NULL, 'WORLD', 1, 1),
+(-44, 'BLACK_GOKU', 'Black Goku', 0, '[550, 551, 552, -1, -1, -1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[102, 92, 93, 94, 96, 97, 98, 99, 100]', 1, '[[1, 7], [8, 7], [19, 7], [4, 7]]', '[\"|-1|Ta là Sôn Gô Ku\", \"|-1|Cơ thể này, sức mạnh này\", \"|-1|Ta khá thích việc loại bỏ các ngươi\", \"|-1|Mau chấp nhận số phận đi lũ sâu bọ\"]', '[\"|-1|Các ngươi chỉ có vậy thôi sao?\", \"|-1|Đúng là loài người thấp kém\", \"|-2|Ngươi nói như thể ngươi không phải con người vậy?\", \"|-2|Chiếc nhẫn kia lẽ nào ngươi là một Kaioshin?!\", \"|-1|Các ngươi không nên biết quá nhiều\", \"|-2|Xem đòn đánh của ta đây!\", \"|-1|Được thôi, nếu muốn chết đến vậy, ta rất vui lòng!!\"]', '[\"|-1|Biến hình! Super Saiyan Rose\"]', 1800, 1, 0, '[-45]', 'WORLD', 1, 1),
+(-43, 'TIEU_DOI_TRUONG_NM', 'Tiểu đội trưởng Namek', 2, '[180, 181, 182, -1, -1, -1]', 15000, 5000000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Đích thân Tiểu Đội Trưởng Namek sẽ dẹp sạch lũ tép riu các ngươi!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Đại ca Fide vĩ đại... Ta không hoàn thành nhiệm vụ rồi...\"]', 600, 1, 0, '[-39, -40, -41, -42]', 'WORLD', 1, 1),
+(-42, 'SO_1_NM', 'Số 1 Namek', 2, '[177, 178, 179, -1, -1, -1]', 13200, 4000000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 1 Namek xuất trận! Tốc độ tối thượng sẽ kết liễu các ngươi!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Không thể nào... Tốc độ của ta sao lại bị đánh bại?!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-41, 'SO_2_NM', 'Số 2 Namek', 2, '[171, 172, 173, -1, -1, -1]', 12200, 3500000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 2 Namek tới đây! Ngọn lửa hủy diệt sẽ thiêu rụi bọn mày!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Khốn kiếp... Đại ca hãy trả thù cho em!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-40, 'SO_3_NM', 'Số 3 Namek', 2, '[174, 175, 176, -1, -1, -1]', 10000, 3000000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 3 Namek xuất trận! Chuẩn bị nếm mùi cơ bắp bọc thép của ta!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Một mình tao chấp hết tụi bây\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Đau quá... Ta mà lại thua lũ sâu bọ này sao?!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-39, 'SO_4_NM', 'Số 4 Namek', 2, '[168, 169, 170, -1, -1, -1]', 10000, 2500000, 0, 1.00, 0, 0, 0, '[7, 8, 9, 10, 11, 12, 13, 25, 31, 32, 33, 34, 43]', 1, '[[2, 7], [5, 7], [17, 7]]', '[\"|-1|Số 4 Namek đã đến! Đừng hòng sống sót rời khỏi hành tinh Namek!\"]', '[\"|-1|Oải rồi hả?\", \"|-1|Ê cố lên nhóc\", \"|-1|Chán\", \"|-1|Đại ca Fide có nhầm không nhỉ\", \"|-1|Các ngươi không nhúc nhích được sao?\", \"|-1|HAHAHAHA\", \"|-1|Chỉ là bọn con nít\"]', '[\"|-1|Cay quá! Các ngươi hãy đợi đấy, anh em ta sẽ trả thù!\"]', 0, 1, 1, NULL, 'WORLD', 1, 1),
+(-38, 'SUPER_CUMBER', 'Super Cumber', 0, '[1257, 1255, 1256, -1, -1, -1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[6, 7], [8, 7], [19, 7], [1, 7], [4, 7]]', NULL, '[\"|-1|Sức mạnh tà ác của ta là vô hạn!\", \"|-1|Hãy tan biến vào hư vô đi!\", \"|-1|Gaaaaahhhhhh!!!!\"]', '[\"|-1|Không thể nào... ta lại bị đánh bại sao?!\", \"|-1|Các ngươi hãy đợi đấy...\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-37, 'CUMBER', 'Cumber', 0, '[1254, 1255, 1256, -1, -1, -1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[155]', 1, '[[1, 7], [8, 7], [19, 7], [4, 7]]', '[\"|-1|Ta là Cumber ác quỷ Saiyan!\", \"|-1|Cơ thể này, sức mạnh này sẽ nghiền nát tất cả!\", \"|-1|Mau chấp nhận số phận đi lũ sâu bọ!\"]', '[\"|-1|Các ngươi chỉ có vậy thôi sao?\", \"|-1|Đúng là lũ sâu bọ yếu ớt!\", \"|-1|Xem đòn tà khí hủy diệt của ta đây!!\"]', '[\"|-1|Biến hình! Super Saiyan Tà Ác!!\"]', 1800, 1, 0, '[-38]', 'MAIN_TASK', 1, 1),
+(-36, 'CHILL_2', 'Chill cấp 2', 2, '[1021,1022,1023,-1,-1,-1]', 100000, 2000000000, 0, 1.00, 0, 0, 0, '[160,161,162,163]', 1, '[[6,7],[8,7],[19,7],[1,7],[4,7]]', '[\"|-1|Bây giờ thì đừng hòng sống sót rời khỏi đây!\"]', '[\"|-1|Sức mạnh của ta là không có giới hạn!\",\"|-1|Xem chiêu đây lũ yếu đuối!\"]', '[\"|-1|Không thể nào... ta lại thua một tên Saiyan hạ đẳng sao...\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-35, 'CHILL_1', 'Chill', 2, '[1024,1025,1026,-1,-1,-1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[160,161,162,163]', 1, '[[1,7],[8,7],[19,7],[4,7]]', '[\"|-1|Ta là hải tặc vũ trụ Chill!\",\"|-1|Hành tinh này sẽ là mồ chôn của các ngươi!\"]', '[\"|-1|Các ngươi chỉ có vậy thôi sao?\",\"|-1|Đúng là lũ sâu bọ thấp kém!\"]', '[\"|-1|Khá lắm... để ta cho các ngươi thấy sức mạnh thật sự!\"]', 300, 1, 0, '[-36]', 'MAIN_TASK', 1, 1),
+(-34, 'FROST_3', 'Frost 3', 2, '[499,500,501,-1,-1,-1]', 50000, 350000000, 0, 1.00, 0, 0, 0, '[105,106,107,108,109,110]', 1, '[[3,7],[4,7],[17,7],[6,7]]', '[\"|-1|Ta sẽ cho các ngươi thấy sức mạnh thật sự của Frost này!\"]', '[\"|-1|Sức mạnh của ta còn đáng sợ hơn cả cái lạnh nơi đây!\",\"|-1|Hô hô hô, kết thúc rồi!\"]', '[\"|-1|Không thể tin được... ta lại bại dưới tay ngươi!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-33, 'FROST_2', 'Frost 2', 2, '[496,497,498,-1,-1,-1]', 38000, 220000000, 0, 1.00, 0, 0, 0, '[105,106,107,108,109,110]', 1, '[[3,7],[4,7],[17,7],[6,7]]', '[\"|-1|Nếu đã biến thành thế này thì ta sẽ không nương tay nữa đâu!\"]', '[\"|-1|Oải rồi hả? Cố lên nào!\",\"|-1|Hahaha! Có giỏi thì đỡ đòn này đi!\"]', '[\"|-1|Không thể nào... buộc ta phải dùng hình thái cuối rồi!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-32, 'FROST_1', 'Frost 1', 2, '[493,494,495,-1,-1,-1]', 28000, 120000000, 0, 1.00, 0, 0, 0, '[105,106,107,108,109,110]', 1, '[[3,7],[4,7],[17,7],[6,7]]', '[\"|-1|Khẩu khí ngang tàng lắm, để xem bản lĩnh của ngươi thế nào!\"]', '[\"|-1|Đừng hòng thoát khỏi hành tinh băng giá này!\",\"|-1|Xem đây!\"]', '[\"|-1|Khá lắm... nhưng ta chưa tung hết sức đâu!\"]', 300, 1, 0, '[-33, -34]', 'MAIN_TASK', 1, 1),
+(-31, 'COOLER_2', 'Cooler 2', 2, '[320, 321, 322, -1, -1, -1]', 50000, 500000000, 0, 1.00, 0, 0, 0, '[110]', 1, '[[4, 1], [5, 1]]', '[\"|-1|Ta sẽ cho chúng bây biết sức mạnh thực sự của dân tộc Frost Demons\"]', '[\"|-1|Tụi mày có giỏi thì xông vào cứu hắn đi\", \"|-1|Trận địa pháo mini\", \"|-1|Nên giải quyết con sâu nào trước đây\", \"|-1|HA HA HA\", \"|-1|Ta chính là Vũ Trụ Đệ Nhất Cao Thủ\", \"|-1|Xí hụt ha ha\", \"|-1|Ta đã giấu hết ngọc rồng rồi, các ngươi tìm vô ích hahaha\", \"|-1|Chúng mày nghĩ kiến lại thắng nổi khủng long sao\", \"|-1|Hô hô hô\", \"|-1|Được thôi, nếu muốn chết đến vậy, ta rất vui lòng!!\"]', '[\"|-1|Mọi chuyện chưa kết thúc đâu\", \"|-1|Mọi chuyện chưa kết thúc đâu\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-30, 'COOLER', 'Cooler', 2, '[317, 318, 319, -1, -1, -1]', 32000, 200000000, 0, 1.00, 0, 0, 0, '[110]', 1, '[[4, 1], [5, 1]]', '[\"|-1|Ta sẽ cho chúng bây biết sức mạnh thực sự của dân tộc Frost Demons\"]', '[\"|-1|Tụi mày có giỏi thì xông vào cứu hắn đi\", \"|-1|Trận địa pháo mini\", \"|-1|Nên giải quyết con sâu nào trước đây\", \"|-1|HA HA HA\", \"|-1|Ta chính là Vũ Trụ Đệ Nhất Cao Thủ\", \"|-1|Xí hụt ha ha\", \"|-1|Ta đã giấu hết ngọc rồng rồi, các ngươi tìm vô ích hahaha\", \"|-1|Chúng mày nghĩ kiến lại thắng nổi khủng long sao\", \"|-1|Hô hô hô\", \"|-1|Được thôi, nếu muốn chết đến vậy, ta rất vui lòng!!\"]', '[\"|-1|Nãy giờ ta chưa thèm tung hết sức đâu\", \"|-1|Biến hình, hây aaaa...\"]', 1800, 1, 0, '[-31]', 'MAIN_TASK', 1, 1),
+(-29, 'SIEU_BO_HUNG_2', 'Siêu Bọ Hung', 2, '[234, 235, 236, -1, -1, -1]', 45000, 200000000, 0, 1.00, 0, 0, 0, '[103]', 1, '[[1, 7], [17, 7], [20, 7], [19, 7], [6, 7]]', '[\"|-1|Hahaha! Nhờ có tế bào Saiyan, ta đã hồi sinh từ cõi chết!\", \"|-1|Và bây giờ, ta đã đạt đến sức mạnh tối thượng - Siêu Bọ Hung!!\"]', '[\"|-1|Sức mạnh này vượt xa những gì các ngươi có thể tưởng tượng!\", \"|-1|Biến mất cùng với hành tinh này đi! Kamejoko toàn lực!!\", \"|-1|Không ai có thể cứu được Trái Đất này nữa đâu!\"]', '[\"|-1|Guh... Không thể nào... Ta là tạo vật hoàn mỹ nhất của tiến sĩ Gero mà...!!\", \"|-1|Aaaaaaaarrrrghhhhhhh!!!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-28, 'SIEU_BO_HUNG_1', 'Xên Hoàn Thiện', 2, '[234, 235, 236, -1, -1, -1]', 35000, 150000000, 0, 1.00, 0, 0, 0, '[103]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Chào mừng các ngươi đến với võ đài Xên bọ hung!\", \"|-1|Kẻ nào dám bước lên đây thách đấu với ta!?\"]', '[\"|-1|Chỉ có bấy nhiêu thực lực thôi sao?\", \"|-1|Võ đài này sẽ là mồ chôn của tất cả các ngươi!\", \"|-1|Hahaha! Tuyệt vọng chưa lũ sâu bọ?\"]', '[\"|-1|Không thể nào... Ta lại thua lũ sâu bọ này sao?!\", \"|-1|Các ngươi đừng vội mừng... Hãy nếm thử sức mạnh tự hủy diệt của ta!!\"]', 1800, 1, 0, '[-27, -29]', 'MAIN_TASK', 1, 1),
+(-27, 'XEN_CON', 'Xên con', 2, '[264, 265, 266, -1, -1, -1]', 15000, 5000000, 0, 1.00, 0, 0, 0, '[103]', 1, '[[1, 7], [17, 7], [4, 7]]', '[\"|-1|Tụi tao là Xên con đây!\", \"|-1|Xông lên anh em ơi, đánh hội đồng chúng nó!!\"]', '[\"|-1|Lêu lêu! Đánh không trúng kìa!\", \"|-1|Yếu thế này mà đòi đấu với bố ta sao!?\", \"|-1|Bắn chưởng nè! Haha!\"]', '[\"|-1|Oan quá... bố ơi trả thù cho con...\"]', 0, 7, 3, NULL, 'MAIN_TASK', 1, 1),
+(-26, 'XEN_BO_HUNG_3', 'Xên hoàn thiện', 2, '[234, 235, 236, -1, -1, -1]', 30000, 150000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Cuối cùng ta cũng đã đạt được trạng thái hoàn hảo tuyệt đối!!\"]', '[\"|-1|Xin lỗi.. Ngươi có thể giúp ta làm nóng cơ thể lên không!?\", \"|-1|Thì ta đã bảo đây chỉ là khởi động làm nóng người thôi mà!!\", \"|-1|Giờ các ngươi chỉ là rác rưởi trước mặt ta mà thôi!\", \"|-1|Không một ai có thể đánh bại được thể sống hoàn hảo này!!\"]', '[\"|-1|Oái.. không...\", \"|-1|Cơ thể hoàn hảo của ta!!\", \"|-1|Ta không tin chuyện này sẽ xảy ra!!\", \"|-1|Đồ khốn kiếp!! Rồi các ngươi sẽ phải trả giá...!!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-25, 'XEN_BO_HUNG_2', 'Xên bọ hung 2', 2, '[231, 232, 233, -1, -1, -1]', 26000, 100000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Các ngươi hãy run sợ trước hình thái cấp 2 của Xên bọ hung ta đi!\"]', '[\"|-1|Các ngươi nghĩ có thể chạy được sao!?\", \"|-1|Muốn chạy khỏi ta thì đừng hòng!!\", \"|-1|Ta cũng ngạc nhiên với tốc độ của mình! Đó tất nhiên là do ta hấp thụ được số 17!\", \"|-1|Sức mạnh này đã tăng lên gấp bội!\", \"|-1|Đã đến lúc ta tìm số 18 để đạt đến trạng thái hoàn hảo!\"]', '[\"|-1|Số 18... Ngươi trốn đi đâu được chứ? Đến lúc rồi... Graaaaa!!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-24, 'XEN_BO_HUNG_1', 'Xên bọ hung', 2, '[228, 229, 230, -1, -1, -1]', 22000, 50000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Hôm nay sẽ là ngày đáng nhớ đây!\", \"|-1|Ta sẽ hấp thụ số 17 và 18 để đạt được dạng hoàn hảo!\", \"|-1|Sao vậy? Nếu muốn ngăn cản ta thì xông lên hết đi!\"]', '[\"|-1|Đến đây nào! Khi kết hợp với ta, các ngươi sẽ trở thành một phần của thể sống hoàn mỹ!\", \"|-1|Làm đứt đuôi ta ư? Đừng quên ta có tế bào của Picôlô, ta có thể tái tạo mọi bộ phận cơ thể!\", \"|-1|Có vẻ như ta đã trở nên quá mạnh, ta đã giết nhiều người hơn dự tính!!\", \"|-1|Các ngươi không thể thắng nổi ta đâu! Mau từ bỏ đi!!\", \"|-1|Hê hê hê, rồi ngươi sẽ trở thành một phần của con quái vật này thôi!\"]', '[\"|-1|Á... Hahaha! Cảm ơn số 17! Chuẩn bị chiêm ngưỡng hình thái mới của ta đây!!\"]', 600, 1, 0, '[-25, -26]', 'MAIN_TASK', 1, 1),
+(-23, 'KING_KONG', 'King Kong', 0, '[243, 244, 245, -1, -1, -1]', 12000, 20000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|King Kong đã tới! Mau đền mạng cho đồng đội của ta!\"]', '[\"|-1|Sức mạnh của ta chênh nhau với các ngươi một trời một vực đấy!\", \"|-1|Đừng ép ta phải dùng đến toàn bộ sức mạnh!\"]', '[\"|-1|Bảo vệ tự nhiên... và những loài chim nhỏ bé...\"]', 600, 1, 0, '[-22, -21]', 'MAIN_TASK', 1, 1);
+INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `damage`, `hp`, `damage_taken_type`, `damage_cap_pct`, `defense`, `dodge_rate`, `damage_reduction_pct`, `map_join_json`, `zone_spawn_mode`, `skill_temp_json`, `text_start_json`, `text_mid_json`, `text_end_json`, `seconds_rest`, `max_alive`, `type_appear`, `appear_together_json`, `boss_group`, `is_notify`, `is_active`) VALUES
+(-22, 'PIC', 'Pic', 0, '[237, 238, 239, -1, -1, -1]', 17022, 10000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Chào! Có Goku ở đây không? Mau nói cho bọn ta biết!\"]', '[\"|-1|Lần này ta không nương tay đâu!\", \"|-1|Ngươi thực sự rất nhanh, nhưng chưa đủ thực lực đâu!\"]', '[\"|-1|Pic tiêu rồi, King Kong lên báo thù cho bọn ta!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-21, 'POC', 'Poc', 0, '[240, 241, 242, -1, -1, -1]', 18000, 15000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Đừng tưởng ta là con gái mà dễ bắt nạt nhé!\"]', '[\"|-1|Đừng có mà trọng nam khinh nữ!\", \"|-1|Khôn hồn thì chỉ chỗ Goku cho bọn ta nhanh đi!\"]', '[\"|-1|Poc tiêu rồi, Pic lên tiếp chiêu đi!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-20, 'ANDROID_13', 'Android 13', 0, '[252, 253, 254, -1, -1, -1]', 12500, 6000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mục tiêu của bọn ta là Songoku, kẻ nào cản đường đều phải chết!\"]', '[\"|-1|Sao thế hả? Ta mới chỉ khởi động thôi mà!\", \"|-1|Đừng có tưởng bở lũ sâu bọ, ta sẽ tiêu diệt tất cả!\"]', '[\"|-1|Sô.. Songoku.....\"]', 600, 1, 0, '[-18, -19]', 'MAIN_TASK', 1, 1),
+(-19, 'ANDROID_14', 'Android 14', 0, '[246, 247, 248, -1, -1, -1]', 12000, 5000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Bọn ta là rôbốt sát thủ, sinh ra từ lòng căm thù để giết Songoku!\"]', '[\"|-1|Cản đường bọn ta chỉ có một con đường chết!\", \"|-1|Các ngươi không thể cảm nhận được khí của bọn ta đâu!\"]', '[\"|-1|Số 14 và số 15 tiêu tùng cả rồi à?\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-18, 'ANDROID_15', 'Android 15', 0, '[261, 262, 263, -1, -1, -1]', 12200, 4000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Android 15 xuất trận! Đừng hòng sống sót rời khỏi đây!\"]', '[\"|-1|Lũ con người yếu ớt!\", \"|-1|Ngươi chỉ đang tốn sức vô ích thôi!\"]', '[\"|-1|Thì ra vẫn chỉ là một đống sắt vụn!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-17, 'DR_KORE', 'Dr.Kôrê', 0, '[255, 256, 257, -1, -1, -1]', 12000, 2000000, 0, 1.00, 0, 0, 0, '[96, 94, 93]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mau đền mạng cho thằng em trai ta!\"]', '[\"|-1|Cho dù ngươi có mạnh đến đâu.. thì cũng không đánh bại được rôbốt bọn ta!\", \"|-1|Lôi Công Trảo! Hút hết năng lượng của các ngươi!\", \"|-1|Số 19! Xuất chiêu đi nào!\"]', '[\"|-1|Chết tiệt... không thể tin được ta lại thua lũ sâu bọ này...\"]', 600, 1, 0, '[-16]', 'MAIN_TASK', 1, 1),
+(-16, 'ANDROID_19', 'Android 19', 0, '[249, 250, 251, -1, -1, -1]', 12200, 1000000, 0, 1.00, 0, 0, 0, '[96, 94, 93]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Tuân lệnh đại ca Dr. Kôrê, em sẽ xử lý bọn này!\"]', '[\"|-1|Oải rồi hả? Cố lên nhóc!\", \"|-1|Ngươi sẽ không bao giờ thắng được người máy sát thủ đâu!\"]', '[\"|-1|Đại ca Kôrê... cứu em với...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-15, 'FIDE_DAI_CA_3', 'Fide đại ca 3', 2, '[189, 190, 191, -1, -1, -1]', 30000, 30000000, 0, 1.00, 0, 0, 0, '[80]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Ta sẽ cho các ngươi thấy đâu mới là sức mạnh thật sự của Fide này!!\"]', '[\"|-1|Sức mạnh này của ta còn đáng sợ hơn địa ngục!!\", \"|-1|Hô hô hô hô, để ta tiễn ngươi về địa ngục!\"]', '[\"|-1|Lũ khốn... Một ngày nào đó ta sẽ quay lại trả thù các ngươi!\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-14, 'FIDE_DAI_CA_2', 'Fide đại ca 2', 2, '[186, 187, 188, -1, -1, -1]', 25000, 20000000, 0, 1.00, 0, 0, 0, '[80]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Nếu đã biến thành thế này thì ta sẽ không nương tay như trước đâu!\"]', '[\"|-1|Oải rồi hả? Cố lên nhóc!\", \"|-1|Hahaha! Tốc độ kinh hoàng này ai mà né nổi chứ!\", \"|-1|Mấy đòn vừa rồi cũng đau đấy, nhưng đối thủ của mày là Fide này!\"]', '[\"|-1|Ác quỷ biến hình, Graaaaa....\"]', 0, 1, 2, NULL, 'MAIN_TASK', 1, 1),
+(-13, 'FIDE_DAI_CA_1', 'Fide đại ca 1', 2, '[183, 184, 185, -1, -1, -1]', 22000, 10000000, 0, 1.00, 0, 0, 0, '[80]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Khẩu khí ngang tàng lắm, để xem bản lĩnh của ngươi thế nào!\"]', '[\"|-1|Các ngươi tới số rồi mới gặp phải ta!\", \"|-1|Trận địa pháo mini đây!\"]', '[\"|-1|Ác quỷ biến hình, hây aaaa...\"]', 600, 1, 0, '[-14, -15]', 'MAIN_TASK', 1, 1),
+(-12, 'TIEU_DOI_TRUONG', 'Tiểu đội trưởng', 2, '[180, 181, 182, -1, -1, -1]', 15000, 50000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Đích thân Tiểu Đội Trưởng ta sẽ cho các ngươi biết thế nào là sức mạnh tối thượng!\"]', '[\"|-1|Chiêm ngưỡng đẳng cấp của người dẫn đầu Tiểu Đội Sát Thủ!\", \"|-1|Úm ba la xì bùa! Xem biến hóa đây!\", \"|-1|Bản lĩnh của các ngươi chỉ đến đây thôi sao?\"]', '[\"|-1|Không thể tin được... ta là Tiểu Đội Trưởng mà lại bại trận...\"]', 600, 1, 0, '[-8, -9, -10, -11]', 'MAIN_TASK', 1, 1),
+(-11, 'SO_1', 'Số 1', 2, '[177, 178, 179, -1, -1, -1]', 13000, 40000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 1 xuất trận! Tốc độ tối thượng sẽ kết liễu các ngươi!\"]', '[\"|-1|Quá chậm! Ngươi chỉ đang đánh vào tàn ảnh của ta thôi!\", \"|-1|Tốc độ ánh sáng! Ngươi còn không nhìn thấy đòn đánh của ta!\", \"|-1|Đuổi kịp ta đi nếu có bản lĩnh!\"]', '[\"|-1|Không thể tin được... tốc độ của ta lại bị vượt qua...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-10, 'SO_2', 'Số 2', 2, '[171, 172, 173, -1, -1, -1]', 12000, 35000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 2 đã tới! Ngọn lửa hủy diệt của ta sẽ thiêu rụi tất cả!\"]', '[\"|-1|Cầu lửa hủy diệt nung nấu vạn vật đây!\", \"|-1|Phối hợp tác chiến cùng Số 1 là bất khả chiến bại!\", \"|-1|Chạy đằng trời nhé lũ chuột nhắt!\"]', '[\"|-1|Chết tiệt... ngọn lửa của ta bị dập tắt rồi...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-9, 'SO_3', 'Số 3', 2, '[174, 175, 176, -1, -1, -1]', 11000, 30000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 3 đã xuất trận! Chuẩn bị nếm mùi cơ bắp thép của ta đi!\"]', '[\"|-1|Một đấm ngàn cân! Đỡ nổi không nhóc con?\", \"|-1|Cơ bắp của ta là mình đồng da sắt, đấm nữa đi!\", \"|-1|Chỉ như gãi ngứa thôi, hết sức rồi à?\"]', '[\"|-1|Hự... đòn nặng đô đấy... ta rút lui trước...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-8, 'SO_4', 'Số 4', 2, '[168, 169, 170, -1, -1, -1]', 10000, 25000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 4 ta đây! Kẻ nào dám bước vào lãnh địa này?\"]', '[\"|-1|Thời gian... hãy ngưng đọng lại cho ta!\", \"|-1|Đứng im như tượng gỗ đi nào lũ nhóc!\", \"|-1|Chiêu thức của các ngươi quá chậm chạp!\"]', '[\"|-1|Không thể nào... ma thuật ngưng đọng thời gian của ta...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-7, 'RAMBO', 'Rambo', 2, '[162, 163, 164, -1, -1, -1]', 12400, 1500000, 0, 1.00, 0, 0, 0, '[73, 74, 75, 76, 77]', 1, '[[4, 7], [5, 7]]', '[\"|-1|Rambo vĩ đại đã xuất hiện!\", \"|-1|Thấy thân hình vạm vỡ và cơ bắp cuồn cuộn của ta chưa?\"]', '[\"|-1|HAHAHA, thấy ta đẹp trai và phong độ không?\", \"|-1|Mày sợ cơ bắp của tao chưa hả nhóc?\", \"|-1|Đỡ một chiêu sấm sét của ta đây!\", \"|-1|Cơ bắp của ta là mình đồng da sắt đấy!\", \"|-1|Đánh chả xi-nhê gì cả, hết sức rồi à?\"]', '[\"|-1|Ôi bạn ơi... đấm gì mà thốn thế...\", \"|-1|Gãy hết cơ bắp rồi... ta rút lui trước!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 0, 1),
+(-6, 'MAP_DAU_DINH', 'Mập Đầu Đinh', 2, '[165, 166, 167, -1, -1, -1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[63, 64, 65, 66, 67]', 1, '[[4, 7], [5, 7]]', '[\"|-1|HAHAHA! Mập Đầu Đinh ta đến rồi đây!\", \"|-1|Đứa nào dám cản đường tao đập bẹp dí!\"]', '[\"|-1|HAHAHA, tao chỉ cần 10 giây để dọn sạch bọn mày!\", \"|-1|Đỡ lấy quả đấm ngàn cân của tao đây!\", \"|-1|Đứng lại! Đừng có chạy lung tung!\", \"|-1|Gãi ngứa cho tao à, đánh mạnh lên xem nào!\", \"|-1|Hôm nay không đứa nào thoát được đâu!\"]', '[\"|-1|Đau quá... đông đánh một không chột cũng què...\", \"|-1|Nhớ mặt tao đấy, lần sau tao đập nát!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 0, 1),
+(-5, 'KUKU', 'Kuku', 2, '[159, 160, 161, -1, -1, -1]', 9000, 500000, 0, 1.00, 0, 0, 0, '[68, 69, 70, 71, 72]', 1, '[[4, 7], [5, 7]]', '[\"|-1|Kuku ta đã xuất hiện, đứa nào ngon bước ra đây!\", \"|-1|Hôm nay ta sẽ cho cả khu này biết thế nào là lễ độ!\"]', '[\"|-1|Sức chiến đấu của bọn mày chỉ có thế thôi à?\", \"|-1|Haha, đứng lại, né đòn giỏi đấy nhưng vô ích thôi!\", \"|-1|Mày yếu quá, về tập luyện thêm đi con trai!\", \"|-1|Chạy đi đâu, hôm nay không có đường lui đâu!\", \"|-1|Một đòn là nằm, đỡ thử chiêu này xem nào!\"]', '[\"|-1|Khá lắm... đợi đấy, ta sẽ trở lại!\", \"|-1|Hôm nay coi như bọn mày may mắn...!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 0, 1),
+(-4, 'PILAP', 'Pi-láp', 0, '[612, 613, 614, -1, -1, -1]', 200, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[4, 1], [5, 1]]', '[\"|-1|Hô hô hô! Ta là Đại Đế Pi-láp, ngọc rồng ở đây là của ta!\"]', '[\"|-1|Mai! Su! Xử lý tên nhóc này cho ta!\", \"|-1|Ước mơ thống trị thế giới sắp thành sự thật rồi!\", \"|-1|Dám cản đường bổn đại đế à?!\"]', '[\"|-1|Không thể nào... Ngọc rồng của ta... Rút quân thôi Mai, Su!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1, 1),
+(-3, 'MAI', 'Mai', 0, '[615, 616, 617, -1, -1, -1]', 150, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[2, 1], [3, 1]]', '[\"|-1|Khôn hồn thì giao ngọc rồng ra, đừng để ta động thủ!\"]', '[\"|-1|Su! Cầm chân hắn lại cho ta!\", \"|-1|Lũ nhóc ranh mà đòi cản đường băng Pi-láp à?\", \"|-1|Đại ca Pi-láp đứng sau chỉ đạo là ta không sợ ai hết!\"]', '[\"|-1|Hự... Đại ca Pi-láp, rút lui thôi!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1, 1),
+(-2, 'SU', 'Su', 0, '[618, 619, 620, -1, -1, -1]', 100, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[0, 1], [1, 1]]', '[\"|-1|Gâu gâu! Đưa ngọc rồng cho băng Pi-láp bọn ta mau!\"]', '[\"|-1|Chị Mai ơi, tên này mạnh quá!\", \"|-1|Đại ca Pi-láp sắp thành bá chủ thế giới rồi!\", \"|-1|Đừng hòng lấy lại ngọc rồng!\"]', '[\"|-1|Ẳng... Chị Mai, đại ca Pi-láp cứu em...\"]', 60, 2, 0, '[-3, -4]', 'MAIN_TASK', 1, 1),
+(-1, 'TAU_PAY_PAY_DONG_NAM_KARIN', 'Tàu Pảy Pảy', 0, '[338,339,340,-1,-1,-1]', 100, 10000, 2, 0.10, 0, 0, 0, '[111]', 2, '[[1,7],[4,7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MINI', 0, 1);
 
 -- --------------------------------------------------------
 
@@ -1586,6 +1595,7 @@ INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `dam
 -- Cấu trúc bảng cho bảng `caption`
 --
 
+DROP TABLE IF EXISTS `caption`;
 CREATE TABLE `caption` (
   `id` int(11) NOT NULL COMMENT 'Mã bậc danh hiệu sức mạnh (1 -> 25)',
   `power` bigint(20) NOT NULL COMMENT 'Ngưỡng sức mạnh yêu cầu để đạt danh hiệu',
@@ -1631,6 +1641,7 @@ INSERT INTO `caption` (`id`, `power`, `earth`, `saiya`, `namek`) VALUES
 -- Cấu trúc bảng cho bảng `clan_flag`
 --
 
+DROP TABLE IF EXISTS `clan_flag`;
 CREATE TABLE `clan_flag` (
   `flag_bag_id` int(11) NOT NULL COMMENT 'FK trỏ sang flag_bag.id',
   `name` varchar(255) NOT NULL DEFAULT '' COMMENT 'Tên cờ bang hiển thị trong menu chọn cờ',
@@ -1703,6 +1714,7 @@ INSERT INTO `clan_flag` (`flag_bag_id`, `name`, `icon_id`, `cost_type`, `cost_ic
 -- Cấu trúc bảng cho bảng `clan_task_template`
 --
 
+DROP TABLE IF EXISTS `clan_task_template`;
 CREATE TABLE `clan_task_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ Bang hội hằng ngày',
   `objective_type` enum('PICK_GOLD','KILL_MOB','KILL_BOSS','KILL_PLAYER','DONATE_PEA') NOT NULL COMMENT 'Loại mục tiêu',
@@ -1731,6 +1743,7 @@ INSERT INTO `clan_task_template` (`id`, `objective_type`, `name`, `max_count_lv1
 -- Cấu trúc bảng cho bảng `combine_recipes`
 --
 
+DROP TABLE IF EXISTS `combine_recipes`;
 CREATE TABLE `combine_recipes` (
   `id` int(10) UNSIGNED NOT NULL,
   `code` varchar(64) NOT NULL,
@@ -1801,6 +1814,7 @@ INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`
 -- Cấu trúc bảng cho bảng `combine_recipe_tiers`
 --
 
+DROP TABLE IF EXISTS `combine_recipe_tiers`;
 CREATE TABLE `combine_recipe_tiers` (
   `id` int(10) UNSIGNED NOT NULL,
   `recipe_id` int(10) UNSIGNED NOT NULL,
@@ -1949,6 +1963,7 @@ INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_co
 -- Cấu trúc bảng cho bảng `comments`
 --
 
+DROP TABLE IF EXISTS `comments`;
 CREATE TABLE `comments` (
   `id` int(11) NOT NULL,
   `post_id` int(11) NOT NULL COMMENT 'ID bài viết (liên kết posts.id)',
@@ -1966,6 +1981,7 @@ CREATE TABLE `comments` (
 -- Cấu trúc bảng cho bảng `daily_task_reward`
 --
 
+DROP TABLE IF EXISTS `daily_task_reward`;
 CREATE TABLE `daily_task_reward` (
   `id` int(10) UNSIGNED NOT NULL,
   `task_kind` enum('SIDE','CLAN') NOT NULL COMMENT 'SIDE: Bò Mộng hằng ngày | CLAN: Bang hội',
@@ -2032,6 +2048,7 @@ INSERT INTO `daily_task_reward` (`id`, `task_kind`, `difficulty_level`, `reward_
 -- Cấu trúc bảng cho bảng `event`
 --
 
+DROP TABLE IF EXISTS `event`;
 CREATE TABLE `event` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL COMMENT 'Mã định danh sự kiện (khớp EventManager.java)',
@@ -2074,6 +2091,7 @@ INSERT INTO `event` (`id`, `name`, `title`, `is_active`) VALUES
 -- Cấu trúc bảng cho bảng `flag_bag`
 --
 
+DROP TABLE IF EXISTS `flag_bag`;
 CREATE TABLE `flag_bag` (
   `id` int(11) NOT NULL COMMENT 'ID cờ đeo lưng (0 -> 219)',
   `icon_data` text NOT NULL COMMENT 'Chuỗi danh sách ID frame sprite hoạt ảnh ghép chuyển động'
@@ -2311,6 +2329,7 @@ INSERT INTO `flag_bag` (`id`, `icon_data`) VALUES
 -- Cấu trúc bảng cho bảng `giftcode`
 --
 
+DROP TABLE IF EXISTS `giftcode`;
 CREATE TABLE `giftcode` (
   `id` int(11) NOT NULL,
   `code` varchar(255) NOT NULL,
@@ -2335,6 +2354,7 @@ INSERT INTO `giftcode` (`id`, `code`, `count_left`, `detail`, `datecreate`, `exp
 -- Cấu trúc bảng cho bảng `guides`
 --
 
+DROP TABLE IF EXISTS `guides`;
 CREATE TABLE `guides` (
   `id` int(10) UNSIGNED NOT NULL,
   `category_id` int(10) UNSIGNED NOT NULL,
@@ -2377,6 +2397,7 @@ INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords
 -- Cấu trúc bảng cho bảng `guide_categories`
 --
 
+DROP TABLE IF EXISTS `guide_categories`;
 CREATE TABLE `guide_categories` (
   `id` int(10) UNSIGNED NOT NULL,
   `parent_id` int(10) UNSIGNED DEFAULT NULL,
@@ -2404,6 +2425,7 @@ INSERT INTO `guide_categories` (`id`, `parent_id`, `slug`, `name`, `description`
 -- Cấu trúc bảng cho bảng `head_avatar`
 --
 
+DROP TABLE IF EXISTS `head_avatar`;
 CREATE TABLE `head_avatar` (
   `head_id` int(11) NOT NULL,
   `avatar_id` int(11) NOT NULL
@@ -2924,6 +2946,7 @@ INSERT INTO `head_avatar` (`head_id`, `avatar_id`) VALUES
 -- Cấu trúc bảng cho bảng `hong_ngoc_packages`
 --
 
+DROP TABLE IF EXISTS `hong_ngoc_packages`;
 CREATE TABLE `hong_ngoc_packages` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(100) NOT NULL,
@@ -2954,6 +2977,7 @@ INSERT INTO `hong_ngoc_packages` (`id`, `name`, `vnd_cost`, `hong_ngoc`, `badge`
 -- Cấu trúc bảng cho bảng `img_by_name`
 --
 
+DROP TABLE IF EXISTS `img_by_name`;
 CREATE TABLE `img_by_name` (
   `id` int(11) NOT NULL COMMENT 'ID hình ảnh',
   `name` varchar(55) NOT NULL COMMENT 'Tên tệp hình ảnh trong data/img_by_name',
@@ -3150,6 +3174,7 @@ INSERT INTO `img_by_name` (`id`, `name`, `n_frame`) VALUES
 -- Cấu trúc bảng cho bảng `intrinsic`
 --
 
+DROP TABLE IF EXISTS `intrinsic`;
 CREATE TABLE `intrinsic` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh nội tại',
   `name` varchar(255) NOT NULL COMMENT 'Tên hiển thị và công thức mô tả nội tại (chứa p0%, p1%)',
@@ -3194,6 +3219,7 @@ INSERT INTO `intrinsic` (`id`, `name`, `param_from`, `param_to`, `icon`, `gender
 -- Cấu trúc bảng cho bảng `item_box_drop_template`
 --
 
+DROP TABLE IF EXISTS `item_box_drop_template`;
 CREATE TABLE `item_box_drop_template` (
   `id` int(11) NOT NULL,
   `box_item_id` int(11) NOT NULL COMMENT 'Khớp item_template.id (hộp quà type = 18)',
@@ -3249,6 +3275,7 @@ INSERT INTO `item_box_drop_template` (`id`, `box_item_id`, `group_code`, `reward
 -- Cấu trúc bảng cho bảng `item_buff_template`
 --
 
+DROP TABLE IF EXISTS `item_buff_template`;
 CREATE TABLE `item_buff_template` (
   `item_id` smallint(6) NOT NULL,
   `buff_group` varchar(32) NOT NULL DEFAULT 'NONE',
@@ -3314,6 +3341,7 @@ INSERT INTO `item_buff_template` (`item_id`, `buff_group`, `duration_sec`, `is_a
 -- Cấu trúc bảng cho bảng `item_option_template`
 --
 
+DROP TABLE IF EXISTS `item_option_template`;
 CREATE TABLE `item_option_template` (
   `id` int(11) NOT NULL COMMENT 'ID của dòng chỉ số/hiệu ứng (0 đến 250+)',
   `name` varchar(255) NOT NULL COMMENT 'Tên mô tả hiển thị (dấu # là giá trị biến động param)',
@@ -3447,6 +3475,7 @@ INSERT INTO `item_option_template` (`id`, `name`, `type`) VALUES
 -- Cấu trúc bảng cho bảng `item_shop`
 --
 
+DROP TABLE IF EXISTS `item_shop`;
 CREATE TABLE `item_shop` (
   `id` int(11) NOT NULL,
   `tab_id` int(11) NOT NULL,
@@ -4766,6 +4795,7 @@ INSERT INTO `item_shop` (`id`, `tab_id`, `item_id`, `quantity`, `currency_item_i
 -- Cấu trúc bảng cho bảng `item_template`
 --
 
+DROP TABLE IF EXISTS `item_template`;
 CREATE TABLE `item_template` (
   `id` int(11) NOT NULL COMMENT 'ID mẫu vật phẩm (0-2433)',
   `type` tinyint(4) NOT NULL DEFAULT 99 COMMENT 'Loại item: [A.Mặc]: 0:Áo, 1:Quần, 2:Găng, 3:Giày, 4:Rada, 5:Cải trang, 6:Avatar, 7:Giáp tập luyện, 8:Đeo lưng, 9:Thú cưỡi, 10:Linh thú, 11:Pet theo sau, 12:Sách tuyệt kỹ 13:Danh hiệu, 14:Ngọc bội, 15:Chân thiên tử, 31: Bóng mờ [B.Túi]: 16:Vĩnh viễn(Porata,Capsule), 17:Tiêu hao(Đậu,Thuốc), 18:Hộp quà/Rương, 19:Hệ thống(Vàng,Ngọc rơi), 20:Bùa, 21:Đá & Sao pha lê, 22:Ngọc rồng(1-7s), 23:Sách võ công, 24:Thẻ sưu tập, 25:Tiền tệ tích lũy, 26:Vé & Thẻ dịch vụ, 27:Nguyên liệu, 28:Nhiệm vụ, 29:Sự kiện, 30: Cờ. [C.Khác]: 99:Rác',
@@ -6796,6 +6826,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 -- Cấu trúc bảng cho bảng `item_template_option`
 --
 
+DROP TABLE IF EXISTS `item_template_option`;
 CREATE TABLE `item_template_option` (
   `id` int(11) NOT NULL,
   `item_id` smallint(6) NOT NULL,
@@ -7818,6 +7849,7 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 -- Cấu trúc bảng cho bảng `kol_monthly_boxes`
 --
 
+DROP TABLE IF EXISTS `kol_monthly_boxes`;
 CREATE TABLE `kol_monthly_boxes` (
   `month` tinyint(3) UNSIGNED NOT NULL COMMENT 'Tháng trong năm (1..12)',
   `normal_box_item_id` int(11) NOT NULL COMMENT 'Item ID hộp quà tháng (Thường)',
@@ -7848,6 +7880,7 @@ INSERT INTO `kol_monthly_boxes` (`month`, `normal_box_item_id`, `vip_box_item_id
 -- Cấu trúc bảng cho bảng `map_mobs`
 --
 
+DROP TABLE IF EXISTS `map_mobs`;
 CREATE TABLE `map_mobs` (
   `id` int(11) NOT NULL,
   `map_id` int(11) NOT NULL,
@@ -9244,6 +9277,7 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 -- Cấu trúc bảng cho bảng `map_npcs`
 --
 
+DROP TABLE IF EXISTS `map_npcs`;
 CREATE TABLE `map_npcs` (
   `id` int(11) NOT NULL,
   `map_id` int(11) NOT NULL,
@@ -9425,6 +9459,7 @@ INSERT INTO `map_npcs` (`id`, `map_id`, `npc_id`, `x`, `y`, `is_active`, `event_
 -- Cấu trúc bảng cho bảng `map_template`
 --
 
+DROP TABLE IF EXISTS `map_template`;
 CREATE TABLE `map_template` (
   `id` int(11) NOT NULL COMMENT 'ID bản đồ (duy nhất)',
   `NAME` varchar(55) NOT NULL COMMENT 'Tên bản đồ hiển thị trong game',
@@ -9556,16 +9591,16 @@ INSERT INTO `map_template` (`id`, `NAME`, `zones`, `max_player`, `type`, `planet
 (108, 'Dòng sông băng', 26, 15, 0, 2, 5, 25, 8, 3, 1, NULL),
 (109, 'Rừng băng', 26, 15, 0, 2, 5, 25, 8, 3, 1, NULL),
 (110, 'Hang băng', 26, 15, 0, 2, 5, 25, 8, 3, 1, NULL),
-(111, 'Đông Nam Karin', 15, 15, 0, 2, 0, 4, 3, -1, 1, NULL),
+(111, 'Đông Nam Karin', 15, 15, 0, 0, 0, 4, 3, 3, 1, NULL),
 (112, 'Võ đài Hạt Mít', 26, 15, 0, 2, 0, 26, 15, -1, 1, NULL),
 (113, 'Đại hội võ thuật', 20, 12, 0, 2, 0, 23, 8, -1, 1, NULL),
-(114, 'Cổng Phi Thuyền', 9, 9, 3, 2, 2, 12, 11, -1, 1, NULL),
-(115, 'Phòng Chờ', 9, 9, 3, 2, 0, 12, 0, -1, 1, NULL),
+(114, 'Cổng Phi Thuyền', 9, 9, 0, 2, 2, 12, 11, -1, 1, NULL),
+(115, 'Phòng Chờ', 9, 9, 0, 2, 0, 12, 0, -1, 1, NULL),
 (116, 'Thánh địa Kaio', 1, 1, 0, 0, 0, 1, 0, 0, 0, NULL),
-(117, 'Cửa Ải 1', 9, 9, 3, 2, 0, 12, 0, -1, 1, NULL),
-(118, 'Cửa Ải 2', 9, 9, 3, 2, 0, 13, 0, -1, 1, NULL),
-(119, 'Cửa Ải 3', 9, 9, 3, 2, 2, 12, 11, -1, 1, NULL),
-(120, 'Phòng Chỉ Huy', 9, 9, 3, 2, 0, 12, 0, -1, 1, NULL),
+(117, 'Cửa Ải 1', 9, 9, 0, 2, 0, 12, 0, -1, 1, NULL),
+(118, 'Cửa Ải 2', 9, 9, 0, 2, 0, 13, 0, -1, 1, NULL),
+(119, 'Cửa Ải 3', 9, 9, 0, 2, 2, 12, 11, -1, 1, NULL),
+(120, 'Phòng Chỉ Huy', 9, 9, 0, 2, 0, 12, 0, -1, 1, NULL),
 (121, '121', 1, 1, 0, 0, 0, 1, 0, 0, 0, NULL),
 (122, 'Ngũ hành sơn', 16, 12, 0, 2, 0, 1, 0, 3, 1, NULL),
 (123, 'Ngũ hành sơn', 16, 12, 0, 2, 0, 1, 0, 3, 1, NULL),
@@ -9609,14 +9644,14 @@ INSERT INTO `map_template` (`id`, `NAME`, `zones`, `max_player`, `type`, `planet
 (161, 'Bìa rừng nguyên thủy', 26, 12, 0, 2, 0, 31, 18, -1, 1, NULL),
 (162, 'Rừng nguyên thủy', 26, 12, 0, 2, 0, 31, 18, -1, 1, NULL),
 (163, 'Làng Plant nguyên thủy', 26, 12, 0, 2, 0, 31, 18, -1, 1, NULL),
-(164, 'Tranh Ngọc Namếc', 10, 20, 3, 2, 0, 20, 6, -1, 1, NULL),
+(164, 'Tranh Ngọc Namếc', 10, 20, 0, 2, 0, 20, 6, -1, 1, NULL),
 (165, 'Map Boss', 20, 20, 0, 0, 0, 1, 0, -1, 1, NULL),
 (166, 'Hành tinh ngục tù', 26, 15, 0, 0, 0, 30, 17, 0, 0, NULL),
 (167, 'Địa ngục tầng 1', 26, 12, 0, 0, 0, 32, 19, -1, 1, NULL),
 (168, 'Địa ngục tầng 2', 26, 12, 0, 0, 0, 32, 19, -1, 1, NULL),
-(169, 'Khu luyện tập', 120, 2, 0, 0, 0, 1, 0, -1, 1, NULL),
-(170, 'Khu luyện tập', 120, 2, 0, 1, 4, 5, 0, -1, 1, NULL),
-(171, 'Khu luyện tập', 120, 2, 0, 2, 0, 9, 8, -1, 1, NULL),
+(169, 'Khu luyện tập', 120, 2, 5, 0, 0, 1, 0, -1, 1, NULL),
+(170, 'Khu luyện tập', 120, 2, 5, 1, 4, 5, 0, -1, 1, NULL),
+(171, 'Khu luyện tập', 120, 2, 5, 2, 0, 9, 8, -1, 1, NULL),
 (172, 'Địa ngục tầng 3', 26, 12, 0, 0, 0, 32, 19, -1, 1, NULL),
 (173, 'Địa ngục tầng 4', 26, 12, 0, 0, 0, 32, 19, -1, 1, NULL),
 (174, 'Cánh đồng tuyết 2', 26, 15, 0, 2, 4, 24, 8, 0, 0, NULL),
@@ -9701,6 +9736,7 @@ INSERT INTO `map_template` (`id`, `NAME`, `zones`, `max_player`, `type`, `planet
 -- Cấu trúc bảng cho bảng `map_waypoints`
 --
 
+DROP TABLE IF EXISTS `map_waypoints`;
 CREATE TABLE `map_waypoints` (
   `id` int(11) NOT NULL,
   `map_id` int(11) NOT NULL,
@@ -9880,7 +9916,6 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (194, 109, 'Dòng sông băng', 1656, 408, 1680, 432, 0, 0, 108, 60, 552, 1, NULL, 2),
 (195, 110, 'Núi tuyết', 1656, 408, 1680, 432, 0, 0, 107, 60, 456, 1, NULL, 0),
 (196, 110, 'Rừng tuyết', 1656, 144, 1680, 168, 0, 0, 106, 1620, 408, 1, NULL, 1),
-(197, 111, 'Rừng Karin', 0, 312, 24, 336, 0, 0, 47, 910, 336, 1, NULL, 0),
 (198, 122, 'Ngũ Hành Sơn', 0, 263, 24, 288, 0, 0, 124, 1200, 288, 1, NULL, 0),
 (202, 131, 'Hành Tinh Yardart 2', 1416, 432, 1440, 456, 0, 0, 132, 35, 456, 1, NULL, 0),
 (203, 132, 'Hành tinh Yardart 1', 0, 432, 24, 456, 0, 0, 131, 1405, 456, 1, NULL, 0),
@@ -10062,7 +10097,8 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (482, 47, 'Đông Nam Karin', 936, 312, 960, 336, 0, 0, 111, 60, 336, 1, NULL, 2),
 (483, 123, 'Ngũ Hành Sơn', 1512, 336, 1536, 360, 0, 0, 124, 60, 360, 1, NULL, 0),
 (484, 124, 'Ngũ Hành Sơn', 0, 336, 24, 360, 0, 0, 123, 1476, 360, 1, NULL, 0),
-(485, 124, 'Ngũ Hành Sơn', 1224, 264, 1248, 288, 0, 0, 122, 60, 288, 1, NULL, 1);
+(485, 124, 'Ngũ Hành Sơn', 1224, 264, 1248, 288, 0, 0, 122, 60, 288, 1, NULL, 1),
+(489, 111, 'Rừng Karin', 0, 312, 24, 336, 0, 0, 47, 910, 336, 1, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -10070,6 +10106,7 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 -- Cấu trúc bảng cho bảng `mob_drop_template`
 --
 
+DROP TABLE IF EXISTS `mob_drop_template`;
 CREATE TABLE `mob_drop_template` (
   `id` int(11) NOT NULL COMMENT 'Mã dòng cấu hình rớt đồ quái',
   `map_id` int(11) DEFAULT NULL COMMENT 'ID bản đồ (NULL = áp dụng mọi map)',
@@ -10091,6 +10128,7 @@ CREATE TABLE `mob_drop_template` (
 -- Cấu trúc bảng cho bảng `mob_template`
 --
 
+DROP TABLE IF EXISTS `mob_template`;
 CREATE TABLE `mob_template` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh loài quái (khớp ID hình ảnh sprite data/mob/x4/{id})',
   `type` tinyint(4) NOT NULL DEFAULT 0 COMMENT 'Phân loại Client: 0: Quái đi bộ mặt đất, 4: Quái bay, 1/2/3: Đặc biệt',
@@ -10239,6 +10277,7 @@ INSERT INTO `mob_template` (`id`, `type`, `name`, `range_move`, `dart_type`, `sp
 -- Cấu trúc bảng cho bảng `nclass`
 --
 
+DROP TABLE IF EXISTS `nclass`;
 CREATE TABLE `nclass` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh hành tinh',
   `name` varchar(100) NOT NULL COMMENT 'Tên hiển thị của hành tinh'
@@ -10259,6 +10298,7 @@ INSERT INTO `nclass` (`id`, `name`) VALUES
 -- Cấu trúc bảng cho bảng `notify`
 --
 
+DROP TABLE IF EXISTS `notify`;
 CREATE TABLE `notify` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -10271,6 +10311,7 @@ CREATE TABLE `notify` (
 -- Cấu trúc bảng cho bảng `npc_template`
 --
 
+DROP TABLE IF EXISTS `npc_template`;
 CREATE TABLE `npc_template` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh NPC (0 - 117)',
   `name` varchar(50) NOT NULL DEFAULT '' COMMENT 'Tên hiển thị NPC trong game (rỗng nếu là vật thể map/event)',
@@ -10418,6 +10459,7 @@ INSERT INTO `npc_template` (`id`, `name`, `head`, `body`, `leg`, `layer_mode`, `
 -- Cấu trúc bảng cho bảng `part`
 --
 
+DROP TABLE IF EXISTS `part`;
 CREATE TABLE `part` (
   `id` int(11) NOT NULL,
   `type` int(11) NOT NULL,
@@ -12539,6 +12581,7 @@ INSERT INTO `part` (`id`, `type`, `data`) VALUES
 -- Cấu trúc bảng cho bảng `planet_terms`
 --
 
+DROP TABLE IF EXISTS `planet_terms`;
 CREATE TABLE `planet_terms` (
   `planet` tinyint(3) UNSIGNED NOT NULL COMMENT '0: Trái Đất, 1: Namếc, 2: Xayda',
   `token` varchar(32) NOT NULL COMMENT 'Ví dụ: {elder}, {home_village}',
@@ -12608,6 +12651,7 @@ INSERT INTO `planet_terms` (`planet`, `token`, `value`) VALUES
 -- Cấu trúc bảng cho bảng `posts`
 --
 
+DROP TABLE IF EXISTS `posts`;
 CREATE TABLE `posts` (
   `id` int(11) NOT NULL,
   `account_id` int(11) NOT NULL COMMENT 'Tài khoản người đăng (lấy username & is_admin)',
@@ -12630,6 +12674,7 @@ CREATE TABLE `posts` (
 -- Cấu trúc bảng cho bảng `post_likes`
 --
 
+DROP TABLE IF EXISTS `post_likes`;
 CREATE TABLE `post_likes` (
   `post_id` int(11) NOT NULL,
   `account_id` int(11) NOT NULL,
@@ -12642,6 +12687,7 @@ CREATE TABLE `post_likes` (
 -- Cấu trúc bảng cho bảng `power_limit`
 --
 
+DROP TABLE IF EXISTS `power_limit`;
 CREATE TABLE `power_limit` (
   `id` int(11) NOT NULL COMMENT 'Mốc giới hạn sức mạnh (0 -> 13, khớp player.nPoint.limitPower)',
   `power` bigint(20) NOT NULL COMMENT 'Ngưỡng sức mạnh tối đa cho phép ở mốc này',
@@ -12678,6 +12724,7 @@ INSERT INTO `power_limit` (`id`, `power`, `hp`, `mp`, `damage`, `defense`, `crit
 -- Cấu trúc bảng cho bảng `radar`
 --
 
+DROP TABLE IF EXISTS `radar`;
 CREATE TABLE `radar` (
   `id` int(11) NOT NULL COMMENT 'Mã thẻ Rada (Item ID thẻ)',
   `iconId` int(11) DEFAULT 0 COMMENT 'Icon hiển thị thẻ',
@@ -12727,6 +12774,7 @@ INSERT INTO `radar` (`id`, `iconId`, `rank`, `max`, `type`, `mob_id`, `body`, `n
 -- Cấu trúc bảng cho bảng `reward_black_ball`
 --
 
+DROP TABLE IF EXISTS `reward_black_ball`;
 CREATE TABLE `reward_black_ball` (
   `id` int(11) NOT NULL,
   `star` tinyint(4) NOT NULL COMMENT 'Số sao từ 1 đến 7',
@@ -12754,6 +12802,7 @@ INSERT INTO `reward_black_ball` (`id`, `star`, `name`, `reward`, `param`) VALUES
 -- Cấu trúc bảng cho bảng `servers`
 --
 
+DROP TABLE IF EXISTS `servers`;
 CREATE TABLE `servers` (
   `id` int(11) NOT NULL COMMENT 'ID máy chủ (khớp server.sv trong Config.properties)',
   `name` varchar(100) NOT NULL COMMENT 'Tên hiển thị trên Client & Web',
@@ -12786,6 +12835,7 @@ INSERT INTO `servers` (`id`, `name`, `ip`, `port`, `admin_api_host`, `admin_api_
 -- Cấu trúc bảng cho bảng `settings`
 --
 
+DROP TABLE IF EXISTS `settings`;
 CREATE TABLE `settings` (
   `id` int(11) NOT NULL,
   `Title` varchar(255) NOT NULL,
@@ -12828,6 +12878,7 @@ INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `Se
 -- Cấu trúc bảng cho bảng `shop`
 --
 
+DROP TABLE IF EXISTS `shop`;
 CREATE TABLE `shop` (
   `id` int(11) NOT NULL,
   `npc_id` int(11) NOT NULL,
@@ -12908,6 +12959,7 @@ INSERT INTO `shop` (`id`, `npc_id`, `tag_name`, `name`, `shop_type`, `is_active`
 -- Cấu trúc bảng cho bảng `side_task_template`
 --
 
+DROP TABLE IF EXISTS `side_task_template`;
 CREATE TABLE `side_task_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ phụ hàng ngày Bò Mộng',
   `objective_type` enum('PICK_GOLD','KILL_MOB','KILL_BOSS','KILL_PLAYER','DONATE_PEA') NOT NULL,
@@ -12936,6 +12988,7 @@ INSERT INTO `side_task_template` (`id`, `objective_type`, `name`, `max_count_lv1
 -- Cấu trúc bảng cho bảng `skill_template`
 --
 
+DROP TABLE IF EXISTS `skill_template`;
 CREATE TABLE `skill_template` (
   `nclass_id` int(11) NOT NULL COMMENT 'ID class hành tinh (0: Trái Đất, 1: Namếc, 2: Xayda)',
   `id` int(11) NOT NULL COMMENT 'ID template kỹ năng (0 -> 26)',
@@ -12988,6 +13041,7 @@ INSERT INTO `skill_template` (`nclass_id`, `id`, `name`, `max_point`, `mana_use_
 -- Cấu trúc bảng cho bảng `tab_shop`
 --
 
+DROP TABLE IF EXISTS `tab_shop`;
 CREATE TABLE `tab_shop` (
   `id` int(11) NOT NULL,
   `shop_id` int(11) NOT NULL,
@@ -13097,6 +13151,7 @@ INSERT INTO `tab_shop` (`id`, `shop_id`, `name`, `sort_order`, `is_active`) VALU
 -- Cấu trúc bảng cho bảng `task_badges_template`
 --
 
+DROP TABLE IF EXISTS `task_badges_template`;
 CREATE TABLE `task_badges_template` (
   `id` int(11) NOT NULL COMMENT 'Mã nhiệm vụ danh hiệu (1-15)',
   `name` varchar(255) NOT NULL COMMENT 'Tên và mô tả yêu cầu nhiệm vụ',
@@ -13131,6 +13186,7 @@ INSERT INTO `task_badges_template` (`id`, `name`, `maxCount`, `id_item`) VALUES
 -- Cấu trúc bảng cho bảng `task_kol_template`
 --
 
+DROP TABLE IF EXISTS `task_kol_template`;
 CREATE TABLE `task_kol_template` (
   `id` int(11) NOT NULL COMMENT 'Mã mốc nhiệm vụ KOL (1..10)',
   `sort_order` tinyint(3) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị',
@@ -13165,6 +13221,7 @@ INSERT INTO `task_kol_template` (`id`, `sort_order`, `info`, `objective_type`, `
 -- Cấu trúc bảng cho bảng `task_main_template`
 --
 
+DROP TABLE IF EXISTS `task_main_template`;
 CREATE TABLE `task_main_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ cố định',
   `code` varchar(64) NOT NULL COMMENT 'Mã định danh gợi nhớ',
@@ -13232,6 +13289,7 @@ INSERT INTO `task_main_template` (`id`, `code`, `name`, `detail`, `is_active`, `
 -- Cấu trúc bảng cho bảng `task_reward`
 --
 
+DROP TABLE IF EXISTS `task_reward`;
 CREATE TABLE `task_reward` (
   `id` int(10) UNSIGNED NOT NULL,
   `task_main_id` int(11) NOT NULL,
@@ -13476,6 +13534,7 @@ INSERT INTO `task_reward` (`id`, `task_main_id`, `reward_type`, `amount`) VALUES
 -- Cấu trúc bảng cho bảng `task_sub_template`
 --
 
+DROP TABLE IF EXISTS `task_sub_template`;
 CREATE TABLE `task_sub_template` (
   `id` int(11) NOT NULL,
   `task_main_id` int(11) NOT NULL,
@@ -13684,6 +13743,7 @@ INSERT INTO `task_sub_template` (`id`, `task_main_id`, `step`, `name`, `notify`,
 -- Cấu trúc bảng cho bảng `vnd_exchange_logs`
 --
 
+DROP TABLE IF EXISTS `vnd_exchange_logs`;
 CREATE TABLE `vnd_exchange_logs` (
   `id` int(10) UNSIGNED NOT NULL,
   `account_id` int(11) NOT NULL,
@@ -14268,7 +14328,7 @@ ALTER TABLE `map_npcs`
 -- AUTO_INCREMENT cho bảng `map_waypoints`
 --
 ALTER TABLE `map_waypoints`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=486;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=490;
 
 --
 -- AUTO_INCREMENT cho bảng `mob_drop_template`

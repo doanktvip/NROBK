@@ -16,7 +16,7 @@ public class TDT_NM extends Boss {
     private long st;
 
     public TDT_NM() throws Exception {
-        super(BossID.TIEU_DOI_TRUONG_NM, false, true);
+        super(BossID.TIEU_DOI_TRUONG_NM);
     }
 
     @Override

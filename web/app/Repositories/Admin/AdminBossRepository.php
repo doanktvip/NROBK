@@ -109,7 +109,7 @@ class AdminBossRepository
         $total = (int) $countStmt->fetchColumn();
 
         $offset = ($page - 1) * $perPage;
-        $sql = "SELECT b.id, b.code, b.name, b.gender, b.outfit_json, b.damage, b.hp, b.damage_taken_type, b.damage_cap_pct, b.defense, b.dodge_rate, b.damage_reduction_pct, b.map_join_json, b.zone_spawn_mode, b.skill_temp_json, b.text_start_json, b.text_mid_json, b.text_end_json, b.seconds_rest, b.max_alive, b.type_appear, b.appear_together_json, b.boss_group, b.is_active,
+        $sql = "SELECT b.id, b.code, b.name, b.gender, b.outfit_json, b.damage, b.hp, b.damage_taken_type, b.damage_cap_pct, b.defense, b.dodge_rate, b.damage_reduction_pct, b.map_join_json, b.zone_spawn_mode, b.skill_temp_json, b.text_start_json, b.text_mid_json, b.text_end_json, b.seconds_rest, b.max_alive, b.type_appear, b.appear_together_json, b.boss_group, b.is_active, b.is_notify,
                        (SELECT COUNT(*) FROM boss_drop_template d WHERE d.boss_id = b.id) AS drop_count
                 FROM boss_template b
                 {$where}
@@ -161,7 +161,7 @@ class AdminBossRepository
         }
 
         $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
-        $sql = "SELECT b.id, b.code, b.name, b.gender, b.outfit_json, b.damage, b.hp, b.damage_taken_type, b.damage_cap_pct, b.defense, b.dodge_rate, b.damage_reduction_pct, b.map_join_json, b.zone_spawn_mode, b.skill_temp_json, b.text_start_json, b.text_mid_json, b.text_end_json, b.seconds_rest, b.max_alive, b.type_appear, b.appear_together_json, b.boss_group, b.is_active,
+        $sql = "SELECT b.id, b.code, b.name, b.gender, b.outfit_json, b.damage, b.hp, b.damage_taken_type, b.damage_cap_pct, b.defense, b.dodge_rate, b.damage_reduction_pct, b.map_join_json, b.zone_spawn_mode, b.skill_temp_json, b.text_start_json, b.text_mid_json, b.text_end_json, b.seconds_rest, b.max_alive, b.type_appear, b.appear_together_json, b.boss_group, b.is_active, b.is_notify,
                        (SELECT COUNT(*) FROM boss_drop_template d WHERE d.boss_id = b.id) AS drop_count
                 FROM boss_template b
                 {$where}
@@ -178,7 +178,7 @@ class AdminBossRepository
     public static function findById(int $id): ?array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT id, code, name, gender, outfit_json, damage, hp, damage_taken_type, damage_cap_pct, defense, dodge_rate, damage_reduction_pct, map_join_json, zone_spawn_mode, skill_temp_json, text_start_json, text_mid_json, text_end_json, seconds_rest, max_alive, type_appear, appear_together_json, boss_group, is_active FROM boss_template WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, code, name, gender, outfit_json, damage, hp, damage_taken_type, damage_cap_pct, defense, dodge_rate, damage_reduction_pct, map_join_json, zone_spawn_mode, skill_temp_json, text_start_json, text_mid_json, text_end_json, seconds_rest, max_alive, type_appear, appear_together_json, boss_group, is_active, is_notify FROM boss_template WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
@@ -230,14 +230,14 @@ class AdminBossRepository
                     map_join_json, zone_spawn_mode, skill_temp_json,
                     text_start_json, text_mid_json, text_end_json,
                     seconds_rest, max_alive, type_appear, appear_together_json,
-                    boss_group, is_active
+                    boss_group, is_active, is_notify
                 ) VALUES (
                     :id, :code, :name, :gender, :outfit_json, :damage, :hp,
                     :damage_taken_type, :damage_cap_pct, :defense, :dodge_rate, :damage_reduction_pct,
                     :map_join_json, :zone_spawn_mode, :skill_temp_json,
                     :text_start_json, :text_mid_json, :text_end_json,
                     :seconds_rest, :max_alive, :type_appear, :appear_together_json,
-                    :boss_group, :is_active
+                    :boss_group, :is_active, :is_notify
                 )';
         $stmt = $pdo->prepare($sql);
         $stmt->execute($data);
@@ -274,7 +274,8 @@ class AdminBossRepository
                     type_appear = :type_appear,
                     appear_together_json = :appear_together_json,
                     boss_group = :boss_group,
-                    is_active = :is_active
+                    is_active = :is_active,
+                    is_notify = :is_notify
                 WHERE id = :id';
         $stmt = $pdo->prepare($sql);
         $stmt->execute($data);

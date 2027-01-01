@@ -28,7 +28,7 @@ public class RongNhi extends Boss {
     private long st;
 
     public RongNhi() throws Exception {
-        super(BossID.RONG_NHI, true, true, BossRepository.requireBossData(BossID.RONG_NHI_1));
+        super(BossID.RONG_NHI, BossRepository.requireBossData(BossID.RONG_NHI_1));
     }
 
     @Override

@@ -14,7 +14,7 @@ public class SO4 extends Boss {
     private long st;
 
     public SO4() throws Exception {
-        super(BossID.SO_4, false, true);
+        super(BossID.SO_4);
     }
 
     @Override

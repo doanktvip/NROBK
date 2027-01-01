@@ -85,42 +85,26 @@ public class Boss extends Player implements IBoss {
 
     public boolean prepareBom;
 
-    public boolean isNotifyDisabled;
-    public boolean isZone01SpawnDisabled;
+    public final BossType bossType;
 
     private DeathBeam[] deathBeams;
 
     public Boss(int id) throws Exception {
-        this(id, BossRepository.requireBossData(id));
-    }
-
-    public Boss(int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled) throws Exception {
-        this(id, isNotifyDisabled, isZone01SpawnDisabled, BossRepository.requireBossData(id));
+        this(resolveBossTypeFromDb(id), id, BossRepository.requireBossData(id));
     }
 
     public Boss(BossType bossType, int id) throws Exception {
         this(bossType, id, BossRepository.requireBossData(id));
     }
 
-    public Boss(BossType bossType, int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled) throws Exception {
-        this(bossType, id, isNotifyDisabled, isZone01SpawnDisabled, BossRepository.requireBossData(id));
-    }
-
-    public Boss(int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled, BossData... data) throws Exception {
-        this(id, data);
-        this.isNotifyDisabled = isNotifyDisabled;
-        this.isZone01SpawnDisabled = isZone01SpawnDisabled;
-    }
-
-    public Boss(BossType bossType, int id, boolean isNotifyDisabled, boolean isZone01SpawnDisabled, BossData... data) throws Exception {
-        this(bossType, id, data);
-        this.isNotifyDisabled = isNotifyDisabled;
-        this.isZone01SpawnDisabled = isZone01SpawnDisabled;
-    }
-
     public Boss(int id, BossData... data) throws Exception {
+        this(resolveBossTypeFromDb(id), id, data);
+    }
+
+    public Boss(BossType bossType, int id, BossData... data) throws Exception {
         this.id = id;
         this.isBoss = true;
+        this.bossType = bossType != null ? bossType : resolveBossTypeFromDb(id);
         if (data == null || data.length == 0) {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
@@ -128,7 +112,7 @@ public class Boss extends Player implements IBoss {
         this.data = resolveDbBossData(id, this.fallbackData);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
-        BossManager.gI().addBoss(this);
+        registerWithManager(this.bossType);
 
         this.bossAppearTogether = new Boss[this.data.length][];
         for (int i = 0; i < this.bossAppearTogether.length; i++) {
@@ -146,17 +130,13 @@ public class Boss extends Player implements IBoss {
         }
     }
 
-    public Boss(BossType bossType, int id, BossData... data) throws Exception {
-        this.id = id;
-        this.isBoss = true;
-        if (data == null || data.length == 0) {
-            throw new Exception("Dữ liệu boss không hợp lệ");
-        }
-        this.fallbackData = data.clone();
-        this.data = resolveDbBossData(id, this.fallbackData);
-        this.secondsRest = this.data[0].getSecondsRest();
-        this.bossStatus = BossStatus.REST;
-        switch (bossType) {
+    private static BossType resolveBossTypeFromDb(int bossId) {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(bossId);
+        return meta != null ? BossType.fromDbGroup(meta.bossGroup()) : BossType.WORLD;
+    }
+
+    private void registerWithManager(BossType type) {
+        switch (type) {
             case WORLD, MAIN_TASK, MINI, EVENT, EVENT_CHUNHAT ->
                 BossManager.gI().addBoss(this);
             case YARDART ->
@@ -187,20 +167,6 @@ public class Boss extends Player implements IBoss {
                 ChristmasEventManager.gI().addBoss(this);
             case EVENT_TET ->
                 LunarNewYearEventManager.gI().addBoss(this);
-        }
-
-        this.bossAppearTogether = new Boss[this.data.length][];
-        for (int i = 0; i < this.bossAppearTogether.length; i++) {
-            if (this.data[i].getBossesAppearTogether() != null) {
-                this.bossAppearTogether[i] = new Boss[this.data[i].getBossesAppearTogether().length];
-                for (int j = 0; j < this.data[i].getBossesAppearTogether().length; j++) {
-                    Boss boss = BossManager.gI().createBoss(this.data[i].getBossesAppearTogether()[j]);
-                    if (boss != null) {
-                        boss.parentBoss = this;
-                        this.bossAppearTogether[i][j] = boss;
-                    }
-                }
-            }
         }
     }
 
@@ -303,13 +269,17 @@ public class Boss extends Player implements IBoss {
         return (byte) this.data[this.currentLevel].getOutfit()[5];
     }
 
+    protected byte getZoneSpawnMode() {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        return meta != null ? meta.zoneSpawnMode() : (byte) 2;
+    }
+
     public Zone getMapJoin() {
         int[] mapJoin = this.data[this.currentLevel].getMapJoin();
         if (mapJoin == null || mapJoin.length == 0) {
             return null;
         }
-        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
-        byte spawnMode = meta != null ? meta.zoneSpawnMode() : (this.isZone01SpawnDisabled ? (byte) 1 : (byte) 2);
+        byte spawnMode = getZoneSpawnMode();
         int startIdx = Util.nextInt(0, mapJoin.length - 1);
         for (int i = 0; i < mapJoin.length; i++) {
             int mapId = mapJoin[(startIdx + i) % mapJoin.length];
@@ -492,8 +462,7 @@ public class Boss extends Player implements IBoss {
             try {
                 if (this.currentLevel == 0) {
                     if (this.parentBoss == null) {
-                        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
-                        byte spawnMode = meta != null ? meta.zoneSpawnMode() : (this.isZone01SpawnDisabled ? (byte) 1 : (byte) 2);
+                        byte spawnMode = getZoneSpawnMode();
                         int zoneCount = this.zone.map.zones.size();
                         if (zoneCount > 0) {
                             int minZone = (spawnMode == 1 && zoneCount > 2) ? 2 : 0;
@@ -561,8 +530,13 @@ public class Boss extends Player implements IBoss {
         }
     }
 
+    protected boolean isNotifyEnabled() {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
+        return meta != null && meta.isNotify();
+    }
+
     protected boolean canSendNotify() {
-        if (this.isNotifyDisabled || this.zone == null || this.zone.map == null) {
+        if (this.zone == null || this.zone.map == null) {
             return false;
         }
         int mapId = this.zone.map.mapId;
@@ -573,15 +547,7 @@ public class Boss extends Player implements IBoss {
                 || MapService.gI().isMapBlackBallWar(mapId)) {
             return false;
         }
-        if ((int) this.id == BossID.SUPER_BROLY) {
-            return true;
-        }
-        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
-        if (meta == null) {
-            return false;
-        }
-        String group = meta.bossGroup();
-        return "MAIN_TASK".equals(group) || "WORLD".equals(group);
+        return isNotifyEnabled();
     }
 
     @Override
@@ -774,11 +740,15 @@ public class Boss extends Player implements IBoss {
                 && !MapService.gI().isMapBanDoKhoBau(zone.map.mapId);
     }
 
+    boolean willNotifyOnKill(Player plKill) {
+        return isNotifyEnabled() && shouldNotifyGlobalKill(plKill, this.zone);
+    }
+
     @Override
     public void die(Player plKill) {
         cleanupDeathBeams();
         handleBossRewards(plKill);
-        if (shouldNotifyGlobalKill(plKill, this.zone)) {
+        if (willNotifyOnKill(plKill)) {
             ServerNotify.gI().notify(plKill.name + ": Đã tiêu diệt được " + this.name + " mọi người đều ngưỡng mộ.");
         }
         this.changeStatus(BossStatus.DIE);

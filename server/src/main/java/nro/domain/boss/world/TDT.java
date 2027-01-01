@@ -17,7 +17,7 @@ public class TDT extends Boss {
     private long lastBodyChangeTime;
 
     public TDT() throws Exception {
-        super(BossID.TIEU_DOI_TRUONG, false, true);
+        super(BossID.TIEU_DOI_TRUONG);
     }
 
     private void bodyChangePlayerInMap() {

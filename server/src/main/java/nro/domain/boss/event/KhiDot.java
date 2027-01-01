@@ -12,7 +12,7 @@ import nro.utils.Util;
 public class KhiDot extends Boss {
 
     public KhiDot() throws Exception {
-        super(EVENT_TRUNGTHU, BossID.KHIDOT, true, true);
+        super(EVENT_TRUNGTHU, BossID.KHIDOT);
     }
 
     @Override

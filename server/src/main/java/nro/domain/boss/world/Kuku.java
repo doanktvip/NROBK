@@ -16,7 +16,7 @@ public class Kuku extends Boss {
     private long st;
 
     public Kuku() throws Exception {
-        super(BossID.KUKU, true, true);
+        super(BossID.KUKU);
     }
 
     @Override

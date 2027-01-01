@@ -86,6 +86,13 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    <div>
+                        <label class="form-label" for="b-notify">Thông báo toàn server</label>
+                        <select id="b-notify" class="form-input" name="is_notify">
+                            <option value="1" <?= (int) ($boss['is_notify'] ?? 1) === 1 ? 'selected' : '' ?>>1 — Bật thông báo</option>
+                            <option value="0" <?= (int) ($boss['is_notify'] ?? 1) === 0 ? 'selected' : '' ?>>0 — Tắt (im lặng)</option>
+                        </select>
+                    </div>
                     <div style="grid-column:span 2;">
                         <label class="form-label" for="b-appear">Kiểu xuất hiện (type_appear)</label>
                         <select id="b-appear" class="form-input" name="type_appear">

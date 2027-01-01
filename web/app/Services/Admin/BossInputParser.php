@@ -124,6 +124,7 @@ class BossInputParser
                 'appear_together_json' => empty($together) ? null : json_encode($together),
                 'boss_group'           => $group,
                 'is_active'            => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
+                'is_notify'            => (string) Request::post('is_notify', '1') === '0' ? 0 : 1,
             ],
         ];
     }

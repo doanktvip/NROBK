@@ -23,7 +23,7 @@ public class SuperBroly extends Boss {
 
     public SuperBroly(Zone zone, int x, int y) throws Exception {
 
-        super(BROLY, BossID.SUPER_BROLY, false, false, BossData.builder()
+        super(BROLY, BossID.SUPER_BROLY, BossData.builder()
                 .name("Super Broly")
                 .gender(ConstPlayer.XAYDA)
                 .outfit(new short[]{294, 295, 296, -1, -1, -1})
