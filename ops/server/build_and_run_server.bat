@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
 
 rem =============================================================================
-rem NgocRongBaKhi Game Server — Build & Run (Windows)
+rem NgocRongBaKhi Game Server - Build and Run (Windows)
 rem Usage:
 rem   build_and_run_server.bat               -> Build nhanh roi chay server
 rem   build_and_run_server.bat --with-tests  -> Chay test, build roi chay server

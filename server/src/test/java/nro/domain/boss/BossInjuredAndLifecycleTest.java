@@ -132,7 +132,7 @@ class BossInjuredAndLifecycleTest {
         worldBoss.zone = normalZone;
         assertTrue(worldBoss.canSendNotify(), "WORLD boss should broadcast");
 
-        Broly broly = new Broly();
+        Boss broly = new Broly();
         broly.zone = normalZone;
         assertTrue(broly.isNotifyDisabled, "Broly constructor must set isNotifyDisabled = true");
         assertFalse(broly.canSendNotify(), "Regular BROLY (#-70) must be silent");

@@ -70,9 +70,9 @@ class DataDrivenP2Test {
         assertTrue(data.isClaimed(1, false));
 
         // Rollover to next month resets monthly progress and VIP flag
-        YearMonth jan = YearMonth.of(2027, 1);
-        data.ensureCurrentMonth(jan);
-        assertEquals("2027-01", data.month);
+        YearMonth nextMonth = YearMonth.now().plusMonths(1);
+        data.ensureCurrentMonth(nextMonth);
+        assertEquals(nextMonth.toString(), data.month);
         assertTrue(data.progressByTaskId.isEmpty());
         assertFalse(data.vipUnlocked);
         assertFalse(data.isClaimed(1, false));
