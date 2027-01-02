@@ -91,7 +91,6 @@ class AdminNpcController extends Controller
             'render_type'   => 'character',
             'icon_ids_json' => null,
             'spawn_scope'   => 'global',
-            'event_code'  => null,
             'note'        => null,
         ];
         $this->renderForm($npc, true, $returnUrl);
@@ -265,10 +264,6 @@ class AdminNpcController extends Controller
         if (!isset(AdminNpcRepository::SPAWN_SCOPES[$spawnScope])) {
             $spawnScope = 'global';
         }
-        $eventCodeRaw = trim((string) Request::post('event_code', ''));
-        if (mb_strlen($eventCodeRaw) > 64) {
-            return ['error' => 'Mã sự kiện tối đa 64 ký tự.'];
-        }
         $noteRaw = trim((string) Request::post('note', ''));
         if (mb_strlen($noteRaw) > 255) {
             return ['error' => 'Ghi chú tối đa 255 ký tự.'];
@@ -290,7 +285,6 @@ class AdminNpcController extends Controller
                 'render_type'   => $renderType,
                 'icon_ids_json' => $parsedIcons['json'] ?? null,
                 'spawn_scope'   => $spawnScope,
-                'event_code'    => $eventCodeRaw !== '' ? $eventCodeRaw : null,
                 'note'          => $noteRaw !== '' ? $noteRaw : null,
             ],
         ];

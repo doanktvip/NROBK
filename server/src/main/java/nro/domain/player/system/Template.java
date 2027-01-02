@@ -109,7 +109,6 @@ public class Template {
         public String iconIdsJson;
         public String renderType = "character";
         public String spawnScope = "global";
-        public String eventCode;
     }
 
     public static class MapTemplate {

@@ -58,7 +58,7 @@ class NpcTest {
     }
 
     @Test
-    void isActiveForEventRespectsUnusedScopeEventScopeAndOverridePrecedence() {
+    void isActiveForEventRespectsUnusedScopeAndMapNpcEventCode() {
         EventManager.syncFromDb(List.of(
                 new EventTemplate(1, "halloween", "Halloween", true),
                 new EventTemplate(2, "trung_thu", "Trung Thu", false)
@@ -68,39 +68,26 @@ class NpcTest {
         NpcTemplate unusedTpl = new NpcTemplate();
         unusedTpl.id = 90;
         unusedTpl.spawnScope = "unused";
-        unusedTpl.eventCode = null;
         Manager.NPC_TEMPLATES.add(unusedTpl);
 
         StubNpc unusedNpc = new StubNpc(0, 100, 100, 90);
         assertFalse(unusedNpc.isActiveForEvent(), "spawnScope='unused' phải luôn ẩn");
 
-        // 2. spawnScope = "event" nhưng không có eventCode -> false
-        NpcTemplate eventNoCodeTpl = new NpcTemplate();
-        eventNoCodeTpl.id = 91;
-        eventNoCodeTpl.spawnScope = "event";
-        eventNoCodeTpl.eventCode = "";
-        Manager.NPC_TEMPLATES.add(eventNoCodeTpl);
+        // 2. NPC không gắn map_npcs.event_code -> luôn hiển thị quanh năm
+        NpcTemplate normalTpl = new NpcTemplate();
+        normalTpl.id = 92;
+        normalTpl.spawnScope = "event";
+        Manager.NPC_TEMPLATES.add(normalTpl);
 
-        StubNpc eventNoCodeNpc = new StubNpc(0, 100, 100, 91);
-        assertFalse(eventNoCodeNpc.isActiveForEvent(), "spawnScope='event' thiếu eventCode phải ẩn");
+        StubNpc placementNpc = new StubNpc(0, 100, 100, 92);
+        assertTrue(placementNpc.isActiveForEvent(), "map_npcs.event_code rỗng -> hiển thị quanh năm");
 
-        // 3. map_npcs.eventCode ghi đè npc_template.eventCode
-        NpcTemplate eventTpl = new NpcTemplate();
-        eventTpl.id = 92;
-        eventTpl.spawnScope = "event";
-        eventTpl.eventCode = "trung_thu"; // đang tắt
-        Manager.NPC_TEMPLATES.add(eventTpl);
+        // 3. map_npcs.event_code đang bật -> true; đang tắt -> false
+        placementNpc.eventCode = "halloween";
+        assertTrue(placementNpc.isActiveForEvent(), "map_npcs.eventCode='halloween' đang bật phải hiện");
 
-        StubNpc overrideNpc = new StubNpc(0, 100, 100, 92);
-        assertFalse(overrideNpc.isActiveForEvent(), "Kế thừa tpl.eventCode='trung_thu' đang tắt -> false");
-
-        overrideNpc.eventCode = "halloween"; // ghi đè bằng sự kiện đang bật
-        assertTrue(overrideNpc.isActiveForEvent(), "map_npcs.eventCode='halloween' đang bật phải ghi đè tpl.eventCode");
-
-        // Ngược lại: tpl bật nhưng map_npcs ghi đè sang sự kiện tắt -> false
-        eventTpl.eventCode = "halloween";
-        overrideNpc.eventCode = "trung_thu";
-        assertFalse(overrideNpc.isActiveForEvent(), "map_npcs.eventCode='trung_thu' đang tắt phải ghi đè tpl.eventCode");
+        placementNpc.eventCode = "trung_thu";
+        assertFalse(placementNpc.isActiveForEvent(), "map_npcs.eventCode='trung_thu' đang tắt phải ẩn");
     }
 
     @Test

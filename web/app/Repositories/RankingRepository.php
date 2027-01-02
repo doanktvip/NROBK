@@ -116,6 +116,39 @@ class RankingRepository
     }
 
     /**
+     * Top Đua Sự Kiện theo server (lọc banned/admin).
+     */
+    /** @return array<int, array<string, mixed>> */
+    public static function topEvent(int $serverId, int $limit = 20): array
+    {
+        $limit = max(1, min(100, $limit));
+
+        return self::remember("event_s{$serverId}_l{$limit}", static function () use ($serverId, $limit): array {
+            $bannedMap = self::getBannedAccountMap();
+            $pdo = Database::serverConnection($serverId);
+            $fetchLimit = $limit + min(500, count($bannedMap));
+
+            try {
+                $stmt = $pdo->prepare(
+                    'SELECT id, account_id, name, gender, event_point
+                     FROM player
+                     WHERE event_point > 0
+                     ORDER BY event_point DESC, id ASC
+                     LIMIT ?'
+                );
+                $stmt->bindValue(1, $fetchLimit, PDO::PARAM_INT);
+                $stmt->execute();
+                $rows = $stmt->fetchAll() ?: [];
+
+                return self::filterBannedAndSlice($rows, $bannedMap, $limit);
+            } catch (Throwable $e) {
+                Logger::warning("Lỗi truy vấn topEvent server #{$serverId}: " . $e->getMessage());
+                return [];
+            }
+        });
+    }
+
+    /**
      * Top Nạp thẻ toàn hệ thống (không lọc theo server).
      */
     /** @return array<int, array<string, mixed>> */
@@ -403,6 +436,25 @@ class RankingRepository
                     "SELECT COUNT(*) + 1 FROM player WHERE total_power > ?{$notInSql}"
                 );
                 $cntStmt->execute([$myPower]);
+                return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
+            }
+
+            if ($tab === 'event') {
+                $stmt = $pdo->prepare(
+                    'SELECT id, account_id, name, gender, event_point
+                     FROM player WHERE account_id = ? AND event_point > 0 LIMIT 1'
+                );
+                $stmt->execute([$accountId]);
+                $me = $stmt->fetch();
+                if (!$me) {
+                    return [];
+                }
+                $myPoint = max(0, (int) ($me['event_point'] ?? 0));
+                $myPlayerId = (int) ($me['id'] ?? 0);
+                $cntStmt = $pdo->prepare(
+                    "SELECT COUNT(*) + 1 FROM player WHERE (event_point > ? OR (event_point = ? AND id < ?)){$notInSql}"
+                );
+                $cntStmt->execute([$myPoint, $myPoint, $myPlayerId]);
                 return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
             }
 

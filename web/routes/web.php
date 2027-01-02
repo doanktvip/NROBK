@@ -180,9 +180,9 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/daily-tasks/rewards/{id}/delete', [AdminDailyTaskController::class, 'deleteReward'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
-    Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/events/{id}/toggle', [AdminContentController::class, 'toggleEvent'], [RateLimitMiddleware::adminWrite()]);
-    Router::post('/events/{id}/delete', [AdminContentController::class, 'deleteEvent'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/events/deactivate-all', [AdminContentController::class, 'deactivateAllEvents'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/events/reset-points', [AdminContentController::class, 'resetEventPoints'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/notifies', [AdminContentController::class, 'storeNotify'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/notifies/{id}/delete', [AdminContentController::class, 'deleteNotify'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/posts/{id}/status', [AdminContentController::class, 'togglePostStatus'], [RateLimitMiddleware::adminWrite()]);

@@ -70,6 +70,15 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                 <?php endforeach; ?>
             </select>
         </div>
+        <div style="min-width:200px;">
+            <label class="form-label">Sự kiện (event_code)</label>
+            <select class="form-input" name="event_code">
+                <option value="">Quanh năm (NULL)</option>
+                <?php foreach (\App\Support\EventCatalog::EVENT_CODES as $evKey => $evLabel): ?>
+                    <option value="<?= e($evKey) ?>"><?= e($evLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <button class="btn btn--primary" type="submit">+ Tạo Shop</button>
     </form>
 </div>

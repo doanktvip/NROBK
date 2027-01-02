@@ -97,22 +97,6 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div>
-                        <label class="form-label" for="n-event-code">Sự kiện gắn kèm</label>
-                        <select id="n-event-code" class="form-input" name="event_code">
-                            <option value="">Không gắn sự kiện</option>
-                            <?php $curEv = (string) ($npc['event_code'] ?? ''); $foundEv = false; ?>
-                            <?php foreach ($events ?? [] as $ev): ?>
-                                <?php $evName = (string) $ev['name']; if ($evName === $curEv) { $foundEv = true; } ?>
-                                <option value="<?= e($evName) ?>" <?= $curEv === $evName ? 'selected' : '' ?>>
-                                    <?= e((string) $ev['title'] !== '' ? $ev['title'] : $evName) ?> (<?= (int) $ev['is_active'] === 1 ? 'Bật' : 'Tắt' ?>)
-                                </option>
-                            <?php endforeach; ?>
-                            <?php if ($curEv !== '' && !$foundEv): ?>
-                                <option value="<?= e($curEv) ?>" selected><?= e($curEv) ?></option>
-                            <?php endif; ?>
-                        </select>
-                    </div>
                 </div>
                 <div id="n-static-icons-section" style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--border-strong);background:rgba(255,255,255,.02);">
                     <input type="hidden" id="n-icon-ids-json" name="icon_ids_json" value="<?= e((string) ($npc['icon_ids_json'] ?? '')) ?>">
@@ -169,7 +153,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                                     <?php if ($mEv !== ''): ?>
                                         <span class="badge badge--orange"><?= e($mEv) ?></span>
                                     <?php else: ?>
-                                        <span class="u-muted u-text-xs">Kế thừa</span>
+                                        <span class="u-muted u-text-xs">Quanh năm (Mặc định)</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="u-text-center">

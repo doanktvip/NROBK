@@ -13,6 +13,7 @@ use App\Repositories\Admin\AdminNpcRepository;
 use App\Repositories\Admin\AdminShopRepository;
 use App\Services\Admin\AdminAuditService;
 use App\Services\Admin\GameSyncQueue;
+use App\Support\EventCatalog;
 
 class AdminShopController extends Controller
 {
@@ -66,12 +67,13 @@ class AdminShopController extends Controller
         }
         $name = trim((string) Request::post('name', ''));
         AdminShopRepository::createShop([
-            'id'        => $id,
-            'npc_id'    => $npcId,
-            'tag_name'  => mb_substr($tagName, 0, 50),
-            'name'      => mb_substr($name !== '' ? $name : $tagName, 0, 100),
-            'shop_type' => $shopType,
-            'is_active' => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
+            'id'         => $id,
+            'npc_id'     => $npcId,
+            'tag_name'   => mb_substr($tagName, 0, 50),
+            'name'       => mb_substr($name !== '' ? $name : $tagName, 0, 100),
+            'shop_type'  => $shopType,
+            'is_active'  => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
+            'event_code' => EventCatalog::normalizeNullable((string) Request::post('event_code', '')),
         ]);
         Logger::info('Admin tạo shop mới', ['id' => $id, 'tag' => $tagName, 'admin' => auth()['username'] ?? '']);
         $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $id]);
@@ -141,11 +143,12 @@ class AdminShopController extends Controller
         }
         $name = trim((string) Request::post('name', ''));
         AdminShopRepository::updateShop($shopId, [
-            'npc_id'    => max(0, (int) Request::post('npc_id', 0)),
-            'tag_name'  => mb_substr($tagName, 0, 50),
-            'name'      => mb_substr($name !== '' ? $name : $tagName, 0, 100),
-            'shop_type' => $shopType,
-            'is_active' => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
+            'npc_id'     => max(0, (int) Request::post('npc_id', 0)),
+            'tag_name'   => mb_substr($tagName, 0, 50),
+            'name'       => mb_substr($name !== '' ? $name : $tagName, 0, 100),
+            'shop_type'  => $shopType,
+            'is_active'  => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
+            'event_code' => EventCatalog::normalizeNullable((string) Request::post('event_code', '')),
         ]);
         $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $shopId]);
         Flash::success("Đã cập nhật shop #{$shopId}. (" . $sync['message'] . ')');

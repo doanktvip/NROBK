@@ -65,7 +65,7 @@ class AdminShopRepository
         $total = (int) $countStmt->fetchColumn();
 
         $offset = ($page - 1) * $perPage;
-        $sql = "SELECT s.id, s.npc_id, s.tag_name, s.name, s.shop_type, s.is_active, n.name AS npc_name, n.avatar AS npc_avatar,
+        $sql = "SELECT s.id, s.npc_id, s.tag_name, s.name, s.shop_type, s.is_active, s.event_code, n.name AS npc_name, n.avatar AS npc_avatar,
                        (SELECT COUNT(*) FROM tab_shop t WHERE t.shop_id = s.id) AS tab_count,
                        (SELECT COUNT(*) FROM item_shop i INNER JOIN tab_shop t ON t.id = i.tab_id WHERE t.shop_id = s.id) AS item_count
                 FROM shop s
@@ -87,7 +87,7 @@ class AdminShopRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT s.id, s.npc_id, s.tag_name, s.name, s.shop_type, s.is_active, n.name AS npc_name, n.avatar AS npc_avatar
+            'SELECT s.id, s.npc_id, s.tag_name, s.name, s.shop_type, s.is_active, s.event_code, n.name AS npc_name, n.avatar AS npc_avatar
              FROM shop s LEFT JOIN npc_template n ON n.id = s.npc_id
              WHERE s.id = ? LIMIT 1'
         );
@@ -115,8 +115,8 @@ class AdminShopRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'INSERT INTO shop (id, npc_id, tag_name, name, shop_type, is_active)
-             VALUES (:id, :npc_id, :tag_name, :name, :shop_type, :is_active)'
+            'INSERT INTO shop (id, npc_id, tag_name, name, shop_type, is_active, event_code)
+             VALUES (:id, :npc_id, :tag_name, :name, :shop_type, :is_active, :event_code)'
         );
         $stmt->execute($data);
     }
@@ -127,7 +127,7 @@ class AdminShopRepository
         $pdo = Database::getInstance();
         $data['id'] = $id;
         $stmt = $pdo->prepare(
-            'UPDATE shop SET npc_id = :npc_id, tag_name = :tag_name, name = :name, shop_type = :shop_type, is_active = :is_active WHERE id = :id'
+            'UPDATE shop SET npc_id = :npc_id, tag_name = :tag_name, name = :name, shop_type = :shop_type, is_active = :is_active, event_code = :event_code WHERE id = :id'
         );
         $stmt->execute($data);
     }

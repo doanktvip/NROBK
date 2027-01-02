@@ -6,6 +6,7 @@ namespace App\Services\Admin;
 
 use App\Core\Request;
 use App\Repositories\Admin\AdminBossRepository;
+use App\Support\EventCatalog;
 
 /**
  * Tách riêng từ AdminBossController:
@@ -125,6 +126,7 @@ class BossInputParser
                 'boss_group'           => $group,
                 'is_active'            => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
                 'is_notify'            => (string) Request::post('is_notify', '1') === '0' ? 0 : 1,
+                'event_code'           => EventCatalog::normalizeNullable((string) Request::post('event_code', '')),
             ],
         ];
     }

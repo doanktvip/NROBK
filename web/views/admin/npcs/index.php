@@ -94,7 +94,6 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
             <?php foreach ($npcs as $n):
                 $rType = (string) ($n['render_type'] ?? 'character');
                 $sScope = (string) ($n['spawn_scope'] ?? 'global');
-                $evCode = (string) ($n['event_code'] ?? '');
                 $mapCount = (int) ($n['map_count'] ?? 0);
                 $rawMaps = (string) ($n['map_names_raw'] ?? '');
                 $mapItems = $rawMaps !== '' ? explode('||', $rawMaps) : [];
@@ -157,9 +156,6 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                         <div class="u-flex-wrap u-gap-xs">
                             <span class="badge"><?= e((string) ($renderTypes[$rType] ?? $rType)) ?></span>
                             <span class="badge <?= e($scopeBadgeClass) ?>"><?= e((string) ($spawnScopes[$sScope] ?? $sScope)) ?></span>
-                            <?php if ($evCode !== ''): ?>
-                                <span class="badge badge--orange" title="Sự kiện"><?= e($evCode) ?></span>
-                            <?php endif; ?>
                         </div>
                     </td>
                     <td>

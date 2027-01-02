@@ -408,7 +408,7 @@ $iconBase = url('/admin/items/icon/x2/');
                             <td><input type="number" name="npc_y[]" class="form-input" value="<?= (int) ($np['y'] ?? 0) ?>" style="width:78px;"></td>
                             <td>
                                 <select name="npc_event_code[]" class="form-input" style="min-width:155px;">
-                                    <option value="">Kế thừa từ NPC</option>
+                                    <option value="">Quanh năm (Mặc định)</option>
                                     <?php foreach ($eventRows as $ev): ?>
                                         <?php $evName = (string) $ev['name']; if ($evName === $nEvent) { $foundNpcEv = true; } ?>
                                         <option value="<?= e($evName) ?>" <?= $nEvent === $evName ? 'selected' : '' ?>>
@@ -496,6 +496,7 @@ $iconBase = url('/admin/items/icon/x2/');
                                             'quantity_max' => (int) $d['quantity_max'],
                                             'rate_pct' => (float) $d['rate_pct'],
                                             'is_active' => (int) $d['is_active'],
+                                            'event_code' => (string) ($d['event_code'] ?? ''),
                                             'options_json' => (string) $d['options_json'],
                                         ], JSON_UNESCAPED_UNICODE)) ?>'>Sửa</button>
                                 <form method="POST" action="<?= e(url('/admin/maps/drops/' . $did . '/delete')) ?>" class="u-inline"
@@ -549,6 +550,7 @@ $iconBase = url('/admin/items/icon/x2/');
                     <div style="width:75px;"><label class="form-label">SL max</label><input type="number" name="quantity_max" id="df-qmax" class="form-input" min="1" value="1"></div>
                     <div style="width:95px;"><label class="form-label">Tỷ lệ %</label><input type="number" step="0.001" min="0" max="100" name="rate_pct" id="df-rate" class="form-input" value="5"></div>
                     <div><label class="form-label">Trạng thái</label><select name="is_active" id="df-active" class="form-input"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
+                    <div style="min-width:190px;"><label class="form-label">Sự kiện (event_code)</label><select name="event_code" id="df-event" class="form-input"><option value="">Quanh năm (NULL)</option><?php foreach (\App\Support\EventCatalog::EVENT_CODES as $evKey => $evLabel): ?><option value="<?= e($evKey) ?>"><?= e($evLabel) ?></option><?php endforeach; ?></select></div>
                 </div>
                 <div class="u-mt-md">
                     <div class="u-flex u-gap-sm u-items-center u-mb-xs">

@@ -9,7 +9,7 @@ use PDO;
 
 class AdminMapDropRepository
 {
-    private const COLS = 'd.id, d.map_id, d.mob_id, d.group_code, d.item_id, d.quantity_min, d.quantity_max, d.rate_pct, d.options_json, d.owner_only, d.note, d.is_active';
+    private const COLS = 'd.id, d.map_id, d.mob_id, d.group_code, d.item_id, d.quantity_min, d.quantity_max, d.rate_pct, d.options_json, d.owner_only, d.note, d.is_active, d.event_code';
 
     /**
      * Lấy tất cả drop áp dụng cho map này:
@@ -64,8 +64,8 @@ class AdminMapDropRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'INSERT INTO mob_drop_template (map_id, mob_id, group_code, item_id, quantity_min, quantity_max, rate_pct, options_json, owner_only, note, is_active)
-             VALUES (:map_id, :mob_id, :group_code, :item_id, :quantity_min, :quantity_max, :rate_pct, :options_json, :owner_only, :note, :is_active)'
+            'INSERT INTO mob_drop_template (map_id, mob_id, group_code, item_id, quantity_min, quantity_max, rate_pct, options_json, owner_only, note, is_active, event_code)
+             VALUES (:map_id, :mob_id, :group_code, :item_id, :quantity_min, :quantity_max, :rate_pct, :options_json, :owner_only, :note, :is_active, :event_code)'
         );
         $stmt->execute($data);
         return (int) $pdo->lastInsertId();
@@ -80,7 +80,8 @@ class AdminMapDropRepository
             'UPDATE mob_drop_template
              SET map_id = :map_id, mob_id = :mob_id, group_code = :group_code, item_id = :item_id,
                  quantity_min = :quantity_min, quantity_max = :quantity_max, rate_pct = :rate_pct,
-                 options_json = :options_json, owner_only = :owner_only, note = :note, is_active = :is_active
+                 options_json = :options_json, owner_only = :owner_only, note = :note, is_active = :is_active,
+                 event_code = :event_code
              WHERE id = :id'
         );
         $stmt->execute($data);

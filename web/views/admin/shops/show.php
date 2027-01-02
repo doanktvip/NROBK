@@ -45,6 +45,16 @@ $shopId     = (int) $shop['id'];
                     <option value="0" <?= (int) ($shop['is_active'] ?? 1) === 0 ? 'selected' : '' ?>>0 — Tắt</option>
                 </select>
             </div>
+            <div style="min-width:210px;">
+                <label class="form-label">Sự kiện (event_code)</label>
+                <?php $curShopEvent = (string) ($shop['event_code'] ?? ''); ?>
+                <select class="form-input" name="event_code">
+                    <option value="">Quanh năm (NULL)</option>
+                    <?php foreach (\App\Support\EventCatalog::EVENT_CODES as $evKey => $evLabel): ?>
+                        <option value="<?= e($evKey) ?>" <?= $curShopEvent === $evKey ? 'selected' : '' ?>><?= e($evLabel) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
             <button class="btn btn--primary" type="submit">Lưu Shop</button>
         </form>
     </div>

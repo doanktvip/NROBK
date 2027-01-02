@@ -100,6 +100,9 @@ $baseUrl   = $buildUrl([]);
                     <?php elseif ($tab === 'power'): ?>
                         <strong><?= e((string) ($mr['name'] ?? '')) ?></strong>
                         <span class="text-muted tabular">&middot; Tổng sức mạnh: <?= number_format((int) ($mr['total_power'] ?? 0), 0, ',', '.') ?></span>
+                    <?php elseif ($tab === 'event'): ?>
+                        <strong><?= e((string) ($mr['name'] ?? '')) ?></strong>
+                        <span class="text-muted tabular">&middot; Điểm sự kiện: <?= number_format((int) ($mr['event_point'] ?? 0), 0, ',', '.') ?></span>
                     <?php else: ?>
                         <strong><?= e((string) ($mr['name'] ?? '')) ?></strong>
                         <span class="text-muted tabular">&middot; <?= e(!empty($mr['task_name']) ? $mr['task_name'] : 'NV #' . (int) ($mr['task_id'] ?? 0)) ?> &mdash; <?= e(!empty($mr['sub_task_name']) ? $mr['sub_task_name'] : 'Bước ' . (int) ($mr['sub_task'] ?? 0)) ?></span>
@@ -133,6 +136,10 @@ $baseUrl   = $buildUrl([]);
                                 <?php elseif ($tab === 'topup'): ?>
                                     <th>Tài khoản</th>
                                     <th>Tổng nạp tích lũy</th>
+                                <?php elseif ($tab === 'event'): ?>
+                                    <th>Nhân vật</th>
+                                    <th>Hành tinh</th>
+                                    <th>Điểm sự kiện</th>
                                 <?php else: ?>
                                     <th><?= $dungeon === 'power' ? 'Bang hội' : 'Tên bang' ?></th>
                                     <th>Bang chủ</th>
@@ -185,6 +192,10 @@ $baseUrl   = $buildUrl([]);
                                     <?php elseif ($tab === 'topup'): ?>
                                         <td><strong><?= e($row['username']) ?></strong></td>
                                         <td class="tabular"><?= number_format((int) ($row['tongnap'] ?? 0), 0, ',', '.') ?> đ</td>
+                                    <?php elseif ($tab === 'event'): ?>
+                                        <td><strong><?= e((string) ($row['name'] ?? '')) ?></strong></td>
+                                        <td><?= e(PlayerJsonParser::genderLabel(isset($row['gender']) ? (int) $row['gender'] : null)) ?></td>
+                                        <td class="tabular"><strong><?= number_format((int) ($row['event_point'] ?? 0), 0, ',', '.') ?></strong></td>
                                     <?php else: ?>
                                         <td>
                                             <strong><?= e((string) ($row['name'] ?? $row['NAME'] ?? '')) ?></strong>

@@ -93,6 +93,16 @@
                             <option value="0" <?= (int) ($boss['is_notify'] ?? 1) === 0 ? 'selected' : '' ?>>0 — Tắt (im lặng)</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="form-label" for="b-event">Sự kiện (event_code)</label>
+                        <?php $curBossEvent = (string) ($boss['event_code'] ?? ''); ?>
+                        <select id="b-event" class="form-input" name="event_code">
+                            <option value="">Quanh năm (NULL)</option>
+                            <?php foreach (\App\Support\EventCatalog::EVENT_CODES as $evKey => $evLabel): ?>
+                                <option value="<?= e($evKey) ?>" <?= $curBossEvent === $evKey ? 'selected' : '' ?>><?= e($evLabel) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div style="grid-column:span 2;">
                         <label class="form-label" for="b-appear">Kiểu xuất hiện (type_appear)</label>
                         <select id="b-appear" class="form-input" name="type_appear">

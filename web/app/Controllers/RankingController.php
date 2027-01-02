@@ -18,6 +18,7 @@ class RankingController extends Controller
         'task'  => 'Top Nhiệm vụ',
         'topup' => 'Top Nạp thẻ',
         'clan'  => 'Top Bang hội',
+        'event' => 'Top Sự kiện',
     ];
 
     public function index(): void
@@ -53,6 +54,7 @@ class RankingController extends Controller
             'task'  => RankingRepository::topTask($selectedServerId, $limit),
             'topup' => RankingRepository::topTopup($limit),
             'clan'  => RankingRepository::topClan($selectedServerId, $dungeon, $limit),
+            'event' => RankingRepository::topEvent($selectedServerId, $limit),
         };
 
         $paginator = new Paginator(count($allRows), $page, $perPage);

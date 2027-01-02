@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Admin;
 
 use App\Core\Request;
+use App\Support\EventCatalog;
 
 class MapInputParser
 {
@@ -321,6 +322,7 @@ class MapInputParser
                 'owner_only' => 1,
                 'note' => '',
                 'is_active' => ((int) Request::post('is_active', 1)) === 1 ? 1 : 0,
+                'event_code' => EventCatalog::normalizeNullable((string) Request::post('event_code', '')),
             ],
         ];
     }

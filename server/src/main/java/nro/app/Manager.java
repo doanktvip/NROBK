@@ -29,6 +29,7 @@ import nro.data.DataGame;
 import nro.domain.player.system.Template.*;
 import nro.domain.boss.BossData;
 import nro.domain.clan.Clan;
+import nro.domain.common.Service;
 import nro.domain.clan.FlagBagService;
 import nro.domain.clan.ClanMember;
 import static nro.data.DataGame.MAP_MOUNT_NUM;
@@ -50,6 +51,7 @@ import nro.domain.task.SideTaskTemplate;
 import nro.domain.task.SubTaskMain;
 import nro.domain.task.TaskService;
 import nro.domain.task.TaskMain;
+import nro.domain.world.map.ChangeMapService;
 import nro.domain.world.map.MapService;
 import nro.utils.Logger;
 import java.io.DataInputStream;
@@ -842,6 +844,16 @@ public final class Manager {
             List<EventRepository.EventTemplate> fresh = EventRepository.loadEvents(con);
             EventManager.syncFromDb(fresh);
             BossSyncService.gI().syncWorldBossesWithDb();
+            for (Player pl : Client.gI().getPlayers()) {
+                if (pl == null || !pl.isPl() || pl.zone == null || pl.zone.map == null) {
+                    continue;
+                }
+                String mapEv = pl.zone.map.eventCode;
+                if (mapEv != null && !mapEv.isBlank() && !EventManager.isEventActive(mapEv)) {
+                    ChangeMapService.gI().changeMapBySpaceShip(pl, pl.gender + 21, -1, 250);
+                    Service.gI().sendThongBao(pl, "Sự kiện đã kết thúc, bạn được đưa về làng.");
+                }
+            }
             Logger.success("Hot-reloaded events (" + fresh.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading events");

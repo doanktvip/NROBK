@@ -134,7 +134,7 @@
     const buildNpcOptions = () => npcList.map(n =>
         `<option value="${n.id}">#${n.id} — ${esc(n.name)}</option>`
     ).join('');
-    const buildEventOptions = () => '<option value="">Kế thừa từ NPC</option>' + eventList.map(ev =>
+    const buildEventOptions = () => '<option value="">Quanh năm (Mặc định)</option>' + eventList.map(ev =>
         `<option value="${esc(ev.name)}">${esc(ev.title || ev.name)}</option>`
     ).join('');
     document.getElementById('btn-add-npc')?.addEventListener('click', () => {
@@ -250,6 +250,10 @@
         document.getElementById('df-qmax').value = String(d.quantity_max || 1);
         document.getElementById('df-rate').value = String(d.rate_pct ?? 1);
         document.getElementById('df-active').value = String(d.is_active ?? 1);
+        const dfEvent = document.getElementById('df-event');
+        if (dfEvent) {
+            dfEvent.value = d.event_code ? String(d.event_code) : '';
+        }
         if (optsWrap) {
             optsWrap.innerHTML = '';
             const opts = parseJson(d.options_json, []);

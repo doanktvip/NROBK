@@ -55,14 +55,8 @@ public abstract class Npc implements IAtionNpc {
         if (tpl != null && "unused".equalsIgnoreCase(tpl.spawnScope)) {
             return false;
         }
-        String code = (this.eventCode != null && !this.eventCode.isBlank())
-                ? this.eventCode
-                : (tpl != null ? tpl.eventCode : null);
-        if (code != null && !code.isBlank()) {
-            return EventManager.isEventActive(code);
-        }
-        if (tpl != null && "event".equalsIgnoreCase(tpl.spawnScope)) {
-            return false;
+        if (this.eventCode != null && !this.eventCode.isBlank()) {
+            return EventManager.isEventActive(this.eventCode);
         }
         return true;
     }

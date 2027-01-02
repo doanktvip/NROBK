@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
+use App\Core\FileCache;
+use App\Core\Logger;
 use PDO;
 
 class AdminContentRepository
 {
     /** @return array{items: array<int, array<string, mixed>>, total: int} */
-    public static function paginateEvents(int $page, int $perPage = 5): array
+    public static function paginateEvents(int $page, int $perPage = 10): array
     {
         $pdo = Database::getInstance();
         $page = max(1, $page);
-        $perPage = max(1, min(50, $perPage));
+        $perPage = max(10, min(50, $perPage));
         $offset = ($page - 1) * $perPage;
 
         $total = (int) $pdo->query('SELECT COUNT(*) FROM event')->fetchColumn();
-        $stmt = $pdo->prepare('SELECT id, name, title, is_active AS active FROM event ORDER BY id DESC LIMIT :limit OFFSET :offset');
+        $stmt = $pdo->prepare('SELECT id, name, title, is_active AS active FROM event ORDER BY id ASC LIMIT :limit OFFSET :offset');
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
@@ -29,32 +31,80 @@ class AdminContentRepository
         ];
     }
 
-    public static function createEvent(string $name): void
+    /**
+     * Bật/tắt sự kiện theo cơ chế độc quyền (chỉ tối đa 1 sự kiện bật tại 1 thời điểm).
+     * @return array{found: bool, active: bool, name: string, title: string}
+     */
+    public static function toggleEvent(int $id): array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('INSERT INTO event (name, title, is_active) VALUES (?, ?, 1)');
-        $stmt->execute([$name, $name]);
-        (new \App\Core\FileCache())->forget('home:events');
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT id, name, title, is_active FROM event WHERE id = ? LIMIT 1');
+            $stmt->execute([$id]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                $pdo->rollBack();
+                return ['found' => false, 'active' => false, 'name' => '', 'title' => ''];
+            }
+
+            $wasActive = (int) ($row['is_active'] ?? 0) === 1;
+            if ($wasActive) {
+                $upd = $pdo->prepare('UPDATE event SET is_active = 0 WHERE id = ?');
+                $upd->execute([$id]);
+                $nowActive = false;
+            } else {
+                $pdo->exec('UPDATE event SET is_active = 0');
+                $upd = $pdo->prepare('UPDATE event SET is_active = 1 WHERE id = ?');
+                $upd->execute([$id]);
+                $nowActive = true;
+            }
+
+            $pdo->commit();
+            (new FileCache())->forget('home:events');
+
+            $name = (string) ($row['name'] ?? '');
+            $title = trim((string) ($row['title'] ?? ''));
+            return [
+                'found' => true,
+                'active' => $nowActive,
+                'name' => $name,
+                'title' => $title !== '' ? $title : $name,
+            ];
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
-    public static function toggleEvent(int $id): bool
+    public static function deactivateAllEvents(): void
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE event SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?');
-        $stmt->execute([$id]);
-        (new \App\Core\FileCache())->forget('home:events');
-
-        return $stmt->rowCount() > 0;
+        $pdo->exec('UPDATE event SET is_active = 0');
+        (new FileCache())->forget('home:events');
     }
 
-    public static function deleteEvent(int $id): bool
+    public static function resetAllEventPointsInDb(): int
     {
-        $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('DELETE FROM event WHERE id = ?');
-        $stmt->execute([$id]);
-        (new \App\Core\FileCache())->forget('home:events');
-
-        return $stmt->rowCount() > 0;
+        $affected = 0;
+        foreach (Database::getServers() as $sv) {
+            $svId = (int) ($sv['id'] ?? 0);
+            if ($svId <= 0) {
+                continue;
+            }
+            try {
+                $svPdo = Database::serverConnection($svId);
+                $count = $svPdo->exec('UPDATE player SET event_point = 0');
+                if ($count !== false) {
+                    $affected += (int) $count;
+                }
+            } catch (\Throwable $e) {
+                Logger::warning("resetAllEventPointsInDb failed on server #{$svId}: " . $e->getMessage());
+            }
+        }
+        return $affected;
     }
 
     /** @return array{items: array<int, array<string, mixed>>, total: int} */
