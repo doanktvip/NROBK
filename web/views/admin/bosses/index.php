@@ -72,7 +72,7 @@ $returnAmp       = $currentListUrl !== '/admin/bosses' ? '&return_url=' . rawurl
                     <th>Map</th>
                     <th style="text-align:center;">Drop</th>
                     <th style="text-align:center;">Trạng thái</th>
-                    <th style="width:150px;text-align:right;">Thao tác</th>
+                    <th style="width:220px;text-align:right;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -139,6 +139,13 @@ $returnAmp       = $currentListUrl !== '/admin/bosses' ? '&return_url=' . rawurl
                         </form>
                     </td>
                     <td style="text-align:right;white-space:nowrap;">
+                        <?php if ($active): ?>
+                            <form method="POST" action="<?= url('/admin/bosses/' . (int) $b['id'] . '/respawn') ?>" style="display:inline;" data-boss-confirm="Tạo lại (Force Respawn) boss #<?= (int) $b['id'] ?> (<?= e($b['name']) ?>) ngay lập tức trên Game Server?" data-boss-confirm-title="Xác nhận tạo lại Boss">
+                                <?= \App\Core\Csrf::field() ?>
+                                <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
+                                <button class="btn btn--ghost" style="padding:4px 10px;font-size:.85em;" type="submit" title="Hồi sinh / tạo lại boss ngay trên Game Server">Tạo lại</button>
+                            </form>
+                        <?php endif; ?>
                         <a class="btn btn--primary" style="padding:4px 10px;font-size:.85em;" href="<?= e(url('/admin/bosses/' . (int) $b['id'] . '/edit' . $returnQuery)) ?>">Sửa</a>
                         <form method="POST" action="<?= url('/admin/bosses/' . (int) $b['id'] . '/delete') ?>" style="display:inline;" data-boss-confirm="Xóa boss #<?= (int) $b['id'] ?> (<?= e($b['name']) ?>)? Các dòng drop liên quan cũng sẽ bị xóa." data-boss-confirm-title="Xác nhận xóa boss">
                             <?= \App\Core\Csrf::field() ?>

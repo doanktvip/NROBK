@@ -7,7 +7,7 @@ import nro.domain.boss.manager.BossBucket;
 import nro.domain.boss.manager.BossBucketType;
 import nro.domain.boss.manager.BossFactory;
 import nro.domain.boss.manager.BossRegistry;
-import nro.domain.boss.world.DeathBeam;
+import nro.domain.boss.world.others.DeathBeam;
 import nro.app.GameScheduler;
 import nro.app.Manager;
 import nro.db.repository.common.BossRepository;

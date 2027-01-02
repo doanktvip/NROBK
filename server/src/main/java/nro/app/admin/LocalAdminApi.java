@@ -21,7 +21,9 @@ import nro.app.Manager;
 import nro.app.ServerNotify;
 import nro.data.DataGame;
 import nro.db.codec.JsonCodec;
+import nro.db.repository.common.BossRepository;
 import nro.db.repository.server.PlayerRepository;
+import nro.domain.boss.manager.BossSyncService;
 import nro.domain.common.Service;
 import nro.domain.item.InventoryService;
 import nro.domain.item.Item;
@@ -193,6 +195,13 @@ public class LocalAdminApi {
                 case "/api/admin/reload/events" -> handlePostReload(exchange, method, "events", Manager::reloadEvents);
                 case "/api/admin/reload/notifies" -> handlePostReload(exchange, method, "notifies", Manager::reloadNotifies);
                 case "/api/admin/reload/bosses" -> handlePostReload(exchange, method, "bosses", Manager::reloadBosses);
+                case "/api/admin/boss/respawn" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleBossRespawn(exchange, payload);
+                }
                 case "/api/admin/reload/npcs" -> handlePostReload(exchange, method, "npcs", Manager::reloadNpcs);
                 case "/api/admin/reload/mob-drops" -> handlePostReload(exchange, method, "mob_drops", Manager::reloadMobDrops);
                 case "/api/admin/reload/map-mobs" -> handlePostReload(exchange, method, "map_mobs", Manager::reloadMapMobs);
@@ -222,6 +231,41 @@ public class LocalAdminApi {
                 secret.getBytes(StandardCharsets.UTF_8),
                 headerSecret.getBytes(StandardCharsets.UTF_8)
         );
+    }
+
+    private void handleBossRespawn(HttpExchange exchange, JsonObject payload) throws IOException {
+        if (!payload.has("boss_id")) {
+            sendJson(exchange, 400, false, "Missing boss_id", null);
+            return;
+        }
+        int bossId = JsonCodec.getInt(payload.get("boss_id"), Integer.MIN_VALUE);
+        if (bossId == Integer.MIN_VALUE) {
+            sendJson(exchange, 400, false, "Invalid boss_id", null);
+            return;
+        }
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(bossId);
+        if (meta == null && BossRepository.getBossData(bossId).isEmpty()) {
+            sendJson(exchange, 404, false, "Không tìm thấy boss #" + bossId + " trong bộ nhớ server (hãy Đồng bộ Game trước nếu mới tạo).", null);
+            return;
+        }
+        if (meta != null && !meta.active()) {
+            sendJson(exchange, 400, false, "Boss #" + bossId + " đang ở trạng thái tắt (is_active = 0).", null);
+            return;
+        }
+        BossSyncService.ForceRespawnResult result = BossSyncService.gI().forceRespawnBoss(bossId);
+        if (result == null || result.totalActive() == 0) {
+            sendJson(exchange, 500, false, "Không thể tạo lại boss #" + bossId + ".", null);
+            return;
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("boss_id", result.bossId());
+        data.addProperty("respawned", result.respawnedCount());
+        data.addProperty("spawned", result.spawnedCount());
+        data.addProperty("total", result.totalActive());
+        LOG.info("Force respawned boss id={} (respawned={}, spawned={})", bossId, result.respawnedCount(), result.spawnedCount());
+        sendJson(exchange, 200, true,
+                "Đã tạo lại boss #" + bossId + " (" + result.respawnedCount() + " hồi sinh, " + result.spawnedCount() + " tạo mới).",
+                data);
     }
 
     private void handleHealth(HttpExchange exchange) throws IOException {

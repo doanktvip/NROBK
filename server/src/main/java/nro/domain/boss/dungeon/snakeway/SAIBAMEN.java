@@ -1,0 +1,163 @@
+package nro.domain.boss.dungeon.snakeway;
+
+
+import nro.domain.boss.Boss;
+import nro.domain.boss.BossData;
+import nro.domain.boss.BossID;
+import nro.domain.boss.BossStatus;
+import nro.utils.Functions;
+import nro.consts.ConstPlayer;
+import static nro.domain.boss.BossType.CON_DUONG_RAN_DOC;
+import nro.domain.clan.Clan;
+import nro.network.Message;
+import java.util.List;
+import nro.domain.world.map.ItemMap;
+import nro.domain.world.map.Zone;
+import nro.domain.player.Player;
+import nro.domain.skill.EffectSkillService;
+import nro.domain.world.map.MapService;
+import nro.domain.player.PlayerService;
+import nro.domain.skill.Skill;
+import nro.domain.common.Service;
+import nro.domain.world.map.ChangeMapService;
+import nro.utils.Util;
+
+public class SAIBAMEN extends Boss {
+
+    private Clan clan;
+    private int idboss;
+
+    private static final int[][] FULL_GALICK = new int[][]{{Skill.GALICK, 1}, {Skill.GALICK, 2}, {Skill.GALICK, 3}, {Skill.GALICK, 4}, {Skill.GALICK, 5}, {Skill.GALICK, 6}, {Skill.GALICK, 7}};
+
+    public SAIBAMEN(Zone zone, Clan clan, int id, int dame, int hp) throws Exception {
+        super(CON_DUONG_RAN_DOC, BossID.SAIBAMEN - id, BossData.builder()
+                .name("Số " + id)
+                .gender(ConstPlayer.XAYDA)
+                .outfit(new short[]{642, 643, 644, -1, -1, -1})
+                .dame(10000L + dame)
+                .hp(new long[]{500000L + hp})
+                .mapJoin(new int[]{144})
+                .skillTemp((int[][]) Util.addArray(FULL_GALICK))
+                .secondsRest(60)
+                .build());
+        this.zone = zone;
+        this.clan = clan;
+        this.idboss = id;
+    }
+
+    @Override
+    public void reward(Player plKill) {
+        if (Util.isTrue(100, 100)) {
+            ItemMap it = new ItemMap(this.zone, 19, 1, this.location.x, this.zone.map.yPhysicInTop(this.location.x,
+                    this.location.y - 24), plKill.id);
+            Service.gI().dropItemMap(this.zone, it);
+        }
+    }
+
+    @Override
+    public void afk() {
+        if (this.clan == null || this.clan.ConDuongRanDoc == null) {
+            this.leaveMap();
+            return;
+        }
+        if (this.idboss == 1) {
+            Player pl = getPlayerAttack();
+            if (pl == null || pl.isDie()) {
+                return;
+            }
+
+            this.changeToTypePK();
+            Functions.sleep(1500);
+            this.changeStatus(BossStatus.ACTIVE);
+        } else if (9 - this.clan.ConDuongRanDoc.getNumBossAlive() == this.idboss) {
+            this.changeStatus(BossStatus.ACTIVE);
+        }
+    }
+
+    @Override
+    public void joinMap() {
+        ChangeMapService.gI().changeMap(this, this.zone, 420 + (this.idboss * 15), 342);
+        this.changeStatus(BossStatus.AFK);
+    }
+
+    @Override
+    public void die(Player plKill) {
+        if (plKill != null) {
+            handleBossRewards(plKill);
+        }
+        this.changeStatus(BossStatus.DIE);
+    }
+
+    @Override
+    public void leaveMap() {
+        ChangeMapService.gI().exitMap(this);
+        this.lastZone = null;
+        this.lastTimeRest = System.currentTimeMillis();
+        this.changeStatus(BossStatus.REST);
+        this.detachFromBucket();
+        this.dispose();
+    }
+
+    @Override
+    public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
+        if (this.isDie() || prepareBom) {
+            return 0;
+        }
+        long preview = damage > 0 ? applyDbDamageMeta(damage, piercing) : 0;
+        if (preview <= 0) {
+            return 0;
+        }
+        if (preview >= this.nPoint.hp) {
+            setBom(plAtt);
+            return 0;
+        }
+        return super.injured(plAtt, damage, piercing, isMobAttack);
+    }
+
+    @Override
+    public void setBom(Player plAtt) {
+        if (!this.playerSkill.prepareTuSat) {
+            for (Player pl : this.zone.getPlayers()) {
+                Service.gI().sendThongBao(pl, pl.name + " coi chừng đấy!");
+            }
+            Service.gI().chat(plAtt, "Trời ơi muộn mất rồi");
+            EffectSkillService.gI().startStun(plAtt, System.currentTimeMillis(), 3500);
+            //gồng tự sát
+            this.playerSkill.prepareTuSat = true;
+            this.playerSkill.lastTimePrepareTuSat = System.currentTimeMillis();
+            Message msg;
+            try {
+                msg = new Message(-45);
+                msg.writer().writeByte(7);
+                msg.writer().writeInt((int) this.id);
+                msg.writer().writeShort(104);
+                msg.writer().writeShort(2000);
+                Service.gI().sendMessAllPlayerInMap(this, msg);
+                msg.cleanup();
+            } catch (Exception e) {
+            }
+            this.nPoint.hp = 0;
+        }
+        Service.gI().chat(this, "He he he");
+        while (this.playerSkill.prepareTuSat) {
+            if (Util.canDoWithTime(this.playerSkill.lastTimePrepareTuSat, 2500)) {
+//                EffectSkillService.gI().removeStun(plAtt);
+                this.playerSkill.prepareTuSat = false;
+                setDie(this);
+                die(plAtt);
+                long dame = (long) this.nPoint.hpMax * 100L;
+                List<Player> playersMap = null;
+                playersMap = this.zone.getNotBosses();
+                if (!MapService.gI().isMapOffline(this.zone.map.mapId)) {
+                    for (Player pl : playersMap) {
+                        if (!this.equals(pl)) {
+                            pl.injured(this, dame, false, false);
+                            PlayerService.gI().sendInfoHpMpMoney(pl);
+                            Service.gI().Send_Info_NV(pl);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

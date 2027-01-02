@@ -5,7 +5,7 @@ import java.util.Map;
 import org.slf4j.LoggerFactory;
 import nro.utils.Functions;
 import nro.domain.boss.Boss;
-import nro.domain.boss.dungeon.DrLychee;
+import nro.domain.boss.dungeon.gasdestroy.DrLychee;
 import nro.domain.clan.Clan;
 import nro.domain.world.map.Zone;
 import nro.domain.world.mob.Mob;

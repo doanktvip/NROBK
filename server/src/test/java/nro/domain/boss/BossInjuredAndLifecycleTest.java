@@ -6,7 +6,7 @@ import nro.consts.ConstMap;
 import nro.consts.ConstPlayer;
 import nro.db.repository.common.BossRepository;
 import nro.domain.boss.manager.BossRegistry;
-import nro.domain.boss.world.Broly;
+import nro.domain.boss.world.broly.Broly;
 import nro.domain.player.Player;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.Zone;

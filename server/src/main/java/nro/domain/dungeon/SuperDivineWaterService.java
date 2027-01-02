@@ -1,6 +1,6 @@
 package nro.domain.dungeon;
 
-import nro.domain.boss.world.Pocolo;
+import nro.domain.boss.world.android.Pocolo;
 import nro.consts.ConstNpc;
 import java.util.ArrayList;
 import java.util.List;

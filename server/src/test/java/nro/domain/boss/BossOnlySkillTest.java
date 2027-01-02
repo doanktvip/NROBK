@@ -1,7 +1,7 @@
 package nro.domain.boss;
 
 import nro.consts.ConstPlayer;
-import nro.domain.boss.world.DeathBeam;
+import nro.domain.boss.world.others.DeathBeam;
 import nro.domain.player.Player;
 import nro.domain.skill.BossSkillDispatcher;
 import nro.domain.skill.Skill;

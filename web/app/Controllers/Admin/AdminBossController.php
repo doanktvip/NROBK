@@ -13,6 +13,7 @@ use App\Repositories\Admin\AdminBossRepository;
 use App\Services\Admin\AdminAuditService;
 use App\Services\Admin\BossInputParser;
 use App\Services\Admin\GameSyncQueue;
+use App\Services\GameServerBridge;
 
 class AdminBossController extends Controller
 {
@@ -60,10 +61,10 @@ class AdminBossController extends Controller
             return '/admin/bosses';
         }
         $path = $parts['path'] ?? '';
-        if ($path !== '/admin/bosses') {
+        if ($path !== '/admin/bosses' && !preg_match('#^/admin/bosses/-?\d+/edit$#', $path)) {
             return '/admin/bosses';
         }
-        return '/admin/bosses' . (isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '');
+        return $path . (isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '');
     }
 
     private function appendReturnUrl(string $target, string $returnUrl): string
@@ -228,6 +229,50 @@ class AdminBossController extends Controller
         AdminAuditService::record('boss.delete', 'boss', $bossId);
         $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''));
         Flash::success("Đã xóa boss #{$bossId}. (" . $sync['message'] . ')');
+        $this->redirect($returnUrl);
+    }
+
+    public function respawn(string $id): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
+        if (!preg_match('/^-?\d+$/', $id)) {
+            Flash::error('ID boss không hợp lệ.');
+            $this->redirect($returnUrl);
+            return;
+        }
+        $bossId = (int) $id;
+        $boss = AdminBossRepository::findById($bossId);
+        if ($boss === null) {
+            Flash::error("Không tìm thấy boss #{$bossId}.");
+            $this->redirect($returnUrl);
+            return;
+        }
+        if ((int) ($boss['is_active'] ?? 0) !== 1) {
+            Flash::error("Boss #{$bossId} ({$boss['name']}) đang tắt. Hãy bật trước khi tạo lại.");
+            $this->redirect($returnUrl);
+            return;
+        }
+
+        $res = GameServerBridge::broadcastAllActiveServers('/api/admin/boss/respawn', [
+            'boss_id' => $bossId,
+        ]);
+
+        AdminAuditService::record('boss.respawn', 'boss', $bossId, [
+            'name'   => (string) $boss['name'],
+            'synced' => !empty($res['synced']),
+        ]);
+        Logger::info('Admin tạo lại boss tức thời', [
+            'id'     => $bossId,
+            'name'   => (string) $boss['name'],
+            'synced' => !empty($res['synced']),
+            'admin'  => auth()['username'] ?? '',
+        ]);
+
+        if (!empty($res['synced'])) {
+            Flash::success("Đã gửi lệnh tạo lại boss #{$bossId} ({$boss['name']}). " . (string) ($res['message'] ?? ''));
+        } else {
+            Flash::error("Không thể tạo lại boss #{$bossId} ({$boss['name']}): " . (string) ($res['message'] ?? 'Game Server không phản hồi.'));
+        }
         $this->redirect($returnUrl);
     }
 

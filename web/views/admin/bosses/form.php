@@ -33,6 +33,17 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                    href="<?= e(url('/admin/bosses/' . (int) $nextBoss['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp)) ?>"
                    title="#<?= (int) $nextBoss['id'] ?> — <?= e($nextBoss['name']) ?>">#<?= (int) $nextBoss['id'] ?> &rsaquo;</a>
             <?php endif; ?>
+            <?php if ((int) ($boss['is_active'] ?? 0) === 1): ?>
+                <form method="POST"
+                      action="<?= url('/admin/bosses/' . (int) $boss['id'] . '/respawn') ?>"
+                      style="display:inline;"
+                      data-boss-confirm="Tạo lại (Force Respawn) boss #<?= (int) $boss['id'] ?> (<?= e($boss['name']) ?>) ngay lập tức trên Game Server?"
+                      data-boss-confirm-title="Xác nhận tạo lại Boss">
+                    <?= \App\Core\Csrf::field() ?>
+                    <input type="hidden" name="return_url" value="<?= e('/admin/bosses/' . (int) $boss['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp) ?>">
+                    <button type="submit" class="btn btn--ghost" title="Hồi sinh / tạo lại boss ngay trên Game Server">Tạo lại Boss</button>
+                </form>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
     <div style="display:flex;gap:8px;">

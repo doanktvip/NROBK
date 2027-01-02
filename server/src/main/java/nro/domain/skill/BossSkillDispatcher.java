@@ -2,7 +2,7 @@ package nro.domain.skill;
 
 import java.util.List;
 import nro.domain.boss.Boss;
-import nro.domain.boss.dungeon.Mabu2H;
+import nro.domain.boss.dungeon.mabu.Mabu2H;
 import nro.domain.common.Service;
 import nro.domain.player.Player;
 import nro.utils.Util;

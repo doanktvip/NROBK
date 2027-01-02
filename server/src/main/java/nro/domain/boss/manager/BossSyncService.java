@@ -5,7 +5,9 @@ import java.util.Set;
 import nro.consts.MapType;
 import nro.db.repository.common.BossRepository;
 import nro.domain.boss.AppearType;
+import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
+import nro.domain.boss.BossStatus;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.MapService;
 import nro.utils.Logger;
@@ -70,6 +72,49 @@ public class BossSyncService {
                 BossFactory.gI().createBoss(meta.id());
             }
         }
+    }
+
+    public record ForceRespawnResult(int bossId, int respawnedCount, int spawnedCount, int totalActive) {
+    }
+
+    /**
+     * Forces immediate respawn of all existing instances of {@code bossId} across all buckets
+     * (and spawns missing instances up to {@code max_alive} if none or fewer exist).
+     *
+     * @return {@link ForceRespawnResult}, or {@code null} if {@code bossId} has no template loaded or is inactive.
+     */
+    public synchronized ForceRespawnResult forceRespawnBoss(int bossId) {
+        BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(bossId);
+        if (meta != null && !meta.active()) {
+            return null;
+        }
+        if (meta == null && BossRepository.getBossData(bossId).isEmpty()) {
+            return null;
+        }
+
+        List<Boss> existing = BossRegistry.gI().findAllById(bossId);
+        int respawned = 0;
+        for (Boss boss : existing) {
+            if (boss.zone != null) {
+                boss.leaveMap();
+            }
+            boss.currentLevel = -1;
+            boss.refreshBossDataFromDb();
+            boss.changeStatus(BossStatus.RESPAWN);
+            respawned++;
+        }
+
+        int desired = meta != null ? Math.max(1, meta.maxAlive()) : 1;
+        int spawned = 0;
+        for (int i = existing.size(); i < desired; i++) {
+            Boss created = BossFactory.gI().createBoss(bossId);
+            if (created != null) {
+                created.changeStatus(BossStatus.RESPAWN);
+                spawned++;
+            }
+        }
+
+        return new ForceRespawnResult(bossId, respawned, spawned, respawned + spawned);
     }
 
     public static boolean isAutoSpawnEligible(BossRepository.BossTemplateMeta meta) {

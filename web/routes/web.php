@@ -139,6 +139,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/bosses/{id}/edit', [AdminBossController::class, 'edit']);
     Router::post('/bosses/{id}/update', [AdminBossController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/bosses/{id}/toggle', [AdminBossController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/{id}/respawn', [AdminBossController::class, 'respawn'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/bosses/{id}/delete', [AdminBossController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/bosses/{bossId}/drops', [AdminBossController::class, 'storeDrop'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/bosses/drops/{dropId}/update', [AdminBossController::class, 'updateDrop'], [RateLimitMiddleware::adminWrite()]);

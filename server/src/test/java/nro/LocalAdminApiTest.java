@@ -9,10 +9,18 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import nro.app.Manager;
 import nro.app.admin.LocalAdminApi;
+import nro.consts.ConstPlayer;
 import nro.db.codec.JsonCodec;
+import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.MapRepository;
+import nro.domain.boss.AppearType;
+import nro.domain.boss.BossData;
+import nro.domain.boss.BossStatus;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.Zone;
 import nro.domain.world.mob.Mob;
@@ -199,6 +207,99 @@ class LocalAdminApiTest {
         JsonObject secondRoot = JsonCodec.parseObject(second.body());
         assertTrue(secondRoot.get("ok").getAsBoolean());
         assertTrue(secondRoot.getAsJsonObject("data").get("duplicate").getAsBoolean());
+    }
+
+    @Test
+    void bossRespawnEndpointValidatesAndForcesImmediateRespawn() throws Exception {
+        int activeBossId = -60501;
+        int inactiveBossId = -60502;
+        try {
+            BossData sample = BossData.builder()
+                    .name("RespawnApiBoss")
+                    .gender(ConstPlayer.XAYDA)
+                    .outfit(new short[]{100, 101, 102, -1, -1, -1})
+                    .dame(1000L)
+                    .hp(new long[]{100_000L})
+                    .mapJoin(new int[]{6})
+                    .skillTemp(new int[][]{{0, 1}})
+                    .secondsRest(600)
+                    .typeAppear(AppearType.DEFAULT_APPEAR)
+                    .build();
+            BossRepository.BossTemplateMeta activeMeta = new BossRepository.BossTemplateMeta(
+                    activeBossId, "RESPAWN_API_ON", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.DEFAULT_APPEAR);
+            BossRepository.BossTemplateMeta inactiveMeta = new BossRepository.BossTemplateMeta(
+                    inactiveBossId, "RESPAWN_API_OFF", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", false, AppearType.DEFAULT_APPEAR);
+
+            BossRepository.replaceCachesAtomic(
+                    java.util.Map.of(activeBossId, List.of(sample), inactiveBossId, List.of(sample)),
+                    java.util.Map.of(activeBossId, activeMeta, inactiveBossId, inactiveMeta),
+                    java.util.Map.of()
+            );
+            Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>(java.util.Map.of(activeBossId, List.of(sample)));
+
+            // 1. GET -> 405
+            HttpRequest getReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/api/admin/boss/respawn"))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .GET()
+                    .build();
+            assertEquals(405, http.send(getReq, HttpResponse.BodyHandlers.ofString()).statusCode());
+
+            // 2. Missing boss_id -> 400
+            HttpRequest missingReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/api/admin/boss/respawn"))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{}"))
+                    .build();
+            assertEquals(400, http.send(missingReq, HttpResponse.BodyHandlers.ofString()).statusCode());
+
+            // 3. Unknown boss -> 404
+            HttpRequest notFoundReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/api/admin/boss/respawn"))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"boss_id\":-999999}"))
+                    .build();
+            assertEquals(404, http.send(notFoundReq, HttpResponse.BodyHandlers.ofString()).statusCode());
+
+            // 4. Inactive boss -> 400
+            HttpRequest inactiveReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/api/admin/boss/respawn"))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"boss_id\":" + inactiveBossId + "}"))
+                    .build();
+            assertEquals(400, http.send(inactiveReq, HttpResponse.BodyHandlers.ofString()).statusCode());
+
+            // 5. Active boss (none spawned yet) -> 200 & spawns 1 in RESPAWN status
+            HttpRequest firstRespawn = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/api/admin/boss/respawn"))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"boss_id\":" + activeBossId + "}"))
+                    .build();
+            HttpResponse<String> firstRes = http.send(firstRespawn, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, firstRes.statusCode());
+            JsonObject firstData = JsonCodec.parseObject(firstRes.body()).getAsJsonObject("data");
+            assertEquals(0, firstData.get("respawned").getAsInt());
+            assertEquals(1, firstData.get("spawned").getAsInt());
+            assertEquals(1, BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().size());
+            assertEquals(BossStatus.RESPAWN, BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(0).bossStatus);
+
+            // 6. Active boss (already exists, put back to REST) -> 200 & forces existing to RESPAWN
+            BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(0).changeStatus(BossStatus.REST);
+            HttpResponse<String> secondRes = http.send(firstRespawn, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, secondRes.statusCode());
+            JsonObject secondData = JsonCodec.parseObject(secondRes.body()).getAsJsonObject("data");
+            assertEquals(1, secondData.get("respawned").getAsInt());
+            assertEquals(0, secondData.get("spawned").getAsInt());
+            assertEquals(BossStatus.RESPAWN, BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(0).bossStatus);
+        } finally {
+            BossRegistry.gI().clearAll();
+            BossRepository.replaceCachesAtomic(java.util.Map.of(), java.util.Map.of(), java.util.Map.of());
+            Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>();
+        }
     }
 
     @Test

@@ -1,6 +1,8 @@
 package nro.domain.boss.manager;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import nro.app.GameScheduler;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossStatus;
@@ -80,6 +82,18 @@ public class BossRegistry {
                 }
             }
         }
+    }
+
+    public List<Boss> findAllById(int bossId) {
+        List<Boss> matched = new ArrayList<>();
+        for (BossBucket bucket : this.buckets.values()) {
+            for (Boss boss : bucket.getBosses()) {
+                if (boss != null && (int) boss.id == bossId) {
+                    matched.add(boss);
+                }
+            }
+        }
+        return matched;
     }
 
     public boolean checkBosses(Zone zone, int bossId) {
