@@ -50,9 +50,10 @@ $liveHealthMap = is_array($liveHealth ?? null) ? $liveHealth : [];
                             <?= \App\Core\Csrf::field() ?>
                             <button class="btn btn--ghost" type="submit" style="padding: 6px 10px; font-size: 0.82rem;">Bật/Tắt</button>
                         </form>
-                        <form method="POST" action="<?= e(url('/admin/servers/' . $svId . '/toggle-maintenance')) ?>" data-confirm="Thay đổi trạng thái bảo trì máy chủ này?">
+                        <?php $isMaint = (int) $sv['is_maintenance'] === 1; ?>
+                        <form method="POST" action="<?= e(url('/admin/servers/' . $svId . '/toggle-maintenance')) ?>" data-confirm="<?= $isMaint ? 'Tắt chế độ bảo trì và hủy đếm ngược (nếu đang chạy) trên máy chủ này?' : 'Bắt đầu đếm ngược bảo trì máy chủ này theo thời gian đã cài đặt?' ?>">
                             <?= \App\Core\Csrf::field() ?>
-                            <button class="btn btn--danger" type="submit" style="padding: 6px 10px; font-size: 0.82rem;">Bảo trì</button>
+                            <button class="btn <?= $isMaint ? 'btn--ghost' : 'btn--danger' ?>" type="submit" style="padding: 6px 10px; font-size: 0.82rem;"><?= $isMaint ? 'Tắt bảo trì' : 'Bảo trì' ?></button>
                         </form>
                     </div>
                 </div>
@@ -106,36 +107,12 @@ $liveHealthMap = is_array($liveHealth ?? null) ? $liveHealth : [];
                                 <label class="form-label" for="sv-cfg-time-<?= $svId ?>">Giờ tự động</label>
                                 <input id="sv-cfg-time-<?= $svId ?>" class="form-input" type="time" name="auto_maintenance_time" value="<?= e($autoTime !== '' ? $autoTime : '04:30') ?>">
                             </div>
-                            <button class="btn btn--primary" type="submit">Lưu lịch</button>
+                            <button class="btn btn--primary" type="submit">Lưu cài đặt</button>
                         </div>
                     </form>
-                </div>
-
-                <div style="border-top: 1px solid rgba(255,255,255,0.08); margin-top: 12px; padding-top: 12px;">
-                    <form method="POST" action="<?= e(url('/admin/servers/' . $svId . '/maintenance')) ?>" class="grid grid--4" style="gap: 12px; align-items: end;" data-confirm="Xác nhận thực hiện thao tác bảo trì tức thời trên máy chủ #<?= $svId ?>?">
-                        <?= \App\Core\Csrf::field() ?>
-                        <div class="form-group">
-                            <label class="form-label" for="sv-now-dur-<?= $svId ?>">Đếm ngược ngay</label>
-                            <input id="sv-now-dur-<?= $svId ?>" class="form-input" type="number" name="duration" min="1" max="86400" value="<?= $displayDur ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="sv-now-unit-<?= $svId ?>">Đơn vị</label>
-                            <select id="sv-now-unit-<?= $svId ?>" class="form-input" name="unit">
-                                <option value="seconds" <?= $displayUnit === 'seconds' ? 'selected' : '' ?>>Giây</option>
-                                <option value="minutes" <?= $displayUnit === 'minutes' ? 'selected' : '' ?>>Phút</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Chu kỳ thông báo</label>
-                            <div class="text-muted" style="font-size: 0.82rem; line-height: 1.35;">
-                                Tự động thông báo 10 lần rải đều (60s &rarr; 6s/lần; 30p &rarr; 3p/lần)
-                            </div>
-                        </div>
-                        <div class="form-group" style="display: flex; gap: 8px; align-items: end;">
-                            <button class="btn btn--primary" type="submit" name="action" value="start">Bắt đầu / Đổi bảo trì ngay</button>
-                            <button class="btn btn--ghost" type="submit" name="action" value="cancel">Hủy bảo trì</button>
-                        </div>
-                    </form>
+                    <div class="text-muted" style="font-size: 0.82rem; margin-top: 8px;">
+                        Chỉ lưu cài đặt (chưa chạy bảo trì ngay). Khi bấm nút Bảo trì ở góc trên, server sẽ đếm ngược theo thời gian đã lưu và tự thông báo 10 lần rải đều.
+                    </div>
                 </div>
             </div>
         <?php endforeach; ?>

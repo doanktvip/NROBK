@@ -207,76 +207,7 @@ class AdminServerController extends Controller
         $autoText = $autoEnabled === 1 && $autoTime !== null
             ? "tự động lúc {$autoTime} hằng ngày"
             : 'tắt tự động';
-        Flash::success('Đã lưu lịch bảo trì (' . self::formatDurationLabel($seconds) . ', ' . $autoText . ' — chưa bảo trì ngay). (' . $sync['message'] . ')');
-        $this->redirect('/admin/servers');
-    }
-
-    public function maintenance(string $id): void
-    {
-        $serverId = ctype_digit($id) ? (int) $id : 0;
-        $server = $serverId > 0 ? AdminServerRepository::findById($serverId) : null;
-        if ($server === null) {
-            Flash::error('Không tìm thấy máy chủ.');
-            $this->redirect('/admin/servers');
-            return;
-        }
-
-        $action = trim((string) Request::post('action', 'start'));
-        if ($action === 'cancel') {
-            $sync = GameServerBridge::callServer($serverId, '/api/admin/server/maintenance', [
-                'action' => 'cancel',
-            ]);
-            AdminServerRepository::setMaintenance($serverId, 0);
-            Logger::warning('Admin hủy lịch bảo trì máy chủ', [
-                'server_id' => $serverId,
-                'admin'     => auth()['username'] ?? '',
-            ]);
-            AdminAuditService::record('server.maintenance.cancel', 'server', $serverId);
-            ServerHealthService::clearCache($serverId);
-            Flash::success('Đã hủy lịch bảo trì máy chủ. (' . $sync['message'] . ')');
-            $this->redirect('/admin/servers');
-            return;
-        }
-
-        if ($action !== 'start') {
-            Flash::error('Hành động bảo trì không hợp lệ.');
-            $this->redirect('/admin/servers');
-            return;
-        }
-
-        $rawDuration = Request::post('duration', null);
-        if ($rawDuration !== null && trim((string) $rawDuration) !== '') {
-            $duration = (int) $rawDuration;
-            $unit     = trim((string) Request::post('unit', 'seconds'));
-            $seconds  = $unit === 'minutes' ? $duration * 60 : $duration;
-        } else {
-            $seconds = (int) ($server['maintenance_seconds'] ?? 60);
-        }
-
-        if ($seconds < 10 || $seconds > 86400) {
-            Flash::error('Thời gian bảo trì phải từ 10 giây đến 24 giờ (86.400 giây).');
-            $this->redirect('/admin/servers');
-            return;
-        }
-
-        AdminServerRepository::updateMaintenanceSeconds($serverId, $seconds);
-        AdminServerRepository::setMaintenance($serverId, 1);
-        $sync = GameServerBridge::callServer($serverId, '/api/admin/server/maintenance', [
-            'action'  => 'start',
-            'seconds' => $seconds,
-        ]);
-        Logger::warning('Admin đặt lịch bảo trì máy chủ', [
-            'server_id' => $serverId,
-            'seconds'   => $seconds,
-            'admin'     => auth()['username'] ?? '',
-        ]);
-        AdminAuditService::record('server.maintenance.start', 'server', $serverId, [
-            'seconds' => $seconds,
-        ]);
-        ServerHealthService::clearCache($serverId);
-
-        $label = self::formatDurationLabel($seconds);
-        Flash::success("Đã đặt lịch bảo trì sau {$label} (tự động thông báo 10 lần rải đều). (" . $sync['message'] . ')');
+        Flash::success('Đã lưu cài đặt bảo trì (' . self::formatDurationLabel($seconds) . ', ' . $autoText . ' — chưa bảo trì ngay). (' . $sync['message'] . ')');
         $this->redirect('/admin/servers');
     }
 
