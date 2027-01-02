@@ -25,7 +25,7 @@ public final class BossRepository {
             "SELECT id, code, name, gender, outfit_json, damage, hp, damage_taken_type, damage_cap_pct, "
             + "defense, dodge_rate, damage_reduction_pct, map_join_json, zone_spawn_mode, skill_temp_json, "
             + "text_start_json, text_mid_json, text_end_json, seconds_rest, max_alive, type_appear, "
-            + "appear_together_json, boss_group, is_active, is_notify "
+            + "appear_together_json, boss_group, is_active, is_notify, event_code "
             + "FROM boss_template ORDER BY id";
 
     private static final String SELECT_BOSS_DROPS =
@@ -53,7 +53,8 @@ public final class BossRepository {
             String bossGroup,
             boolean active,
             AppearType typeAppear,
-            boolean isNotify
+            boolean isNotify,
+            String eventCode
     ) {
         public BossTemplateMeta(
                 int id,
@@ -69,7 +70,7 @@ public final class BossRepository {
                 boolean active
         ) {
             this(id, code, damageTakenType, damageCapPct, defense, dodgeRate, damageReductionPct,
-                    zoneSpawnMode, maxAlive, bossGroup, active, AppearType.DEFAULT_APPEAR, true);
+                    zoneSpawnMode, maxAlive, bossGroup, active, AppearType.DEFAULT_APPEAR, true, null);
         }
 
         public BossTemplateMeta(
@@ -87,7 +88,26 @@ public final class BossRepository {
                 AppearType typeAppear
         ) {
             this(id, code, damageTakenType, damageCapPct, defense, dodgeRate, damageReductionPct,
-                    zoneSpawnMode, maxAlive, bossGroup, active, typeAppear, true);
+                    zoneSpawnMode, maxAlive, bossGroup, active, typeAppear, true, null);
+        }
+
+        public BossTemplateMeta(
+                int id,
+                String code,
+                byte damageTakenType,
+                double damageCapPct,
+                int defense,
+                int dodgeRate,
+                int damageReductionPct,
+                byte zoneSpawnMode,
+                int maxAlive,
+                String bossGroup,
+                boolean active,
+                AppearType typeAppear,
+                boolean isNotify
+        ) {
+            this(id, code, damageTakenType, damageCapPct, defense, dodgeRate, damageReductionPct,
+                    zoneSpawnMode, maxAlive, bossGroup, active, typeAppear, isNotify, null);
         }
     }
 
@@ -136,6 +156,7 @@ public final class BossRepository {
                 int[] appearTogether = JsonCodec.parseIntArray(rs.getString("appear_together_json"));
                 boolean active = rs.getBoolean("is_active");
                 boolean isNotify = rs.getBoolean("is_notify");
+                String eventCode = rs.getString("event_code");
 
                 BossTemplateMeta meta = new BossTemplateMeta(
                         id,
@@ -150,7 +171,8 @@ public final class BossRepository {
                         rs.getString("boss_group"),
                         active,
                         appearType,
-                        isNotify
+                        isNotify,
+                        eventCode
                 );
                 nextMeta.put(id, meta);
 

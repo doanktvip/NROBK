@@ -3,6 +3,7 @@ package nro.domain.event;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import nro.db.repository.common.EventRepository.EventTemplate;
@@ -22,11 +23,22 @@ public class EventManager {
     private static final ConcurrentHashMap<String, Boolean> ACTIVE_EVENTS = new ConcurrentHashMap<>();
     private static final List<EventTemplate> EVENT_TEMPLATES = new CopyOnWriteArrayList<>();
 
+    public static final Set<String> FIXED_EVENT_CODES = Set.of(
+            "luna_new_year",
+            "international_womens_day",
+            "hung_vuong",
+            "national_holiday",
+            "trung_thu",
+            "halloween",
+            "christ_mas"
+    );
+
     public static volatile boolean LUNNAR_NEW_YEAR = false;
     public static volatile boolean INTERNATIONAL_WOMANS_DAY = false;
     public static volatile boolean CHRISTMAS = false;
     public static volatile boolean HALLOWEEN = false;
     public static volatile boolean HUNG_VUONG = false;
+    public static volatile boolean NATIONAL_HOLIDAY = false;
     public static volatile boolean TRUNG_THU = false;
     public static volatile boolean TOP_UP = true;
 
@@ -53,6 +65,7 @@ public class EventManager {
         CHRISTMAS = isEventActive("christ_mas");
         HALLOWEEN = isEventActive("halloween");
         HUNG_VUONG = isEventActive("hung_vuong");
+        NATIONAL_HOLIDAY = isEventActive("national_holiday");
         TRUNG_THU = isEventActive("trung_thu");
         TOP_UP = ACTIVE_EVENTS.containsKey("top_up") ? Boolean.TRUE.equals(ACTIVE_EVENTS.get("top_up")) : true;
     }

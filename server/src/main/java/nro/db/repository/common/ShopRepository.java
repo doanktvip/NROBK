@@ -19,7 +19,7 @@ import nro.utils.Logger;
 public final class ShopRepository {
 
     private static final String SELECT_SHOPS =
-            "SELECT id, npc_id, tag_name, name, shop_type FROM shop WHERE is_active = 1 ORDER BY npc_id ASC, id ASC";
+            "SELECT id, npc_id, tag_name, name, shop_type, event_code FROM shop WHERE is_active = 1 ORDER BY npc_id ASC, id ASC";
 
     private static final String SELECT_TABS =
             "SELECT id, name FROM tab_shop WHERE shop_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC";
@@ -51,6 +51,7 @@ public final class ShopRepository {
                 shop.tagName = rs.getString("tag_name");
                 shop.name = rs.getString("name");
                 shop.shopType = rs.getByte("shop_type");
+                shop.eventCode = rs.getString("event_code");
                 loadShopTab(commonCon, shop);
                 list.add(shop);
             }

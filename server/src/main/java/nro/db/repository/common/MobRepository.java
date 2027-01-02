@@ -18,7 +18,7 @@ public final class MobRepository {
 
     private static final String SELECT_MOB_DROPS =
             "SELECT id, map_id, mob_id, group_code, item_id, quantity_min, quantity_max, "
-            + "rate_pct, options_json, owner_only, note, is_active "
+            + "rate_pct, options_json, owner_only, note, is_active, event_code "
             + "FROM mob_drop_template WHERE is_active = 1 ORDER BY id";
 
     private MobRepository() {
@@ -36,8 +36,26 @@ public final class MobRepository {
             String optionsJson,
             boolean ownerOnly,
             String note,
-            boolean active
+            boolean active,
+            String eventCode
     ) {
+        public MobDropTemplate(
+                int id,
+                Integer mapId,
+                Integer mobId,
+                String groupCode,
+                int itemId,
+                int quantityMin,
+                int quantityMax,
+                double ratePct,
+                String optionsJson,
+                boolean ownerOnly,
+                String note,
+                boolean active
+        ) {
+            this(id, mapId, mobId, groupCode, itemId, quantityMin, quantityMax,
+                    ratePct, optionsJson, ownerOnly, note, active, null);
+        }
     }
 
     public static List<MobTemplate> loadMobTemplates(Connection commonCon) throws SQLException {
@@ -85,7 +103,8 @@ public final class MobRepository {
                         rs.getString("options_json"),
                         rs.getBoolean("owner_only"),
                         rs.getString("note"),
-                        rs.getBoolean("is_active")
+                        rs.getBoolean("is_active"),
+                        rs.getString("event_code")
                 ));
             }
         }

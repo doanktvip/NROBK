@@ -11,6 +11,7 @@ import nro.db.codec.JsonCodec;
 import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.ItemRepository;
 import nro.db.repository.common.MobRepository;
+import nro.domain.event.EventManager;
 import nro.domain.item.Item.ItemOption;
 
 /**
@@ -51,6 +52,9 @@ public final class DropRateResolver {
         }
         for (MobRepository.MobDropTemplate tpl : templates) {
             if (!tpl.active()) {
+                continue;
+            }
+            if (tpl.eventCode() != null && !tpl.eventCode().isBlank() && !EventManager.isEventActive(tpl.eventCode())) {
                 continue;
             }
             if (tpl.mapId() != null && tpl.mapId() != mapId) {

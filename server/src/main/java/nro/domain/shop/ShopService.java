@@ -13,6 +13,7 @@ import nro.domain.charm.CharmScope;
 import nro.domain.charm.CharmService;
 import nro.domain.charm.CharmType;
 import nro.domain.common.Service;
+import nro.domain.event.EventManager;
 import nro.domain.item.InventoryService;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
@@ -63,6 +64,10 @@ public class ShopService {
         }
         try {
             Shop shop = this.getShop(tagName);
+            if (shop.eventCode != null && !shop.eventCode.isBlank() && !EventManager.isEventActive(shop.eventCode)) {
+                Service.gI().sendThongBao(player, "Sự kiện này hiện chưa diễn ra!");
+                return;
+            }
             shop = this.resolveShop(player, shop, allGender);
             if (shop.shopType == KINANG_SHOP) {
                 ShopPacketWriter.openShopType1(player, shop);

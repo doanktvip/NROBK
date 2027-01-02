@@ -37,6 +37,8 @@ public enum BossType {
     EVENT_HUNGVUONG,
     EVENT_NOEL,
     EVENT_TET,
+    EVENT_WOMENS_DAY,
+    EVENT_NATIONAL_HOLIDAY,
 
     // Runtime-only summoned skill entities (e.g. DeathBeam)
     SKILL_SUMMONED;

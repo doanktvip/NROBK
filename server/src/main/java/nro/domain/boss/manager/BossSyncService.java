@@ -8,6 +8,7 @@ import nro.domain.boss.AppearType;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossStatus;
+import nro.domain.event.EventManager;
 import nro.domain.world.map.Map;
 import nro.domain.world.map.MapService;
 import nro.utils.Logger;
@@ -59,20 +60,38 @@ public class BossSyncService {
      */
     public synchronized void syncWorldBossesWithDb() {
         for (BossRepository.BossTemplateMeta meta : BossRepository.getAllBossMeta()) {
-            if (!meta.active()) {
-                BossRegistry.gI().removeRestingBossesById(meta.id());
+            boolean hasEventCode = meta.eventCode() != null && !meta.eventCode().isBlank();
+            boolean eventInactive = hasEventCode && !EventManager.isEventActive(meta.eventCode());
+            if (!meta.active() || eventInactive) {
+                for (Boss existing : BossRegistry.gI().findAllById(meta.id())) {
+                    existing.despawnAndDetachPermanently();
+                }
                 continue;
             }
             if (!isAutoSpawnEligible(meta)) {
                 continue;
             }
             int desired = Math.max(1, meta.maxAlive());
-            int current = BossRegistry.gI().countActiveInstances(meta.id());
-            if (current > desired) {
-                BossRegistry.gI().removeExcessRestingBossesById(meta.id(), current - desired);
+            if (hasEventCode) {
+                List<Boss> existing = BossRegistry.gI().findAllById(meta.id());
+                int current = existing.size();
+                if (current > desired) {
+                    for (int i = desired; i < current; i++) {
+                        existing.get(i).despawnAndDetachPermanently();
+                    }
+                } else {
+                    for (int i = current; i < desired; i++) {
+                        BossFactory.gI().createBoss(meta.id());
+                    }
+                }
             } else {
-                for (int i = current; i < desired; i++) {
-                    BossFactory.gI().createBoss(meta.id());
+                int current = BossRegistry.gI().countActiveInstances(meta.id());
+                if (current > desired) {
+                    BossRegistry.gI().removeExcessRestingBossesById(meta.id(), current - desired);
+                } else {
+                    for (int i = current; i < desired; i++) {
+                        BossFactory.gI().createBoss(meta.id());
+                    }
                 }
             }
         }
@@ -122,9 +141,16 @@ public class BossSyncService {
     public static boolean isAutoSpawnEligible(BossRepository.BossTemplateMeta meta) {
         if (meta == null
                 || !meta.active()
-                || meta.typeAppear() != AppearType.DEFAULT_APPEAR
-                || meta.bossGroup() == null
-                || !AUTO_SPAWN_GROUPS.contains(meta.bossGroup())) {
+                || meta.typeAppear() != AppearType.DEFAULT_APPEAR) {
+            return false;
+        }
+        if (meta.eventCode() != null && !meta.eventCode().isBlank()) {
+            if (!EventManager.isEventActive(meta.eventCode())) {
+                return false;
+            }
+            return !pointsOnlyToNonWorldMaps(meta.id());
+        }
+        if (meta.bossGroup() == null || !AUTO_SPAWN_GROUPS.contains(meta.bossGroup())) {
             return false;
         }
         return !pointsOnlyToNonWorldMaps(meta.id());

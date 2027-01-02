@@ -21,6 +21,7 @@ import nro.app.Maintenance;
 import nro.app.Manager;
 import nro.app.ServerNotify;
 import nro.data.DataGame;
+import nro.db.LocalManager;
 import nro.db.codec.JsonCodec;
 import nro.db.repository.common.BossRepository;
 import nro.db.repository.server.PlayerRepository;
@@ -194,6 +195,13 @@ public class LocalAdminApi {
                 case "/api/admin/reload/recipes" -> handlePostReload(exchange, method, "recipes", Manager::reloadRecipes);
                 case "/api/admin/reload/tasks" -> handlePostReload(exchange, method, "tasks", Manager::reloadTasks);
                 case "/api/admin/reload/events" -> handlePostReload(exchange, method, "events", Manager::reloadEvents);
+                case "/api/admin/events/reset-points" -> {
+                    if (!"POST".equals(method)) {
+                        sendJson(exchange, 405, false, "Method Not Allowed", null);
+                        return;
+                    }
+                    handleResetEventPoints(exchange);
+                }
                 case "/api/admin/reload/notifies" -> handlePostReload(exchange, method, "notifies", Manager::reloadNotifies);
                 case "/api/admin/reload/bosses" -> handlePostReload(exchange, method, "bosses", Manager::reloadBosses);
                 case "/api/admin/boss/respawn" -> {
@@ -232,6 +240,28 @@ public class LocalAdminApi {
                 secret.getBytes(StandardCharsets.UTF_8),
                 headerSecret.getBytes(StandardCharsets.UTF_8)
         );
+    }
+
+    private void handleResetEventPoints(HttpExchange exchange) throws IOException {
+        try {
+            for (Player p : Client.gI().getPlayers()) {
+                if (p == null) {
+                    continue;
+                }
+                if (p.event != null) {
+                    p.event.setEventPoint(0);
+                }
+                if (p.getSession() != null) {
+                    p.getSession().eventPoint = 0;
+                }
+            }
+            LocalManager.executeServerUpdate("UPDATE player SET event_point = 0");
+            LOG.info("Reset event_point = 0 for all online players and database.");
+            sendJson(exchange, 200, true, "Đã reset điểm sự kiện về 0 cho toàn bộ nhân vật (online & DB).", null);
+        } catch (Exception ex) {
+            LOG.error("Failed to reset event points", ex);
+            sendJson(exchange, 500, false, "Lỗi khi reset điểm sự kiện: " + ex.getMessage(), null);
+        }
     }
 
     private void handleBossRespawn(HttpExchange exchange, JsonObject payload) throws IOException {

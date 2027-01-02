@@ -17,6 +17,8 @@ public class Shop {
 
     public byte shopType;
 
+    public String eventCode;
+
     /** Lưu trạng thái allGender khi mở shop để refresh UI chính xác sau khi mua món buyOnce. */
     public boolean openedAllGender;
 
@@ -31,6 +33,7 @@ public class Shop {
         this.tagName = shop.tagName;
         this.name = shop.name;
         this.shopType = shop.shopType;
+        this.eventCode = shop.eventCode;
         this.openedAllGender = shop.openedAllGender;
         for (TabShop tabShop : shop.tabShops) {
             this.tabShops.add(new TabShop(tabShop));

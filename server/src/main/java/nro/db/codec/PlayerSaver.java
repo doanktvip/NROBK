@@ -44,16 +44,16 @@ public class PlayerSaver {
     private static final String INSERT_PLAYER_SQL =
             "INSERT INTO player ("
             + "account_id, name, head, gender, clan_id, total_power, power_updated_at, "
-            + "task_id, sub_task, task_time, vip, time_vip, "
+            + "task_id, sub_task, task_time, vip, time_vip, event_point, "
             + "items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, "
             + "data_inventory, data_point, data_location, data_skills, data_character, "
             + "data_eggs, data_tasks, data_activities, pet"
-            + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private static final String UPDATE_PLAYER_SQL =
             "UPDATE player SET "
             + "head = ?, clan_id = ?, total_power = ?, power_updated_at = ?, "
-            + "task_id = ?, sub_task = ?, task_time = ?, vip = ?, time_vip = ?, first_time_login = ?, "
+            + "task_id = ?, sub_task = ?, task_time = ?, vip = ?, time_vip = ?, event_point = ?, first_time_login = ?, "
             + "items_body = ?, items_bag = ?, items_box = ?, items_box_caitrang = ?, "
             + "items_box_lucky_round = ?, items_daban = ?, "
             + "data_inventory = ?, data_point = ?, data_location = ?, data_skills = ?, "
@@ -624,7 +624,7 @@ public class PlayerSaver {
 
             LocalManager.executeServerUpdate(INSERT_PLAYER_SQL,
                     userId, name, hair, gender, -1, NewPlayerConfig.INITIAL_POWER, nowMs,
-                    0, 0, nowMs, 0, 0L,
+                    0, 0, nowMs, 0, 0L, 0,
                     itemsBody.toString(), itemsBag.toString(), itemsBox.toString(),
                     itemsBoxCaiTrang.toString(), "[]", "[]",
                     invObj.toString(), pointObj.toString(), locObj.toString(), skillsObj.toString(),
@@ -706,6 +706,7 @@ public class PlayerSaver {
                     taskTime,
                     player.vip,
                     player.timevip,
+                    player.event != null ? Math.max(0, player.event.getEventPoint()) : 0,
                     firstLoginTs,
                     itemsBody,
                     itemsBag,

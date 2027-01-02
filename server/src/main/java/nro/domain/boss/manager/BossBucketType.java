@@ -12,6 +12,8 @@ public enum BossBucketType {
     HUNG_VUONG("boss-hungvuong-loop", 1500L, 50L, false),
     LUNAR_NEW_YEAR("boss-lunarnewyear-loop", 1500L, 50L, false),
     TRUNG_THU("boss-trungthu-loop", 1500L, 50L, false),
+    WOMENS_DAY("boss-womensday-loop", 1500L, 50L, false),
+    NATIONAL_HOLIDAY("boss-nationalholiday-loop", 1500L, 50L, false),
     OTHER("boss-other-loop", 150L, 10L, false),
     RED_RIBBON_HQ("boss-redribbon-loop", 150L, 10L, false),
     TREASURE_UNDER_SEA("boss-treasure-loop", 150L, 10L, false),
@@ -67,6 +69,8 @@ public enum BossBucketType {
             case EVENT_HUNGVUONG -> HUNG_VUONG;
             case EVENT_NOEL -> CHRISTMAS;
             case EVENT_TET -> LUNAR_NEW_YEAR;
+            case EVENT_WOMENS_DAY -> WOMENS_DAY;
+            case EVENT_NATIONAL_HOLIDAY -> NATIONAL_HOLIDAY;
         };
     }
 }

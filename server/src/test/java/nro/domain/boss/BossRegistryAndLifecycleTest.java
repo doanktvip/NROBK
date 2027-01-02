@@ -72,7 +72,9 @@ class BossRegistryAndLifecycleTest {
                 BossBucketType.HALLOWEEN,
                 BossBucketType.HUNG_VUONG,
                 BossBucketType.LUNAR_NEW_YEAR,
-                BossBucketType.TRUNG_THU
+                BossBucketType.TRUNG_THU,
+                BossBucketType.WOMENS_DAY,
+                BossBucketType.NATIONAL_HOLIDAY
         );
         Set<BossBucketType> fastBuckets = EnumSet.of(
                 BossBucketType.OTHER,

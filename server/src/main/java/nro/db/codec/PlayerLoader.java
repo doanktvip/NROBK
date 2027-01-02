@@ -60,7 +60,7 @@ public class PlayerLoader {
 
     private static final String SELECT_PLAYER_COLUMNS =
             "id, account_id, name, head, gender, clan_id, total_power, power_updated_at, "
-            + "task_id, sub_task, task_time, vip, time_vip, create_time, first_time_login, "
+            + "task_id, sub_task, task_time, vip, time_vip, event_point, create_time, first_time_login, "
             + "items_body, items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, "
             + "data_inventory, data_point, data_location, data_skills, data_character, "
             + "data_eggs, data_tasks, data_activities, pet";
@@ -346,7 +346,11 @@ public class PlayerLoader {
             player.lastTimeWinSTT = 0L;
             player.callBossPocolo = false;
             player.lastTimeShenronAppeared = 0L;
-            player.event.setEventPoint(0);
+            int evPoint = Math.max(0, rs.getInt("event_point"));
+            player.event.setEventPoint(evPoint);
+            if (player.getSession() != null) {
+                player.getSession().eventPoint = evPoint;
+            }
 
             SuperRankRepository.loadData(player);
             if (Util.isAfterMidnight(player.superRank.lastPKTime)) {

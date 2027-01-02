@@ -841,6 +841,7 @@ public final class Manager {
         try (Connection con = CommonDataSource.getConnection()) {
             List<EventRepository.EventTemplate> fresh = EventRepository.loadEvents(con);
             EventManager.syncFromDb(fresh);
+            BossSyncService.gI().syncWorldBossesWithDb();
             Logger.success("Hot-reloaded events (" + fresh.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading events");
