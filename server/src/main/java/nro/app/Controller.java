@@ -6,7 +6,8 @@ import nro.domain.player.PlayerService;
 import nro.domain.player.IntrinsicService;
 import nro.db.repository.server.SuperRankRepository;
 import nro.domain.boss.Boss;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.consts.ConstAchievement;
 import nro.domain.clan.ClanService;
 import nro.domain.event.ChatGlobalService;
@@ -678,7 +679,7 @@ public class Controller implements IMessageHandler {
                             }
                             default -> {
                                 if (player.isAdmin()) {
-                                    Boss boss = BossManager.gI().getBoss(_id);
+                                    Boss boss = BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(_id);
                                     if (boss != null) {
                                         ChangeMapService.gI().changeMapYardrat(player, boss.zone, boss.location.x, boss.location.y);
                                     }

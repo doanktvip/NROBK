@@ -5,8 +5,7 @@ import java.util.List;
 import nro.consts.ConstMap;
 import nro.consts.ConstPlayer;
 import nro.db.repository.common.BossRepository;
-import nro.domain.boss.manager.BossManager;
-import nro.domain.boss.manager.BrolyManager;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.boss.world.Broly;
 import nro.domain.player.Player;
 import nro.domain.world.map.Map;
@@ -20,8 +19,7 @@ class BossInjuredAndLifecycleTest {
 
     @AfterEach
     void tearDown() {
-        BossManager.gI().getBosses().clear();
-        BrolyManager.gI().getBosses().clear();
+        BossRegistry.gI().clearAll();
         BossRepository.replaceCachesAtomic(java.util.Map.of(), java.util.Map.of(), java.util.Map.of());
     }
 

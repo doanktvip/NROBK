@@ -8,7 +8,6 @@ import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
-import nro.domain.boss.manager.SnakeWayManager;
 import static nro.domain.boss.BossType.CON_DUONG_RAN_DOC;
 import nro.domain.clan.Clan;
 import nro.domain.world.map.ItemMap;
@@ -91,7 +90,7 @@ public class NADIC extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        SnakeWayManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 

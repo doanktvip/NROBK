@@ -9,7 +9,6 @@ import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import static nro.domain.boss.BossType.DHVT;
-import nro.domain.boss.manager.OtherBossManager;
 import nro.network.Message;
 import java.io.IOException;
 import nro.domain.dungeon.SuperDivineWaterService;
@@ -279,7 +278,7 @@ public class Pocolo extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        OtherBossManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 

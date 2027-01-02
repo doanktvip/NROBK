@@ -6,7 +6,6 @@ import nro.consts.ConstTask;
 import nro.consts.MapType;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.manager.BossManager;
 import nro.domain.item.Item;
 import nro.domain.world.mob.Mob;
 import nro.domain.world.npc.Npc;
@@ -115,7 +114,7 @@ public class Zone {
             if (b instanceof Boss boss) {
                 try {
                     boss.leaveMap();
-                    BossManager.gI().removeBoss(boss);
+                    boss.detachFromBucket();
                 } catch (Exception e) {
                     Logger.logException(Zone.class, e, "Error leaving boss during dynamic zone dispose");
                 }

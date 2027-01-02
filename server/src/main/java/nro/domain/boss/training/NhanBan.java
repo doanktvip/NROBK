@@ -5,7 +5,6 @@ package nro.domain.boss.training;
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
-import nro.domain.boss.manager.BossManager;
 import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstRatio;
@@ -127,7 +126,7 @@ public class NhanBan extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        BossManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

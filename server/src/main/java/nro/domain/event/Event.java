@@ -1,6 +1,6 @@
 package nro.domain.event;
 
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossFactory;
 import nro.domain.world.map.MapService;
 import nro.domain.world.npc.NpcFactory;
 import nro.utils.Logger;
@@ -38,7 +38,7 @@ public abstract class Event implements IEvent {
         }
         try {
             for (int i = 0; i < len; i++) {
-                BossManager.gI().createBoss(bossId);
+                BossFactory.gI().createBoss(bossId);
             }
         } catch (Exception e) {
             Logger.error(e + "\n");

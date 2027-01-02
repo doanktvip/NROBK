@@ -70,7 +70,6 @@ public class XENCON6 extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-//        BossManager.gI().removeBoss(this);
     }
 
     @Override

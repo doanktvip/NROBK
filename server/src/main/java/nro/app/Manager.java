@@ -79,7 +79,7 @@ import nro.domain.shop.consign.ConsignItem;
 import nro.domain.shop.consign.ConsignShopManager;
 import java.util.concurrent.ConcurrentHashMap;
 import nro.consts.MapType;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossSyncService;
 import nro.domain.task.BadgesTaskTemplate;
 import nro.domain.task.ClanTaskTemplate;
 import nro.utils.FileIO;
@@ -853,7 +853,7 @@ public final class Manager {
             Map<Integer, List<BossRepository.BossDropTemplate>> freshDrops = BossRepository.loadBossDropTemplates(con);
             BOSS_TEMPLATES = new ConcurrentHashMap<>(freshTemplates);
             BOSS_DROP_TEMPLATES = new ConcurrentHashMap<>(freshDrops);
-            BossManager.gI().syncWorldBossesWithDb();
+            BossSyncService.gI().syncWorldBossesWithDb();
             Logger.success("Hot-reloaded boss_template (" + BOSS_TEMPLATES.size() + "), boss_drop (" + BOSS_DROP_TEMPLATES.size() + ")\n");
         } catch (Exception e) {
             Logger.logException(Manager.class, e, "Error hot-reloading bosses");

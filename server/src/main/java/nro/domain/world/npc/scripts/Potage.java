@@ -1,5 +1,6 @@
 package nro.domain.world.npc.scripts;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.consts.ConstNpc;
 import nro.domain.world.npc.Npc;
 import nro.domain.player.Player;
@@ -17,7 +18,7 @@ public class Potage extends Npc {
     public void openBaseMenu(Player player) {
         if (canOpenNpc(player)) {
             if (this.mapId == 140) {
-                Player BossClone = BossManager.gI().findBossClone(player);
+                Player BossClone = BossRegistry.gI().bucket(BossBucketType.WORLD).findBossClone(player);
                 if (BossClone != null) {
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
                             "Đang có 1 nhân bản của " + BossClone.name + " hãy chờ kết quả trận đấu",
@@ -35,7 +36,7 @@ public class Potage extends Npc {
         if (canOpenNpc(player)) {
             if (this.mapId == 140) {
                 if (player.idMark.isBaseMenu()) {
-                    Player BossClone = BossManager.gI().findBossClone(player);
+                    Player BossClone = BossRegistry.gI().bucket(BossBucketType.WORLD).findBossClone(player);
                     if (BossClone == null) {
                         switch (select) {
                             case 0 ->

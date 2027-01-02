@@ -5,7 +5,6 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
-import nro.domain.boss.manager.SnakeWayManager;
 import nro.utils.Functions;
 import nro.consts.ConstPlayer;
 import static nro.domain.boss.BossType.CON_DUONG_RAN_DOC;
@@ -95,7 +94,7 @@ public class SAIBAMEN extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        SnakeWayManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 

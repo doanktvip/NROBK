@@ -5,7 +5,6 @@ import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
-import nro.domain.boss.manager.RedRibbonHQManager;
 import static nro.domain.boss.BossType.DOANH_TRAI;
 import nro.consts.ConstRatio;
 import nro.domain.world.map.ItemMap;
@@ -180,7 +179,7 @@ public class TrungUyThep extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        RedRibbonHQManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 

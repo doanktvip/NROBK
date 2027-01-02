@@ -7,7 +7,7 @@ import nro.consts.MapType;
 import nro.domain.player.system.Template;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossFactory;
 import nro.consts.ConstMob;
 import java.io.DataInputStream;
 import java.io.FileInputStream;
@@ -441,7 +441,7 @@ public class Map {
                     bossId = BossID.DOI_TRUONG_5;
             }
             if (bossId != Integer.MIN_VALUE) {
-                Boss boss = BossManager.gI().createBoss(bossId);
+                Boss boss = BossFactory.gI().createBoss(bossId);
                 if (boss != null) {
                     boss.zoneFinal = zone;
                     boss.joinMapByZone(zone);

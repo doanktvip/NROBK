@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import nro.consts.ConstRatio;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
-import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.BossStatus;
 import nro.domain.boss.BossType;
 import nro.consts.ConstSuperRank;
@@ -297,7 +296,7 @@ public abstract class SuperRankBoss extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        OtherBossManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

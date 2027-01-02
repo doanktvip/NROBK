@@ -2,7 +2,6 @@ package nro.domain.boss.training;
 
 
 import nro.domain.boss.BossID;
-import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.BossStatus;
 import static nro.domain.boss.BossType.THAP_KARIN;
 import nro.domain.dungeon.TrainingService;
@@ -76,7 +75,7 @@ public class ThuongDe extends TrainingBoss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        OtherBossManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

@@ -7,7 +7,6 @@ import nro.consts.ConstRatio;
 import nro.db.repository.common.BossRepository;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
-import nro.domain.boss.manager.OtherBossManager;
 import nro.domain.boss.BossStatus;
 import nro.domain.boss.BossType;
 import nro.network.Message;
@@ -202,7 +201,7 @@ public abstract class TrainingBoss extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        OtherBossManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

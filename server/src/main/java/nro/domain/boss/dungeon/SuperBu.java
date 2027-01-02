@@ -3,7 +3,8 @@ package nro.domain.boss.dungeon;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.manager.FinalBossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import static nro.domain.boss.BossType.MABU_2H;
@@ -79,7 +80,7 @@ public class SuperBu extends Boss {
     @Override
     public synchronized long injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
         if (this.zone != null) {
-            Boss boss = FinalBossManager.gI().getBossById(BossID.MABU, 127, this.zone.zoneId);
+            Boss boss = BossRegistry.gI().bucket(BossBucketType.FINAL_BOSS).getBossById(BossID.MABU, 127, this.zone.zoneId);
             if (boss != null) {
                 boss.injured(plAtt, damage, piercing, isMobAttack);
             }
@@ -91,7 +92,7 @@ public class SuperBu extends Boss {
     public void die(Player plKill) {
         if (plKill != null) {
             List<Player> pls = new ArrayList<>();
-            Boss boss = FinalBossManager.gI().getBossById(BossID.MABU, 127, this.zone.zoneId);
+            Boss boss = BossRegistry.gI().bucket(BossBucketType.FINAL_BOSS).getBossById(BossID.MABU, 127, this.zone.zoneId);
             if (boss != null) {
                 List<Player> players = ((Mabu2H) boss).maBuEat;
                 for (Player pl : players) {

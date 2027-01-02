@@ -15,8 +15,10 @@ import nro.app.Manager;
 import nro.consts.ConstMap;
 import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.BossRepository.BossTemplateMeta;
-import nro.domain.boss.manager.BossManager;
-import nro.domain.boss.manager.BrolyManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossFactory;
+import nro.domain.boss.manager.BossRegistry;
+import nro.domain.boss.manager.BossSyncService;
 import nro.domain.world.map.MapService;
 import nro.domain.world.map.Zone;
 import org.junit.jupiter.api.AfterEach;
@@ -26,8 +28,7 @@ class BossDbSystemTest {
 
     @AfterEach
     void tearDown() {
-        BossManager.gI().getBosses().clear();
-        BrolyManager.gI().getBosses().clear();
+        BossRegistry.gI().clearAll();
         BossRepository.replaceCachesAtomic(Map.of(), Map.of(), Map.of());
         Manager.BOSS_TEMPLATES = new java.util.concurrent.ConcurrentHashMap<>();
         Manager.MAPS.clear();
@@ -169,15 +170,16 @@ class BossDbSystemTest {
         BossRepository.replaceCachesAtomic(dataMap, metaMap, Map.of());
         Manager.BOSS_TEMPLATES = new java.util.concurrent.ConcurrentHashMap<>(dataMap);
 
-        BossManager.gI().loadBoss();
+        BossSyncService.gI().loadBoss();
 
-        long worldCount = BossManager.gI().getBosses().stream().filter(b -> (int) b.id == customWorldId).count();
-        long miniCount = BossManager.gI().getBosses().stream().filter(b -> (int) b.id == customMiniId).count();
+        List<Boss> worldBosses = BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses();
+        long worldCount = worldBosses.stream().filter(b -> (int) b.id == customWorldId).count();
+        long miniCount = worldBosses.stream().filter(b -> (int) b.id == customMiniId).count();
         assertEquals(3, worldCount, "WORLD boss with max_alive=3 must spawn 3 GenericDbBoss instances");
         assertEquals(2, miniCount, "MINI boss with max_alive=2 must spawn 2 GenericDbBoss instances");
-        assertEquals(5, BossManager.gI().getBosses().size(), "Inactive, companion, DOANH_TRAI, and EVENT_* must not auto-spawn");
+        assertEquals(5, worldBosses.size(), "Inactive, companion, DOANH_TRAI, and EVENT_* must not auto-spawn");
 
-        Boss firstWorld = BossManager.gI().getBosses().stream().filter(b -> (int) b.id == customWorldId).findFirst().orElseThrow();
+        Boss firstWorld = worldBosses.stream().filter(b -> (int) b.id == customWorldId).findFirst().orElseThrow();
         assertInstanceOf(GenericDbBoss.class, firstWorld);
     }
 
@@ -189,9 +191,9 @@ class BossDbSystemTest {
         BossRepository.replaceCachesAtomic(Map.of(bossId, List.of(data)), Map.of(bossId, activeMeta), Map.of());
         Manager.BOSS_TEMPLATES = new java.util.concurrent.ConcurrentHashMap<>(Map.of(bossId, List.of(data)));
 
-        Boss boss = BossManager.gI().createBoss(bossId);
+        Boss boss = BossFactory.gI().createBoss(bossId);
         assertNotNull(boss);
-        assertTrue(BossManager.gI().getBosses().contains(boss));
+        assertTrue(BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().contains(boss));
 
         // Hot-disable boss (is_active = 0)
         BossTemplateMeta disabledMeta = new BossTemplateMeta(bossId, "HOT_DIS", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", false, AppearType.DEFAULT_APPEAR);
@@ -199,6 +201,7 @@ class BossDbSystemTest {
 
         boss.respawn();
         assertEquals(BossStatus.LEAVE_MAP, boss.bossStatus);
-        assertFalse(BossManager.gI().getBosses().contains(boss), "Disabled boss must remove itself from BossManager on respawn");
+        assertFalse(BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().contains(boss),
+                "Disabled boss must detach itself from its bucket on respawn");
     }
 }

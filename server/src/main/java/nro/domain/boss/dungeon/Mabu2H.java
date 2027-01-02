@@ -3,7 +3,8 @@ package nro.domain.boss.dungeon;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.manager.FinalBossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import static nro.domain.boss.BossType.MABU_2H;
@@ -116,7 +117,7 @@ public class Mabu2H extends Boss {
         }
         long dealt = super.injured(plAtt, damage, piercing, isMobAttack);
         if (this.isDie() && this.zone != null) {
-            Boss boss = FinalBossManager.gI().getBossById(BossID.SUPERBU, 128, this.zone.zoneId);
+            Boss boss = BossRegistry.gI().bucket(BossBucketType.FINAL_BOSS).getBossById(BossID.SUPERBU, 128, this.zone.zoneId);
             if (boss != null) {
                 boss.changeStatus(BossStatus.DIE);
             }

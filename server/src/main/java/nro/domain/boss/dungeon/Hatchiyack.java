@@ -4,7 +4,6 @@ import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
-import nro.domain.boss.manager.GasDestroyManager;
 import static nro.domain.boss.BossType.KHI_GAS;
 import nro.domain.clan.Clan;
 import nro.domain.item.Item;
@@ -105,7 +104,7 @@ public class Hatchiyack extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        GasDestroyManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

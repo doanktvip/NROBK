@@ -3,7 +3,6 @@ package nro.domain.boss.world;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
-import nro.domain.boss.manager.BrolyManager;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
@@ -172,7 +171,7 @@ public class SuperBroly extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        BrolyManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

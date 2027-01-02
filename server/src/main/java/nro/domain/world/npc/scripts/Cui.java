@@ -2,7 +2,8 @@ package nro.domain.world.npc.scripts;
 
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.consts.ConstNpc;
 import nro.consts.ConstTask;
 import nro.domain.world.map.Zone;
@@ -96,7 +97,7 @@ public class Cui extends Npc {
                 } else if (player.idMark.getIndexMenu() == ConstNpc.MENU_FIND_KUKU) {
                     switch (select) {
                         case 0 -> {
-                            Boss boss = BossManager.gI().getBossById(BossID.KUKU);
+                            Boss boss = BossRegistry.gI().bucket(BossBucketType.WORLD).getBossById(BossID.KUKU);
                             if (boss != null && !boss.isDie() && boss.zone != null && !MapService.gI().isMapPhoBan(boss.zone.map.mapId)) {
                                 if (player.inventory.gold >= COST_FIND_BOSS) {
                                     Zone z = MapService.gI().getMapCanJoin(player, boss.zone.map.mapId, boss.zone.zoneId);
@@ -123,7 +124,7 @@ public class Cui extends Npc {
                 } else if (player.idMark.getIndexMenu() == ConstNpc.MENU_FIND_MAP_DAU_DINH) {
                     switch (select) {
                         case 0 -> {
-                            Boss boss = BossManager.gI().getBossById(BossID.MAP_DAU_DINH);
+                            Boss boss = BossRegistry.gI().bucket(BossBucketType.WORLD).getBossById(BossID.MAP_DAU_DINH);
                             if (boss != null && !boss.isDie() && boss.zone != null && !MapService.gI().isMapPhoBan(boss.zone.map.mapId)) {
                                 if (player.inventory.gold >= COST_FIND_BOSS) {
                                     Zone z = MapService.gI().getMapCanJoin(player, boss.zone.map.mapId, boss.zone.zoneId);
@@ -150,7 +151,7 @@ public class Cui extends Npc {
                 } else if (player.idMark.getIndexMenu() == ConstNpc.MENU_FIND_RAMBO) {
                     switch (select) {
                         case 0 -> {
-                            Boss boss = BossManager.gI().getBossById(BossID.RAMBO);
+                            Boss boss = BossRegistry.gI().bucket(BossBucketType.WORLD).getBossById(BossID.RAMBO);
                             if (boss != null && !boss.isDie() && boss.zone != null && !MapService.gI().isMapPhoBan(boss.zone.map.mapId)) {
                                 if (player.inventory.gold >= COST_FIND_BOSS) {
                                     Zone z = MapService.gI().getMapCanJoin(player, boss.zone.map.mapId, boss.zone.zoneId);

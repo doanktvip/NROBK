@@ -3,7 +3,8 @@ package nro.utils;
 
 import org.slf4j.LoggerFactory;
 import nro.domain.item.Item;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import java.text.NumberFormat;
 import java.util.*;
 import nro.domain.world.mob.Mob;
@@ -342,7 +343,7 @@ public class Util {
 
     public static int randomBossId() {
         int bossId = Util.nextInt(-1000000, -100000);
-        while (BossManager.gI().getBossById(bossId) != null) {
+        while (BossRegistry.gI().bucket(BossBucketType.WORLD).getBossById(bossId) != null) {
             bossId = Util.nextInt(-1000000, 100000);
         }
         return bossId;

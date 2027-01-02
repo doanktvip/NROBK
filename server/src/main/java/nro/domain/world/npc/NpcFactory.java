@@ -67,7 +67,9 @@ import nro.domain.player.PetService;
 import nro.domain.player.PlayerService;
 import nro.domain.player.FriendAndEnemyService;
 import nro.consts.ConstNpc;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
+import nro.network.presenter.BossAdminPresenter;
 import nro.domain.clan.Clan;
 import nro.domain.event.VuaHung;
 import nro.domain.event.NoiBanh;
@@ -506,7 +508,7 @@ public class NpcFactory {
                             case 3 ->
                                 Input.gI().createFormFindPlayer(player);
                             case 4 ->
-                                BossManager.gI().showListBoss(player);
+                                BossAdminPresenter.gI().showListBoss(player, BossRegistry.gI().bucket(BossBucketType.WORLD));
                         }
                     }
                     case ConstNpc.CONFIRM_DISSOLUTION_CLAN -> {

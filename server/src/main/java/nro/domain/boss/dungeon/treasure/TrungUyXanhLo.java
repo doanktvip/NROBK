@@ -6,7 +6,6 @@ import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
 import nro.consts.ConstPlayer;
-import nro.domain.boss.manager.TreasureUnderSeaManager;
 import static nro.domain.boss.BossType.BDKB;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
@@ -86,7 +85,7 @@ public class TrungUyXanhLo extends Boss {
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();
         this.changeStatus(BossStatus.REST);
-        TreasureUnderSeaManager.gI().removeBoss(this);
+        this.detachFromBucket();
         this.dispose();
     }
 }

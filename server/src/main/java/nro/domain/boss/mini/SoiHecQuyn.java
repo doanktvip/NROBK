@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossRegistry;
 import nro.consts.ConstTaskBadges;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +58,7 @@ public class SoiHecQuyn extends Boss {
 
                 // Lọc các zone thỏa mãn điều kiện: số lượng người chơi <= 10 và không có boss
                 for (Zone zone : this.zone.map.zones) {
-                    if (zone.getNumOfPlayers() <= 10 && !BossManager.gI().checkBosses(zone, BossID.SOI_HEC_QUYN)) {
+                    if (zone.getNumOfPlayers() <= 10 && !BossRegistry.gI().checkBosses(zone, BossID.SOI_HEC_QUYN)) {
                         availableZones.add(zone);
                     }
                 }

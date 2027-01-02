@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import nro.consts.ConstPlayer;
 import nro.domain.boss.Boss;
-import nro.domain.boss.manager.BossManager;
+import java.util.List;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.world.map.ChangeMapService;
 import nro.domain.world.mob.Mob;
 import nro.domain.skill.Skill;
@@ -40,7 +42,11 @@ public class BotSanBoss {
 
     public void GetBoss(int status) {
         if (this.bossAttack == null || this.bossAttack.isDie()) {
-            this.bossAttack = BossManager.gI().getBosses().get(new Random().nextInt(BossManager.gI().getBosses().size()));
+            List<Boss> worldBosses = BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses();
+        if (worldBosses.isEmpty()) {
+            return;
+        }
+        this.bossAttack = worldBosses.get(new Random().nextInt(worldBosses.size()));
 
             boolean bosAction = false;
             if (this.bossAttack != null && this.bossAttack.zone != null && this.bossAttack.zone.map != null) {

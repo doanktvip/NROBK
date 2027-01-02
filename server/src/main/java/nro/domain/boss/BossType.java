@@ -5,7 +5,7 @@ package nro.domain.boss;
  * (plus {@link #SKILL_SUMMONED} for runtime-only summoned skill entities).
  */
 public enum BossType {
-    // Auto-spawned via BossManager
+    // Auto-spawned via BossSyncService (WORLD / BROLY buckets)
     WORLD,
     MAIN_TASK,
     MINI,
@@ -20,11 +20,11 @@ public enum BossType {
     CON_DUONG_RAN_DOC,
     KHI_GAS,
 
-    // Mabu events (FinalBossManager)
+    // Mabu events (FINAL_BOSS bucket)
     MABU_12H,
     MABU_2H,
 
-    // Tournaments & Training (OtherBossManager)
+    // Tournaments & Training (OTHER bucket)
     DHVT,
     VO_DAI_BHM,
     THAP_KARIN,

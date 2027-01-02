@@ -13,7 +13,8 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.BossData;
 import nro.domain.boss.BossID;
 import nro.domain.boss.GenericDbBoss;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.boss.mini.TaoPaiPai;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
@@ -26,7 +27,7 @@ class SoloDungeonLifecycleTest {
 
     @AfterEach
     void tearDown() {
-        BossManager.gI().getBosses().clear();
+        BossRegistry.gI().clearAll();
         BossRepository.replaceCachesAtomic(java.util.Map.of(), java.util.Map.of(), java.util.Map.of());
         Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>();
         Manager.MAPS.clear();
@@ -124,14 +125,14 @@ class SoloDungeonLifecycleTest {
                 .build();
         Boss dummyBoss = new GenericDbBoss(-9971, new BossData[]{dummyData});
         zone.addPlayer(dummyBoss);
-        assertTrue(BossManager.gI().getBosses().contains(dummyBoss));
+        assertTrue(BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().contains(dummyBoss));
 
-        // Player leaves -> boss cleaned from BossManager & dynamic zone released
+        // Player leaves -> boss cleaned from BossRegistry & dynamic zone released
         zone.removePlayer(player);
         assertNull(map169.getDynamicZone(player.id), "Dynamic zone must be released after last real player leaves");
         assertTrue(zone.isDisposed(), "Zone must be marked disposed");
-        assertFalse(BossManager.gI().getBosses().contains(dummyBoss),
-                "Boss in released SOLO_DUNGEON zone must be removed from BossManager");
+        assertFalse(BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().contains(dummyBoss),
+                "Boss in released SOLO_DUNGEON zone must be detached from its bucket");
     }
 
     @Test

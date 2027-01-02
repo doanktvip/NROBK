@@ -3,22 +3,11 @@ package nro.domain.boss;
 
 import java.util.Map;
 import org.slf4j.LoggerFactory;
-import nro.domain.boss.manager.BrolyManager;
-import nro.domain.boss.manager.LunarNewYearEventManager;
-import nro.domain.boss.manager.GasDestroyManager;
-import nro.domain.boss.manager.RedRibbonHQManager;
-import nro.domain.boss.manager.SkillSummonedManager;
-import nro.domain.boss.manager.TreasureUnderSeaManager;
-import nro.domain.boss.manager.FinalBossManager;
-import nro.domain.boss.manager.HalloweenEventManager;
-import nro.domain.boss.manager.ChristmasEventManager;
-import nro.domain.boss.manager.TrungThuEventManager;
-import nro.domain.boss.manager.YardartManager;
-import nro.domain.boss.manager.SnakeWayManager;
-import nro.domain.boss.manager.HungVuongEventManager;
-import nro.domain.boss.manager.OtherBossManager;
+import nro.domain.boss.manager.BossBucket;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossFactory;
+import nro.domain.boss.manager.BossRegistry;
 import nro.domain.boss.world.DeathBeam;
-import nro.domain.boss.manager.BossManager;
 import nro.app.GameScheduler;
 import nro.app.Manager;
 import nro.db.repository.common.BossRepository;
@@ -87,6 +76,8 @@ public class Boss extends Player implements IBoss {
 
     public final BossType bossType;
 
+    private volatile BossBucket ownerBucket;
+
     private DeathBeam[] deathBeams;
 
     public Boss(int id) throws Exception {
@@ -119,7 +110,7 @@ public class Boss extends Player implements IBoss {
             if (this.data[i].getBossesAppearTogether() != null) {
                 this.bossAppearTogether[i] = new Boss[this.data[i].getBossesAppearTogether().length];
                 for (int j = 0; j < this.data[i].getBossesAppearTogether().length; j++) {
-                    Boss boss = BossManager.gI().createBoss(this.data[i].getBossesAppearTogether()[j]);
+                    Boss boss = BossFactory.gI().createBoss(this.data[i].getBossesAppearTogether()[j]);
                     if (boss != null) {
                         boss.parentBoss = this;
                         boss.lv = j;
@@ -135,39 +126,24 @@ public class Boss extends Player implements IBoss {
         return meta != null ? BossType.fromDbGroup(meta.bossGroup()) : BossType.WORLD;
     }
 
-    private void registerWithManager(BossType type) {
-        switch (type) {
-            case WORLD, MAIN_TASK, MINI, EVENT, EVENT_CHUNHAT ->
-                BossManager.gI().addBoss(this);
-            case YARDART ->
-                YardartManager.gI().addBoss(this);
-            case MABU_12H, MABU_2H ->
-                FinalBossManager.gI().addBoss(this);
-            case SKILL_SUMMONED ->
-                SkillSummonedManager.gI().addBoss(this);
-            case BROLY ->
-                BrolyManager.gI().addBoss(this);
-            case DHVT, VO_DAI_BHM, THAP_KARIN ->
-                OtherBossManager.gI().addBoss(this);
-            case DOANH_TRAI ->
-                RedRibbonHQManager.gI().addBoss(this);
-            case BDKB ->
-                TreasureUnderSeaManager.gI().addBoss(this);
-            case CON_DUONG_RAN_DOC ->
-                SnakeWayManager.gI().addBoss(this);
-            case KHI_GAS ->
-                GasDestroyManager.gI().addBoss(this);
-            case EVENT_TRUNGTHU ->
-                TrungThuEventManager.gI().addBoss(this);
-            case EVENT_HALLOWEEN ->
-                HalloweenEventManager.gI().addBoss(this);
-            case EVENT_HUNGVUONG ->
-                HungVuongEventManager.gI().addBoss(this);
-            case EVENT_NOEL ->
-                ChristmasEventManager.gI().addBoss(this);
-            case EVENT_TET ->
-                LunarNewYearEventManager.gI().addBoss(this);
+    public void setOwnerBucket(BossBucket ownerBucket) {
+        this.ownerBucket = ownerBucket;
+    }
+
+    public BossBucket getOwnerBucket() {
+        return this.ownerBucket;
+    }
+
+    public void detachFromBucket() {
+        BossBucket bucket = this.ownerBucket;
+        if (bucket != null) {
+            bucket.removeBoss(this);
+            this.ownerBucket = null;
         }
+    }
+
+    private void registerWithManager(BossType type) {
+        BossRegistry.gI().register(BossBucketType.fromBossType(type), this);
     }
 
     @Override
@@ -407,8 +383,7 @@ public class Boss extends Player implements IBoss {
         BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta((int) this.id);
         if (meta != null && !meta.active()) {
             this.changeStatus(BossStatus.LEAVE_MAP);
-            BossManager.gI().removeBoss(this);
-            BrolyManager.gI().removeBoss(this);
+            this.detachFromBucket();
             return;
         }
         this.currentLevel++;

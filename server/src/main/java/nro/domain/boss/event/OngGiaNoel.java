@@ -4,7 +4,7 @@ package nro.domain.boss.event;
 import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.boss.BossStatus;
-import nro.domain.boss.manager.BossManager;
+import nro.domain.boss.manager.BossRegistry;
 import static nro.domain.boss.BossType.EVENT_NOEL;
 import nro.domain.world.map.ItemMap;
 import nro.domain.player.Player;
@@ -49,7 +49,7 @@ public class OngGiaNoel extends Boss {
                     zoneid++;
                 }
                 // Check trong khu có boss sẽ chuyển sang khu n + 1
-                while (zoneid < this.zone.map.zones.size() && BossManager.gI().checkBosses(this.zone.map.zones.get(zoneid), BossID.ONG_GIA_NOEL)) {
+                while (zoneid < this.zone.map.zones.size() && BossRegistry.gI().checkBosses(this.zone.map.zones.get(zoneid), BossID.ONG_GIA_NOEL)) {
                     zoneid++;
                 }
                 if (zoneid < this.zone.map.zones.size()) {

@@ -1,7 +1,9 @@
 package nro.app;
 
 import nro.domain.player.PlayerService;
-import nro.domain.boss.manager.BrolyManager;
+import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossRegistry;
+import nro.network.presenter.BossAdminPresenter;
 import nro.consts.ConstNpc;
 import nro.domain.event.giftcode.GiftCodeManager;
 import nro.domain.item.Item;
@@ -54,7 +56,7 @@ public class Command {
 
     private void initAdminCommands() {
         adminCommands.put("item", player -> Input.gI().createFormGiveItem(player));
-        adminCommands.put("brl", player -> BrolyManager.gI().showListBoss(player));
+        adminCommands.put("brl", player -> BossAdminPresenter.gI().showListBoss(player, BossRegistry.gI().bucket(BossBucketType.BROLY)));
         adminCommands.put("getitem", player -> Input.gI().createFormGetItem(player));
         adminCommands.put("hs", player -> Service.gI().releaseCooldownSkill(player));
         adminCommands.put("d", player -> Service.gI().setPos(player, player.location.x, player.location.y + 10));
