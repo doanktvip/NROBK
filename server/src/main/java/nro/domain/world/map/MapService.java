@@ -1,22 +1,19 @@
 package nro.domain.world.map;
 
-
-import org.slf4j.LoggerFactory;
-import nro.consts.ConstMap;
-import nro.consts.MapType;
-import nro.domain.world.mob.Mob;
-import nro.domain.player.Pet;
-import nro.domain.player.Player;
-import nro.app.Manager;
-import nro.network.Message;
-import nro.domain.common.Service;
-import nro.utils.Logger;
-import nro.utils.Util;
-import java.io.DataInputStream;
-import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.List;
+import nro.app.Manager;
+import nro.consts.MapType;
+import nro.domain.common.Service;
+import nro.domain.player.Player;
+import nro.network.Message;
+import nro.utils.Logger;
+import nro.utils.Util;
 
+/**
+ * Facade for map lookups, capsule/event map lists, and thin delegates to
+ * {@link MapTileLoader}, {@link MapClassifier}, and {@link MapZoneResolver}.
+ */
 public class MapService {
 
     private static MapService i;
@@ -39,310 +36,28 @@ public class MapService {
         return null;
     }
 
-    /**
-     * @param tileTypeFocus tile type: top, bot, left, right...
-     * @return [tileMapId][tileType]
-     */
     public int[][] readTileIndexTileType(int tileTypeFocus) {
-        int[][] tileIndexTileType = null;
-        try {
-            DataInputStream dis = new DataInputStream(new FileInputStream("data/map/tile_set_info"));
-            int numTileMap = dis.readByte();
-            tileIndexTileType = new int[numTileMap][];
-            for (int i = 0; i < numTileMap; i++) {
-                int numTileOfMap = dis.readByte();
-                for (int j = 0; j < numTileOfMap; j++) {
-                    int tileType = dis.readInt();
-                    int numIndex = dis.readByte();
-                    if (tileType == tileTypeFocus) {
-                        tileIndexTileType[i] = new int[numIndex];
-                    }
-                    for (int k = 0; k < numIndex; k++) {
-                        int typeIndex = dis.readByte();
-                        if (tileType == tileTypeFocus) {
-                            tileIndexTileType[i][k] = typeIndex;
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(MapService.class, e);
-        }
-        return tileIndexTileType;
+        return MapTileLoader.readTileIndexTileType(tileTypeFocus);
     }
 
-    //tilemap for paint
     public int[][] readTileMap(int mapId) {
-        int[][] tileMap = null;
-        try {
-            DataInputStream dis = new DataInputStream(new FileInputStream("data/map/tile_map_data/" + mapId));
-            dis.readByte();
-            int w = dis.readByte();
-            int h = dis.readByte();
-            tileMap = new int[h][w];
-            for (int i = 0; i < tileMap.length; i++) {
-                for (int j = 0; j < tileMap[i].length; j++) {
-                    tileMap[i][j] = dis.readByte();
-                }
-            }
-            dis.close();
-        } catch (Exception e) {
-        }
-        return tileMap;
+        return MapTileLoader.readTileMap(mapId);
     }
 
     public Zone getMapCanJoin(Player player, int mapId, int zoneId) {
-        Map targetMap = getMapById(mapId);
-        if (targetMap == null) {
-            return null;
-        }
-        if (targetMap.mapType == MapType.OFFLINE) {
-            return targetMap.zones.isEmpty() ? null : targetMap.zones.get(0);
-        }
-        if (targetMap.mapType == MapType.CLAN) {
-            if (player == null || player.clan == null) {
-                return null;
-            }
-            return targetMap.getOrCreateDynamicZone(player.clan.id);
-        }
-        if (targetMap.mapType == MapType.SOLO_DUNGEON) {
-            if (player == null) {
-                return null;
-            }
-            long ownerId = (player.isPet && player instanceof Pet pet && pet.master != null)
-                    ? pet.master.id
-                    : player.id;
-            return targetMap.getOrCreateDynamicZone(ownerId);
-        }
-
-        if (this.isMapDoanhTrai(mapId) && (player.zone == null || player.clan == null || player.clan.doanhTrai == null)) {
-            Zone zone = getZone(21 + player.gender);
-            player.location.x = Util.nextInt(100, zone.map.mapWidth - 100);
-            player.location.y = zone.map.yPhysicInTop(player.location.x, 100);
-            return zone;
-        }
-
-        if (this.isMapBanDoKhoBau(mapId)) {
-            if (player.clan == null || player.clan.BanDoKhoBau == null || player.zone == null) {
-                // Đưa về zone mặc định an toàn
-                Zone zone = getZone(5);
-                player.location.x = Util.nextInt(100, zone.map.mapWidth - 100);
-                player.location.y = zone.map.yPhysicInTop(player.location.x, 100);
-                return zone;
-            }
-        }
-
-        if (this.isMapKhiGasHuyDiet(mapId) && (player.zone == null || player.clan == null || player.clan.KhiGasHuyDiet == null)) {
-            Zone zone = getZone(5);
-            player.location.x = Util.nextInt(100, zone.map.mapWidth - 100);
-            player.location.y = zone.map.yPhysicInTop(player.location.x, 100);
-            return zone;
-        }
-
-        if (this.isMapConDuongRanDoc(mapId) && (player.zone == null || player.clan == null || player.clan.ConDuongRanDoc == null)) {
-            Zone zone = getZone(48);
-            player.location.x = Util.nextInt(100, zone.map.mapWidth - 100);
-            player.location.y = zone.map.yPhysicInTop(player.location.x, 100);
-            return zone;
-        }
-
-        if (this.isMapDoanhTrai(mapId) && player.clan != null && player.clan.doanhTrai != null) {
-            if (this.isMapDoanhTrai(player.zone.map.mapId)) {
-                boolean allCharactersDead = true;
-
-                for (Mob mob : player.clan.doanhTrai.getMapById(mapId).mobs) {
-                    if (!mob.isDie()) {
-                        allCharactersDead = false;
-                        break;
-                    }
-                }
-
-                if (allCharactersDead) {
-                    for (Player boss : player.clan.doanhTrai.getMapById(mapId).getBosses()) {
-                        if (!boss.isDie()) {
-                            allCharactersDead = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (allCharactersDead) {
-                    return player.clan.doanhTrai.getMapById(mapId);
-                }
-
-                for (Mob mob : player.zone.mobs) {
-                    if (!mob.isDie()) {
-                        return null;
-                    }
-                }
-
-                for (Player boss : player.zone.getBosses()) {
-                    if (!boss.isDie()) {
-                        return null;
-                    }
-                }
-            }
-            return player.clan.doanhTrai.getMapById(mapId);
-        }
-
-        if (this.isMapBanDoKhoBau(mapId) && player.clan != null && player.clan.BanDoKhoBau != null) {
-            if (this.isMapBanDoKhoBau(player.zone.map.mapId)) {
-                boolean allCharactersDead = true;
-
-                for (Mob mob : player.clan.BanDoKhoBau.getMapById(mapId).mobs) {
-                    if (!mob.isDie()) {
-                        allCharactersDead = false;
-                        break;
-                    }
-                }
-
-                if (allCharactersDead) {
-                    for (Player boss : player.clan.BanDoKhoBau.getMapById(mapId).getBosses()) {
-                        if (!boss.isDie()) {
-                            allCharactersDead = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (allCharactersDead) {
-                    return player.clan.BanDoKhoBau.getMapById(mapId);
-                }
-
-                for (Mob mob : player.zone.mobs) {
-                    if (!mob.isDie()) {
-                        return null;
-                    }
-                }
-
-                for (Player boss : player.zone.getBosses()) {
-                    if (!boss.isDie()) {
-                        return null;
-                    }
-                }
-            }
-            return player.clan.BanDoKhoBau.getMapById(mapId);
-        }
-
-        if (this.isMapKhiGasHuyDiet(mapId) && player.clan != null && player.clan.KhiGasHuyDiet != null) {
-            if (this.isMapKhiGasHuyDiet(player.zone.map.mapId)) {
-                boolean allCharactersDead = true;
-
-                for (Mob mob : player.clan.KhiGasHuyDiet.getMapById(mapId).mobs) {
-                    if (!mob.isDie()) {
-                        allCharactersDead = false;
-                        break;
-                    }
-                }
-
-                if (allCharactersDead) {
-                    for (Player boss : player.clan.KhiGasHuyDiet.getMapById(mapId).getBosses()) {
-                        if (!boss.isDie()) {
-                            allCharactersDead = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (allCharactersDead) {
-                    return player.clan.KhiGasHuyDiet.getMapById(mapId);
-                }
-
-                for (Mob mob : player.zone.mobs) {
-                    if (!mob.isDie()) {
-                        return null;
-                    }
-                }
-
-                for (Player boss : player.zone.getBosses()) {
-                    if (!boss.isDie()) {
-                        return null;
-                    }
-                }
-            }
-            return player.clan.KhiGasHuyDiet.getMapById(mapId);
-        }
-
-        if (this.isMapConDuongRanDoc(mapId) && player.clan != null && player.clan.ConDuongRanDoc != null) {
-            if (this.isMapConDuongRanDoc(player.zone.map.mapId)) {
-                boolean allCharactersDead = true;
-
-                for (Mob mob : player.clan.ConDuongRanDoc.getMapById(mapId).mobs) {
-                    if (!mob.isDie()) {
-                        allCharactersDead = false;
-                        break;
-                    }
-                }
-
-                if (allCharactersDead) {
-                    for (Player boss : player.clan.ConDuongRanDoc.getMapById(mapId).getBosses()) {
-                        if (!boss.isDie()) {
-                            allCharactersDead = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (allCharactersDead) {
-                    return player.clan.ConDuongRanDoc.getMapById(mapId);
-                }
-
-                for (Mob mob : player.zone.mobs) {
-                    if (!mob.isDie()) {
-                        return null;
-                    }
-                }
-
-                for (Player boss : player.zone.getBosses()) {
-                    if (!boss.isDie()) {
-                        return null;
-                    }
-                }
-            }
-            return player.clan.ConDuongRanDoc.getMapById(mapId);
-        }
-
-        //**********************************************************************
-        if (zoneId == -1) { //vào khu bất kỳ
-            return getZone(mapId);
-        } else {
-            return getZoneByMapIDAndZoneID(mapId, zoneId);
-        }
+        return MapZoneResolver.resolveMapCanJoin(player, mapId, zoneId);
     }
-    
+
     public List<Map> getAllMaps() {
         return Manager.MAPS;
     }
 
     public Zone getZone(int mapId) {
-        Map map = getMapById(mapId);
-        if (map == null || map.zones.isEmpty()) {
-            return null;
-        }
-
-        int size = map.zones.size();
-        int z = Util.nextInt(0, size - 1);
-        for (int tries = 0; tries < size; tries++) {
-            Zone candidate = map.zones.get(z);
-            if (candidate.getNumOfPlayers() < candidate.maxPlayer) {
-                return candidate;
-            }
-            z = (z + 1) % size;
-        }
-        return map.zones.get(z);
+        return MapZoneResolver.getZone(mapId);
     }
 
     public Zone getZoneByMapIDAndZoneID(int mapId, int zoneId) {
-        Zone zoneJoin = null;
-        try {
-            Map map = getMapById(mapId);
-            if (map != null && zoneId >= 0 && zoneId < map.zones.size()) {
-                zoneJoin = map.zones.get(zoneId);
-            }
-        } catch (Exception e) {
-            Logger.logException(MapService.class, e);
-        }
-        return zoneJoin;
+        return MapZoneResolver.getZoneByMapIDAndZoneID(mapId, zoneId);
     }
 
     public Map getMapById(int mapId) {
@@ -359,8 +74,8 @@ public class MapService {
             }
         }
         // Fallback if MAPS was mutated directly in tests without calling Manager.rebuildMapIndex()
-        for (int i = 0; i < Manager.MAPS.size(); i++) {
-            Map map = Manager.MAPS.get(i);
+        for (int idx = 0; idx < Manager.MAPS.size(); idx++) {
+            Map map = Manager.MAPS.get(idx);
             if (map != null && map.mapId == mapId) {
                 return map;
             }
@@ -378,62 +93,23 @@ public class MapService {
         return MapService.gI().getMapById(mapId);
     }
 
-    /**
-     * Trả về 1 map random cho boss
-     *
-     * @param mapId
-     * @return
-     */
     public Zone getMapWithRandZone(int mapId) {
-        Map map = MapService.gI().getMapById(mapId);
-        if (map == null || map.zones.isEmpty()) {
-            return null;
-        }
-        return map.zones.get(Util.nextInt(map.zones.size()));
+        return MapZoneResolver.getMapWithRandZone(mapId);
     }
 
-    /**
-     * Zero-allocation O(1) zone selector for World/Task/Mini Boss spawning.
-     * Rejects dynamic-zone maps ({@code CLAN}, {@code CLAN_DUNGEON}, {@code SOLO_DUNGEON})
-     * and {@code OFFLINE} maps so World Bosses never leak into private/clan instances.
-     *
-     * @param mapId         target map ID
-     * @param zoneSpawnMode {@code 0}: zones 0..1 only; {@code 1}: zones 2..N-1 (fallback 0..N-1 if size <= 2);
-     *                      {@code 2}: all static zones
-     */
     public Zone getZoneForBossSpawn(int mapId, byte zoneSpawnMode) {
-        Map map = getMapById(mapId);
-        if (map == null || map.mapType.dynamicZone || map.mapType == MapType.OFFLINE || map.zones.isEmpty()) {
-            return null;
-        }
-        int size = map.zones.size();
-        int idx = switch (zoneSpawnMode) {
-            case 0 -> Util.nextInt(0, Math.min(2, size) - 1);
-            case 1 -> size > 2 ? Util.nextInt(2, size - 1) : Util.nextInt(0, size - 1);
-            default -> Util.nextInt(0, size - 1);
-        };
-        return map.zones.get(idx);
+        return MapZoneResolver.getZoneForBossSpawn(mapId, zoneSpawnMode);
     }
 
     public String getPlanetName(byte planetId) {
-        switch (planetId) {
-            case 0:
-                return "Trái đất";
-            case 1:
-                return "Namếc";
-            case 2:
-                return "Xayda";
-            default:
-                return "";
-        }
+        return switch (planetId) {
+            case 0 -> "Trái đất";
+            case 1 -> "Namếc";
+            case 2 -> "Xayda";
+            default -> "";
+        };
     }
 
-    /**
-     * lấy danh sách map cho capsule
-     *
-     * @param pl
-     * @return
-     */
     public List<Zone> getMapCapsule(Player pl) {
         List<Zone> list = new ArrayList<>();
         if (pl.mapBeforeCapsule != null
@@ -464,16 +140,16 @@ public class MapService {
 
     public List<Zone> getMapBlackBall() {
         List<Zone> list = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
-            list.add(getMapById(85 + i).zones.get(0));
+        for (int idx = 0; idx < 7; idx++) {
+            list.add(getMapById(85 + idx).zones.get(0));
         }
         return list;
     }
 
     public List<Zone> getMapMaBu() {
         List<Zone> list = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
-            list.add(getMapById(114 + i).zones.get(0));
+        for (int idx = 0; idx < 7; idx++) {
+            list.add(getMapById(114 + idx).zones.get(0));
         }
         return list;
     }
@@ -504,163 +180,147 @@ public class MapService {
     }
 
     public boolean isMapOffline(int mapId) {
-        return getMapType(mapId) == MapType.OFFLINE;
+        return MapClassifier.isMapOffline(mapId);
     }
 
     public boolean isMapBlackBallWar(int mapId) {
-        return ConstMap.isBlackBallWar(mapId);
+        return MapClassifier.isMapBlackBallWar(mapId);
     }
 
     public boolean isMapMaBu(int mapId) {
-        return ConstMap.isMaBu12H(mapId);
+        return MapClassifier.isMapMaBu(mapId);
     }
 
     public boolean isHome(int mapId) {
-        return mapId >= 21 && mapId <= 23;
+        return MapClassifier.isHome(mapId);
     }
 
     public boolean isMapYardart(int mapId) {
-        return mapId >= 131 && mapId <= 133;
+        return MapClassifier.isMapYardart(mapId);
     }
-    
+
     public boolean isMapCadic(int mapId) {
-        return mapId >= 165;
+        return MapClassifier.isMapCadic(mapId);
     }
 
     public boolean isMapBossFinal(int mapId) {
-        return mapId == 111;
+        return MapClassifier.isMapBossFinal(mapId);
     }
 
     public boolean isMapCold(Map map) {
-        int mapId = map.mapId;
-        return (mapId >= 105 && mapId <= 110) || mapId == 152;
+        return MapClassifier.isMapCold(map);
     }
 
     public boolean isMapTuongLai(Map map) {
-        int mapId = map.mapId;
-        return mapId >= 92 && mapId <= 103;
+        return MapClassifier.isMapTuongLai(map);
     }
 
     public boolean isMapCold(int mapId) {
-        return mapId >= 105 && mapId <= 110;
+        return MapClassifier.isMapCold(mapId);
     }
 
     public boolean isMapDoanhTrai(int mapId) {
-        return ConstMap.isDoanhTrai(mapId);
+        return MapClassifier.isMapDoanhTrai(mapId);
     }
 
     public boolean isMapSieuThanhThuy(int mapId) {
-        return ConstMap.isTayKarin(mapId);
+        return MapClassifier.isMapSieuThanhThuy(mapId);
     }
 
     public boolean isMapRiengTu(int mapId) {
-        return mapId == 164;
+        return MapClassifier.isMapRiengTu(mapId);
     }
 
     public boolean isMapNgucTu(int mapId) {
-        return mapId == 155;
+        return MapClassifier.isMapNgucTu(mapId);
     }
 
     public boolean isMapHuyDiet(int mapId) {
-        return mapId >= 169 && mapId <= 171;
+        return MapClassifier.isMapHuyDiet(mapId);
     }
 
     public boolean isMapBanDoKhoBau(int mapId) {
-        return ConstMap.isBanDoKhoBau(mapId);
+        return MapClassifier.isMapBanDoKhoBau(mapId);
     }
 
     public boolean isMapConDuongRanDoc(int mapId) {
-        return ConstMap.isConDuongRanDoc(mapId);
+        return MapClassifier.isMapConDuongRanDoc(mapId);
     }
 
     public boolean isMapKhiGasHuyDiet(int mapId) {
-        return ConstMap.isKhiGasHuyDiet(mapId);
+        return MapClassifier.isMapKhiGasHuyDiet(mapId);
     }
 
     public boolean isMapHanhTinhThucVat(int mapId) {
-        return mapId >= 160 && mapId <= 163;
+        return MapClassifier.isMapHanhTinhThucVat(mapId);
     }
 
     public boolean isMapNguHanhSon(int mapId) {
-        return mapId >= 122 && mapId <= 124;
+        return MapClassifier.isMapNguHanhSon(mapId);
     }
 
     public boolean AllMap(int mapId) {
-        return mapId >= 0 && mapId <= 163;
+        return MapClassifier.allMap(mapId);
     }
 
     public boolean shouldChangeMap(int currentMapId, int newMapId) {
-        return MapService.gI().isMapKhiGasHuyDiet(currentMapId)
-                && MapService.gI().isMapKhiGasHuyDiet(newMapId)
-                && currentMapId != 148 && newMapId != 148;
+        return MapClassifier.shouldChangeMap(currentMapId, newMapId);
     }
 
     public boolean isMapPhoBan(int mapId) {
-        Map map = getMapById(mapId);
-        if (map != null) {
-            return map.mapType.isDungeon;
-        }
-        return isMapBanDoKhoBau(mapId) || isMapDoanhTrai(mapId) || isMapConDuongRanDoc(mapId) || isMapKhiGasHuyDiet(mapId);
+        return MapClassifier.isMapPhoBan(mapId);
     }
 
     public boolean isskh(int mapId) {
-        return (mapId >= 1 && mapId <= 3)
-                || (mapId >= 8 && mapId <= 11)
-                || mapId == 15 || mapId == 17;
+        return MapClassifier.isSkh(mapId);
     }
 
     public boolean isMapTuongLai(int mapId) {
-        return (mapId >= 92 && mapId <= 94)
-                || (mapId >= 96 && mapId <= 100)
-                || mapId == 102 || mapId == 103;
+        return MapClassifier.isMapTuongLai(mapId);
     }
 
     public boolean isMapEvent8_3(int mapId) {
-        return mapId >= 5 && mapId <= 110;
+        return MapClassifier.isMapEvent8_3(mapId);
     }
 
     public boolean isMapEventHungVuong(int mapId) {
-        return mapId >= 1 && mapId <= 163;
+        return MapClassifier.isMapEventHungVuong(mapId);
     }
 
     public boolean isMapUpSKH(int mapId) {
-        return mapId == 1 || mapId == 2 || mapId == 3
-                || mapId == 8 || mapId == 9 || mapId == 11
-                || mapId == 15 || mapId == 16 || mapId == 17;
+        return MapClassifier.isMapUpSKH(mapId);
     }
 
     public boolean isMapMabu2H(int mapId) {
-        return ConstMap.isMaBu14H(mapId);
+        return MapClassifier.isMapMabu2H(mapId);
     }
 
     public boolean isMapUpPorata(int mapId) {
-        return mapId == 156 || mapId == 157 || mapId == 158 || mapId == 159;
+        return MapClassifier.isMapUpPorata(mapId);
     }
 
     public boolean isMapLuyenTap(int mapId) {
-        return mapId >= 45 && mapId <= 50 && mapId != 47;
+        return MapClassifier.isMapLuyenTap(mapId);
     }
 
     public boolean isMapNappa(int mapId) {
-        return mapId >= 63 && mapId <= 83;
+        return MapClassifier.isMapNappa(mapId);
     }
 
     public boolean isMapStar(int mapId) {
-        return mapId >= 63 && mapId <= 83;
+        return MapClassifier.isMapStar(mapId);
     }
 
     public boolean isMapEventHalloween(int mapId) {
-        return mapId == 174 || mapId == 179 || mapId == 180 || mapId == 181 || mapId == 168;
+        return MapClassifier.isMapEventHalloween(mapId);
     }
 
     public boolean isMapEvent1(int mapId) {
-        return mapId == 0 || mapId == 7 || mapId == 14;
+        return MapClassifier.isMapEvent1(mapId);
     }
 
     public boolean isMap3Planets(int mapId) {
-        return mapId <= 38 && !(mapId == 24 || mapId == 25 || mapId == 26
-                || mapId == 0 || mapId == 7 || mapId == 14
-                || mapId == 21 || mapId == 22 || mapId == 23);
+        return MapClassifier.isMap3Planets(mapId);
     }
 
     public void goToMap(Player player, Zone zoneJoin) {
@@ -686,5 +346,4 @@ public class MapService {
         }
         return playersInMap;
     }
-
 }

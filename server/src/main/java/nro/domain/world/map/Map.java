@@ -9,9 +9,6 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.BossID;
 import nro.domain.boss.manager.BossFactory;
 import nro.consts.ConstMob;
-import java.io.DataInputStream;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.util.Collection;
 import java.util.concurrent.ConcurrentHashMap;
 import nro.domain.world.mob.Mob;
@@ -478,126 +475,23 @@ public class Map {
 
     //--------------------------------------------------------------------------
     public int yPhysicInTop(int x, int y) {
-        try {
-            int rX = x / SIZE;
-            int rY = 0;
-
-            if (rX < 0 || rX >= tileMap[0].length) {
-                return y;
-            }
-
-            int rYIndex = y / SIZE;
-
-            if (rYIndex < 0 || rYIndex >= tileMap.length) {
-                return y;
-            }
-
-            if (isTileTop(tileMap[rYIndex][rX])) {
-                return y;
-            }
-
-            for (int i = rYIndex; i < tileMap.length; i++) {
-                if (isTileTop(tileMap[i][rX])) {
-                    rY = i * SIZE;
-                    break;
-                }
-            }
-            return rY;
-        } catch (Exception e) {
-            LoggerFactory.getLogger(Map.class).error("Unhandled exception", e);
-            return y;
-        }
+        return MapPhysics.yPhysicInTop(this, x, y);
     }
 
     public int LastY(int cx, int cy) {
-        int num = 0;
-        int ySd = 0;
-        int xSd = cx;
-        if (this.tileTypeAt(cx, cy, 2)) {
-            return cy;
-        }
-        while (num < 30) {
-            num++;
-            ySd += 24;
-            if (this.tileTypeAt(xSd, ySd, 2)) {
-                if (ySd % 24 != 0) {
-                    ySd -= ySd % 24;
-                }
-                break;
-            }
-        }
-        return ySd;
+        return MapPhysics.lastY(this, cx, cy);
     }
 
     public boolean tileTypeAt(int x, int y, int type) {
-        try {
-            return (types[y / 24 * tmw + x / 24] & type) == type;
-        } catch (Exception e) {
-            LoggerFactory.getLogger(Map.class).error("Unhandled exception", e);
-            return false;
-        }
+        return MapPhysics.tileTypeAt(this, x, y, type);
     }
 
     public int[] moveXY(Player player) {
-        int xsd = player.location.x / 24;
-        int ysd = player.location.y / 24;
-        int p = this.mapId == 103 ? 4 : 3;
-        if (tileMap[ysd][xsd] != 0) {
-            if (tileMap[ysd - p][xsd] != 0) {
-                if (tileMap[LastY(player.location.x, player.location.y - p * 24) / 24][xsd] != 0) {
-                    return new int[]{
-                        player.xSend,
-                        player.ySend
-                    };
-                } else {
-                    return new int[]{
-                        player.xSend,
-                        LastY(player.location.x, 120)
-                    };
-                }
-            }
-            return new int[]{
-                player.location.x,
-                ysd
-            };
-        }
-        if (LastY(player.location.x, player.location.y) >= pxh - 24) {
-            return new int[]{
-                player.xSend,
-                player.ySend
-            };
-        }
-        return new int[]{
-            player.location.x,
-            ysd
-        };
-    }
-
-    private boolean isTileTop(int tileMap) {
-        for (int i = 0; i < tileTop.length; i++) {
-            if (tileTop[i] == tileMap) {
-                return true;
-            }
-        }
-        return false;
+        return MapPhysics.moveXY(this, player);
     }
 
     public final void readTileMap(int mapId) {
-        try {
-            try (DataInputStream dis = new DataInputStream(new FileInputStream("data/map/tile_map_data/" + mapId))) {
-                dis.readByte();
-                tmw = dis.readByte();
-                tmh = dis.readByte();
-                pxw = tmw * SIZE;
-                pxh = tmh * SIZE;
-                maps = new int[tmw * tmh];
-                for (int j = 0; j < maps.length; j++) {
-                    maps[j] = dis.readByte();
-                }
-                types = new int[maps.length];
-            }
-        } catch (IOException e) {
-        }
+        MapTileLoader.loadTileMapInto(this, mapId);
     }
 
 }

@@ -1,36 +1,25 @@
 package nro.domain.world.map;
 
 
-import org.slf4j.LoggerFactory;
-import nro.consts.ConstItem;
-import nro.consts.ConstTask;
-import nro.consts.MapType;
-import nro.domain.boss.Boss;
-import nro.domain.boss.BossID;
-import nro.domain.item.Item;
-import nro.domain.world.mob.Mob;
-import nro.domain.world.npc.Npc;
-import nro.domain.world.npc.NpcManager;
-import nro.domain.player.Player;
-import nro.network.Message;
-import nro.domain.boss.training.TrainingBoss;
-import nro.consts.ConstMob;
-import nro.domain.item.ItemService;
-import nro.domain.player.PlayerService;
-import nro.domain.common.Service;
-import nro.domain.task.TaskService;
-import nro.domain.item.InventoryService;
-import nro.utils.FileIO;
-import nro.utils.Logger;
-import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import nro.consts.ConstMob;
+import nro.consts.MapType;
+import nro.domain.boss.Boss;
+import nro.domain.boss.training.TrainingBoss;
 import nro.domain.bot.BotAttackplayer;
-import nro.domain.world.mob.bigboss.GauTuongCuop;
-import nro.domain.world.npc.*;
+import nro.domain.common.Service;
 import nro.domain.player.Pet;
+import nro.domain.player.Player;
+import nro.domain.task.TaskService;
+import nro.domain.world.mob.Mob;
+import nro.domain.world.mob.bigboss.GauTuongCuop;
+import nro.domain.world.npc.NonInteractiveNPC;
+import nro.utils.Logger;
+import nro.utils.Util;
+import org.slf4j.LoggerFactory;
 
 public class Zone {
 
@@ -386,100 +375,7 @@ public class Zone {
     }
 
     public void pickItem(Player player, int itemMapId) {
-        ItemMap itemMap = getItemMapByItemMapId(itemMapId);
-        if (itemMap != null && !itemMap.isPickedUp) {
-            synchronized (itemMap) {
-                if (!itemMap.isPickedUp) {
-                    if (itemMap.itemTemplate != null) {
-                        if (itemMap.itemTemplate.type == 22) {
-                            return;
-                        }
-                        int playerId = Math.abs(itemMap.playerId > 100_000_000 ? 1_000_000_000 - (int) itemMap.playerId : (int) itemMap.playerId);
-                        if (playerId == player.id || itemMap.playerId == player.id || itemMap.playerId == -1) {
-                            Item item = ItemService.gI().createItemFromItemMap(itemMap);
-                            boolean picked = false;  // Variable to track if the item was successfully picked
-
-                            if (item.template.id == 648) {
-                                if (!InventoryService.gI().findItemTatVoGiangSinh(player)) {
-                                    Service.gI().sendThongBao(player, "Cần thêm Tất,vớ giáng sinh");
-                                    return;
-                                }
-                            }
-
-                            if (InventoryService.gI().addItemBag(player, item)) {
-                                int itemType = item.template.type;
-                                Message msg;
-                                try {
-                                    msg = new Message(-20);
-                                    msg.writer().writeShort(itemMapId);
-                                    switch (itemType) {
-                                        case 9, 10, 34 -> {
-                                            msg.writer().writeUTF(item.quantity > Short.MAX_VALUE ? "Bạn vừa nhận được " + Util.formatNumber(item.quantity) + " " + item.template.name : "");
-                                            PlayerService.gI().sendInfoHpMpMoney(player);
-                                        }
-                                        default -> {
-                                            switch (item.template.id) {
-                                                case 73 ->
-                                                    msg.writer().writeUTF("");
-                                                case 74 ->
-                                                    msg.writer().writeUTF("Bạn mới vừa ăn " + item.template.name);
-                                                case 78 ->
-                                                    msg.writer().writeUTF("Wow, một cậu bé dễ thương!");
-                                                default -> {
-                                                    if (item.template.type >= 0 && item.template.type < 5) {
-                                                        msg.writer().writeUTF("Bạn nhận được " + item.template.name);
-                                                    }
-                                                    if (item.template.id == 648) {
-                                                        InventoryService.gI().subQuantityItemsBag(player, InventoryService.gI().findItemBag(player, 649), 1);
-                                                    }
-                                                    InventoryService.gI().sendItemBags(player);
-                                                }
-                                            }
-                                        }
-                                    }
-                                    msg.writer().writeShort(item.quantity > Short.MAX_VALUE ? 9999 : item.quantity);
-                                    player.sendMessage(msg);
-                                    msg.cleanup();
-                                    Service.gI().sendToAntherMePickItem(player, itemMapId);
-
-                                    // Mark item as picked up unless the item ID is 74
-                                    if (picked) {
-                                        if (itemMap.itemTemplate.id != 74) {
-                                            itemMap.isPickedUp = true;
-                                        }
-                                    }
-
-                                    if (!(this.map.mapId >= 21 && this.map.mapId <= 23
-                                            && itemMap.itemTemplate != null && itemMap.itemTemplate.id == 74
-                                            || this.map.mapId >= 42 && this.map.mapId <= 44
-                                            && itemMap.itemTemplate != null && itemMap.itemTemplate.id == 78)) {
-                                        removeItemMap(itemMap);
-                                    }
-                                } catch (Exception e) {
-                                    Logger.logException(Zone.class, e);
-                                }
-                            } else {
-                                if (!ItemMapService.gI().isBlackBall(item.template.id) && !ItemMapService.gI().isNamecBall(item.template.id) && !ItemMapService.gI().isNamecBallStone(item.template.id)) {
-                                    String text = "Hành trang không còn chỗ trống, không thể nhặt thêm";
-                                    Service.gI().sendThongBao(player, text);
-                                    return;
-                                }
-                            }
-
-                            picked = true;  // Mark the item as picked up if the condition is satisfied
-                        } else {
-                            Service.gI().sendThongBao(player, "Không thể nhặt vật phẩm của người khác");
-                            return;
-                        }
-                        TaskService.gI().checkDoneTaskPickItem(player, itemMap);
-                        TaskService.gI().checkDoneSideTaskPickItem(player, itemMap);
-                        TaskService.gI().checkDoneClanTaskPickItem(player, itemMap);
-                    } else {
-                        Service.gI().sendThongBao(player, "Không thể thực hiện");
-                    }
-                }
-            }
-        }
+        ItemMapService.gI().pickItem(this, player, itemMapId);
     }
 
     public synchronized void addItem(ItemMap itemMap) {
@@ -510,301 +406,19 @@ public class Zone {
     }
 
     public void load_Me_To_Another(Player player) {
-        try {
-            if (player.zone != null) {
-                if (this.map.mapId == 164) {
-                    return;
-                }
-
-                if (this.map.mapType == MapType.OFFLINE) {
-                    // Load boss
-                    if (player instanceof TrainingBoss || player instanceof NonInteractiveNPC) {
-                        for (int i = players.size() - 1; i >= 0; i--) {
-                            Player pl = players.get(i);
-                            if (!player.equals(pl) && (player instanceof NonInteractiveNPC || ((TrainingBoss) player).playerAtt.equals(pl))) {
-                                infoPlayer(pl, player);
-                            }
-                        }
-                    }
-                } else {
-                    for (int i = players.size() - 1; i >= 0; i--) {
-                        Player pl = players.get(i);
-                        if (!player.equals(pl)) {
-                            infoPlayer(pl, player);
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(MapService.class, e);
-        }
+        ZonePacketWriter.loadMeToAnother(this, player);
     }
 
     public void load_Another_To_Me(Player player) {
-        try {
-            if (this.map.mapId == 164) {
-                return;
-            }
-
-            if (this.map.mapType == MapType.OFFLINE) {
-                // Load boss
-                for (int i = this.humanoids.size() - 1; i >= 0; i--) {
-                    Player pl = this.humanoids.get(i);
-                    if (pl != null && (pl instanceof NonInteractiveNPC
-                            || pl instanceof TrainingBoss && ((TrainingBoss) pl).playerAtt.equals(player))) {
-                        infoPlayer(player, pl);
-                    }
-                }
-            } else {
-                for (int i = this.humanoids.size() - 1; i >= 0; i--) {
-                    Player pl = this.humanoids.get(i);
-                    if (pl != null && !player.equals(pl)) {
-                        infoPlayer(player, pl);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(MapService.class, e);
-        }
+        ZonePacketWriter.loadAnotherToMe(this, player);
     }
 
     public void loadBoss(Boss boss) {
-        try {
-            if (this.map.mapType == MapType.OFFLINE) {
-                //Load boss
-                for (Player pl : this.bosses) {
-                    if (!boss.equals(pl) && !pl.isPl() && !pl.isPet && !pl.isNewPet) {
-                        infoPlayer(boss, pl);
-                        infoPlayer(pl, boss);
-                    }
-                }
-            } else {
-                for (Player pl : this.bosses) {
-                    if (!boss.equals(pl)) {
-                        infoPlayer(boss, pl);
-                        infoPlayer(pl, boss);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(MapService.class, e);
-        }
-    }
-
-    private void infoPlayer(Player plReceive, Player plInfo) {
-        Message msg;
-        try {
-            msg = new Message(-5);
-            msg.writer().writeInt((int) plInfo.id);
-            if (plInfo.clan != null) {
-                msg.writer().writeInt(plInfo.clan.id);
-            } else if (plInfo.isBoss && (plInfo.id == BossID.MABU || plInfo.id == BossID.SUPERBU)) {
-                msg.writer().writeInt(-100);
-            } else if (plInfo.isCopy) {
-                msg.writer().writeInt(-2);
-            } else {
-                msg.writer().writeInt(-1);
-            }
-            msg.writer().writeByte(Service.gI().getCurrLevel(plInfo));
-            msg.writer().writeBoolean(false);
-            msg.writer().writeByte(plInfo.typePk);
-            msg.writer().writeByte(plInfo.gender);
-            msg.writer().writeByte(plInfo.gender);
-            msg.writer().writeShort(plInfo.getHead());
-            msg.writer().writeUTF(Service.gI().name(plInfo));
-            msg.writer().writeLong(plInfo.nPoint.hp);
-            msg.writer().writeLong(plInfo.nPoint.hpMax);
-            msg.writer().writeShort(plInfo.getBody());
-            msg.writer().writeShort(plInfo.getLeg());
-            int flagbag = plInfo.getFlagBag();
-            if (plReceive.isPl() && plReceive.getSession() != null && plReceive.getSession().version >= 220) {
-                switch (flagbag) {
-                    case 83:
-                        flagbag = 205;
-                        break;
-                }
-            }
-            msg.writer().writeByte(flagbag); //bag
-            msg.writer().writeByte(-1);
-            msg.writer().writeShort(plInfo.location.x);
-            msg.writer().writeShort(plInfo.location.y);
-            msg.writer().writeShort(0); // effbuffhp
-            msg.writer().writeShort(0); // effbuffmp
-
-            msg.writer().writeByte(0); // num eff
-
-            //byte templateId, int timeStart, int timeLenght, short param
-            msg.writer().writeByte(plInfo.idMark.getIdSpaceShip());
-
-            msg.writer().writeByte(plInfo.effectSkill != null && plInfo.effectSkill.isMonkey ? 1 : 0);
-            msg.writer().writeShort(plInfo.getMount());
-            msg.writer().writeByte(plInfo.cFlag);
-
-            msg.writer().writeByte(0);
-            msg.writer().writeShort(plInfo.getAura()); //idauraeff
-            msg.writer().writeByte(plInfo.getEffFront()); //seteff
-            msg.writer().writeShort(plInfo.getHat()); //id hat
-
-            plReceive.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            LoggerFactory.getLogger(Zone.class).error("Unhandled exception", e);
-        }
-        Service.gI().sendFlagPlayerToMe(plReceive, plInfo);
-        try {
-            if (plInfo.isPl()) {
-                if (plInfo.effectSkill != null && plInfo.effectSkill.isChibi) {
-                    Service.gI().sendChibiFollowToMe(plReceive, plInfo);
-                }
-                if (plInfo.itemTime != null && plInfo.itemTime.hasBuff(ConstItem.TUI_CHUOT_PHAT_TAI)) {
-                    Service.gI().sendLuckyMouseToMe(plReceive, plInfo);
-                }
-            }
-        } catch (Exception e) {
-            LoggerFactory.getLogger(Zone.class).error("infoPlayer follow sync error", e);
-        }
-
-        try {
-            if (plInfo.isDie()) {
-                msg = new Message(-8);
-                msg.writer().writeInt((int) plInfo.id);
-                msg.writer().writeByte(0);
-                msg.writer().writeShort(plInfo.location.x);
-                msg.writer().writeShort(plInfo.location.y);
-                plReceive.sendMessage(msg);
-                msg.cleanup();
-            }
-        } catch (Exception e) {
-
-        }
+        ZonePacketWriter.loadBoss(this, boss);
     }
 
     public void mapInfo(Player pl) {
-        Message msg;
-        try {
-            msg = new Message(-24);
-            msg.writer().writeByte(this.map.mapId);
-            msg.writer().writeByte(this.map.planetId);
-            msg.writer().writeByte(this.map.tileId);
-            msg.writer().writeByte(this.map.bgId);
-            msg.writer().writeByte(this.map.type);
-            msg.writer().writeUTF(this.map.mapName);
-            msg.writer().writeByte(this.zoneId);
-
-            msg.writer().writeShort(pl.location.x);
-            msg.writer().writeShort(pl.location.y);
-
-            // waypoint
-            try {
-                List<WayPoint> wayPoints = new ArrayList<>();
-                for (WayPoint wp : this.map.wayPoints) {
-                    if (wp != null && wp.isActiveForEvent()) {
-                        wayPoints.add(wp);
-                    }
-                }
-                msg.writer().writeByte(wayPoints.size());
-                for (WayPoint wp : wayPoints) {
-                    msg.writer().writeShort(wp.minX);
-                    msg.writer().writeShort(wp.minY);
-                    msg.writer().writeShort(wp.maxX);
-                    msg.writer().writeShort(wp.maxY);
-                    msg.writer().writeBoolean(wp.isEnter);
-                    msg.writer().writeBoolean(wp.isOffline);
-                    msg.writer().writeUTF(wp.name);
-                }
-            } catch (Exception e) {
-                msg.writer().writeByte(0);
-            }
-
-            // mob
-            try {
-                List<Mob> mobs = new ArrayList<>();
-                for (Mob mob : this.mobs) {
-                    if (mob.isBigBoss() && mob.tempId != 70 && mob.isDie()) {
-                        continue;
-                    }
-                    mobs.add(mob);
-                }
-                msg.writer().writeByte(mobs.size());
-                for (Mob mob : mobs) {
-                    msg.writer().writeBoolean(false); //is disable
-                    msg.writer().writeBoolean(false); //is dont move
-                    msg.writer().writeBoolean(false); //is fire
-                    msg.writer().writeBoolean(false); //is ice
-                    msg.writer().writeBoolean(false); //is wind
-                    msg.writer().writeByte(mob.tempId);
-                    msg.writer().writeByte(0); // sys
-                    msg.writer().writeLong(mob.point.gethp());
-                    msg.writer().writeByte(mob.level);
-                    msg.writer().writeLong(mob.point.getHpFull());
-                    msg.writer().writeShort(mob.location.x);
-                    msg.writer().writeShort(mob.location.y);
-                    msg.writer().writeByte(mob.status);
-                    msg.writer().writeByte(mob.lvMob);
-                    msg.writer().writeBoolean(mob.tempId == ConstMob.GAU_TUONG_CUOP || mob.tempId >= ConstMob.VOI_CHIN_NGA && mob.tempId <= ConstMob.PIANO); //is bigboss
-                }
-            } catch (Exception e) {
-                msg.writer().writeByte(0);
-            }
-
-            msg.writer().writeByte(0);
-
-            // npc
-            try {
-                List<Npc> npcs = NpcManager.getNpcsByMapPlayer(pl);
-                msg.writer().writeByte(npcs.size());
-                for (Npc npc : npcs) {
-                    msg.writer().writeByte(npc.status);
-                    msg.writer().writeShort(npc.cx);
-                    msg.writer().writeShort(npc.cy);
-                    msg.writer().writeByte(npc.tempId);
-                    msg.writer().writeShort(npc.avartar);
-                }
-            } catch (Exception e) {
-                msg.writer().writeByte(0);
-            }
-
-            // item
-            try {
-                List<ItemMap> itemsMap = this.getItemMapsForPlayer(pl);
-                msg.writer().writeByte(itemsMap.size());
-                for (ItemMap it : itemsMap) {
-                    msg.writer().writeShort(it.itemMapId);
-                    msg.writer().writeShort(it.itemTemplate.id);
-                    msg.writer().writeShort(it.x);
-                    msg.writer().writeShort(it.y);
-                    msg.writer().writeInt((int) it.playerId);
-                }
-            } catch (Exception e) {
-                msg.writer().writeByte(0);
-            }
-
-            // bg item
-            try {
-                final byte[] bgItem = FileIO.readFile("data/map/item_bg_map_data/" + this.map.mapId);
-                msg.writer().write(bgItem);
-            } catch (Exception e) {
-                msg.writer().writeShort(0);
-            }
-
-            // eff item
-            try {
-                final byte[] effItem = FileIO.readFile("data/map/eff_map/" + this.map.mapId);
-                msg.writer().write(effItem);
-            } catch (Exception e) {
-                msg.writer().writeShort(0);
-            }
-
-            msg.writer().writeByte(this.map.bgType);
-            msg.writer().writeByte(pl.idMark.getIdSpaceShip());
-            msg.writer().writeByte(this.map.mapId == 148 ? 1 : 0);
-            pl.sendMessage(msg);
-
-            msg.cleanup();
-
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        ZonePacketWriter.mapInfo(this, pl);
     }
 
     public TrapMap isInTrap(Player player) {
@@ -818,17 +432,7 @@ public class Zone {
     }
 
     public void sendBigBoss(Player player) {
-        for (Mob mob : this.mobs) {
-            if (!mob.isDie() && mob.tempId == ConstMob.HIRUDEGARN) {
-                if (mob.lvMob >= 1) {
-                    Service.gI().sendBigBoss2(player, 6, mob);
-                }
-                if (mob.lvMob >= 2) {
-                    Service.gI().sendBigBoss2(player, 5, mob);
-                }
-                break;
-            }
-        }
+        ZonePacketWriter.sendBigBoss(this, player);
     }
 
     public MaBuHold getMaBuHold() {

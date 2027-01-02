@@ -1,39 +1,32 @@
 package nro.domain.world.map;
 
-import nro.domain.item.ItemTime;
-import nro.domain.world.npc.LinhThuEgg;
-
-
-import nro.domain.world.npc.NpcService;
+import nro.app.Manager;
 import nro.consts.ConstItem;
-import nro.consts.ConstMap;
 import nro.consts.ConstNpc;
-import nro.consts.ConstPlayer;
-import nro.consts.ConstTask;
-import nro.domain.dungeon.MajinBuuService;
-import nro.domain.world.mob.Mob;
-import nro.domain.player.Player;
-import nro.domain.pvp.TYPE_LOSE_PVP;
 import nro.domain.common.Service;
-import nro.domain.event.EventManager;
-import nro.domain.trade.TransactionService;
-import nro.domain.item.UseItem;
-import nro.utils.Util;
-import nro.network.Message;
+import nro.domain.dungeon.BlackBallWarService;
+import nro.domain.dungeon.MajinBuuService;
+import nro.domain.dungeon.NgocRongNamecService;
+import nro.domain.item.InventoryService;
 import nro.domain.item.Item;
-import nro.domain.skill.EffectSkillService;
+import nro.domain.item.ItemService;
+import nro.domain.player.Player;
 import nro.domain.player.PlayerService;
+import nro.domain.pvp.TYPE_LOSE_PVP;
+import nro.domain.skill.EffectSkillService;
 import nro.domain.task.TaskService;
+import nro.domain.trade.TransactionService;
+import nro.domain.world.npc.LinhThuEgg;
+import nro.domain.world.npc.NpcService;
+import nro.network.Message;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
+import nro.utils.Util;
 
-import java.util.List;
-import nro.domain.dungeon.BlackBallWarService;
-import nro.app.Manager;
-import nro.domain.item.InventoryService;
-import nro.domain.item.ItemService;
-import nro.domain.dungeon.NgocRongNamecService;
-
+/**
+ * Orchestrator for map/zone transitions, delegating access validation to {@link MapAccessValidator}
+ * and UI/effect packets to {@link ChangeMapPacketWriter}.
+ */
 public class ChangeMapService {
 
     private static final byte EFFECT_GO_TO_TUONG_LAI = 0;
@@ -45,10 +38,13 @@ public class ChangeMapService {
     public static final byte TELEPORT_YARDRAT = 2;
     public static final byte TENNIS_SPACE_SHIP = 3;
 
+    public static final long MAP_111_POWER_LIMIT = MapAccessValidator.MAP_111_POWER_LIMIT;
+    public static final long NORMAL_CHANGE_ZONE_COOLDOWN_MS = MapAccessValidator.NORMAL_CHANGE_ZONE_COOLDOWN_MS;
+    public static final long FAST_CHANGE_ZONE_COOLDOWN_MS = MapAccessValidator.FAST_CHANGE_ZONE_COOLDOWN_MS;
+
     private static ChangeMapService instance;
 
     private ChangeMapService() {
-
     }
 
     public static ChangeMapService gI() {
@@ -58,120 +54,20 @@ public class ChangeMapService {
         return instance;
     }
 
-    /**
-     * Mở tab chuyển map
-     */
     public void openChangeMapTab(Player pl) {
-        List<Zone> list = null;
-        Message msg = null;
-        try {
-            msg = new Message(-91);
-            switch (pl.idMark.getTypeChangeMap()) {
-                case ConstMap.CHANGE_CAPSULE:
-                    list = (pl.mapCapsule = MapService.gI().getMapCapsule(pl));
-                    msg.writer().writeByte(list.size());
-                    for (int i = 0; i < pl.mapCapsule.size(); i++) {
-                        Zone zone = pl.mapCapsule.get(i);
-                        if (i == 0 && pl.mapBeforeCapsule != null) {
-                            msg.writer().writeUTF("Về chỗ cũ: " + zone.map.mapName);
-                        } else if (zone.map.mapName.equals("Nhà Broly") || zone.map.mapName.equals("Nhà Gôhan")
-                                || zone.map.mapName.equals("Nhà Moori")) {
-                            msg.writer().writeUTF("Về nhà");
-                        } else {
-                            msg.writer().writeUTF(zone.map.mapName);
-                        }
-                        msg.writer().writeUTF(zone.map.planetName);
-                    }
-                case ConstMap.CHANGE_BLACK_BALL:
-                    list = (pl.mapBlackBall != null ? pl.mapBlackBall
-                            : (pl.mapBlackBall = MapService.gI().getMapBlackBall()));
-                    msg.writer().writeByte(list.size());
-                    for (Zone zone : list) {
-                        msg.writer().writeUTF(zone.map.mapName);
-                        msg.writer().writeUTF(zone.map.planetName);
-                    }
-                    break;
-                case ConstMap.CHANGE_MAP_MA_BU:
-                    list = (pl.mapMaBu != null ? pl.mapMaBu
-                            : (pl.mapMaBu = MapService.gI().getMapMaBu()));
-                    msg.writer().writeByte(list.size());
-                    for (Zone zone : list) {
-                        msg.writer().writeUTF(zone.map.mapName);
-                        msg.writer().writeUTF(zone.map.planetName);
-                    }
-                    break;
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(UseItem.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ChangeMapPacketWriter.openChangeMapTab(pl);
     }
 
-    /**
-     * Mở tab chọn khu
-     *
-     * @param pl
-     */
     public void openZoneUI(Player pl) {
-        if (pl.zone == null) {
-            Service.gI().sendThongBaoOK(pl, "Không thể đổi khu vực trong map này");
-            return;
-        }
-        if (!pl.isAdmin()) {
-            if (!pl.zone.map.mapType.canChangeZone) {
-                Service.gI().sendThongBaoOK(pl, "Không thể đổi khu vực trong map này");
-                return;
-            }
-        }
-        if (pl.zone.map.zones.isEmpty()) {
-            Service.gI().sendThongBaoOK(pl, "Không thể đổi khu vực trong map này");
-            return;
-        }
-        Message msg = null;
-        try {
-            msg = new Message(29);
-            msg.writer().writeByte(pl.zone.map.zones.size());
-            for (Zone zone : pl.zone.map.zones) {
-                msg.writer().writeByte(zone.zoneId);
-                int numPlayers = zone.getNumOfPlayers();
-                msg.writer().writeByte((numPlayers < 5 ? 0 : (numPlayers < 8 ? 1 : 2)));
-                msg.writer().writeByte(numPlayers);
-                msg.writer().writeByte(zone.maxPlayer);
-                if (zone.isCompeting) {
-                    msg.writer().writeByte(1);
-                    msg.writer().writeUTF(zone.rankName1);
-                    msg.writer().writeInt(zone.rank1);
-                    msg.writer().writeUTF(zone.rankName2);
-                    msg.writer().writeInt(zone.rank2);
-                } else {
-                    msg.writer().writeByte(0);
-                }
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e, "openZoneUI error");
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ChangeMapPacketWriter.openZoneUI(pl);
     }
-
-    /**
-     * Chuyển khu
-     *
-     * @param pl
-     * @param zoneId
-     */
-    public static final long MAP_111_POWER_LIMIT = 150_000_000L;
 
     public static boolean isBlockedByMap111PowerLimit(Player pl, int mapId) {
-        return mapId == 111 && pl != null && pl.isPl() && pl.nPoint != null
-                && pl.nPoint.power >= MAP_111_POWER_LIMIT;
+        return MapAccessValidator.isBlockedByMap111PowerLimit(pl, mapId);
+    }
+
+    public static long getChangeZoneCooldownMs(Player pl) {
+        return MapAccessValidator.getChangeZoneCooldownMs(pl);
     }
 
     public void changeZone(Player pl, int zoneId) {
@@ -179,23 +75,21 @@ public class ChangeMapService {
             NpcService.gI().createTutorial(pl, -1, "Không thể đến khu vực này");
             return;
         }
-        if (isBlockedByMap111PowerLimit(pl, pl.zone.map.mapId)) {
+        if (MapAccessValidator.isBlockedByMap111PowerLimit(pl, pl.zone.map.mapId)) {
             Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
             return;
         }
-        if (!pl.isAdmin() && !pl.isBoss) {
-            if (!pl.zone.map.mapType.canChangeZone) {
-                NpcService.gI().createTutorial(pl, -1, "Không thể đến khu vực này");
-                return;
-            }
+        if (!pl.isAdmin() && !pl.isBoss && !pl.zone.map.mapType.canChangeZone) {
+            NpcService.gI().createTutorial(pl, -1, "Không thể đến khu vực này");
+            return;
         }
-        long cooldownMs = getChangeZoneCooldownMs(pl);
+        long cooldownMs = MapAccessValidator.getChangeZoneCooldownMs(pl);
         if (pl.isAdmin() || pl.isBoss || Util.canDoWithTime(pl.idMark.getLastTimeChangeZone(), (int) cooldownMs)) {
             pl.idMark.setLastTimeChangeZone(System.currentTimeMillis());
             Map map = pl.zone.map;
             if (zoneId >= 0 && zoneId <= map.zones.size() - 1) {
                 Zone zoneJoin = map.zones.get(zoneId);
-                if (zoneJoin != null && (zoneJoin.getNumOfPlayers() >= zoneJoin.maxPlayer && !pl.isAdmin() && !pl.isBoss)) {
+                if (zoneJoin != null && zoneJoin.getNumOfPlayers() >= zoneJoin.maxPlayer && !pl.isAdmin() && !pl.isBoss) {
                     NpcService.gI().createTutorial(pl, -1, "Khu vực này đã đầy");
                     return;
                 }
@@ -211,76 +105,41 @@ public class ChangeMapService {
         }
     }
 
-    public static final long NORMAL_CHANGE_ZONE_COOLDOWN_MS = 10_000L;
-    public static final long FAST_CHANGE_ZONE_COOLDOWN_MS = 5_000L;
-
-    public static long getChangeZoneCooldownMs(Player pl) {
-        if (pl != null && pl.itemTime != null && pl.itemTime.hasSystemTimer(ItemTime.SYS_FAST_CHANGE_ZONE)) {
-            return FAST_CHANGE_ZONE_COOLDOWN_MS;
-        }
-        return NORMAL_CHANGE_ZONE_COOLDOWN_MS;
-    }
-
-    /**
-     * Chuyển map bằng tàu vũ trụ
-     *
-     * @param pl
-     * @param mapId
-     * @param zone
-     * @param x
-     */
     public void changeMapBySpaceShip(Player pl, int mapId, int zone, int x) {
         if (!pl.isBoss) {
-            if (isBlockedByMap111PowerLimit(pl, mapId)) {
+            if (MapAccessValidator.isBlockedByMap111PowerLimit(pl, mapId)) {
                 Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
                 return;
             }
             changeMap(pl, null, mapId, zone, x, 5, AUTO_SPACE_SHIP);
-            if (pl.isDie()) {
-                if (pl.haveTennisSpaceShip) {
-                    Service.gI().hsChar(pl, pl.nPoint.hpMax, pl.nPoint.mpMax);
-                } else {
-                    Service.gI().hsChar(pl, 1, 1);
-                }
-            } else {
-                if (pl.haveTennisSpaceShip) {
-                    pl.nPoint.setFullHpMp();
-                    PlayerService.gI().sendInfoHpMp(pl);
-                }
-            }
+            reviveOrRestoreForSpaceShip(pl);
         }
     }
 
     public void changeMapBySpaceShip(Player pl, Zone zoneJoin, int x) {
-        if (zoneJoin != null && zoneJoin.map != null && isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
+        if (zoneJoin != null && zoneJoin.map != null && MapAccessValidator.isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
             Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
             return;
         }
+        reviveOrRestoreForSpaceShip(pl);
+        changeMap(pl, zoneJoin, -1, -1, x, 5, AUTO_SPACE_SHIP);
+    }
+
+    private void reviveOrRestoreForSpaceShip(Player pl) {
         if (pl.isDie()) {
             if (pl.haveTennisSpaceShip) {
                 Service.gI().hsChar(pl, pl.nPoint.hpMax, pl.nPoint.mpMax);
             } else {
                 Service.gI().hsChar(pl, 1, 1);
             }
-        } else {
-            if (pl.haveTennisSpaceShip) {
-                pl.nPoint.setFullHpMp();
-                PlayerService.gI().sendInfoHpMp(pl);
-            }
+        } else if (pl.haveTennisSpaceShip) {
+            pl.nPoint.setFullHpMp();
+            PlayerService.gI().sendInfoHpMp(pl);
         }
-        changeMap(pl, zoneJoin, -1, -1, x, 5, AUTO_SPACE_SHIP);
     }
 
-    /**
-     * Chuyển map đứng trên mặt đất
-     *
-     * @param pl
-     * @param mapId
-     * @param zoneId
-     * @param x
-     */
     public void changeMapInYard(Player pl, int mapId, int zoneId, int x) {
-        if (isBlockedByMap111PowerLimit(pl, mapId)) {
+        if (MapAccessValidator.isBlockedByMap111PowerLimit(pl, mapId)) {
             Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
             return;
         }
@@ -295,54 +154,22 @@ public class ChangeMapService {
         }
     }
 
-    /**
-     * Chuyển map đứng trên mặt đất
-     *
-     * @param pl
-     * @param zoneJoin
-     * @param x
-     */
     public void changeMapInYard(Player pl, Zone zoneJoin, int x) {
-        if (zoneJoin != null && zoneJoin.map != null && isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
+        if (zoneJoin != null && zoneJoin.map != null && MapAccessValidator.isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
             Service.gI().sendThongBao(pl, "Sức mạnh phải dưới 150 triệu mới vào được");
             return;
         }
         changeMap(pl, zoneJoin, -1, -1, x, zoneJoin.map.yPhysicInTop(x, 100), NON_SPACE_SHIP);
     }
 
-    /**
-     * Chuyển map
-     *
-     * @param pl
-     * @param mapId
-     * @param zone
-     * @param x
-     * @param y
-     */
     public void changeMap(Player pl, int mapId, int zone, int x, int y) {
         changeMap(pl, null, mapId, zone, x, y, NON_SPACE_SHIP);
     }
 
-    /**
-     * Chuyển map
-     *
-     * @param pl
-     * @param zoneJoin
-     * @param x
-     * @param y
-     */
     public void changeMap(Player pl, Zone zoneJoin, int x, int y) {
         changeMap(pl, zoneJoin, -1, -1, x, y, NON_SPACE_SHIP);
     }
 
-    /**
-     * Chuyển map bằng dịch chuyển
-     *
-     * @param pl
-     * @param zoneJoin
-     * @param x
-     * @param y
-     */
     public void changeMapYardrat(Player pl, Zone zoneJoin, int x, int y) {
         changeMap(pl, zoneJoin, -1, -1, x, y, TELEPORT_YARDRAT);
     }
@@ -362,29 +189,25 @@ public class ChangeMapService {
             NgocRongNamecService.gI().idpNrNamec[idNRNM - 353] = (int) pl.id;
             pl.lastTimePickNRNM = System.currentTimeMillis();
         }
-
         if (pl.idNRNM != -1 && zoneJoin != null && !NgocRongNamecService.gI().isMapNRNM(zoneJoin.map.mapId)) {
             NgocRongNamecService.gI().dropNamekBall(pl);
         }
 
         TransactionService.gI().cancelTrade(pl);
-        if (zoneJoin == null) {
-            if (mapId != -1) {
-                zoneJoin = MapService.gI().getMapCanJoin(pl, mapId, zoneId);
-            }
+        if (zoneJoin == null && mapId != -1) {
+            zoneJoin = MapService.gI().getMapCanJoin(pl, mapId, zoneId);
         }
         if (typeSpace == TELEPORT_YARDRAT) {
-            zoneJoin = checkMapCanJoinByYardart(pl, zoneJoin);
+            zoneJoin = MapAccessValidator.checkMapCanJoinByYardart(pl, zoneJoin);
         }
-
-        zoneJoin = checkMapCanJoin(pl, zoneJoin);
+        zoneJoin = MapAccessValidator.checkMapCanJoin(pl, zoneJoin);
 
         if (zoneJoin != null && pl.zone != null) {
-            boolean currMapIsCold = MapService.gI().isMapCold(pl.zone.map);
-            boolean nextMapIsCold = MapService.gI().isMapCold(zoneJoin.map);
-            boolean currMapIsTL = MapService.gI().isMapTuongLai(pl.zone.map);
-            boolean nextMapIsTL = MapService.gI().isMapTuongLai(zoneJoin.map);
-            boolean nextMapIsMabu = MapService.gI().isMapMaBu(zoneJoin.map.mapId);
+            boolean currMapIsCold = MapClassifier.isMapCold(pl.zone.map);
+            boolean nextMapIsCold = MapClassifier.isMapCold(zoneJoin.map);
+            boolean currMapIsTL = MapClassifier.isMapTuongLai(pl.zone.map);
+            boolean nextMapIsTL = MapClassifier.isMapTuongLai(zoneJoin.map);
+            boolean nextMapIsMabu = MapClassifier.isMapMaBu(zoneJoin.map.mapId);
             boolean sameZone = pl.zone.map.mapId == zoneJoin.map.mapId;
             if (typeSpace == AUTO_SPACE_SHIP) {
                 spaceShipArrive(pl, (byte) 0, pl.haveTennisSpaceShip ? TENNIS_SPACE_SHIP : DEFAULT_SPACE_SHIP);
@@ -400,15 +223,12 @@ public class ChangeMapService {
             }
             if (x != -1) {
                 pl.location.x = x;
+            } else if (zoneJoin.map.mapWidth - 100 > 100) {
+                pl.location.x = Util.nextInt(100, zoneJoin.map.mapWidth - 100);
             } else {
-                if (zoneJoin.map.mapWidth - 100 > 100) {
-                    pl.location.x = Util.nextInt(100, zoneJoin.map.mapWidth - 100);
-                } else {
-                    pl.location.x = 100;
-                }
+                pl.location.x = 100;
             }
-            // Chặn vào map 111 nếu sức mạnh từ 150.000.000 trở lên
-            if (isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
+            if (MapAccessValidator.isBlockedByMap111PowerLimit(pl, zoneJoin.map.mapId)) {
                 if (pl.zone != null && pl.zone.map != null) {
                     int plX = pl.location.x;
                     if (pl.location.x >= pl.zone.map.mapWidth - 900) {
@@ -431,7 +251,7 @@ public class ChangeMapService {
             if (!pl.isPl()) {
                 pl.zone.load_Me_To_Another(pl);
             } else {
-                zoneJoin.mapInfo(pl); //-24
+                zoneJoin.mapInfo(pl);
                 pl.timeChangeZone = System.currentTimeMillis();
             }
             pl.idMark.setIdSpaceShip(NON_SPACE_SHIP);
@@ -439,19 +259,15 @@ public class ChangeMapService {
                 if (zoneJoin.map.mapId == 117) {
                     Service.gI().sendThongBao(pl, "Đây là không gian cao trọng lực, hãy cẩn thận");
                 }
-                if (!sameZone) {
-                    if (zoneJoin.map.mapId != 114) {
-                        pl.fightMabu.clear();
-                    }
-                    if (zoneJoin.map.mapId != 114) {
-                        int param = zoneJoin.map.mapId - 114;
-                        param = (zoneJoin.map.mapId > 116) ? param - 1 : param;
-                        Item item = ItemService.gI().createNewItem(((short) 521));
-                        item.itemOptions.add(new Item.ItemOption(1, param * 5));
-                        InventoryService.gI().addItemBag(pl, item);
-                        InventoryService.gI().sendItemBags(pl);
-                        Service.gI().sendThongBao(pl, "Bạn nhận được " + param * 5 + " phút " + item.template.name);
-                    }
+                if (!sameZone && zoneJoin.map.mapId != 114) {
+                    pl.fightMabu.clear();
+                    int param = zoneJoin.map.mapId - 114;
+                    param = (zoneJoin.map.mapId > 116) ? param - 1 : param;
+                    Item item = ItemService.gI().createNewItem((short) 521);
+                    item.itemOptions.add(new Item.ItemOption(1, param * 5));
+                    InventoryService.gI().addItemBag(pl, item);
+                    InventoryService.gI().sendItemBags(pl);
+                    Service.gI().sendThongBao(pl, "Bạn nhận được " + param * 5 + " phút " + item.template.name);
                 }
             }
             if (currMapIsCold != nextMapIsCold && !pl.isBoss) {
@@ -472,8 +288,8 @@ public class ChangeMapService {
                 Service.gI().point(pl);
                 Service.gI().Send_Info_NV(pl);
             }
-            checkJoinSpecialMap(pl);
-            checkJoinMapMaBu(pl);
+            MapAccessValidator.checkJoinSpecialMap(pl);
+            MapAccessValidator.checkJoinMapMaBu(pl);
         } else {
             int plX = pl.location.x;
             if (pl.location.x >= pl.zone.map.mapWidth - 60) {
@@ -488,7 +304,6 @@ public class ChangeMapService {
 
     public void changeMapWaypoint(Player player) {
         Zone zoneJoin = null;
-        WayPoint wp = null;
         int xGo = player.location.x;
         int yGo = player.location.y;
         if (player.zone.map.mapId == 45 || player.zone.map.mapId == 46) {
@@ -501,7 +316,7 @@ public class ChangeMapService {
             }
         }
         if (zoneJoin == null) {
-            wp = MapService.gI().getWaypointPlayerIn(player);
+            WayPoint wp = MapService.gI().getWaypointPlayerIn(player);
             if (wp != null) {
                 zoneJoin = MapService.gI().getMapCanJoin(player, wp.goMap, -1);
                 if (zoneJoin != null) {
@@ -511,38 +326,33 @@ public class ChangeMapService {
             }
         }
         if (zoneJoin != null) {
-
-            //Change Map Khi Gas
-            if (MapService.gI().shouldChangeMap(player.zone.map.mapId, zoneJoin.map.mapId)) {
+            if (MapClassifier.shouldChangeMap(player.zone.map.mapId, zoneJoin.map.mapId)) {
                 player.idMark.setZoneKhiGasHuyDiet(zoneJoin);
                 player.idMark.setXMapKhiGasHuyDiet(xGo);
                 player.idMark.setYMapKhiGasHuyDiet(yGo);
                 player.type = 3;
                 player.maxTime = 5;
-                effectChangeMap(player, 5, (byte) 1);
+                ChangeMapPacketWriter.effectChangeMap(player, 5, (byte) 1);
                 return;
             }
-
-            //Change Map 144 CDRD
             if (player.isPl() && player.clan != null && player.clan.ConDuongRanDoc != null
                     && player.joinCDRD && player.clan.ConDuongRanDoc.allMobsDead
                     && player.talkToThanMeo && player.zone.map.mapId == 47
                     && zoneJoin.map.mapId == 1) {
-                ChangeMapService.gI().changeMapYardrat(player, player.clan.ConDuongRanDoc.getMapById(144), 300 + Util.nextInt(-100, 100), 312);
+                ChangeMapService.gI().changeMapYardrat(player, player.clan.ConDuongRanDoc.getMapById(144),
+                        300 + Util.nextInt(-100, 100), 312);
                 player.timeChangeMap144 = System.currentTimeMillis();
                 return;
             }
             changeMap(player, zoneJoin, -1, -1, xGo, yGo, NON_SPACE_SHIP);
-
         } else {
             resetPoint(player);
-            if (MapService.gI().isMapPhoBan(player.zone.map.mapId)) {
+            if (MapClassifier.isMapPhoBan(player.zone.map.mapId)) {
                 Service.gI().sendThongBao(player, "Chưa hạ hết đối thủ");
                 return;
             }
             Service.gI().sendThongBao(player, "Bạn chưa thể đến khu vực này");
         }
-
     }
 
     public void resetPoint(Player player) {
@@ -570,14 +380,14 @@ public class ChangeMapService {
         if (player.itemTime != null && player.itemTime.hasBuff(ConstItem.TUI_CHUOT_PHAT_TAI)) {
             Service.gI().sendLuckyMouse(player, true);
         }
-        sendEffectMapToMe(player);
-        sendEffectMeToMap(player);
+        ChangeMapPacketWriter.sendEffectMapToMe(player);
+        ChangeMapPacketWriter.sendEffectMeToMap(player);
         Service.gI().sendEffMabuHoldAllPlayerMapToMe(player);
         if (player.zone != null && player.zone.map.mapId != 128 && player.maBuHold != null) {
             EffectSkillService.gI().removeMabuHold(player);
         }
         TaskService.gI().checkDoneTaskGoToMap(player, player.zone);
-        if (player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && MapService.gI().isMapMaBu(player.zone.map.mapId)) {
+        if (player.fightMabu.pointMabu >= player.fightMabu.POINT_MAX && MapClassifier.isMapMaBu(player.zone.map.mapId)) {
             MajinBuuService.gI().xuongTangDuoi(player);
         }
         if (player.traning.teleTapTuDong) {
@@ -617,10 +427,8 @@ public class ChangeMapService {
             if (player.mabuEgg != null) {
                 player.mabuEgg.sendMabuEgg();
             }
-            if (player.zone != null && player.zone.map.mapId == (21 + player.gender)) {
-                if (player.DuaHauEgg != null) {
-                    player.DuaHauEgg.sendDuaHauEgg();
-                }
+            if (player.DuaHauEgg != null) {
+                player.DuaHauEgg.sendDuaHauEgg();
             }
         }
         if (player.zone != null && player.zone.map.mapId == LinhThuEgg.MAP_ID && player.linhThuEgg != null) {
@@ -628,189 +436,8 @@ public class ChangeMapService {
         }
     }
 
-    private void sendEffectMeToMap(Player player) {
-        Message msg = null;
-        try {
-            if (player.effectSkill.isShielding) {
-                msg = new Message(-124);
-                msg.writer().writeByte(1);
-                msg.writer().writeByte(0);
-                msg.writer().writeByte(33);
-                msg.writer().writeInt((int) player.id);
-                Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                msg.cleanup();
-            }
-
-            if (player.mobMe != null) {
-                msg = new Message(-95);
-                msg.writer().writeByte(0);//type
-                msg.writer().writeInt((int) player.id);
-                msg.writer().writeShort(player.mobMe.tempId);
-                msg.writer().writeLong(player.mobMe.point.gethp());// hp mob
-                Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                msg.cleanup();
-            }
-            if (player.pet != null && player.pet.mobMe != null) {
-                msg = new Message(-95);
-                msg.writer().writeByte(0);//type
-                msg.writer().writeInt((int) player.pet.mobMe.id);
-                msg.writer().writeShort(player.pet.mobMe.tempId);
-                msg.writer().writeLong(player.pet.mobMe.point.gethp());// hp mob
-                Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                msg.cleanup();
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e, "sendEffectMeToMap error");
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
-    }
-
-    private void sendEffectMapToMe(Player player) {
-        Message msg = null;
-        try {
-            for (Mob mob : player.zone.mobs) {
-                if (mob.isDie()) {
-                    continue;
-                }
-                if (mob.effectSkill.isThoiMien) {
-                    msg = new Message(-124);
-                    msg.writer().writeByte(1); //b5
-                    msg.writer().writeByte(1); //b6
-                    msg.writer().writeByte(41); //num6
-                    msg.writer().writeByte(mob.id); //b7
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                }
-                if (mob.effectSkill.isSocola) {
-                    msg = new Message(-112);
-                    msg.writer().writeByte(1);
-                    msg.writer().writeByte(mob.id); //b4
-                    msg.writer().writeShort(4133);//b5
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                }
-                if (mob.effectSkill.isStun || mob.effectSkill.isBlindDCTT) {
-                    msg = new Message(-124);
-                    msg.writer().writeByte(1);
-                    msg.writer().writeByte(1);
-                    msg.writer().writeByte(40);
-                    msg.writer().writeByte(mob.id);
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e, "sendEffectMapToMe mob effects error");
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
-        try {
-            List<Player> players = player.zone.getHumanoids();
-            for (Player pl : players) {
-                if (!player.equals(pl)) {
-
-                    if (pl.effectSkill.isShielding) {
-                        msg = new Message(-124);
-                        msg.writer().writeByte(1);
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(33);
-                        msg.writer().writeInt((int) pl.id);
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-                    if (pl.effectSkill.isThoiMien) {
-                        msg = new Message(-124);
-                        msg.writer().writeByte(1); //b5
-                        msg.writer().writeByte(0); //b6
-                        msg.writer().writeByte(41); //num3
-                        msg.writer().writeInt((int) pl.id); //num4
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-                    if (pl.effectSkill.isBlindDCTT || pl.effectSkill.isStun) {
-                        msg = new Message(-124);
-                        msg.writer().writeByte(1);
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(40);
-                        msg.writer().writeInt((int) pl.id);
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(32);
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-
-                    if (pl.effectSkill.useTroi) {
-                        if (pl.effectSkill.plAnTroi != null) {
-                            msg = new Message(-124);
-                            msg.writer().writeByte(1); //b5
-                            msg.writer().writeByte(0);//b6
-                            msg.writer().writeByte(32);//num3
-                            msg.writer().writeInt((int) pl.effectSkill.plAnTroi.id);//num4
-                            msg.writer().writeInt((int) pl.id);//num9
-                            player.sendMessage(msg);
-                            msg.cleanup();
-                        }
-                        if (pl.effectSkill.mobAnTroi != null) {
-                            msg = new Message(-124);
-                            msg.writer().writeByte(1); //b4
-                            msg.writer().writeByte(1);//b5
-                            msg.writer().writeByte(32);//num8
-                            msg.writer().writeByte(pl.effectSkill.mobAnTroi.id);//b6
-                            msg.writer().writeInt((int) pl.id);//num9
-                            player.sendMessage(msg);
-                            msg.cleanup();
-                        }
-                    }
-                    if (pl.mobMe != null) {
-                        msg = new Message(-95);
-                        msg.writer().writeByte(0);//type
-                        msg.writer().writeInt((int) pl.id);
-                        msg.writer().writeShort(pl.mobMe.tempId);
-                        msg.writer().writeLong(pl.mobMe.point.gethp());// hp mob
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e, "sendEffectMapToMe player effects error");
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
-    }
-
     public void spaceShipArrive(Player player, byte typeSendMSG, byte typeSpace) {
-        Message msg = null;
-        try {
-            msg = new Message(-65);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeByte(typeSpace);
-            switch (typeSendMSG) {
-                case 0: //cho tất cả
-                    Service.gI().sendMessAllPlayerInMap(player, msg);
-                    break;
-                case 1: //cho bản thân
-                    player.sendMessage(msg);
-                    break;
-                case 2: //cho người chơi trong map
-                    Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                    break;
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e, "spaceShipArrive error");
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ChangeMapPacketWriter.spaceShipArrive(player, typeSendMSG, typeSpace);
     }
 
     public void goToMap(Player player, Zone zoneJoin) {
@@ -827,7 +454,6 @@ public class ChangeMapService {
 
     public void exitMap(Player player) {
         if (player.zone != null) {
-            //xử thua pvp
             if (player.pvp != null) {
                 player.pvp.lose(player, TYPE_LOSE_PVP.RUNS_AWAY);
             }
@@ -842,16 +468,16 @@ public class ChangeMapService {
             if (player.effectSkill.useTroi) {
                 EffectSkillService.gI().removeUseTroi(player);
             }
-            if (player.effectSkin.xHPKI > 1 && !MapService.gI().isMapBlackBallWar(player.zone.map.mapId)) {
+            if (player.effectSkin.xHPKI > 1 && !MapClassifier.isMapBlackBallWar(player.zone.map.mapId)) {
                 player.effectSkin.xHPKI = 1;
                 Service.gI().point(player);
             }
-            if (player.effectSkin.xDame > 1 && !MapService.gI().isMapBlackBallWar(player.zone.map.mapId)) {
+            if (player.effectSkin.xDame > 1 && !MapClassifier.isMapBlackBallWar(player.zone.map.mapId)) {
                 player.effectSkin.xDame = 1;
                 Service.gI().point(player);
             }
             player.zone.removePlayer(player);
-            if (!MapService.gI().isMapOffline(player.zone.map.mapId)) {
+            if (!MapClassifier.isMapOffline(player.zone.map.mapId)) {
                 Message msg = null;
                 try {
                     msg = new Message(-6);
@@ -859,7 +485,7 @@ public class ChangeMapService {
                     Service.gI().sendMessAnotherNotMeInMap(player, msg);
                     player.zone = null;
                 } catch (Exception e) {
-                    Logger.logException(MapService.class, e);
+                    Logger.logException(ChangeMapService.class, e);
                 } finally {
                     if (msg != null) {
                         msg.cleanup();
@@ -875,7 +501,7 @@ public class ChangeMapService {
             player.idMark.setGotoFuture(true);
             player.type = 0;
             spaceShipArrive(player, (byte) 1, player.haveTennisSpaceShip ? TENNIS_SPACE_SHIP : DEFAULT_SPACE_SHIP);
-            effectChangeMap(player, 60, EFFECT_GO_TO_TUONG_LAI);
+            ChangeMapPacketWriter.effectChangeMap(player, 60, EFFECT_GO_TO_TUONG_LAI);
         }
     }
 
@@ -895,173 +521,28 @@ public class ChangeMapService {
             player.idMark.setGoToBDKB(true);
             player.type = 1;
             player.maxTime = 5;
-            effectChangeMap(player, 5, EFFECT_GO_TO_BDKB);
+            ChangeMapPacketWriter.effectChangeMap(player, 5, EFFECT_GO_TO_BDKB);
         }
     }
 
     public void goToQuaKhu(Player player) {
-        ChangeMapService.this.changeMapBySpaceShip(player, 24, -1, -1);
+        this.changeMapBySpaceShip(player, 24, -1, -1);
     }
 
     public void goToPotaufeu(Player player) {
-        ChangeMapService.this.changeMapBySpaceShip(player, 139, -1, Util.nextInt(60, 200));
-    }
-
-    private void effectChangeMap(Player player, int seconds, byte type) {
-        Message msg = null;
-        try {
-            msg = new Message(-105);
-            msg.writer().writeShort(seconds);
-            msg.writer().writeByte(type);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e, "effectChangeMap error");
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        this.changeMapBySpaceShip(player, 139, -1, Util.nextInt(60, 200));
     }
 
     public Zone checkMapCanJoin(Player player, Zone zoneJoin) {
-        if (zoneJoin == null) {
-            return null;
-        }
-        if (zoneJoin.map.mapId == -1 || zoneJoin.map.mapId == -1) {
-            return null;
-        }
-        if (player.isPet || player.isBoss || player.getSession() != null && player.isAdmin()) {
-            return zoneJoin;
-        }
-        if (zoneJoin.map.eventCode != null && !zoneJoin.map.eventCode.isBlank()
-                && !EventManager.isEventActive(zoneJoin.map.eventCode)) {
-            return null;
-        }
-
-        if (!hasRequiredTaskForMap(player, zoneJoin.map.mapId)) {
-            return null;
-        }
-        if (zoneJoin != null) {
-            switch (player.gender) {
-                case ConstPlayer.TRAI_DAT:
-                    if (zoneJoin.map.mapId == 22 || zoneJoin.map.mapId == 23) {
-                        zoneJoin = null;
-                    }
-                    break;
-                case ConstPlayer.NAMEC:
-                    if (zoneJoin.map.mapId == 21 || zoneJoin.map.mapId == 23) {
-                        zoneJoin = null;
-                    }
-                    break;
-                case ConstPlayer.XAYDA:
-                    if (zoneJoin.map.mapId == 21 || zoneJoin.map.mapId == 22) {
-                        zoneJoin = null;
-                    }
-                    break;
-            }
-        }
-        return zoneJoin;
+        return MapAccessValidator.checkMapCanJoin(player, zoneJoin);
     }
 
-    /**
-     * Kiểm tra mốc nhiệm vụ chính bắt buộc để mở khóa từng bản đồ.
-     * Giai đoạn {@code MAIN_01_TRAIN} chỉ ở 3 map làng (#0 Làng Aru, #7 Làng Mori, #14 Làng Kakarot).
-     */
     public boolean hasRequiredTaskForMap(Player player, int mapId) {
-        TaskService ts = TaskService.gI();
-        return switch (mapId) {
-            // MAIN_02_FOOD: Đồi hoa cúc, Đồi nấm tím, Đồi hoang
-            case 1, 8, 15 -> ts.hasReachedTaskCode(player, "MAIN_02_FOOD");
-            // MAIN_03_METEOR: Vách núi Aru/Moori/Kakarot, Đấu trường, Đại Hội Võ Thuật
-            case 42, 43, 44, 51, 52 -> ts.hasReachedTaskCode(player, "MAIN_03_METEOR");
-            // MAIN_04_CHALLENGE: Thung lũng tre, Thị trấn Moori, Làng Plant
-            case 2, 9, 16 -> ts.hasReachedTaskCode(player, "MAIN_04_CHALLENGE");
-            // MAIN_05_RESCUE: Rừng nấm, Thung lũng Maima, Rừng nguyên sinh, 3 Trạm tàu vũ trụ
-            case 3, 11, 17, 24, 25, 26 -> ts.hasReachedTaskCode(player, "MAIN_05_RESCUE");
-            // MAIN_06_DRAGONBALL_7: Rừng xương, Vực Maima, Rừng thông Xayda
-            case 4, 12, 18 -> ts.hasReachedTaskCode(player, "MAIN_06_DRAGONBALL_7");
-            // MAIN_07_KARIN_TAUPAYPAY: Tháp Karin, Rừng Karin, Đông Nam Karin
-            case 46, 47, 111 -> ts.hasReachedTaskCode(player, "MAIN_07_KARIN_TAUPAYPAY");
-            // MAIN_09_MASTER: Đảo Kamê, Đảo Guru, Vách núi đen, Nam Kame/Guru, Thung lũng đen, Siêu Thị
-            case 5, 13, 20, 29, 33, 37, 84 -> ts.hasReachedTaskCode(player, "MAIN_09_MASTER");
-            // MAIN_13_CLAN_FIRST: Rừng Bamboo/dương xỉ, Núi hoa vàng/tím, Rừng cọ/đá
-            case 27, 28, 31, 32, 35, 36 -> ts.hasReachedTaskCode(player, "MAIN_13_CLAN_FIRST");
-            // MAIN_15_CLAN_SECOND: Đảo Bulông, Đông Nam Guru, Bờ vực đen
-            case 30, 34, 38 -> ts.hasReachedTaskCode(player, "MAIN_15_CLAN_SECOND");
-            // MAIN_16_TURTLE: Đông Karin, Thung lũng Namếc, Thành phố Vegeta
-            case 6, 10, 19 -> ts.hasReachedTaskCode(player, "MAIN_16_TURTLE");
-            // MAIN_21_FIDE_HENCHMEN: Thung lũng Nappa, Vực cấm, Núi Appule, Căn cứ/Thung lũng Raspberry
-            case 68, 69, 70, 71, 72 -> ts.hasReachedTaskCode(player, "MAIN_21_FIDE_HENCHMEN");
-            // MAIN_22_FIDE_MINIONS Bước 1: Trại lính Fide, Núi dây leo, Núi cây quỷ, Trại quỷ già, Mê Cung Chết Chóc
-            case 63, 64, 65, 66, 67 -> ts.hasReachedTaskStep(player, "MAIN_22_FIDE_MINIONS", 1);
-            // MAIN_22_FIDE_MINIONS Bước 2: Thung lũng chết, Đồi cây Fide, Khe núi tử thần, Núi đá, Rừng đá
-            case 73, 74, 75, 76, 77 -> ts.hasReachedTaskStep(player, "MAIN_22_FIDE_MINIONS", 2);
-            // MAIN_23_GINYU_FORCE: Núi khỉ đỏ, Hang quỷ chim, Núi khỉ đen, Hang khỉ đen
-            case 79, 81, 82, 83 -> ts.hasReachedTaskCode(player, "MAIN_23_GINYU_FORCE");
-            // MAIN_24_FIDE_BOSS: Núi khỉ vàng
-            case 80 -> ts.hasReachedTaskCode(player, "MAIN_24_FIDE_BOSS");
-            // MAIN_26_FUTURE_TRUNKS: Nhà Bunma, Thành phố phía đông
-            case 92, 102 -> ts.hasReachedTaskCode(player, "MAIN_26_FUTURE_TRUNKS");
-            // MAIN_27_ANDROID_19_20: Thành phố phía nam, Đảo Balê, Cao nguyên
-            case 93, 94, 96 -> ts.hasReachedTaskCode(player, "MAIN_27_ANDROID_19_20");
-            // MAIN_28_ANDROID_13_14_15: Sân sau siêu thị
-            case 104 -> ts.hasReachedTaskCode(player, "MAIN_28_ANDROID_13_14_15");
-            // MAIN_29_PIC_POC_KINGKONG: Thành phố/Ngọn núi/Thung lũng phía bắc
-            case 97, 98, 99 -> ts.hasReachedTaskCode(player, "MAIN_29_PIC_POC_KINGKONG");
-            // MAIN_30_CELL_BOSS: Thị trấn Ginder
-            case 100 -> ts.hasReachedTaskCode(player, "MAIN_30_CELL_BOSS");
-            // MAIN_32_CELL_GAMES Bước 2: Võ đài Xên bọ hung
-            case 103 -> ts.hasReachedTaskStep(player, "MAIN_32_CELL_GAMES", 2);
-            // MAIN_34_COLD_SWEEP: Hành tinh Cold (6 map băng tuyết)
-            case 105, 106, 107, 108, 109, 110 -> ts.hasReachedTaskCode(player, "MAIN_34_COLD_SWEEP");
-            // MAIN_38_PLANT_PLANET: Khu hang động, Bìa rừng/Rừng/Làng Plant nguyên thủy
-            case 160, 161, 162, 163 -> ts.hasReachedTaskCode(player, "MAIN_38_PLANT_PLANET");
-            // MAIN_41_BILL_PLANET: Hành tinh Bill
-            case 154 -> ts.hasReachedTaskCode(player, "MAIN_41_BILL_PLANET");
-            // MAIN_42_PRISON_SWEEP: Hành tinh ngục tù
-            case 155 -> ts.hasReachedTaskCode(player, "MAIN_42_PRISON_SWEEP");
-            default -> true;
-        };
+        return MapAccessValidator.hasRequiredTaskForMap(player, mapId);
     }
 
     public Zone checkMapCanJoinByYardart(Player player, Zone zoneJoin) {
-        if ((!player.isBoss && !player.isAdmin()) && (zoneJoin.map.mapId == 122 || zoneJoin.map.mapId == 123 || zoneJoin.map.mapId == 124)) {
-            return null;
-        }
-        return zoneJoin;
-    }
-
-    private void checkJoinSpecialMap(Player player) {
-        if (player != null && player.zone != null) {
-            switch (player.zone.map.mapId) {
-                //map ngọc rồng đen
-                case 85:
-                case 86:
-                case 87:
-                case 88:
-                case 89:
-                case 90:
-                case 91:
-                    BlackBallWarService.gI().joinMapBlackBallWar(player);
-                    break;
-            }
-        }
-    }
-
-    private void checkJoinMapMaBu(Player player) {
-        if (player != null && player.zone != null) {
-            switch (player.zone.map.mapId) {
-                //map mabu
-                case 114:
-                case 115:
-                case 117:
-                case 118:
-                case 119:
-                case 120:
-                    MajinBuuService.gI().joinMapMabu(player);
-                    break;
-            }
-        }
+        return MapAccessValidator.checkMapCanJoinByYardart(player, zoneJoin);
     }
 
     public void changeMapNonSpaceship(Player player, int mapid, int x, int y) {
@@ -1070,28 +551,24 @@ public class ChangeMapService {
     }
 
     public Zone getMapCanJoin(Player player, int mapId) {
-        if (MapService.gI().isMapOffline(player.zone.map.mapId)) {
+        if (MapClassifier.isMapOffline(player.zone.map.mapId)) {
             return getZoneJoinByMapIdAndZoneId(player, mapId, 0);
         }
-
         Map map = getMapById(mapId);
         if (map == null) {
             return null;
         }
-
-        if (map.zones.size() > 0) {
+        if (!map.zones.isEmpty()) {
             Zone zone0 = map.zones.get(0);
             if (zone0 != null && zone0.getNumOfPlayers() < Zone.PLAYERS_TIEU_CHUAN_TRONG_MAP) {
                 return zone0;
             }
         }
-
         for (Zone zone : map.zones) {
             if (zone != null && zone.getNumOfPlayers() < Zone.PLAYERS_TIEU_CHUAN_TRONG_MAP) {
                 return zone;
             }
         }
-
         return null;
     }
 
@@ -1116,5 +593,4 @@ public class ChangeMapService {
         }
         return null;
     }
-
 }
