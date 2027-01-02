@@ -267,11 +267,12 @@ namespace Game1
 
 		public bool isTypeBody()
 		{
-			if ((0 > template.type || template.type >= 6) && template.type != 32 && template.type != 35 && template.type != 11)
+			if (template == null)
 			{
-				return template.type == 23;
+				return false;
 			}
-			return true;
+			int t = template.type;
+			return (t >= 0 && t <= 15) || t == 31;
 		}
 
 		public void setPartTemp(int headTemp, int bodyTemp, int legTemp, int bagTemp)

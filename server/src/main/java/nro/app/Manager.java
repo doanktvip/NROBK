@@ -451,7 +451,7 @@ public final class Manager {
 
             // 19. Load mount mapping
             for (ItemTemplate item : ITEM_TEMPLATES) {
-                if (item.type == 23 && getNFrameImageByName("mount_" + item.part + "_0") != 0) {
+                if (item.type == 9 && item.part > 0 && getNFrameImageByName("mount_" + item.part + "_0") != 0) {
                     MAP_MOUNT_NUM.put(item.id, (short) (item.part + 30000));
                 }
             }

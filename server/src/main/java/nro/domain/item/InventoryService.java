@@ -13,6 +13,7 @@ import nro.domain.player.Inventory;
 import nro.domain.player.Pet;
 import nro.domain.player.Player;
 import nro.network.Message;
+import nro.network.presenter.EffectPresenter;
 import nro.domain.common.Service;
 import nro.domain.dungeon.NgocRongNamecService;
 import nro.domain.world.map.ChangeMapService;
@@ -407,16 +408,32 @@ public class InventoryService {
             Service.gI().point(player);
             Service.gI().Send_Caitrang(player);
             if (equipped && !player.isPet) {
-                syncEquippedVisual(player, item.template.type);
+                syncEquippedVisual(player, item, swapped);
             }
         }
     }
 
-    private void syncEquippedVisual(Player player, int itemType) {
+    private void syncEquippedVisual(Player player, Item newItem, Item oldItem) {
+        if (newItem == null || newItem.template == null) {
+            return;
+        }
+        int itemType = newItem.template.type;
         if (itemType == 8) {
             Service.gI().sendFlagBag(player);
-        } else if (itemType == 10) {
-            Service.gI().sendChibi(player);
+        } else if (itemType == 9) {
+            if (player.zone != null) {
+                player.zone.load_Me_To_Another(player);
+            }
+        } else if (itemType == 10 || itemType == 13 || itemType == 15) {
+            if (oldItem != null && oldItem.isNotNullItem() && oldItem.template != null
+                    && oldItem.template.part > 0 && oldItem != newItem) {
+                Service.gI().removeEffPlayer(player, oldItem.template.part);
+            }
+            if (newItem.template.part > 0) {
+                int idEff = newItem.template.part;
+                int layer = EffectPresenter.resolveBodyEffectLayer(itemType, idEff);
+                Service.gI().sendEffAllPlayer(player, idEff, layer, -1, 1);
+            }
         } else if (itemType == 11) {
             if (player.newPet != null) {
                 ChangeMapService.gI().exitMap(player.newPet);
@@ -427,6 +444,21 @@ public class InventoryService {
         }
     }
 
+    private void syncUnequippedVisual(Player player, int bodyIndex, Item removedItem) {
+        if (bodyIndex == 11) {
+            if (player.newPet != null) {
+                ChangeMapService.gI().exitMap(player.newPet);
+                player.newPet.dispose();
+                player.newPet = null;
+            }
+            Service.gI().sendPetFollow(player, (short) 0);
+        } else if (bodyIndex == 10 || bodyIndex == 13 || bodyIndex == 15) {
+            if (removedItem != null && removedItem.template != null && removedItem.template.part > 0) {
+                Service.gI().removeEffPlayer(player, removedItem.template.part);
+            }
+        }
+    }
+
     public void itemBodyToBag(Player player, int index) {
         if (index < 0 || index >= player.inventory.itemsBody.size()) {
             Service.gI().sendThongBao(player, "Không thể thực hiện");
@@ -434,24 +466,19 @@ public class InventoryService {
         }
         Item item = player.inventory.itemsBody.get(index);
         if (item.isNotNullItem()) {
-            player.inventory.itemsBody.set(index, putItemBag(player, item));
-            if (!player.isPet) {
-                if (index == 11) {
-                    if (player.newPet != null) {
-                        ChangeMapService.gI().exitMap(player.newPet);
-                        player.newPet.dispose();
-                        player.newPet = null;
-                    }
-                    Service.gI().sendPetFollow(player, (short) 0);
-                } else if (index == 10) {
-                    Service.gI().sendChibi(player);
-                }
+            Item swapped = putItemBag(player, item);
+            player.inventory.itemsBody.set(index, swapped);
+            boolean unequipped = (swapped != item);
+            if (unequipped && !player.isPet) {
+                syncUnequippedVisual(player, index, item);
             }
             sendItemBags(player);
             sendItemBody(player);
             Service.gI().player(player);
-            player.zone.load_Me_To_Another(player);
-            player.zone.load_Another_To_Me(player);
+            if (player.zone != null) {
+                player.zone.load_Me_To_Another(player);
+                player.zone.load_Another_To_Me(player);
+            }
             Service.gI().Send_Caitrang(player);
             Service.gI().sendFlagBag(player);
             Service.gI().point(player);
@@ -523,7 +550,7 @@ public class InventoryService {
                             Service.gI().point(player);
                             Service.gI().Send_Caitrang(player);
                             if (!player.isPet) {
-                                syncEquippedVisual(player, item.template.type);
+                                syncEquippedVisual(player, item, itemBody);
                             }
                         }
                     }
@@ -573,7 +600,15 @@ public class InventoryService {
         if (index >= 0 && index < player.inventory.itemsBody.size()) {
             Item item = player.inventory.itemsBody.get(index);
             if (item != null && item.isNotNullItem()) {
-                player.inventory.itemsBody.set(index, putItemBox(player, item));
+                Item swapped = putItemBox(player, item);
+                player.inventory.itemsBody.set(index, swapped);
+                boolean unequipped = (swapped != item);
+                if (unequipped && !player.isPet) {
+                    syncUnequippedVisual(player, index, item);
+                    if (index == 9 && player.zone != null) {
+                        player.zone.load_Me_To_Another(player);
+                    }
+                }
                 sortItems(player.inventory.itemsBox);
                 sendItemBody(player);
                 sendItemBox(player);
@@ -785,9 +820,9 @@ public class InventoryService {
             return true;
         }
 
-        //gold, gem, ruby
-        switch (item.template.type) {
-            case 9:
+        //gold, gem, ruby (theo item ID tiền tệ hệ thống)
+        switch (item.template.id) {
+            case 76, 188, 189, 190 -> {
                 long goldAdd = item.quantity;
                 if (player.effectSkill != null && player.effectSkill.isChibi && player.typeChibi == 0) {
                     goldAdd *= 2L;
@@ -800,7 +835,8 @@ public class InventoryService {
                     Service.gI().sendThongBao(player, "Vàng sau khi nhặt quá giới hạn cho phép");
                     return false;
                 }
-            case 10:
+            }
+            case 77 -> {
                 long gem = (long) player.inventory.gem + (long) item.quantity;
                 if (gem > Integer.MAX_VALUE) {
                     gem = Integer.MAX_VALUE;
@@ -808,7 +844,8 @@ public class InventoryService {
                 player.inventory.gem = (int) gem;
                 Service.gI().sendMoney(player);
                 return true;
-            case 34:
+            }
+            case 861 -> {
                 long ruby = (long) player.inventory.ruby + (long) item.quantity;
                 if (ruby > Integer.MAX_VALUE) {
                     ruby = Integer.MAX_VALUE;
@@ -816,6 +853,10 @@ public class InventoryService {
                 player.inventory.ruby = (int) ruby;
                 Service.gI().sendMoney(player);
                 return true;
+            }
+            default -> {
+                // Vật phẩm thường (bao gồm type 9 Thú cưỡi, type 10 Linh thú) -> thêm vào hành trang
+            }
         }
 
         //mở rộng hành trang - rương đồ

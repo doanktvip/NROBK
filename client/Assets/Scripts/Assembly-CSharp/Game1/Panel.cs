@@ -2576,7 +2576,7 @@ namespace Game1
                     }
                     mFont3.drawString(g, text2, num + 5, num2 + 10, mFont.LEFT);
                 }
-                SmallImage.drawSmallImage(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, 0, 3);
+                SmallImage.drawSmallImageFit(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, num7 - 4, num8 - 4);
                 if (item.itemOption != null)
                 {
                     for (int m = 0; m < item.itemOption.Length; m++)
@@ -4483,7 +4483,7 @@ else
             }
             else if (idIcon != -1)
             {
-                SmallImage.drawSmallImage(g, idIcon, num, num2, 0, 3);
+                SmallImage.drawSmallImageFit(g, idIcon, num, num2, 28, 28);
             }
             if (currItem != null && currItem.template.type != 5)
             {
@@ -4985,7 +4985,7 @@ else
                                             }
                                         }
                                     }
-                                    SmallImage.drawSmallImage(g, (int)item.template.iconID, num6 + num8 / 2, num7 + num9 / 2, 0, 3);
+                                    SmallImage.drawSmallImageFit(g, (int)item.template.iconID, num6 + num8 / 2, num7 + num9 / 2, num8 - 4, num9 - 4);
                                     if (item.quantity > 1)
                                     {
                                         mFont.tahoma_7_yellow.drawString(g, string.Empty + item.quantity, num6 + num8, num7 + num9 - mFont.tahoma_7_yellow.getHeight(), 1);
@@ -5243,7 +5243,7 @@ else
                         }
                         mFont2.drawString(g, text2, num2 + 5, num3 + 11, mFont.LEFT);
                     }
-                    SmallImage.drawSmallImage(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, 0, 3);
+                    SmallImage.drawSmallImageFit(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, num7 - 4, num8 - 4);
                     if (item.itemOption != null)
                     {
                         for (int m = 0; m < item.itemOption.Length; m++)
@@ -5744,7 +5744,7 @@ else
                         }
                         mFont2.drawString(g, text2, num2 + 5, num3 + 10, mFont.LEFT);
                     }
-                    SmallImage.drawSmallImage(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, 0, 3);
+                    SmallImage.drawSmallImageFit(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, num7 - 4, num8 - 4);
                     if (item.itemOption != null)
                     {
                         for (int n = 0; n < item.itemOption.Length; n++)
@@ -5856,7 +5856,7 @@ else
                         }
                         mFont2.drawString(g, text2, num2 + 5, num3 + 11, mFont.LEFT);
                     }
-                    SmallImage.drawSmallImage(g, item.template.iconID, num5 + num7 / 2 - ((item.quantity > 1) ? 8 : 0), num6 + num8 / 2, 0, 3);
+                    SmallImage.drawSmallImageFit(g, item.template.iconID, num5 + num7 / 2 - ((item.quantity > 1) ? 8 : 0), num6 + num8 / 2, num7 - 4, num8 - 4);
                     if (item.itemOption != null)
                     {
                         for (int m = 0; m < item.itemOption.Length; m++)
@@ -6021,7 +6021,7 @@ else
                         text += item.itemOption[0].getOptionString();
                     }
                     mFont.tahoma_7_blue.drawString(g, text, num + 5, num2 + 11, 0);
-                    SmallImage.drawSmallImage(g, item.template.iconID, num4 + num6 / 2, num5 + num7 / 2, 0, 3);
+                    SmallImage.drawSmallImageFit(g, item.template.iconID, num4 + num6 / 2, num5 + num7 / 2, num6 - 4, num7 - 4);
                 }
             }
             paintScrollArrow(g);
@@ -6468,7 +6468,7 @@ else
                     }
                     mFont2.drawString(g, text2, num + 5, num2 + 10, mFont.LEFT);
                 }
-                SmallImage.drawSmallImage(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, 0, 3);
+                SmallImage.drawSmallImageFit(g, item.template.iconID, num5 + num7 / 2, num6 + num8 / 2, num7 - 4, num8 - 4);
                 if (item.itemOption != null)
                 {
                     for (int m = 0; m < item.itemOption.Length; m++)
@@ -6589,7 +6589,7 @@ else
                         }
                         mFont2.drawString(g, text2, num4 + 5, num5 + 11, mFont.LEFT);
                     }
-                    SmallImage.drawSmallImage(g, item.template.iconID, num7 + num9 / 2, num8 + num10 / 2, 0, 3);
+                    SmallImage.drawSmallImageFit(g, item.template.iconID, num7 + num9 / 2, num8 + num10 / 2, num9 - 4, num10 - 4);
                     if (item.itemOption != null)
                     {
                         for (int n = 0; n < item.itemOption.Length; n++)
@@ -6734,7 +6734,7 @@ for (int i = 0; i < arrItemBody.Length; i++)
     g.drawRect(x - 2, y - 2, bodyCellW + 3, bodyCellH + 2);
     if (item != null)
     {
-        SmallImage.drawSmallImage(g, item.template.iconID, x + bodyCellW / 2, y + bodyCellH / 2, 0, 3);
+        SmallImage.drawSmallImageFit(g, item.template.iconID, x + bodyCellW / 2, y + bodyCellH / 2, bodyCellW - 4, bodyCellH - 4);
     }
 }
 int bagCols = 5;
@@ -6758,7 +6758,7 @@ for (int i = 0; i < arrItemBag.Length; i++)
     g.drawRect(x - 2, y - 2, bodyCellW + 3, bodyCellH + 2);
     if (item != null)
     {
-        SmallImage.drawSmallImage(g, item.template.iconID, x + bagCellW / 2, y + bagCellH / 2, 0, 3);
+        SmallImage.drawSmallImageFit(g, item.template.iconID, x + bagCellW / 2, y + bagCellH / 2, bagCellW - 4, bagCellH - 4);
         if (item.quantity > 1)
         {
             mFont.tahoma_7_yellow.drawString(g, item.quantity.ToString(), x + bagCellW - 1, y + bagCellH - mFont.tahoma_7_yellow.getHeight(), 1, mFont.tahoma_7b_dark);

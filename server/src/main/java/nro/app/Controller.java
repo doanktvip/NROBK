@@ -808,10 +808,9 @@ public class Controller implements IMessageHandler {
                                 TaskService.gI().sendCurrentSubTaskTutorial(player);
                             }
 
-                            if (player.inventory.itemsBody.size() > 10 && player.inventory.itemsBody.get(10).isNotNullItem()) {
-                                Service.gI().sendChibi(player);
-                            }
                             player.zone.mapInfo(player);
+                            Service.gI().sendEffAllPlayerMapToMe(player);
+                            Service.gI().sendEffPlayer(player);
                             if (player.getSession().version >= 220) {
                                 for (Skill skill : player.playerSkill.skills) {
                                     if (skill.currLevel <= 0 || skill.template.type != 4) {

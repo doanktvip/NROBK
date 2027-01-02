@@ -4233,7 +4233,7 @@ namespace Game1
 			Item[] array = arrItemBody;
 			for (int i = 0; i < array.Length; i++)
 			{
-				if (array[i] != null && (array[i].template.type == 24 || array[i].template.type == 23))
+				if (array[i] != null && array[i].template != null && array[i].template.type == 9)
 				{
 					num = ((array[i].template.part < 0) ? array[i].template.id : ((short)(ID_NEW_MOUNT + array[i].template.part)));
 					result = true;

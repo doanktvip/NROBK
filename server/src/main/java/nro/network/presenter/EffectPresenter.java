@@ -260,7 +260,23 @@ public class EffectPresenter {
         }
     }
 
+    private static final int[] BODY_EFFECT_SLOTS = {10, 13, 15};
+
+    public static int resolveBodyEffectLayer(int slot, int idEff) {
+        if (slot == 10) {
+            return 5;
+        }
+        return idEff >= 201 ? -1 : 1;
+    }
+
     public void sendEffPlayer(Player pl, Player plReceive, int idEff, int layer, int loop, int loopCount) {
+        sendEffPlayer(pl, plReceive, idEff, layer, loop, loopCount, 1);
+    }
+
+    public void sendEffPlayer(Player pl, Player plReceive, int idEff, int layer, int loop, int loopCount, int isStand) {
+        if (pl == null || plReceive == null) {
+            return;
+        }
         Message msg = null;
         try {
             msg = new Message(-128);
@@ -270,7 +286,7 @@ public class EffectPresenter {
             msg.writer().writeByte(layer);
             msg.writer().writeByte(loop);
             msg.writer().writeShort(loopCount);
-            msg.writer().writeByte(0);
+            msg.writer().writeByte(isStand);
             plReceive.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -279,6 +295,13 @@ public class EffectPresenter {
     }
 
     public void sendEffAllPlayer(Player pl, int idEff, int layer, int loop, int loopCount) {
+        sendEffAllPlayer(pl, idEff, layer, loop, loopCount, 1);
+    }
+
+    public void sendEffAllPlayer(Player pl, int idEff, int layer, int loop, int loopCount, int isStand) {
+        if (pl == null || pl.zone == null) {
+            return;
+        }
         try {
             Message msg = new Message(-128);
             msg.writer().writeByte(0);
@@ -287,7 +310,7 @@ public class EffectPresenter {
             msg.writer().writeByte(layer);
             msg.writer().writeByte(loop);
             msg.writer().writeShort(loopCount);
-            msg.writer().writeByte(0);
+            msg.writer().writeByte(isStand);
             Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
             msg.cleanup();
         } catch (Exception e) {
@@ -334,6 +357,9 @@ public class EffectPresenter {
     }
 
     public void removeEffAllPlayer(Player pl) {
+        if (pl == null || pl.zone == null) {
+            return;
+        }
         Message msg = null;
         try {
             msg = new Message(-128);
@@ -347,6 +373,9 @@ public class EffectPresenter {
     }
 
     public void removeEffPlayer(Player pl, int idEff) {
+        if (pl == null || pl.zone == null) {
+            return;
+        }
         Message msg = null;
         try {
             msg = new Message(-128);
@@ -360,8 +389,36 @@ public class EffectPresenter {
         }
     }
 
+    public void sendBodyEquipmentEffects(Player pl, Player plReceive) {
+        if (pl == null || !pl.isPl() || pl.inventory == null || pl.inventory.itemsBody == null) {
+            return;
+        }
+        if (plReceive == null && pl.zone == null) {
+            return;
+        }
+        List<Item> body = pl.inventory.itemsBody;
+        for (int slot : BODY_EFFECT_SLOTS) {
+            if (slot >= body.size()) {
+                continue;
+            }
+            Item item = body.get(slot);
+            if (item != null && item.isNotNullItem() && item.template != null && item.template.part > 0) {
+                int idEff = item.template.part;
+                int layer = resolveBodyEffectLayer(slot, idEff);
+                if (plReceive == null) {
+                    sendEffAllPlayer(pl, idEff, layer, -1, 1, 1);
+                } else {
+                    sendEffPlayer(pl, plReceive, idEff, layer, -1, 1, 1);
+                }
+            }
+        }
+    }
+
     public void sendEffPlayer(Player pl) {
-        if (pl.isPl()) {
+        if (pl == null || !pl.isPl()) {
+            return;
+        }
+        if (pl.setClothes != null) {
             if (pl.setClothes.songoku >= 5
                     || pl.setClothes.kaioken >= 5
                     || pl.setClothes.kirin >= 5
@@ -377,12 +434,17 @@ public class EffectPresenter {
                 Service.gI().sendEffAllPlayer(pl, 1202, 1, -1, 1);
             }
         }
+        sendBodyEquipmentEffects(pl, null);
     }
 
     public void sendEffAllPlayerMapToMe(Player pl) {
+        if (pl == null || pl.zone == null) {
+            return;
+        }
         try {
             for (Player plM : pl.zone.getPlayers()) {
-                if (plM.isPl() && plM.inventory.itemsBody.size() >= 10) {
+                if (plM != null && plM.isPl()) {
+                    sendBodyEquipmentEffects(plM, pl);
                 }
             }
         } catch (Exception e) {

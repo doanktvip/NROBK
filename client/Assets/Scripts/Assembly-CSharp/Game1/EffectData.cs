@@ -206,6 +206,11 @@ namespace Game1
 						}
 					}
 				}
+				if (iss.available() < 2)
+				{
+					ensureFallbackAnimData();
+					return;
+				}
 				short num6 = iss.readShort();
 				arrFrame = new short[num6];
 				if (ID >= 201)
@@ -235,6 +240,7 @@ namespace Game1
 					{
 						anim_data[0] = new short[num8];
 						Array.Copy(array, 0, anim_data[num7], 0, num8);
+						ensureFallbackAnimData();
 						return;
 					}
 					for (int m = 0; m < 16; m++)
@@ -244,6 +250,7 @@ namespace Game1
 							anim_data[m] = anim_data[2];
 						}
 					}
+					ensureFallbackAnimData();
 				}
 				else
 				{
@@ -251,10 +258,38 @@ namespace Game1
 					{
 						arrFrame[n] = iss.readShort();
 					}
+					ensureFallbackAnimData();
 				}
 			}
 			catch (Exception)
 			{
+				ensureFallbackAnimData();
+			}
+		}
+
+		private void ensureFallbackAnimData()
+		{
+			if (frame == null || frame.Length == 0)
+			{
+				return;
+			}
+			if (arrFrame == null || arrFrame.Length == 0)
+			{
+				arrFrame = new short[frame.Length];
+				for (int m = 0; m < frame.Length; m++)
+				{
+					arrFrame[m] = (short)m;
+				}
+			}
+			if (anim_data != null)
+			{
+				for (int s = 0; s < anim_data.Length; s++)
+				{
+					if (anim_data[s] == null)
+					{
+						anim_data[s] = arrFrame;
+					}
+				}
 			}
 		}
 

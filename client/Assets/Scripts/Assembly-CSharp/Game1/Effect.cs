@@ -175,7 +175,7 @@ namespace Game1
 			indexTo = -1;
 			trans = -1;
 			typeEff = 4;
-			if (id == 78)
+			if (id == 78 || layer == 5 || (id >= 1029 && id <= 1041))
 			{
 				typeEff = 5;
 			}

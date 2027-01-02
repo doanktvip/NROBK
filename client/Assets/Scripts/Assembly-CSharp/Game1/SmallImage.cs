@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game1.Assets.src.e;
+using UnityEngine;
 
 namespace Game1
 {
@@ -182,6 +183,40 @@ namespace Game1
 					g.drawRegion(small3, 0, 0, mGraphics.getImageWidth(small3.img), mGraphics.getImageHeight(small3.img), transform, x, y, anchor);
 				}
 			}
+		}
+
+		public static void drawSmallImageFit(mGraphics g, int id, int cx, int cy, int maxW, int maxH)
+		{
+			if (id < 0 || maxW <= 0 || maxH <= 0 || imgNew == null || id >= imgNew.Length)
+			{
+				drawSmallImage(g, id, cx, cy, 0, 3);
+				return;
+			}
+			bool usesAtlas = imgbig != null && smallImg != null && id < smallImg.Length && smallImg[id] != null
+				&& smallImg[id][1] < 256 && smallImg[id][3] < 256 && smallImg[id][2] < 256 && smallImg[id][4] < 256;
+			if (usesAtlas)
+			{
+				drawSmallImage(g, id, cx, cy, 0, 3);
+				return;
+			}
+			Small small = imgNew[id];
+			if (small == null || small.img == null || small.img == imgEmpty)
+			{
+				drawSmallImage(g, id, cx, cy, 0, 3);
+				return;
+			}
+			Image img = small.img;
+			int imgW = mGraphics.getImageWidth(img);
+			int imgH = mGraphics.getImageHeight(img);
+			if (imgW <= 0 || imgH <= 0 || (imgW <= maxW && imgH <= maxH))
+			{
+				drawSmallImage(g, id, cx, cy, 0, 3);
+				return;
+			}
+			float scale = Mathf.Min((float)maxW / imgW, (float)maxH / imgH);
+			int drawW = Mathf.Max(1, Mathf.RoundToInt(imgW * scale));
+			int drawH = Mathf.Max(1, Mathf.RoundToInt(imgH * scale));
+			g.drawImageScale(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH, 0);
 		}
 
 		public static void drawSmallImage(mGraphics g, int id, int f, int x, int y, int w, int h, int transform, int anchor)

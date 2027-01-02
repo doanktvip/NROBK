@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import nro.consts.ConstPlayer;
+import nro.data.DataGame;
 import nro.domain.player.Inventory;
 import nro.domain.player.Player;
 import nro.domain.player.system.Template;
 import nro.domain.world.npc.MagicTreeConfig;
+import nro.network.presenter.EffectPresenter;
 import org.junit.jupiter.api.Test;
 
 class EquipmentSlotMappingTest {
@@ -23,6 +25,13 @@ class EquipmentSlotMappingTest {
         Item item = new Item();
         item.template = tpl;
         item.quantity = 1;
+        Template.ItemOptionTemplate optTpl = new Template.ItemOptionTemplate();
+        optTpl.id = 73;
+        optTpl.name = "Default";
+        Item.ItemOption opt = new Item.ItemOption();
+        opt.optionTemplate = optTpl;
+        opt.param = 0;
+        item.itemOptions.add(opt);
         return item;
     }
 
@@ -81,5 +90,83 @@ class EquipmentSlotMappingTest {
 
         Item peaLv1 = makeEquip(13, 17, -1);
         assertTrue(MagicTreeConfig.isPeaItem(peaLv1), "Pea #13 (type 17) must be recognized as a pea");
+    }
+
+    @Test
+    void addItemBagKeepsType9MountAndType10LinhThuWhileAddingSystemCurrencyById() {
+        Player pl = new Player();
+        pl.inventory.gold = 0;
+        pl.inventory.gem = 0;
+        pl.inventory.ruby = 0;
+        for (int i = 0; i < 10; i++) {
+            pl.inventory.itemsBag.add(ItemService.gI().createItemNull());
+        }
+
+        Item mount = makeEquip(733, 9, -1);
+        Item linhThu = makeEquip(1393, 10, -1);
+        assertTrue(InventoryService.gI().addItemBag(pl, mount), "Type 9 mount must be added to bag");
+        assertTrue(InventoryService.gI().addItemBag(pl, linhThu), "Type 10 linh thu must be added to bag");
+        assertEquals(0L, pl.inventory.gold, "Type 9 mount must not be converted to gold");
+        assertEquals(0, pl.inventory.gem, "Type 10 linh thu must not be converted to gem");
+        assertTrue(InventoryService.gI().isExistItemBag(pl, 733), "Mount #733 must exist in bag");
+        assertTrue(InventoryService.gI().isExistItemBag(pl, 1393), "Linh thu #1393 must exist in bag");
+
+        Item gold76 = makeEquip(76, 19, -1);
+        gold76.quantity = 500;
+        Item gold190 = makeEquip(190, 19, -1);
+        gold190.quantity = 1500;
+        Item gem77 = makeEquip(77, 19, -1);
+        gem77.quantity = 25;
+        Item ruby861 = makeEquip(861, 19, -1);
+        ruby861.quantity = 40;
+
+        assertTrue(InventoryService.gI().addItemBag(pl, gold76));
+        assertTrue(InventoryService.gI().addItemBag(pl, gold190));
+        assertTrue(InventoryService.gI().addItemBag(pl, gem77));
+        assertTrue(InventoryService.gI().addItemBag(pl, ruby861));
+
+        assertEquals(2000L, pl.inventory.gold, "Currency #76 and #190 must add gold");
+        assertEquals(25, pl.inventory.gem, "Currency #77 must add gem");
+        assertEquals(40, pl.inventory.ruby, "Currency #861 must add ruby");
+    }
+
+    @Test
+    void playerGetMountReturnsMappedOrFallbackPartPlus30000ForType9() {
+        Player pl = new Player();
+        pl.gender = ConstPlayer.TRAI_DAT;
+        while (pl.inventory.itemsBody.size() < Inventory.BODY_SLOT_COUNT) {
+            pl.inventory.itemsBody.add(ItemService.gI().createItemNull());
+        }
+
+        // 1. Type 9 with id >= 500 using fallback (part + 30000) when not in MAP_MOUNT_NUM
+        Item fallbackMount = makeEquip(733, 9, -1);
+        fallbackMount.template.part = 42;
+        DataGame.MAP_MOUNT_NUM.remove(fallbackMount.template.id);
+        pl.inventory.itemsBody.set(9, fallbackMount);
+        assertEquals((short) 30042, pl.getMount(), "Type 9 mount >= 500 must fallback to part + 30000");
+
+        // 2. Type 9 with id >= 500 using MAP_MOUNT_NUM entry
+        DataGame.MAP_MOUNT_NUM.put(fallbackMount.template.id, (short) 30099);
+        try {
+            assertEquals((short) 30099, pl.getMount(), "Type 9 mount >= 500 must prefer MAP_MOUNT_NUM");
+        } finally {
+            DataGame.MAP_MOUNT_NUM.remove(fallbackMount.template.id);
+        }
+
+        // 3. Type 9 with id < 500 returns template id directly
+        Item classicMount = makeEquip(346, 9, -1);
+        pl.inventory.itemsBody.set(9, classicMount);
+        assertEquals((short) 346, pl.getMount(), "Type 9 mount < 500 must return template id");
+
+        // 4. Wrong gender returns -1
+        classicMount.template.gender = ConstPlayer.NAMEC;
+        assertEquals((short) -1, pl.getMount(), "Mount with mismatched gender must return -1");
+
+        // 5. Effect layer helper check (slot 10 Linh thu -> layer 5; slot 13/15 -> -1 if >=201 else 1)
+        assertEquals(5, EffectPresenter.resolveBodyEffectLayer(10, 1029));
+        assertEquals(5, EffectPresenter.resolveBodyEffectLayer(10, 150));
+        assertEquals(-1, EffectPresenter.resolveBodyEffectLayer(13, 201));
+        assertEquals(-1, EffectPresenter.resolveBodyEffectLayer(15, 350));
+        assertEquals(1, EffectPresenter.resolveBodyEffectLayer(13, 200));
     }
 }

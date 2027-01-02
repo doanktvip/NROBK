@@ -785,6 +785,10 @@ public class Service {
         EffectPresenter.gI().sendEffPlayer(pl);
     }
 
+    public void sendBodyEquipmentEffects(Player pl, Player plReceive) {
+        EffectPresenter.gI().sendBodyEquipmentEffects(pl, plReceive);
+    }
+
     public void sendEffAllPlayerMapToMe(Player pl) {
         EffectPresenter.gI().sendEffAllPlayerMapToMe(pl);
     }
