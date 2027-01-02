@@ -43,6 +43,7 @@ import nro.domain.task.TaskMain;
 import nro.domain.task.TaskService;
 import nro.domain.world.map.MapService;
 import nro.domain.world.npc.DuaHauEgg;
+import nro.domain.world.npc.LinhThuEgg;
 import nro.domain.world.npc.MabuEgg;
 import nro.domain.world.npc.MagicTree;
 import nro.network.MySession;
@@ -639,7 +640,7 @@ public class PlayerLoader {
 
     public static void loadEggs(Player player, JsonObject obj) {
         if (obj == null) {
-            player.dataLinhThuEgg = "[]";
+            player.linhThuEgg = null;
             return;
         }
         if (obj.has("mabu") && obj.get("mabu").isJsonArray()) {
@@ -654,11 +655,15 @@ public class PlayerLoader {
                 player.DuaHauEgg = new DuaHauEgg(player, JsonCodec.getLong(arr.get(0), 0L), JsonCodec.getLong(arr.get(1), 0L));
             }
         }
-        JsonElement linhThu = obj.get("linhthu");
-        if (linhThu != null && !linhThu.isJsonNull()) {
-            player.dataLinhThuEgg = linhThu.toString();
+        if (obj.has("linhthu") && obj.get("linhthu").isJsonArray()) {
+            JsonArray arr = obj.getAsJsonArray("linhthu");
+            if (arr.size() >= 2) {
+                player.linhThuEgg = new LinhThuEgg(player, JsonCodec.getLong(arr.get(0), 0L), JsonCodec.getLong(arr.get(1), 0L));
+            } else {
+                player.linhThuEgg = null;
+            }
         } else {
-            player.dataLinhThuEgg = "[]";
+            player.linhThuEgg = null;
         }
     }
 

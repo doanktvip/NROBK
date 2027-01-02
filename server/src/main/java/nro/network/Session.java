@@ -14,6 +14,7 @@ import nro.utils.StringUtil;
 
 public class Session implements ISession {
 
+    private static final int SOCKET_TIMEOUT_MS = 15 * 60 * 1000;
     private static ISession instance;
     private static int ID_INIT;
 
@@ -54,7 +55,7 @@ public class Session implements ISession {
         try {
             this.socket.setSendBufferSize(64 * 1024);
             this.socket.setReceiveBufferSize(64 * 1024);
-            this.socket.setSoTimeout(120_000);
+            this.socket.setSoTimeout(SOCKET_TIMEOUT_MS);
         } catch (SocketException ex) {
             Logger.logException(Session.class, ex, "Failed to configure socket options");
         }

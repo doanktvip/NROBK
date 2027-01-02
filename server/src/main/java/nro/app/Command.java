@@ -57,6 +57,8 @@ public class Command {
     private void initAdminCommands() {
         adminCommands.put("item", player -> Input.gI().createFormGiveItem(player));
         adminCommands.put("brl", player -> BossAdminPresenter.gI().showListBoss(player, BossRegistry.gI().bucket(BossBucketType.BROLY)));
+        adminCommands.put("mini", player -> BossAdminPresenter.gI().showListBossByGroups(
+                player, BossRegistry.gI().bucket(BossBucketType.WORLD), BossAdminPresenter.MINI_GROUPS, "Mini Boss"));
         adminCommands.put("getitem", player -> Input.gI().createFormGetItem(player));
         adminCommands.put("hs", player -> Service.gI().releaseCooldownSkill(player));
         adminCommands.put("d", player -> Service.gI().setPos(player, player.location.x, player.location.y + 10));
@@ -66,7 +68,7 @@ public class Command {
                 + "\n Sessions: " + SessionManager.gI().getNumSession()
                 + "\nThreads: " + Thread.activeCount()
                 + " luồng" + "\n" + SystemMetrics.ToString(),
-                "Ngọc rồng", "Đệ tử", "Bảo trì", "Tìm kiếm\nngười chơi", "Boss", "Đóng"));
+                "Ngọc rồng", "Đệ tử", "Bảo trì", "Tìm kiếm\nngười chơi", "Boss", "Mini Boss", "Đóng"));
     }
 
     private void initParameterizedCommands() {

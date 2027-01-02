@@ -677,11 +677,16 @@ public class Controller implements IMessageHandler {
                             case 0, 1, 2 -> {
                                 SuperRankService.gI().competing(player, _id);
                             }
+                            case 4 -> {
+                                Service.gI().sendThongBao(player, "Rađa chỉ dùng để xem vị trí và thời gian hồi sinh Boss.");
+                            }
                             default -> {
                                 if (player.isAdmin()) {
                                     Boss boss = BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(_id);
-                                    if (boss != null) {
+                                    if (boss != null && boss.zone != null) {
                                         ChangeMapService.gI().changeMapYardrat(player, boss.zone, boss.location.x, boss.location.y);
+                                    } else if (boss != null) {
+                                        Service.gI().sendThongBao(player, "Boss này hiện đang nghỉ chờ hồi sinh.");
                                     }
                                 } else {
                                     Service.gI().sendThongBao(player, "Không thể thực hiện");

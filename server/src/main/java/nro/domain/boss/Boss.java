@@ -361,6 +361,17 @@ public class Boss extends Player implements IBoss {
         }
     }
 
+    public long getRemainingRespawnSeconds() {
+        if (this.zone != null && !this.isDie()) {
+            return 0L;
+        }
+        if (this.secondsRest <= 0 || this.lastTimeRest <= 0L) {
+            return 0L;
+        }
+        long remainMs = (this.lastTimeRest + this.secondsRest * 1000L) - System.currentTimeMillis();
+        return Math.max(0L, (remainMs + 999L) / 1000L);
+    }
+
     @Override
     public void rest() {
         int nextLevel = this.currentLevel + 1;

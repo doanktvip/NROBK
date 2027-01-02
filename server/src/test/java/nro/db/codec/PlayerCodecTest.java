@@ -29,6 +29,7 @@ import nro.domain.skill.NClass;
 import nro.domain.skill.Skill;
 import nro.domain.task.BadgesTask;
 import nro.domain.world.npc.DuaHauEgg;
+import nro.domain.world.npc.LinhThuEgg;
 import nro.domain.world.npc.MabuEgg;
 import nro.domain.world.npc.MagicTree;
 import org.junit.jupiter.api.AfterEach;
@@ -275,13 +276,14 @@ class PlayerCodecTest {
         JsonObject charObj = PlayerSaver.serializeCharacter(src);
         assertCleanNativeJson(charObj.toString(), "data_character");
 
-        // data_eggs (có trứng Ma Bư & Dưa Hấu, linh thú null)
+        // data_eggs (có trứng Ma Bư, Dưa Hấu & Linh Thú)
         src.mabuEgg = new MabuEgg(src, now - 10_000L, 864_000_000L);
         src.DuaHauEgg = new DuaHauEgg(src, now - 5_000L, 3_600_000L);
-        src.dataLinhThuEgg = "[]";
+        src.linhThuEgg = new LinhThuEgg(src, now - 2_000L, LinhThuEgg.DEFAULT_TIME_DONE);
         JsonObject eggsObj = PlayerSaver.serializeEggs(src);
         assertCleanNativeJson(eggsObj.toString(), "data_eggs");
-        assertTrue(eggsObj.get("linhthu").isJsonNull());
+        assertTrue(eggsObj.get("linhthu").isJsonArray());
+        assertEquals(2, eggsObj.getAsJsonArray("linhthu").size());
 
         // data_tasks
         src.playerTask.sideTask.receivedTime = now;
@@ -387,7 +389,17 @@ class PlayerCodecTest {
         assertEquals(864_000_000L, dst.mabuEgg.timeDone);
         assertNotNull(dst.DuaHauEgg);
         assertEquals(3_600_000L, dst.DuaHauEgg.timeDone);
-        assertEquals("[]", dst.dataLinhThuEgg);
+        assertNotNull(dst.linhThuEgg);
+        assertEquals(now - 2_000L, dst.linhThuEgg.lastTimeCreate);
+        assertEquals(LinhThuEgg.DEFAULT_TIME_DONE, dst.linhThuEgg.timeDone);
+
+        // Verify null linhthu round-trips to null
+        Player noEggSrc = new Player();
+        JsonObject emptyEggs = PlayerSaver.serializeEggs(noEggSrc);
+        assertTrue(emptyEggs.get("linhthu").isJsonNull());
+        Player noEggDst = new Player();
+        PlayerLoader.loadEggs(noEggDst, emptyEggs);
+        assertNull(noEggDst.linhThuEgg);
 
         PlayerLoader.loadTasks(dst, tasksObj);
         assertEquals(3, dst.playerTask.sideTask.count);

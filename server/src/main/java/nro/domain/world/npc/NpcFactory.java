@@ -1,5 +1,7 @@
 package nro.domain.world.npc;
 
+import nro.domain.world.npc.scripts.TrungLinhThu;
+
 
 import org.slf4j.LoggerFactory;
 import nro.domain.world.npc.scripts.Whis;
@@ -176,6 +178,8 @@ public class NpcFactory {
                     new LinhCanh(mapId, status, cx, cy, tempId, avatar);
                 case ConstNpc.QUA_TRUNG ->
                     new QuaTrung(mapId, status, cx, cy, tempId, avatar);
+                case ConstNpc.TRUNG_LINH_THU ->
+                    new TrungLinhThu(mapId, status, cx, cy, tempId, avatar);
                 case ConstNpc.QUOC_VUONG ->
                     new QuocVuong(mapId, status, cx, cy, tempId, avatar);
                 case ConstNpc.BUNMA_TL ->
@@ -509,6 +513,13 @@ public class NpcFactory {
                                 Input.gI().createFormFindPlayer(player);
                             case 4 ->
                                 BossAdminPresenter.gI().showListBoss(player, BossRegistry.gI().bucket(BossBucketType.WORLD));
+                            case 5 ->
+                                BossAdminPresenter.gI().showListBossByGroups(
+                                        player,
+                                        BossRegistry.gI().bucket(BossBucketType.WORLD),
+                                        BossAdminPresenter.MINI_GROUPS,
+                                        "Mini Boss"
+                                );
                         }
                     }
                     case ConstNpc.CONFIRM_DISSOLUTION_CLAN -> {

@@ -1,5 +1,7 @@
 package nro.domain.world.map;
 
+import nro.domain.world.npc.LinhThuEgg;
+
 
 import nro.domain.world.npc.NpcService;
 import nro.consts.ConstMap;
@@ -604,6 +606,9 @@ public class ChangeMapService {
                     player.DuaHauEgg.sendDuaHauEgg();
                 }
             }
+        }
+        if (player.zone != null && player.zone.map.mapId == LinhThuEgg.MAP_ID && player.linhThuEgg != null) {
+            player.linhThuEgg.sendLinhThuEgg();
         }
     }
 

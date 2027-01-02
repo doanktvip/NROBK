@@ -23,6 +23,7 @@ import nro.domain.item.ItemTime;
 import nro.domain.world.npc.MagicTree;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTask;
+import nro.domain.world.npc.LinhThuEgg;
 import nro.domain.world.npc.MabuEgg;
 import nro.domain.world.mob.MobMe;
 import nro.data.DataGame;
@@ -122,7 +123,7 @@ public class Player implements Runnable {
     public MagicTree magicTree;                             // [DB: data_magic_tree]
     public MabuEgg mabuEgg;                                 // [DB: data_mabu_egg]
     public DuaHauEgg DuaHauEgg;                             // [DB: data_duahau_egg]
-    public String dataLinhThuEgg = "[]";                    // [DB: data_linh_thu_egg]
+    public LinhThuEgg linhThuEgg;                           // [DB: data_eggs.linhthu]
 
     // --- 6. Hoạt động & xã hội ---
     public RewardBlackBall rewardBlackBall;                 // [DB: data_black_ball]
@@ -466,6 +467,11 @@ public class Player implements Runnable {
                     if (this.zone != null && this.zone.map.mapId == (21 + this.gender)) {
                         if (this.DuaHauEgg != null) {
                             this.DuaHauEgg.sendDuaHauEgg();
+                        }
+                    }
+                    if (this.zone != null && this.zone.map.mapId == LinhThuEgg.MAP_ID) {
+                        if (this.linhThuEgg != null) {
+                            this.linhThuEgg.sendLinhThuEgg();
                         }
                     }
 
@@ -1554,6 +1560,10 @@ public class Player implements Runnable {
         if (DuaHauEgg != null) {
             DuaHauEgg.dispose();
             DuaHauEgg = null;
+        }
+        if (linhThuEgg != null) {
+            linhThuEgg.dispose();
+            linhThuEgg = null;
         }
         if (playerTask != null) {
             playerTask.dispose();

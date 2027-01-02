@@ -53,6 +53,10 @@ public class NpcManager {
                 if (npc.tempId == ConstNpc.DUA_HAU && player.DuaHauEgg == null && player.zone.map.mapId == (21 + player.gender)) {
                     continue;
                 }
+                // Điều kiện loại trừ NPC Trứng Linh Thú (chỉ chủ trứng mới thấy ở Siêu Thị)
+                if (npc.tempId == ConstNpc.TRUNG_LINH_THU && player.linhThuEgg == null && player.zone.map.mapId == LinhThuEgg.MAP_ID) {
+                    continue;
+                }
                 // Điều kiện loại trừ NPC shop hành tinh (Bulma, Dende, Appule) cho đến NV #5 Bước 2 (Nói chuyện với {shop_npc})
                 else if ((npc.tempId == ConstNpc.BUNMA || npc.tempId == ConstNpc.DENDE || npc.tempId == ConstNpc.APPULE)
                         && !TaskService.gI().hasReachedTaskStep(player, "MAIN_05_RESCUE", 2)) {

@@ -267,11 +267,11 @@ public class PlayerSaver {
             obj.add("duahau", JsonNull.INSTANCE);
         }
 
-        if (player.dataLinhThuEgg != null && !player.dataLinhThuEgg.isBlank()
-                && !"[]".equals(player.dataLinhThuEgg.trim())
-                && !"null".equalsIgnoreCase(player.dataLinhThuEgg.trim())) {
-            JsonElement parsed = JsonCodec.parse(player.dataLinhThuEgg);
-            obj.add("linhthu", parsed != null ? parsed : JsonNull.INSTANCE);
+        if (player.linhThuEgg != null) {
+            JsonArray arr = new JsonArray();
+            arr.add(player.linhThuEgg.lastTimeCreate);
+            arr.add(player.linhThuEgg.timeDone);
+            obj.add("linhthu", arr);
         } else {
             obj.add("linhthu", JsonNull.INSTANCE);
         }

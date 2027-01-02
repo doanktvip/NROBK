@@ -36,12 +36,14 @@ import nro.consts.ConstTaskBadges;
 import nro.domain.world.map.ItemMap;
 import nro.domain.world.map.Zone;
 import nro.domain.player.Inventory;
+import nro.domain.world.npc.LinhThuEgg;
 import nro.domain.world.npc.MagicTree;
 import nro.domain.world.npc.NpcService;
 import nro.domain.player.Inventory;
 import nro.domain.player.Player;
 import nro.domain.skill.Skill;
 import nro.network.Message;
+import nro.network.presenter.BossAdminPresenter;
 import nro.domain.world.map.ChangeMapService;
 import nro.utils.SkillUtil;
 import nro.app.Manager;
@@ -255,6 +257,13 @@ public class UseItem {
                     }
                     default:
                         switch (item.template.id) {
+                            case ConstItem.RADA_DO_BOSS:
+                                if (item.quantity >= 1) {
+                                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+                                    InventoryService.gI().sendItemBags(pl);
+                                    BossAdminPresenter.gI().showBossRadar(pl);
+                                }
+                                break;
                             case 992: // Nhan thoi khong
                                 pl.type = 2;
                                 pl.maxTime = 5;
@@ -800,6 +809,19 @@ public class UseItem {
                                     }
                                 } else {
                                     Service.gI().sendThongBao(pl, "Bạn đã có quả trứng nên không thể sử dụng");
+                                }
+                                break;
+                            case ConstItem.TRUNG_LINH_THU:
+                                if (pl.linhThuEgg == null) {
+                                    LinhThuEgg.createLinhThuEgg(pl);
+                                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+                                    InventoryService.gI().sendItemBags(pl);
+                                    Service.gI().sendThongBao(pl, "Bạn vừa nhận được Trứng Linh Thú ở Siêu Thị");
+                                    if (pl.zone != null && pl.zone.map != null && pl.zone.map.mapId == LinhThuEgg.MAP_ID) {
+                                        ChangeMapService.gI().changeMapInYard(pl, LinhThuEgg.MAP_ID, pl.zone.zoneId, pl.location.x);
+                                    }
+                                } else {
+                                    Service.gI().sendThongBao(pl, "Bạn đã có Trứng Linh Thú ở Siêu Thị nên không thể sử dụng thêm");
                                 }
                                 break;
                             case 2006:
