@@ -245,7 +245,6 @@ public class BaHatMit extends Npc {
 
     private void openCuaHangBuaMenu(Player player) {
         NpcMenu.of(this, "Bùa của ta rất lợi hại, nhìn ngươi yếu đuối thế này, chắc muốn mua bùa để mạnh mẽ à, mua không ta bán cho, xài rồi lại thích cho mà xem.")
-                .addShop("Bùa\n1 giờ", "BUA_1H", true)
                 .addShop("Bùa\n8 giờ", "BUA_8H", true)
                 .addShop("Bùa\n1 tháng", "BUA_1M", true)
                 .addClose("Đóng")

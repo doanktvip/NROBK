@@ -127,8 +127,8 @@ public final class CharmService {
             return 60L;
         }
         return switch (shopTagName) {
-            case "BUA_8H" -> 60L * 8L;
-            case "BUA_1M" -> 60L * 24L * 30L;
+            case "BUA_8H", "SHOP_BUA_BANG_8H" -> 60L * 8L;
+            case "BUA_1M", "SHOP_BUA_BANG_1M" -> 60L * 24L * 30L;
             default -> 60L;
         };
     }

@@ -7,7 +7,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import nro.app.Manager;
+import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
+import nro.domain.charm.CharmService;
+import nro.domain.charm.CharmType;
+import nro.domain.clan.Clan;
 import nro.domain.item.Item;
 import nro.domain.player.Player;
 import nro.domain.player.system.Template;
@@ -363,5 +367,93 @@ class ShopServiceTest {
         ShopService.gI().takeItem(pl, (byte) 0, 800);
         assertEquals(555, pl.head);
         assertEquals(0L, pl.inventory.gold);
+    }
+
+    @Test
+    void resolveShopBuaMergesTemplateAndShopOptionsWithoutDuplicatesOrMutation() {
+        Map<Integer, Template.ItemOptionTemplate> savedOptMap = new HashMap<>(Manager.ITEM_OPTION_TEMPLATE_MAP);
+        try {
+            int[] optIds = {50, 77, ConstOption.EMPTY_OPTION, ConstOption.REMAINING_DAYS, ConstOption.REMAINING_HOURS, ConstOption.REMAINING_MINUTES};
+            for (int oid : optIds) {
+                Template.ItemOptionTemplate ot = new Template.ItemOptionTemplate();
+                ot.id = oid;
+                ot.name = "Opt#" + oid;
+                Manager.ITEM_OPTION_TEMPLATE_MAP.put(oid, ot);
+            }
+
+            // 1. Personal charm shop BUA_8H (item 213 = Bùa Trí Tuệ)
+            Template.ItemTemplate personalTpl = registerTemplate(213, 13, 3, "Bùa Trí Tuệ", 1995);
+            personalTpl.itemOptions.add(new Item.ItemOption(50, 10));
+            personalTpl.itemOptions.add(new Item.ItemOption(77, 15));
+            personalTpl.itemOptions.add(new Item.ItemOption(ConstOption.EMPTY_OPTION, 0));
+
+            Shop rawPersonal = new Shop();
+            rawPersonal.tagName = "BUA_8H";
+            TabShop pTab = new TabShop();
+            pTab.shop = rawPersonal;
+            pTab.id = 1;
+            pTab.name = "Bùa 8h";
+            ItemShop rawPItem = new ItemShop();
+            rawPItem.tabShop = pTab;
+            rawPItem.temp = personalTpl;
+            rawPItem.options.add(new Item.ItemOption(50, 25)); // overrides template param 10 -> 25
+            rawPItem.options.add(new Item.ItemOption(ConstOption.REMAINING_HOURS, 99)); // stale dynamic option must be stripped
+            pTab.itemShops.add(rawPItem);
+            rawPersonal.tabShops.add(pTab);
+
+            Player pl = new Player();
+            pl.charms.addMinutes(CharmType.TRI_TUE, 120L); // 2 hours remaining
+
+            Shop resolvedPersonal = ShopService.gI().resolveShop(pl, rawPersonal, true);
+            List<Item.ItemOption> pOpts = resolvedPersonal.tabShops.get(0).itemShops.get(0).options;
+            assertEquals(3, pOpts.size(), "Expected merged [50=25, 77=15, REMAINING_HOURS=2]");
+            assertEquals(50, pOpts.get(0).optionTemplate.id);
+            assertEquals(25, pOpts.get(0).param, "Shop option param must override template option param");
+            assertEquals(77, pOpts.get(1).optionTemplate.id);
+            assertEquals(15, pOpts.get(1).param);
+            assertEquals(ConstOption.REMAINING_HOURS, pOpts.get(2).optionTemplate.id);
+            assertTrue(pOpts.get(2).param >= 1 && pOpts.get(2).param <= 2);
+
+            // Raw shop must not be mutated
+            assertEquals(2, rawPItem.options.size());
+            assertEquals(50, rawPItem.options.get(0).optionTemplate.id);
+
+            // 2. Clan charm shop SHOP_BUA_BANG_8H (item 797) with 0 remaining minutes: must NOT add EMPTY_OPTION when options exist
+            Template.ItemTemplate clanTpl = registerTemplate(797, 13, 3, "Bùa Bang 797", 7970);
+            clanTpl.itemOptions.add(new Item.ItemOption(77, 20));
+
+            Shop rawClan = new Shop();
+            rawClan.tagName = "SHOP_BUA_BANG_8H";
+            TabShop cTab = new TabShop();
+            cTab.shop = rawClan;
+            cTab.id = 2;
+            cTab.name = "Bùa Bang 8h";
+            ItemShop rawCItem = new ItemShop();
+            rawCItem.tabShop = cTab;
+            rawCItem.temp = clanTpl;
+            cTab.itemShops.add(rawCItem);
+            rawClan.tabShops.add(cTab);
+
+            pl.clan = new Clan();
+            Shop resolvedClan = ShopService.gI().resolveShop(pl, rawClan, true);
+            List<Item.ItemOption> cOpts = resolvedClan.tabShops.get(0).itemShops.get(0).options;
+            assertEquals(1, cOpts.size(), "Must not append EMPTY_OPTION when template/shop options already exist");
+            assertEquals(77, cOpts.get(0).optionTemplate.id);
+            assertEquals(20, cOpts.get(0).param);
+        } finally {
+            Manager.ITEM_OPTION_TEMPLATE_MAP.clear();
+            Manager.ITEM_OPTION_TEMPLATE_MAP.putAll(savedOptMap);
+        }
+    }
+
+    @Test
+    void charmServiceResolvesShopCharmMinutesForPersonalAndClanTags() {
+        CharmService svc = CharmService.gI();
+        assertEquals(480L, svc.resolveShopCharmMinutes("BUA_8H"));
+        assertEquals(480L, svc.resolveShopCharmMinutes("SHOP_BUA_BANG_8H"));
+        assertEquals(43_200L, svc.resolveShopCharmMinutes("BUA_1M"));
+        assertEquals(43_200L, svc.resolveShopCharmMinutes("SHOP_BUA_BANG_1M"));
+        assertEquals(60L, svc.resolveShopCharmMinutes("BUA_1H"));
+        assertEquals(60L, svc.resolveShopCharmMinutes(null));
     }
 }

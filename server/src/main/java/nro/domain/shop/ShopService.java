@@ -2,6 +2,7 @@ package nro.domain.shop;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,10 +147,12 @@ public class ShopService {
     }
 
     private boolean isCharmShopTag(String tagName) {
-        return tagName != null && (tagName.equals("BUA_1H")
-                || tagName.equals("BUA_8H")
+        return tagName != null && (tagName.equals("BUA_8H")
                 || tagName.equals("BUA_1M")
                 || tagName.equals("BUA_DETU")
+                || tagName.equals("SHOP_BUA_BANG_8H")
+                || tagName.equals("SHOP_BUA_BANG_1M")
+                || tagName.equals("BUA_1H")
                 || tagName.equals("SHOP_BUA_BANG"));
     }
 
@@ -240,18 +243,43 @@ public class ShopService {
         return false;
     }
 
+    private static boolean isDynamicCharmTimeOption(int optionId) {
+        return optionId == ConstOption.REMAINING_DAYS
+                || optionId == ConstOption.REMAINING_HOURS
+                || optionId == ConstOption.REMAINING_MINUTES;
+    }
+
     private Shop resolveShopBua(Player player, Shop s) {
         for (TabShop tabShop : s.tabShops) {
             for (ItemShop item : tabShop.itemShops) {
-                item.options.clear();
+                List<Item.ItemOption> shopOptionsSnapshot = item.options != null
+                        ? new ArrayList<>(item.options)
+                        : List.of();
+                Map<Integer, Integer> mergedOptions = new LinkedHashMap<>();
+
                 if (item.temp != null && item.temp.itemOptions != null) {
                     for (Item.ItemOption opt : item.temp.itemOptions) {
                         if (opt != null && opt.optionTemplate != null
-                                && opt.optionTemplate.id != ConstOption.EMPTY_OPTION) {
-                            item.options.add(new Item.ItemOption(opt.optionTemplate.id, opt.param));
+                                && opt.optionTemplate.id != ConstOption.EMPTY_OPTION
+                                && !isDynamicCharmTimeOption(opt.optionTemplate.id)) {
+                            mergedOptions.put(opt.optionTemplate.id, opt.param);
                         }
                     }
                 }
+
+                for (Item.ItemOption opt : shopOptionsSnapshot) {
+                    if (opt != null && opt.optionTemplate != null
+                            && opt.optionTemplate.id != ConstOption.EMPTY_OPTION
+                            && !isDynamicCharmTimeOption(opt.optionTemplate.id)) {
+                        mergedOptions.put(opt.optionTemplate.id, opt.param);
+                    }
+                }
+
+                item.options.clear();
+                for (Map.Entry<Integer, Integer> entry : mergedOptions.entrySet()) {
+                    item.options.add(new Item.ItemOption(entry.getKey(), entry.getValue()));
+                }
+
                 long min = item.temp != null
                         ? CharmService.gI().getRemainingMinutes(player, item.temp.id)
                         : 0L;
@@ -263,7 +291,7 @@ public class ShopService {
                     } else {
                         item.options.add(new Item.ItemOption(ConstOption.REMAINING_MINUTES, (int) min));
                     }
-                } else {
+                } else if (item.options.isEmpty()) {
                     item.options.add(new Item.ItemOption(ConstOption.EMPTY_OPTION, 0));
                 }
             }

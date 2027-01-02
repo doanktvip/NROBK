@@ -8,6 +8,7 @@ import nro.domain.world.map.Zone;
 import nro.domain.world.mob.Mob;
 import nro.domain.world.mob.bigboss.GauTuongCuop;
 import nro.domain.world.npc.Npc;
+import nro.domain.world.npc.NpcMenu;
 import nro.domain.player.Player;
 import nro.app.Client;
 import nro.domain.clan.ClanService;
@@ -36,7 +37,7 @@ public class GiuMaDauBo extends Npc {
 
     @Override
     public void confirmMenu(Player player, int select) {
-        if (canOpenNpc(player)) {
+        if (canOpenNpc(player) && player.idMark.isBaseMenu()) {
             switch (select) {
                 case 0 -> {
                     Zone zone = player.zone;
@@ -128,7 +129,11 @@ public class GiuMaDauBo extends Npc {
                     ShopService.gI().opendShop(player, "SHOP_CLAN", false);
                 }
                 case 4 -> {
-                    ShopService.gI().opendShop(player, "SHOP_BUA_BANG", false);
+                    NpcMenu.of(this, "Cửa hàng bùa bang hội — hãy chọn gói thời hạn bùa cho cả bang của ngươi.")
+                            .addShop("Bùa bang\n8 giờ", "SHOP_BUA_BANG_8H", true)
+                            .addShop("Bùa bang\n1 tháng", "SHOP_BUA_BANG_1M", true)
+                            .addClose("Đóng")
+                            .send(player);
                 }
                 default -> {
                 }
