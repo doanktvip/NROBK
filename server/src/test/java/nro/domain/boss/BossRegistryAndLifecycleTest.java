@@ -312,4 +312,81 @@ class BossRegistryAndLifecycleTest {
             assertEquals(BossStatus.RESPAWN, b.bossStatus, "All respawned and newly spawned instances must enter RESPAWN");
         }
     }
+
+    @Test
+    void forceRespawnBossTrimsSurplusInstancesAndCompanionsWhenMaxAliveDecreased() {
+        int suId = -60401;
+        int maiId = -60402;
+        int pilafId = -60403;
+
+        BossData suData = sampleData("Su").toBuilder()
+                .bossesAppearTogether(new int[]{maiId, pilafId})
+                .build();
+        BossData maiData = sampleData("Mai").toBuilder()
+                .typeAppear(AppearType.APPEAR_WITH_ANOTHER)
+                .build();
+        BossData pilafData = sampleData("Pi-láp").toBuilder()
+                .typeAppear(AppearType.APPEAR_WITH_ANOTHER)
+                .build();
+
+        Map<Integer, List<BossData>> dataMap = new HashMap<>();
+        dataMap.put(suId, List.of(suData));
+        dataMap.put(maiId, List.of(maiData));
+        dataMap.put(pilafId, List.of(pilafData));
+
+        Map<Integer, BossTemplateMeta> metaMapTwo = new HashMap<>();
+        metaMapTwo.put(suId, new BossTemplateMeta(suId, "SU", (byte) 0, 0, 0, 0, 0, (byte) 2, 2, "WORLD", true, AppearType.DEFAULT_APPEAR));
+        metaMapTwo.put(maiId, new BossTemplateMeta(maiId, "MAI", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.APPEAR_WITH_ANOTHER));
+        metaMapTwo.put(pilafId, new BossTemplateMeta(pilafId, "PILAF", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.APPEAR_WITH_ANOTHER));
+
+        BossRepository.replaceCachesAtomic(dataMap, metaMapTwo, Map.of());
+        Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>(dataMap);
+
+        BossSyncService.gI().syncWorldBossesWithDb();
+        assertEquals(2, BossRegistry.gI().findAllById(suId).size());
+        assertEquals(2, BossRegistry.gI().findAllById(maiId).size());
+        assertEquals(2, BossRegistry.gI().findAllById(pilafId).size());
+
+        // Decrease max_alive from 2 -> 1 and force respawn
+        Map<Integer, BossTemplateMeta> metaMapOne = new HashMap<>(metaMapTwo);
+        metaMapOne.put(suId, new BossTemplateMeta(suId, "SU", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.DEFAULT_APPEAR));
+        BossRepository.replaceCachesAtomic(dataMap, metaMapOne, Map.of());
+
+        BossSyncService.ForceRespawnResult result = BossSyncService.gI().forceRespawnBoss(suId);
+
+        assertEquals(1, result.respawnedCount());
+        assertEquals(0, result.spawnedCount());
+        assertEquals(1, result.totalActive());
+        assertEquals(1, BossRegistry.gI().findAllById(suId).size(), "Surplus Su instance must be removed");
+        assertEquals(1, BossRegistry.gI().findAllById(maiId).size(), "Surplus Mai companion must be detached");
+        assertEquals(1, BossRegistry.gI().findAllById(pilafId).size(), "Surplus Pilaf companion must be detached");
+        assertEquals(BossStatus.RESPAWN, BossRegistry.gI().findAllById(suId).get(0).bossStatus);
+    }
+
+    @Test
+    void syncWorldBossesWithDbTrimsExcessRestingInstancesWhenMaxAliveDecreased() {
+        int bossId = -60410;
+        Map<Integer, List<BossData>> dataMap = Map.of(bossId, List.of(sampleData("TrimSyncBoss")));
+        Map<Integer, BossTemplateMeta> metaTwo = Map.of(
+                bossId,
+                new BossTemplateMeta(bossId, "TRIM_SYNC", (byte) 0, 0, 0, 0, 0, (byte) 2, 2, "WORLD", true, AppearType.DEFAULT_APPEAR)
+        );
+        BossRepository.replaceCachesAtomic(dataMap, metaTwo, Map.of());
+        Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>(dataMap);
+
+        BossSyncService.gI().syncWorldBossesWithDb();
+        assertEquals(2, BossRegistry.gI().countActiveInstances(bossId));
+
+        // Reduce max_alive from 2 -> 1 while both are REST
+        Map<Integer, BossTemplateMeta> metaOne = Map.of(
+                bossId,
+                new BossTemplateMeta(bossId, "TRIM_SYNC", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.DEFAULT_APPEAR)
+        );
+        BossRepository.replaceCachesAtomic(dataMap, metaOne, Map.of());
+
+        BossSyncService.gI().syncWorldBossesWithDb();
+
+        assertEquals(1, BossRegistry.gI().countActiveInstances(bossId), "Excess REST instance must be trimmed to max_alive=1");
+        assertEquals(1, BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().size());
+    }
 }

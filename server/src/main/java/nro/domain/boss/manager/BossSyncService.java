@@ -68,8 +68,12 @@ public class BossSyncService {
             }
             int desired = Math.max(1, meta.maxAlive());
             int current = BossRegistry.gI().countActiveInstances(meta.id());
-            for (int i = current; i < desired; i++) {
-                BossFactory.gI().createBoss(meta.id());
+            if (current > desired) {
+                BossRegistry.gI().removeExcessRestingBossesById(meta.id(), current - desired);
+            } else {
+                for (int i = current; i < desired; i++) {
+                    BossFactory.gI().createBoss(meta.id());
+                }
             }
         }
     }
@@ -91,14 +95,18 @@ public class BossSyncService {
             return null;
         }
 
+        int desired = Math.max(1, meta.maxAlive());
         List<Boss> existing = BossRegistry.gI().findAllById(bossId);
         int respawned = 0;
-        for (Boss boss : existing) {
-            boss.prepareForForceRespawn();
-            respawned++;
+        for (int i = 0; i < existing.size(); i++) {
+            if (i < desired) {
+                existing.get(i).prepareForForceRespawn();
+                respawned++;
+            } else {
+                existing.get(i).despawnAndDetachPermanently();
+            }
         }
 
-        int desired = Math.max(1, meta.maxAlive());
         int spawned = 0;
         for (int i = existing.size(); i < desired; i++) {
             Boss created = BossFactory.gI().createBoss(bossId);

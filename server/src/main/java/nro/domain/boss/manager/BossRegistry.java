@@ -70,18 +70,31 @@ public class BossRegistry {
     }
 
     public void removeRestingBossesById(int bossId) {
+        removeExcessRestingBossesById(bossId, Integer.MAX_VALUE);
+    }
+
+    public int removeExcessRestingBossesById(int bossId, int maxToRemove) {
+        if (maxToRemove <= 0) {
+            return 0;
+        }
+        int removed = 0;
         for (BossBucketType type : BossBucketType.values()) {
             if (!type.isAutoSpawnTracked()) {
                 continue;
             }
             BossBucket bucket = this.buckets.get(type);
             for (Boss boss : bucket.getBosses()) {
+                if (removed >= maxToRemove) {
+                    return removed;
+                }
                 if (boss != null && (int) boss.id == bossId && boss.bossStatus == BossStatus.REST) {
+                    boss.despawnAndDetachPermanently();
                     bucket.removeBoss(boss);
-                    boss.setOwnerBucket(null);
+                    removed++;
                 }
             }
         }
+        return removed;
     }
 
     public List<Boss> findAllById(int bossId) {

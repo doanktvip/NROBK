@@ -896,25 +896,7 @@ public class Boss extends Player implements IBoss {
      */
     public void prepareForForceRespawn() {
         cleanupDeathBeams();
-        if (this.bossAppearTogether != null) {
-            for (Boss[] group : this.bossAppearTogether) {
-                if (group == null) {
-                    continue;
-                }
-                for (Boss companion : group) {
-                    if (companion == null) {
-                        continue;
-                    }
-                    companion.cleanupDeathBeams();
-                    if (companion.zone != null) {
-                        ChangeMapService.gI().exitMap(companion);
-                    }
-                    companion.lastZone = null;
-                    companion.currentLevel = -1;
-                    companion.changeStatus(BossStatus.REST);
-                }
-            }
-        }
+        cleanupAppearTogetherCompanions(false);
         if (this.zone != null) {
             ChangeMapService.gI().exitMap(this);
         }
@@ -923,6 +905,48 @@ public class Boss extends Player implements IBoss {
         this.lastTimeRest = 0L;
         this.refreshBossDataFromDb();
         this.changeStatus(BossStatus.RESPAWN);
+    }
+
+    /**
+     * Gỡ vĩnh viễn Boss chính cùng toàn bộ Boss phụ {@code bossAppearTogether} khỏi map
+     * và khỏi {@link BossBucket} (dùng khi giảm {@code max_alive} hoặc tắt Boss).
+     */
+    public void despawnAndDetachPermanently() {
+        cleanupDeathBeams();
+        cleanupAppearTogetherCompanions(true);
+        if (this.zone != null) {
+            ChangeMapService.gI().exitMap(this);
+        }
+        this.lastZone = null;
+        this.currentLevel = -1;
+        this.changeStatus(BossStatus.REST);
+        this.detachFromBucket();
+    }
+
+    private void cleanupAppearTogetherCompanions(boolean detachFromBucket) {
+        if (this.bossAppearTogether == null) {
+            return;
+        }
+        for (Boss[] group : this.bossAppearTogether) {
+            if (group == null) {
+                continue;
+            }
+            for (Boss companion : group) {
+                if (companion == null) {
+                    continue;
+                }
+                companion.cleanupDeathBeams();
+                if (companion.zone != null) {
+                    ChangeMapService.gI().exitMap(companion);
+                }
+                companion.lastZone = null;
+                companion.currentLevel = -1;
+                companion.changeStatus(BossStatus.REST);
+                if (detachFromBucket) {
+                    companion.detachFromBucket();
+                }
+            }
+        }
     }
 
     @Override
