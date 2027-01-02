@@ -33,6 +33,8 @@ namespace Game1
 
 		public PetFollow petFollow;
 
+		public PetFollow luckyMouseFollow;
+
 		public int rank;
 
 		public const sbyte A_STAND = 1;
@@ -1392,15 +1394,8 @@ namespace Game1
 			{
 				if (GameCanvas.gameTick % 3 == 0)
 				{
-					if (myCharz().cdir == 1)
-					{
-						petFollow.cmtoX = cx - 20;
-					}
-					if (myCharz().cdir == -1)
-					{
-						petFollow.cmtoX = cx + 20;
-					}
-					petFollow.cmtoY = cy - 40;
+					petFollow.cmtoX = ((cdir == 1) ? (cx - 68) : (cx + 68));
+					petFollow.cmtoY = cy - 54;
 					if (petFollow.cmx > cx)
 					{
 						petFollow.dir = -1;
@@ -1419,6 +1414,36 @@ namespace Game1
 					}
 				}
 				petFollow.update();
+			}
+			if (luckyMouseFollow != null)
+			{
+				if (GameCanvas.gameTick % 3 == 0 || (luckyMouseFollow.cmx == 0 && luckyMouseFollow.cmy == 0))
+				{
+					luckyMouseFollow.cmtoX = ((cdir == 1) ? (cx - 68) : (cx + 68));
+					luckyMouseFollow.cmtoY = cy - 18;
+					if (luckyMouseFollow.cmtoX < 100)
+					{
+						luckyMouseFollow.cmtoX = 100;
+					}
+					if (luckyMouseFollow.cmtoX > TileMap.pxw - 100)
+					{
+						luckyMouseFollow.cmtoX = TileMap.pxw - 100;
+					}
+					if (luckyMouseFollow.cmx == 0 && luckyMouseFollow.cmy == 0)
+					{
+						luckyMouseFollow.cmx = luckyMouseFollow.cmtoX;
+						luckyMouseFollow.cmy = luckyMouseFollow.cmtoY;
+					}
+					if (luckyMouseFollow.cmx > cx)
+					{
+						luckyMouseFollow.dir = -1;
+					}
+					else
+					{
+						luckyMouseFollow.dir = 1;
+					}
+				}
+				luckyMouseFollow.update();
 			}
 			if (!me && cHP <= 0 && clanID != -100 && statusMe != 14 && statusMe != 5)
 			{
@@ -4883,6 +4908,10 @@ namespace Game1
 				{
 					petFollow.paint(g);
 				}
+				if (luckyMouseFollow != null)
+				{
+					luckyMouseFollow.paint(g);
+				}
 				paintMount1(g);
 				if ((TileMap.isInAirMap() && cy >= TileMap.pxh - 48) || isTeleport)
 				{
@@ -5008,7 +5037,7 @@ namespace Game1
 			for (int i = 0; i < vEffChar.size(); i++)
 			{
 				Effect effect = (Effect)vEffChar.elementAt(i);
-				if (effect.effId >= 201)
+				if (effect.effId >= 201 || effect.layer == 5 || effect.layer == 6)
 				{
 					effect.paint(g);
 				}

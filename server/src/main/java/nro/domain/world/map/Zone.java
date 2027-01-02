@@ -2,6 +2,7 @@ package nro.domain.world.map;
 
 
 import org.slf4j.LoggerFactory;
+import nro.consts.ConstItem;
 import nro.consts.ConstTask;
 import nro.consts.MapType;
 import nro.domain.boss.Boss;
@@ -655,8 +656,12 @@ public class Zone {
                 if (plInfo.effectSkill != null && plInfo.effectSkill.isChibi) {
                     Service.gI().sendChibiFollowToMe(plReceive, plInfo);
                 }
+                if (plInfo.itemTime != null && plInfo.itemTime.hasBuff(ConstItem.TUI_CHUOT_PHAT_TAI)) {
+                    Service.gI().sendLuckyMouseToMe(plReceive, plInfo);
+                }
             }
         } catch (Exception e) {
+            LoggerFactory.getLogger(Zone.class).error("infoPlayer follow sync error", e);
         }
 
         try {

@@ -570,7 +570,9 @@ namespace Game1.Assets.src.f
 				case 31:
 				{
 					int num26 = msg.reader().readInt();
-					if (msg.reader().readByte() == 1)
+					sbyte statusFollow = msg.reader().readByte();
+					Char targetFollow = ((num26 == Char.myCharz().charID) ? Char.myCharz() : GameScr.findCharInMap(num26));
+					if (statusFollow == 1)
 					{
 						short smallID = msg.reader().readShort();
 						sbyte b16 = -1;
@@ -595,34 +597,36 @@ namespace Game1.Assets.src.f
 						catch (Exception)
 						{
 						}
-						if (num26 == Char.myCharz().charID)
+						if (targetFollow != null)
 						{
-							Char.myCharz().petFollow = new PetFollow();
-							Char.myCharz().petFollow.smallID = smallID;
+							PetFollow pf = new PetFollow();
+							pf.smallID = smallID;
 							if (b16 > 0)
 							{
-								Char.myCharz().petFollow.SetImg(b16, array10, wimg, himg);
+								pf.SetImg(b16, array10, wimg, himg);
 							}
-							break;
+							if (smallID == 7094)
+							{
+								targetFollow.luckyMouseFollow = pf;
+							}
+							else
+							{
+								targetFollow.petFollow = pf;
+							}
 						}
-						Char char4 = GameScr.findCharInMap(num26);
-						char4.petFollow = new PetFollow();
-						char4.petFollow.smallID = smallID;
-						if (b16 > 0)
+					}
+					else if (statusFollow == 2)
+					{
+						if (targetFollow != null && targetFollow.luckyMouseFollow != null)
 						{
-							char4.petFollow.SetImg(b16, array10, wimg, himg);
+							targetFollow.luckyMouseFollow.remove();
+							targetFollow.luckyMouseFollow = null;
 						}
 					}
-					else if (num26 == Char.myCharz().charID)
+					else if (targetFollow != null && targetFollow.petFollow != null)
 					{
-						Char.myCharz().petFollow.remove();
-						Char.myCharz().petFollow = null;
-					}
-					else
-					{
-						Char char5 = GameScr.findCharInMap(num26);
-						char5.petFollow.remove();
-						char5.petFollow = null;
+						targetFollow.petFollow.remove();
+						targetFollow.petFollow = null;
 					}
 					break;
 				}

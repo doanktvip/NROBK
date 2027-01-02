@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import nro.consts.ConstItem;
 import java.util.concurrent.ConcurrentHashMap;
 import nro.domain.common.Service;
 import nro.domain.player.NPoint;
@@ -175,6 +176,9 @@ public class ItemTime {
                     int iconId = ItemTimeEffectService.resolveIconId(expiredItemId);
                     if (iconId > 0) {
                         ItemTimeService.gI().removeItemTime(player, iconId);
+                    }
+                    if (expiredItemId == ConstItem.TUI_CHUOT_PHAT_TAI) {
+                        Service.gI().sendLuckyMouse(player, false);
                     }
                 }
             }

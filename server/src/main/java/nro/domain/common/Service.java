@@ -789,6 +789,14 @@ public class Service {
         EffectPresenter.gI().sendBodyEquipmentEffects(pl, plReceive);
     }
 
+    public void sendLuckyMouse(Player player, boolean active) {
+        EffectPresenter.gI().sendLuckyMouse(player, active);
+    }
+
+    public void sendLuckyMouseToMe(Player me, Player pl) {
+        EffectPresenter.gI().sendLuckyMouseToMe(me, pl);
+    }
+
     public void sendEffAllPlayerMapToMe(Player pl) {
         EffectPresenter.gI().sendEffAllPlayerMapToMe(pl);
     }

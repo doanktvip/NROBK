@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import nro.consts.ConstItem;
+import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
 import nro.data.DataGame;
 import nro.domain.player.Inventory;
@@ -162,11 +164,48 @@ class EquipmentSlotMappingTest {
         classicMount.template.gender = ConstPlayer.NAMEC;
         assertEquals((short) -1, pl.getMount(), "Mount with mismatched gender must return -1");
 
-        // 5. Effect layer helper check (slot 10 Linh thu -> layer 5; slot 13/15 -> -1 if >=201 else 1)
+        // 5. Effect layer helper check (slot 10 Linh thu -> layer 5; slot 13 Danh hieu -> layer 6; slot 15 -> -1 if >=201 else 1)
         assertEquals(5, EffectPresenter.resolveBodyEffectLayer(10, 1029));
         assertEquals(5, EffectPresenter.resolveBodyEffectLayer(10, 150));
-        assertEquals(-1, EffectPresenter.resolveBodyEffectLayer(13, 201));
+        assertEquals(6, EffectPresenter.resolveBodyEffectLayer(13, 1009));
+        assertEquals(6, EffectPresenter.resolveBodyEffectLayer(13, 150));
+        assertEquals(-1, EffectPresenter.resolveBodyEffectLayer(15, 201));
         assertEquals(-1, EffectPresenter.resolveBodyEffectLayer(15, 350));
-        assertEquals(1, EffectPresenter.resolveBodyEffectLayer(13, 200));
+        assertEquals(1, EffectPresenter.resolveBodyEffectLayer(15, 200));
+    }
+
+    @Test
+    void trainArmorTiersAndOption92NeverExpireInIsOutOfDateTime() {
+        int[] validIds = {
+            ConstItem.GIAP_TAP_LUYEN_CAP_1,
+            ConstItem.GIAP_TAP_LUYEN_CAP_2,
+            ConstItem.GIAP_TAP_LUYEN_CAP_3,
+            ConstItem.GIAP_TAP_LUYEN_CAP_4,
+            ConstItem.GIAP_TAP_LUYEN_CAP_5
+        };
+        int[] expectedPercents = {10, 20, 30, 40, 50};
+        for (int i = 0; i < validIds.length; i++) {
+            Item armor = makeEquip(validIds[i], 7, -1);
+            armor.itemOptions.clear();
+            Template.ItemOptionTemplate opt92 = new Template.ItemOptionTemplate();
+            opt92.id = ConstOption.USE_DURATION_MINUTES;
+            opt92.name = "Use duration minutes";
+            Item.ItemOption io = new Item.ItemOption();
+            io.optionTemplate = opt92;
+            io.param = 0;
+            armor.itemOptions.add(io);
+            armor.createTime = System.currentTimeMillis() - 3_600_000L;
+
+            assertTrue(ItemService.gI().isTrainArmor(armor));
+            assertEquals(expectedPercents[i], ItemService.gI().getPercentTrainArmor(armor));
+            assertFalse(ItemService.gI().isOutOfDateTime(armor), "Train armor with option #92 must never expire");
+        }
+
+        // Chân thiên tử #534, #535, #536 must NOT be treated as Train Armor
+        for (int cttId : new int[]{534, 535, 536}) {
+            Item ctt = makeEquip(cttId, 15, -1);
+            assertFalse(ItemService.gI().isTrainArmor(ctt));
+            assertEquals(0, ItemService.gI().getPercentTrainArmor(ctt));
+        }
     }
 }

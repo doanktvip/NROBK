@@ -5,6 +5,7 @@ import nro.domain.world.npc.LinhThuEgg;
 
 
 import nro.domain.world.npc.NpcService;
+import nro.consts.ConstItem;
 import nro.consts.ConstMap;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
@@ -566,6 +567,9 @@ public class ChangeMapService {
         }
         Service.gI().sendEffAllPlayerMapToMe(player);
         Service.gI().sendEffPlayer(player);
+        if (player.itemTime != null && player.itemTime.hasBuff(ConstItem.TUI_CHUOT_PHAT_TAI)) {
+            Service.gI().sendLuckyMouse(player, true);
+        }
         sendEffectMapToMe(player);
         sendEffectMeToMap(player);
         Service.gI().sendEffMabuHoldAllPlayerMapToMe(player);

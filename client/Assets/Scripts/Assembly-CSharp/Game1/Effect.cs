@@ -26,6 +26,20 @@ namespace Game1
 
 		public const int CHAR_PET_EFF = 5;
 
+		public const int LINH_THU_OFFSET_X = 24;
+
+		public const int LINH_THU_OFFSET_Y = 19;
+
+		public const int DANH_HIEU_Y_OFFSET = 30;
+
+		private const int FOLLOW_SNAP_DISTANCE = 300;
+
+		private bool followInit;
+
+		private int followDx;
+
+		private int followDy;
+
 		public const int FIRE_TD = 0;
 
 		public const int BIRD = 1;
@@ -433,35 +447,48 @@ namespace Game1
 							break;
 						case 4:
 							x = c.cx;
-							y = c.cy;
+							y = ((layer == 6) ? (c.cy + DANH_HIEU_Y_OFFSET) : c.cy);
 							if (t < data.Length)
 							{
 								t++;
 							}
 							break;
 						case 5:
-							trans = ((c.cdir != 1) ? 1 : 0);
-							if (c.cdir == 1)
+						{
+							int targetX = ((c.cdir == 1) ? (c.cx - LINH_THU_OFFSET_X) : (c.cx + LINH_THU_OFFSET_X));
+							int targetY = ((c.isMonkey == 0) ? (c.cy - LINH_THU_OFFSET_Y) : (c.cy - LINH_THU_OFFSET_Y - 10));
+							if (!followInit || Res.abs(targetX - x) > FOLLOW_SNAP_DISTANCE || Res.abs(targetY - y) > FOLLOW_SNAP_DISTANCE)
 							{
-								x = c.cx - 15;
+								x = targetX;
+								y = targetY;
+								followDx = 0;
+								followDy = 0;
+								followInit = true;
 							}
 							else
 							{
-								x = c.cx + 15;
+								if (y != targetY)
+								{
+									int vy = (targetY - y) << 2;
+									followDy += vy;
+									y += followDy >> 4;
+									followDy &= 15;
+								}
+								if (x != targetX)
+								{
+									int vx = (targetX - x) << 2;
+									followDx += vx;
+									x += followDx >> 4;
+									followDx &= 15;
+								}
 							}
-							if (c.isMonkey == 0)
-							{
-								y = c.cy - 25;
-							}
-							else
-							{
-								y = c.cy - 35;
-							}
+							trans = ((x > c.cx) ? 1 : ((x < c.cx) ? 0 : ((c.cdir != 1) ? 1 : 0)));
 							if (t < data.Length)
 							{
 								t++;
 							}
 							break;
+						}
 						}
 						if (t == data.Length / 2 && (effId == 62 || effId == 63 || effId == 64 || effId == 65))
 						{

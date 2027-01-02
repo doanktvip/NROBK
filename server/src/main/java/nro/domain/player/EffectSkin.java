@@ -545,7 +545,7 @@ public class EffectSkin {
         }
     }
 
-    // Giáp tập luyện: sử dụng độ bền ConstOption.DURABILITY (ID 46)
+    // Giáp tập luyện: tích/giảm phút bằng ConstOption.USE_DURATION_MINUTES (ID 92)
     private void updateTrainArmor() {
         if (this.player.nPoint == null || this.player.inventory == null) {
             return;
@@ -553,8 +553,11 @@ public class EffectSkin {
         if (Util.canDoWithTime(lastTimeAddTimeTrainArmor, 60_000) && !Util.canDoWithTime(lastTimeAttack, 30_000)) {
             if (this.player.nPoint.wearingTrainArmor && this.player.inventory.trainArmor != null
                     && this.player.inventory.trainArmor.itemOptions != null) {
+                boolean foundOption = false;
                 for (Item.ItemOption io : this.player.inventory.trainArmor.itemOptions) {
-                    if (io != null && io.optionTemplate != null && io.optionTemplate.id == ConstOption.DURABILITY) {
+                    if (io != null && io.optionTemplate != null
+                            && io.optionTemplate.id == ConstOption.USE_DURATION_MINUTES) {
+                        foundOption = true;
                         if (io.param < 1000) {
                             io.param++;
                             InventoryService.gI().sendItemBody(player);
@@ -562,16 +565,24 @@ public class EffectSkin {
                         break;
                     }
                 }
+                if (!foundOption) {
+                    this.player.inventory.trainArmor.itemOptions.add(
+                            new Item.ItemOption(ConstOption.USE_DURATION_MINUTES, 1));
+                    InventoryService.gI().sendItemBody(player);
+                }
             }
             this.lastTimeAddTimeTrainArmor = System.currentTimeMillis();
         }
         if (Util.canDoWithTime(lastTimeSubTimeTrainArmor, 60_000)) {
+            boolean bagChanged = false;
             if (this.player.inventory.itemsBag != null) {
                 for (Item item : this.player.inventory.itemsBag) {
                     if (item != null && item.isNotNullItem() && ItemService.gI().isTrainArmor(item) && item.itemOptions != null) {
                         for (Item.ItemOption io : item.itemOptions) {
-                            if (io != null && io.optionTemplate != null && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0) {
+                            if (io != null && io.optionTemplate != null
+                                    && io.optionTemplate.id == ConstOption.USE_DURATION_MINUTES && io.param > 0) {
                                 io.param--;
+                                bagChanged = true;
                             }
                         }
                     }
@@ -581,7 +592,8 @@ public class EffectSkin {
                 for (Item item : this.player.inventory.itemsBox) {
                     if (item != null && item.isNotNullItem() && ItemService.gI().isTrainArmor(item) && item.itemOptions != null) {
                         for (Item.ItemOption io : item.itemOptions) {
-                            if (io != null && io.optionTemplate != null && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0) {
+                            if (io != null && io.optionTemplate != null
+                                    && io.optionTemplate.id == ConstOption.USE_DURATION_MINUTES && io.param > 0) {
                                 io.param--;
                             }
                         }
@@ -589,8 +601,10 @@ public class EffectSkin {
                 }
             }
             this.lastTimeSubTimeTrainArmor = System.currentTimeMillis();
-            InventoryService.gI().sendItemBags(player);
-            Service.gI().point(this.player);
+            if (bagChanged) {
+                InventoryService.gI().sendItemBags(player);
+                Service.gI().point(this.player);
+            }
         }
     }
 

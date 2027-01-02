@@ -383,53 +383,41 @@ public class ItemService {
     }
 
     public int getPercentTrainArmor(Item item) {
-        if (item != null) {
-            switch (item.template.id) {
-                case 529:
-                case 534:
-                    return 10;
-                case 530:
-                case 535:
-                    return 20;
-                case 531:
-                case 536:
-                    return 30;
-                case 1716:
-                    return 40;
-                default:
-                    return 0;
-            }
-        } else {
-            return 0;
+        if (item != null && item.template != null) {
+            return switch (item.template.id) {
+                case ConstItem.GIAP_TAP_LUYEN_CAP_1 -> 10;
+                case ConstItem.GIAP_TAP_LUYEN_CAP_2 -> 20;
+                case ConstItem.GIAP_TAP_LUYEN_CAP_3 -> 30;
+                case ConstItem.GIAP_TAP_LUYEN_CAP_4 -> 40;
+                case ConstItem.GIAP_TAP_LUYEN_CAP_5 -> 50;
+                default -> 0;
+            };
         }
+        return 0;
     }
 
     public boolean isTrainArmor(Item item) {
         if (item != null && item.template != null) {
-            switch (item.template.id) {
-                case 529:
-                case 534:
-                case 530:
-                case 535:
-                case 531:
-                case 536:
-                case 1716:
-                    return true;
-                default:
-                    return false;
-            }
-        } else {
-            return false;
+            return switch (item.template.id) {
+                case ConstItem.GIAP_TAP_LUYEN_CAP_1,
+                        ConstItem.GIAP_TAP_LUYEN_CAP_2,
+                        ConstItem.GIAP_TAP_LUYEN_CAP_3,
+                        ConstItem.GIAP_TAP_LUYEN_CAP_4,
+                        ConstItem.GIAP_TAP_LUYEN_CAP_5 -> true;
+                default -> false;
+            };
         }
+        return false;
     }
 
     public boolean isOutOfDateTime(Item item) {
         if (item == null || item.itemOptions == null) {
             return false;
         }
-        // Vật phẩm #1523 (Giảm thời gian đổi khu) là vật phẩm vĩnh viễn:
-        // option #92 chỉ giảm khi bật sử dụng, hết phút vẫn giữ nguyên item trong túi/rương.
-        if (item.template != null && item.template.id == ConstItem.CHUYEN_KHU_NHANH) {
+        // Vật phẩm #1523 (Giảm thời gian đổi khu) và 5 cấp Giáp tập luyện là vật phẩm vĩnh viễn:
+        // option #92 là thời gian sử dụng/tích lũy, không bao giờ dùng để tự xóa item.
+        if (isTrainArmor(item)
+                || (item.template != null && item.template.id == ConstItem.CHUYEN_KHU_NHANH)) {
             return false;
         }
         Date now = new Date();
@@ -441,7 +429,7 @@ public class ItemService {
             byte unit = switch (io.optionTemplate.id) {
                 case ConstOption.EXPIRE_DAYS, ConstOption.REMAINING_DAYS -> TimeUtil.DAY;
                 case ConstOption.EXPIRE_HOURS, ConstOption.REMAINING_HOURS -> TimeUtil.HOUR;
-                case ConstOption.EXPIRE_MINUTES, ConstOption.USE_DURATION_MINUTES, ConstOption.REMAINING_MINUTES -> TimeUtil.MINUTE;
+                case ConstOption.EXPIRE_MINUTES, ConstOption.REMAINING_MINUTES -> TimeUtil.MINUTE;
                 default -> 0;
             };
             if (unit != 0) {

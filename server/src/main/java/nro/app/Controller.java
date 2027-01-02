@@ -9,6 +9,7 @@ import nro.domain.boss.Boss;
 import nro.domain.boss.manager.BossBucketType;
 import nro.domain.boss.manager.BossRegistry;
 import nro.consts.ConstAchievement;
+import nro.consts.ConstItem;
 import nro.domain.clan.ClanService;
 import nro.domain.event.ChatGlobalService;
 import nro.domain.world.npc.SubMenuService;
@@ -811,6 +812,9 @@ public class Controller implements IMessageHandler {
                             player.zone.mapInfo(player);
                             Service.gI().sendEffAllPlayerMapToMe(player);
                             Service.gI().sendEffPlayer(player);
+                            if (player.itemTime != null && player.itemTime.hasBuff(ConstItem.TUI_CHUOT_PHAT_TAI)) {
+                                Service.gI().sendLuckyMouse(player, true);
+                            }
                             if (player.getSession().version >= 220) {
                                 for (Skill skill : player.playerSkill.skills) {
                                     if (skill.currLevel <= 0 || skill.template.type != 4) {

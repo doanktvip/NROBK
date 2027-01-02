@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import nro.app.Manager;
+import nro.consts.ConstItem;
 import nro.consts.ConstOption;
 import nro.domain.common.Service;
 import nro.domain.item.Item.ItemOption;
@@ -139,6 +140,9 @@ public final class ItemTimeEffectService {
                     if (oldIcon > 0) {
                         ItemTimeService.gI().removeItemTime(player, oldIcon);
                     }
+                    if (oldId == ConstItem.TUI_CHUOT_PHAT_TAI) {
+                        Service.gI().sendLuckyMouse(player, false);
+                    }
                 }
             }
         }
@@ -149,6 +153,9 @@ public final class ItemTimeEffectService {
             int newIcon = resolveIconId(itemId);
             if (newIcon > 0) {
                 ItemTimeService.gI().sendItemTime(player, newIcon, spec.durationSec());
+            }
+            if (itemId == ConstItem.TUI_CHUOT_PHAT_TAI) {
+                Service.gI().sendLuckyMouse(player, true);
             }
             Service.gI().point(player);
         }

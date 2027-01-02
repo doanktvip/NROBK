@@ -490,35 +490,42 @@ public class StatCalculator {
             }
             try {
                 Item gtl = np.player.inventory.itemsBody.get(7);
-                if (gtl != null && gtl.isNotNullItem()) {
+                if (gtl != null && gtl.isNotNullItem() && ItemService.gI().isTrainArmor(gtl)) {
                     np.wearingTrainArmor = true;
                     np.player.inventory.trainArmor = gtl;
                     np.tlSubSD += ItemService.gI().getPercentTrainArmor(gtl);
                 } else {
-                    if (np.player.inventory.trainArmor == null && np.player.inventory.itemsBag != null) {
-                        gtl = np.player.inventory.itemsBag.stream()
-                                .filter(item -> item != null && item.isNotNullItem()
-                                        && item.template.type == 7
-                                        && item.itemOptions != null
-                                        && item.itemOptions.stream()
-                                                .anyMatch(io -> io != null && io.optionTemplate != null
-                                                        && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0))
-                                .findFirst()
-                                .orElse(null);
-                        if (gtl == null) {
-                            return;
-                        }
-                        np.player.inventory.trainArmor = gtl;
-                    }
                     np.wearingTrainArmor = false;
-                    if (np.player.inventory.trainArmor != null && np.player.inventory.trainArmor.itemOptions != null) {
-                        for (Item.ItemOption io : np.player.inventory.trainArmor.itemOptions) {
-                            if (io != null && io.optionTemplate != null
-                                    && io.optionTemplate.id == ConstOption.DURABILITY && io.param > 0) {
-                                np.tlDamePct += ItemService.gI().getPercentTrainArmor(np.player.inventory.trainArmor);
-                                break;
+                    Item bestBagArmor = null;
+                    int bestPercent = 0;
+                    if (np.player.inventory.itemsBag != null) {
+                        for (Item item : np.player.inventory.itemsBag) {
+                            if (item == null || !item.isNotNullItem()
+                                    || !ItemService.gI().isTrainArmor(item)
+                                    || item.itemOptions == null) {
+                                continue;
+                            }
+                            boolean hasMinutes = false;
+                            for (Item.ItemOption io : item.itemOptions) {
+                                if (io != null && io.optionTemplate != null
+                                        && io.optionTemplate.id == ConstOption.USE_DURATION_MINUTES
+                                        && io.param > 0) {
+                                    hasMinutes = true;
+                                    break;
+                                }
+                            }
+                            if (hasMinutes) {
+                                int pct = ItemService.gI().getPercentTrainArmor(item);
+                                if (bestBagArmor == null || pct > bestPercent) {
+                                    bestBagArmor = item;
+                                    bestPercent = pct;
+                                }
                             }
                         }
+                    }
+                    np.player.inventory.trainArmor = bestBagArmor;
+                    if (bestBagArmor != null) {
+                        np.tlDamePct += bestPercent;
                     }
                 }
             } catch (Exception e) {

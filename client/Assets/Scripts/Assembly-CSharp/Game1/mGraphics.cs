@@ -584,6 +584,73 @@ namespace Game1
 			drawRegion(arg0, x0, y0, w0, h0, arg5, x, y, arg8);
 		}
 
+		public void drawRegionScaled(Image img, int x0, int y0, int w0, int h0, int transform, int x, int y, int anchor, float scale)
+		{
+			if (img == null || img.texture == null)
+			{
+				return;
+			}
+			if (Mathf.Approximately(scale, 1f))
+			{
+				drawRegion(img, x0, y0, w0, h0, transform, x, y, anchor);
+				return;
+			}
+			float sx = (float)(x0 * zoomLevel);
+			float sy = (float)(y0 * zoomLevel);
+			float sw = (float)(w0 * zoomLevel);
+			float sh = (float)(h0 * zoomLevel);
+			float destW = sw * scale;
+			float destH = sh * scale;
+			float dx = (float)(x * zoomLevel);
+			float dy = (float)(y * zoomLevel);
+			if (isTranslate)
+			{
+				dx += (float)translateX;
+				dy += (float)translateY;
+			}
+			if ((anchor & HCENTER) == HCENTER)
+			{
+				dx -= destW / 2f;
+			}
+			if ((anchor & VCENTER) == VCENTER)
+			{
+				dy -= destH / 2f;
+			}
+			if ((anchor & RIGHT) == RIGHT)
+			{
+				dx -= destW;
+			}
+			if ((anchor & BOTTOM) == BOTTOM)
+			{
+				dy -= destH;
+			}
+			float flipX = 1f;
+			float flipY = 1f;
+			float offsetX = 0f;
+			float offsetY = 0f;
+			switch (transform)
+			{
+			case 1:
+				flipY = -1f;
+				offsetY = destH;
+				break;
+			case 2:
+				flipX = -1f;
+				offsetX = destW;
+				break;
+			case 3:
+				flipX = -1f;
+				flipY = -1f;
+				offsetX = destW;
+				offsetY = destH;
+				break;
+			}
+			float texW = (float)img.texture.width;
+			float texH = (float)img.texture.height;
+			Rect uv = new Rect(sx / texW, (texH - sh - sy) / texH, sw / texW, sh / texH);
+			Graphics.DrawTexture(new Rect(dx + offsetX, dy + offsetY, destW * flipX, destH * flipY), img.texture, uv, 0, 0, 0, 0);
+		}
+
 		public void __drawRegion(Image image, int x0, int y0, int w, int h, int transform, float x, float y, int anchor)
 		{
 			if (image == null)
@@ -987,14 +1054,44 @@ namespace Game1
 
 		public void drawImageScale(Image image, int x, int y, int w, int h, int tranform)
 		{
-			x *= zoomLevel;
-			y *= zoomLevel;
-			w *= zoomLevel;
-			h *= zoomLevel;
-			if (image != null)
+			if (image == null || image.texture == null)
 			{
-				Graphics.DrawTexture(new Rect(x + translateX, y + translateY, (tranform != 0) ? (0f - (float)w) : ((float)w), h), image.texture);
+				return;
 			}
+			float drawX = (float)(x * zoomLevel + translateX);
+			float drawY = (float)(y * zoomLevel + translateY);
+			float drawW = (float)(w * zoomLevel);
+			float drawH = (float)(h * zoomLevel);
+			if (isClip)
+			{
+				float cx = (float)(clipX + (isTranslate ? clipTX : 0));
+				float cy = (float)(clipY + (isTranslate ? clipTY : 0));
+				float cw = (float)clipW;
+				float ch = (float)clipH;
+				if (cw <= 0f || ch <= 0f || drawX + drawW <= cx || drawX >= cx + cw || drawY + drawH <= cy || drawY >= cy + ch)
+				{
+					return;
+				}
+				GUI.BeginGroup(new Rect(cx, cy, cw, ch));
+				try
+				{
+					Rect localRect = new Rect(drawX - cx, drawY - cy, drawW, drawH);
+					if (tranform != 0)
+					{
+						GUI.DrawTextureWithTexCoords(localRect, image.texture, new Rect(1f, 0f, -1f, 1f));
+					}
+					else
+					{
+						GUI.DrawTexture(localRect, image.texture);
+					}
+				}
+				finally
+				{
+					GUI.EndGroup();
+				}
+				return;
+			}
+			Graphics.DrawTexture(new Rect(drawX, drawY, (tranform != 0) ? (0f - drawW) : drawW, drawH), image.texture);
 		}
 
 		public static int getImageWidth(Image image)

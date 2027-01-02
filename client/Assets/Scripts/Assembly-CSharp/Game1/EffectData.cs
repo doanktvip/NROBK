@@ -1,9 +1,12 @@
 using System;
+using UnityEngine;
 
 namespace Game1
 {
 	public class EffectData
 	{
+		public const float LINH_THU_SCALE = 1.6f;
+
 		public Image img;
 
 		public ImageInfo[] imgInfo;
@@ -317,6 +320,26 @@ namespace Game1
 				ImageInfo imageInfo = getImageInfo(frame.idImg[i]);
 				try
 				{
+					if (layer == 5)
+					{
+						float scale = LINH_THU_SCALE;
+						int sdx = Mathf.RoundToInt((float)frame.dx[i] * scale);
+						int sdy = Mathf.RoundToInt((float)frame.dy[i] * scale);
+						switch (trans)
+						{
+						case -1:
+						case 0:
+							g.drawRegionScaled(img, imageInfo.x0, imageInfo.y0, imageInfo.w, imageInfo.h, 0, x + sdx, y + sdy, 0, scale);
+							break;
+						case 1:
+							g.drawRegionScaled(img, imageInfo.x0, imageInfo.y0, imageInfo.w, imageInfo.h, 2, x - sdx, y + sdy, StaticObj.TOP_RIGHT, scale);
+							break;
+						case 2:
+							g.drawRegionScaled(img, imageInfo.x0, imageInfo.y0, imageInfo.w, imageInfo.h, 7, x - sdx, y + sdy, StaticObj.VCENTER_HCENTER, scale);
+							break;
+						}
+						continue;
+					}
 					switch (trans)
 					{
 					case -1:

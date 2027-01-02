@@ -159,6 +159,66 @@ public class EffectPresenter {
         }
     }
 
+    public void sendLuckyMouse(Player player, boolean active) {
+        if (player == null || player.zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(31);
+            msg.writer().writeInt((int) player.id);
+            if (active) {
+                msg.writer().writeByte(1);
+                msg.writer().writeShort(7094);
+                msg.writer().writeByte(1);
+                int[] fr = new int[]{0, 1, 2};
+                msg.writer().writeByte(fr.length);
+                for (int i = 0; i < fr.length; i++) {
+                    msg.writer().writeByte(fr[i]);
+                }
+                msg.writer().writeShort(32);
+                msg.writer().writeShort(32);
+            } else {
+                msg.writer().writeByte(2);
+            }
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            LoggerFactory.getLogger(EffectPresenter.class).error("Unhandled exception", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendLuckyMouseToMe(Player me, Player pl) {
+        if (me == null || pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(31);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeByte(1);
+            msg.writer().writeShort(7094);
+            msg.writer().writeByte(1);
+            int[] fr = new int[]{0, 1, 2};
+            msg.writer().writeByte(fr.length);
+            for (int i = 0; i < fr.length; i++) {
+                msg.writer().writeByte(fr[i]);
+            }
+            msg.writer().writeShort(32);
+            msg.writer().writeShort(32);
+            me.sendMessage(msg);
+        } catch (Exception e) {
+            LoggerFactory.getLogger(EffectPresenter.class).error("Unhandled exception", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
     public void Transport(Player pl) {
         Message msg = null;
         try {
@@ -265,6 +325,9 @@ public class EffectPresenter {
     public static int resolveBodyEffectLayer(int slot, int idEff) {
         if (slot == 10) {
             return 5;
+        }
+        if (slot == 13) {
+            return 6;
         }
         return idEff >= 201 ? -1 : 1;
     }
