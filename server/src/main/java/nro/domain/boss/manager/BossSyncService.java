@@ -80,31 +80,25 @@ public class BossSyncService {
     /**
      * Forces immediate respawn of all existing instances of {@code bossId} across all buckets
      * (and spawns missing instances up to {@code max_alive} if none or fewer exist).
+     * Only auto-spawn-eligible bosses ({@link #isAutoSpawnEligible}) are allowed.
      *
-     * @return {@link ForceRespawnResult}, or {@code null} if {@code bossId} has no template loaded or is inactive.
+     * @return {@link ForceRespawnResult}, or {@code null} if {@code bossId} is missing, inactive,
+     *         or not eligible for manual force-respawn.
      */
     public synchronized ForceRespawnResult forceRespawnBoss(int bossId) {
         BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(bossId);
-        if (meta != null && !meta.active()) {
-            return null;
-        }
-        if (meta == null && BossRepository.getBossData(bossId).isEmpty()) {
+        if (meta == null || !isAutoSpawnEligible(meta)) {
             return null;
         }
 
         List<Boss> existing = BossRegistry.gI().findAllById(bossId);
         int respawned = 0;
         for (Boss boss : existing) {
-            if (boss.zone != null) {
-                boss.leaveMap();
-            }
-            boss.currentLevel = -1;
-            boss.refreshBossDataFromDb();
-            boss.changeStatus(BossStatus.RESPAWN);
+            boss.prepareForForceRespawn();
             respawned++;
         }
 
-        int desired = meta != null ? Math.max(1, meta.maxAlive()) : 1;
+        int desired = Math.max(1, meta.maxAlive());
         int spawned = 0;
         for (int i = existing.size(); i < desired; i++) {
             Boss created = BossFactory.gI().createBoss(bossId);

@@ -17,6 +17,8 @@ use App\Services\GameServerBridge;
 
 class AdminBossController extends Controller
 {
+    private const AUTO_SPAWN_GROUPS = ['WORLD', 'MAIN_TASK', 'MINI', 'BROLY'];
+
     public function index(): void
     {
         $page    = max(1, (int) Request::query('page', 1));
@@ -252,9 +254,19 @@ class AdminBossController extends Controller
             $this->redirect($returnUrl);
             return;
         }
+        if (
+            !in_array((string) ($boss['boss_group'] ?? ''), self::AUTO_SPAWN_GROUPS, true)
+            || (int) ($boss['type_appear'] ?? 0) !== 0
+        ) {
+            Flash::error("Boss #{$bossId} ({$boss['name']}) thuộc nhóm phó bản/giải đấu/phụ, không hỗ trợ tạo lại thủ công.");
+            $this->redirect($returnUrl);
+            return;
+        }
 
+        $idempotencyKey = 'boss-respawn-' . $bossId . '-' . bin2hex(random_bytes(8));
         $res = GameServerBridge::broadcastAllActiveServers('/api/admin/boss/respawn', [
-            'boss_id' => $bossId,
+            'boss_id'         => $bossId,
+            'idempotency_key' => $idempotencyKey,
         ]);
 
         AdminAuditService::record('boss.respawn', 'boss', $bossId, [

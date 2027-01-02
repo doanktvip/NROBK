@@ -86,6 +86,9 @@ $returnAmp       = $currentListUrl !== '/admin/bosses' ? '&return_url=' . rawurl
                 $body   = (int) ($outfit[1] ?? -1);
                 $leg    = (int) ($outfit[2] ?? -1);
                 $active = (int) $b['is_active'] === 1;
+                $canForceRespawn = $active
+                    && in_array((string) ($b['boss_group'] ?? ''), ['WORLD', 'MAIN_TASK', 'MINI', 'BROLY'], true)
+                    && (int) ($b['type_appear'] ?? 0) === 0;
             ?>
                 <tr>
                     <td>
@@ -139,7 +142,7 @@ $returnAmp       = $currentListUrl !== '/admin/bosses' ? '&return_url=' . rawurl
                         </form>
                     </td>
                     <td style="text-align:right;white-space:nowrap;">
-                        <?php if ($active): ?>
+                        <?php if ($canForceRespawn): ?>
                             <form method="POST" action="<?= url('/admin/bosses/' . (int) $b['id'] . '/respawn') ?>" style="display:inline;" data-boss-confirm="Tạo lại (Force Respawn) boss #<?= (int) $b['id'] ?> (<?= e($b['name']) ?>) ngay lập tức trên Game Server?" data-boss-confirm-title="Xác nhận tạo lại Boss">
                                 <?= \App\Core\Csrf::field() ?>
                                 <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">

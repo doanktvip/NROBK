@@ -287,14 +287,26 @@ class LocalAdminApiTest {
             assertEquals(1, BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().size());
             assertEquals(BossStatus.RESPAWN, BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(0).bossStatus);
 
-            // 6. Active boss (already exists, put back to REST) -> 200 & forces existing to RESPAWN
+            // 6. Active boss (already exists, put back to REST) -> 200 & forces existing to RESPAWN with idempotency_key
             BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(0).changeStatus(BossStatus.REST);
-            HttpResponse<String> secondRes = http.send(firstRespawn, HttpResponse.BodyHandlers.ofString());
+            HttpRequest idempotentReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/api/admin/boss/respawn"))
+                    .header("X-Admin-Secret", TEST_SECRET)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"boss_id\":" + activeBossId + ",\"idempotency_key\":\"boss-respawn-key-1\"}"))
+                    .build();
+            HttpResponse<String> secondRes = http.send(idempotentReq, HttpResponse.BodyHandlers.ofString());
             assertEquals(200, secondRes.statusCode());
             JsonObject secondData = JsonCodec.parseObject(secondRes.body()).getAsJsonObject("data");
+            assertFalse(secondData.get("duplicate").getAsBoolean());
             assertEquals(1, secondData.get("respawned").getAsInt());
             assertEquals(0, secondData.get("spawned").getAsInt());
             assertEquals(BossStatus.RESPAWN, BossRegistry.gI().bucket(BossBucketType.WORLD).getBoss(0).bossStatus);
+
+            // 7. Duplicate idempotency_key -> 200 with duplicate=true
+            HttpResponse<String> dupRes = http.send(idempotentReq, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, dupRes.statusCode());
+            assertTrue(JsonCodec.parseObject(dupRes.body()).getAsJsonObject("data").get("duplicate").getAsBoolean());
         } finally {
             BossRegistry.gI().clearAll();
             BossRepository.replaceCachesAtomic(java.util.Map.of(), java.util.Map.of(), java.util.Map.of());

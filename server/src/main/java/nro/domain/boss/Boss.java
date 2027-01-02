@@ -889,6 +889,42 @@ public class Boss extends Player implements IBoss {
 
     }
 
+    /**
+     * Dọn sạch Boss chính (và toàn bộ Boss phụ {@code bossAppearTogether} nếu đang trên map)
+     * trước khi ép hồi sinh thủ công, tránh để lại Boss phụ mồ côi hoặc kích hoạt nhầm
+     * {@code wakeupAnotherBossWhenDisappear()}.
+     */
+    public void prepareForForceRespawn() {
+        cleanupDeathBeams();
+        if (this.bossAppearTogether != null) {
+            for (Boss[] group : this.bossAppearTogether) {
+                if (group == null) {
+                    continue;
+                }
+                for (Boss companion : group) {
+                    if (companion == null) {
+                        continue;
+                    }
+                    companion.cleanupDeathBeams();
+                    if (companion.zone != null) {
+                        ChangeMapService.gI().exitMap(companion);
+                    }
+                    companion.lastZone = null;
+                    companion.currentLevel = -1;
+                    companion.changeStatus(BossStatus.REST);
+                }
+            }
+        }
+        if (this.zone != null) {
+            ChangeMapService.gI().exitMap(this);
+        }
+        this.lastZone = null;
+        this.currentLevel = -1;
+        this.lastTimeRest = 0L;
+        this.refreshBossDataFromDb();
+        this.changeStatus(BossStatus.RESPAWN);
+    }
+
     @Override
     public void leaveMap() {
         cleanupDeathBeams();

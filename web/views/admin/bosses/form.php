@@ -33,7 +33,12 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                    href="<?= e(url('/admin/bosses/' . (int) $nextBoss['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp)) ?>"
                    title="#<?= (int) $nextBoss['id'] ?> — <?= e($nextBoss['name']) ?>">#<?= (int) $nextBoss['id'] ?> &rsaquo;</a>
             <?php endif; ?>
-            <?php if ((int) ($boss['is_active'] ?? 0) === 1): ?>
+            <?php
+            $canForceRespawn = (int) ($boss['is_active'] ?? 0) === 1
+                && in_array((string) ($boss['boss_group'] ?? ''), ['WORLD', 'MAIN_TASK', 'MINI', 'BROLY'], true)
+                && (int) ($boss['type_appear'] ?? 0) === 0;
+            ?>
+            <?php if ($canForceRespawn): ?>
                 <form method="POST"
                       action="<?= url('/admin/bosses/' . (int) $boss['id'] . '/respawn') ?>"
                       style="display:inline;"

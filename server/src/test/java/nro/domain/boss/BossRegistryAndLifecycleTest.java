@@ -21,15 +21,22 @@ import nro.db.repository.common.BossRepository;
 import nro.db.repository.common.BossRepository.BossTemplateMeta;
 import nro.domain.boss.manager.BossBucket;
 import nro.domain.boss.manager.BossBucketType;
+import nro.domain.boss.manager.BossFactory;
 import nro.domain.boss.manager.BossRegistry;
 import nro.domain.boss.manager.BossSyncService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class BossRegistryAndLifecycleTest {
 
     private final boolean prevServerRunning = ServerManager.isRunning;
     private final boolean prevMaintenanceRunning = Maintenance.isRunning;
+
+    @BeforeEach
+    void setUp() {
+        BossRegistry.gI().clearAll();
+    }
 
     @AfterEach
     void tearDown() {
@@ -217,5 +224,92 @@ class BossRegistryAndLifecycleTest {
         Maintenance.isRunning = true;
         bucket.run();
         assertEquals(0, updateCalls.get(), "Loop must not tick when Maintenance.isRunning is true");
+    }
+
+    @Test
+    void forceRespawnBossRejectsInactiveDungeonAndCompanionBossesWithoutSideEffects() {
+        int inactiveId = -60301;
+        int dungeonId = -60302;
+        int companionId = -60303;
+
+        Map<Integer, List<BossData>> dataMap = new HashMap<>();
+        Map<Integer, BossTemplateMeta> metaMap = new HashMap<>();
+
+        dataMap.put(inactiveId, List.of(sampleData("InactiveBoss")));
+        metaMap.put(inactiveId, new BossTemplateMeta(inactiveId, "INACTIVE_B", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", false, AppearType.DEFAULT_APPEAR));
+
+        dataMap.put(dungeonId, List.of(sampleData("DoanhTraiBoss")));
+        metaMap.put(dungeonId, new BossTemplateMeta(dungeonId, "DT_B", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "DOANH_TRAI", true, AppearType.DEFAULT_APPEAR));
+
+        dataMap.put(companionId, List.of(sampleData("CompanionBoss")));
+        metaMap.put(companionId, new BossTemplateMeta(companionId, "COMP_B", (byte) 0, 0, 0, 0, 0, (byte) 2, 1, "WORLD", true, AppearType.APPEAR_WITH_ANOTHER));
+
+        BossRepository.replaceCachesAtomic(dataMap, metaMap, Map.of());
+        Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>(dataMap);
+
+        assertNull(BossSyncService.gI().forceRespawnBoss(inactiveId), "Inactive boss must be rejected");
+        assertNull(BossSyncService.gI().forceRespawnBoss(dungeonId), "DOANH_TRAI boss must be rejected");
+        assertNull(BossSyncService.gI().forceRespawnBoss(companionId), "Companion boss (APPEAR_WITH_ANOTHER) must be rejected");
+        assertTrue(BossRegistry.gI().bucket(BossBucketType.WORLD).getBosses().isEmpty());
+        assertTrue(BossRegistry.gI().bucket(BossBucketType.RED_RIBBON_HQ).getBosses().isEmpty());
+    }
+
+    @Test
+    void forceRespawnBossResetsExistingInstancesWithoutExceedingMaxAlive() {
+        int brolyId = -60310;
+        Map<Integer, List<BossData>> dataMap = Map.of(brolyId, List.of(sampleData("ForceBroly")));
+        Map<Integer, BossTemplateMeta> metaMap = Map.of(
+                brolyId,
+                new BossTemplateMeta(brolyId, "FORCE_BROLY", (byte) 0, 0, 0, 0, 0, (byte) 2, 2, "BROLY", true, AppearType.DEFAULT_APPEAR)
+        );
+        BossRepository.replaceCachesAtomic(dataMap, metaMap, Map.of());
+        Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>(dataMap);
+
+        // Spawn 2 existing instances and simulate them being mid-fight / phase 1
+        BossSyncService.gI().syncWorldBossesWithDb();
+        List<Boss> existing = BossRegistry.gI().findAllById(brolyId);
+        assertEquals(2, existing.size());
+        for (Boss b : existing) {
+            b.currentLevel = 1;
+            b.changeStatus(BossStatus.ACTIVE);
+        }
+
+        BossSyncService.ForceRespawnResult res = BossSyncService.gI().forceRespawnBoss(brolyId);
+
+        assertEquals(2, res.respawnedCount());
+        assertEquals(0, res.spawnedCount());
+        assertEquals(2, res.totalActive());
+        assertEquals(2, BossRegistry.gI().countActiveInstances(brolyId), "Total instances must not exceed max_alive");
+        for (Boss b : BossRegistry.gI().findAllById(brolyId)) {
+            assertEquals(-1, b.currentLevel, "currentLevel must be reset to -1");
+            assertEquals(BossStatus.RESPAWN, b.bossStatus, "status must be set to RESPAWN");
+        }
+    }
+
+    @Test
+    void forceRespawnBossSpawnsMissingInstancesUpToMaxAlive() {
+        int worldId = -60320;
+        Map<Integer, List<BossData>> dataMap = Map.of(worldId, List.of(sampleData("MissingWorldBoss")));
+        Map<Integer, BossTemplateMeta> metaMap = Map.of(
+                worldId,
+                new BossTemplateMeta(worldId, "MISS_W", (byte) 0, 0, 0, 0, 0, (byte) 2, 3, "WORLD", true, AppearType.DEFAULT_APPEAR)
+        );
+        BossRepository.replaceCachesAtomic(dataMap, metaMap, Map.of());
+        Manager.BOSS_TEMPLATES = new ConcurrentHashMap<>(dataMap);
+
+        // Spawn only 1 of 3 initially
+        Boss first = BossFactory.gI().createBoss(worldId);
+        first.currentLevel = 0;
+        first.changeStatus(BossStatus.REST);
+
+        BossSyncService.ForceRespawnResult res = BossSyncService.gI().forceRespawnBoss(worldId);
+
+        assertEquals(1, res.respawnedCount());
+        assertEquals(2, res.spawnedCount());
+        assertEquals(3, res.totalActive());
+        assertEquals(3, BossRegistry.gI().countActiveInstances(worldId));
+        for (Boss b : BossRegistry.gI().findAllById(worldId)) {
+            assertEquals(BossStatus.RESPAWN, b.bossStatus, "All respawned and newly spawned instances must enter RESPAWN");
+        }
     }
 }

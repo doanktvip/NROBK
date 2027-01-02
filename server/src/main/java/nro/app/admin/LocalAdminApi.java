@@ -244,20 +244,40 @@ public class LocalAdminApi {
             return;
         }
         BossRepository.BossTemplateMeta meta = BossRepository.getBossMeta(bossId);
-        if (meta == null && BossRepository.getBossData(bossId).isEmpty()) {
+        if (meta == null) {
             sendJson(exchange, 404, false, "Không tìm thấy boss #" + bossId + " trong bộ nhớ server (hãy Đồng bộ Game trước nếu mới tạo).", null);
             return;
         }
-        if (meta != null && !meta.active()) {
+        if (!meta.active()) {
             sendJson(exchange, 400, false, "Boss #" + bossId + " đang ở trạng thái tắt (is_active = 0).", null);
             return;
         }
+        if (!BossSyncService.isAutoSpawnEligible(meta)) {
+            sendJson(exchange, 400, false, "Boss #" + bossId + " thuộc nhóm phó bản/giải đấu/phụ, không hỗ trợ tạo lại thủ công.", null);
+            return;
+        }
+
+        String idempotencyKey = JsonCodec.getString(payload.get("idempotency_key"), "").trim();
+        if (!idempotencyKey.isEmpty()) {
+            purgeExpiredIdempotencyKeys();
+            Long prev = idempotencyCache.putIfAbsent(idempotencyKey, System.currentTimeMillis() + IDEMPOTENCY_TTL_MS);
+            if (prev != null) {
+                JsonObject dup = new JsonObject();
+                dup.addProperty("duplicate", true);
+                dup.addProperty("boss_id", bossId);
+                dup.addProperty("idempotency_key", idempotencyKey);
+                sendJson(exchange, 200, true, "Duplicate request ignored (idempotent)", dup);
+                return;
+            }
+        }
+
         BossSyncService.ForceRespawnResult result = BossSyncService.gI().forceRespawnBoss(bossId);
         if (result == null || result.totalActive() == 0) {
             sendJson(exchange, 500, false, "Không thể tạo lại boss #" + bossId + ".", null);
             return;
         }
         JsonObject data = new JsonObject();
+        data.addProperty("duplicate", false);
         data.addProperty("boss_id", result.bossId());
         data.addProperty("respawned", result.respawnedCount());
         data.addProperty("spawned", result.spawnedCount());
