@@ -45,9 +45,10 @@ public class ItemTime {
     public static final String SYS_TDLT = "tdlt";
     public static final String SYS_KILIS = "kilis";
     public static final String SYS_GTPT = "gtpt";
+    public static final String SYS_FAST_CHANGE_ZONE = "fast_change_zone";
 
     private static final Set<String> VALID_SYSTEM_KEYS = Set.of(
-            SYS_OPEN_POWER, SYS_TDLT, SYS_KILIS, SYS_GTPT);
+            SYS_OPEN_POWER, SYS_TDLT, SYS_KILIS, SYS_GTPT, SYS_FAST_CHANGE_ZONE);
 
     public static final long TIME_OPEN_POWER = 8_640_000L;
     public static final long TIME_KILIS = 3_600_000L;

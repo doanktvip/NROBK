@@ -485,11 +485,11 @@ public class StatCalculator {
     private void setDameTrainArmor() {
         if (!np.player.isPet && !np.player.isBot && !np.player.isBoss) {
             if (np.player.inventory == null || np.player.inventory.itemsBody == null
-                    || np.player.inventory.itemsBody.size() < 7) {
+                    || np.player.inventory.itemsBody.size() < 8) {
                 return;
             }
             try {
-                Item gtl = np.player.inventory.itemsBody.get(6);
+                Item gtl = np.player.inventory.itemsBody.get(7);
                 if (gtl != null && gtl.isNotNullItem()) {
                     np.wearingTrainArmor = true;
                     np.player.inventory.trainArmor = gtl;
@@ -498,7 +498,7 @@ public class StatCalculator {
                     if (np.player.inventory.trainArmor == null && np.player.inventory.itemsBag != null) {
                         gtl = np.player.inventory.itemsBag.stream()
                                 .filter(item -> item != null && item.isNotNullItem()
-                                        && item.template.type == 32
+                                        && item.template.type == 7
                                         && item.itemOptions != null
                                         && item.itemOptions.stream()
                                                 .anyMatch(io -> io != null && io.optionTemplate != null

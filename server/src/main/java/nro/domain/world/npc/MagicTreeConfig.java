@@ -174,7 +174,7 @@ public final class MagicTreeConfig {
     public static boolean isPeaItem(Item item) {
         return item != null
                 && item.isNotNullItem()
-                && (item.template.type == 6 || getPeaLevel(item.template.id) > 0);
+                && getPeaLevel(item.template.id) > 0;
     }
 
     public static String formatGoldShort(long gold) {

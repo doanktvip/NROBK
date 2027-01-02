@@ -802,7 +802,7 @@ namespace Game1
 		{
 			for (int i = 0; i < item.itemOption.Length; i++)
 			{
-				if (item.itemOption[i].optionTemplate.id == 107)
+				if (item.itemOption[i].optionTemplate.id == 45)
 				{
 					return item.itemOption[i].param;
 				}

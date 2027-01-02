@@ -406,20 +406,22 @@ class ShopServiceTest {
 
             Shop resolvedPersonal = ShopService.gI().resolveShop(pl, rawPersonal, true);
             List<Item.ItemOption> pOpts = resolvedPersonal.tabShops.get(0).itemShops.get(0).options;
-            assertEquals(3, pOpts.size(), "Expected merged [50=25, 77=15, REMAINING_HOURS=2]");
-            assertEquals(50, pOpts.get(0).optionTemplate.id);
-            assertEquals(25, pOpts.get(0).param, "Shop option param must override template option param");
-            assertEquals(77, pOpts.get(1).optionTemplate.id);
-            assertEquals(15, pOpts.get(1).param);
-            assertEquals(ConstOption.REMAINING_HOURS, pOpts.get(2).optionTemplate.id);
-            assertTrue(pOpts.get(2).param >= 1 && pOpts.get(2).param <= 2);
+            assertEquals(3, pOpts.size(), "Expected [REMAINING_HOURS=2, 50=25, 77=15]");
+            assertEquals(ConstOption.REMAINING_HOURS, pOpts.get(0).optionTemplate.id, "Index 0 must be remaining time when active");
+            assertTrue(pOpts.get(0).param >= 1 && pOpts.get(0).param <= 2);
+            assertEquals(50, pOpts.get(1).optionTemplate.id);
+            assertEquals(25, pOpts.get(1).param, "Shop option param must override template option param");
+            assertEquals(77, pOpts.get(2).optionTemplate.id);
+            assertEquals(15, pOpts.get(2).param);
 
             // Raw shop must not be mutated
             assertEquals(2, rawPItem.options.size());
             assertEquals(50, rawPItem.options.get(0).optionTemplate.id);
 
-            // 2. Clan charm shop SHOP_BUA_BANG_8H (item 797) with 0 remaining minutes: must NOT add EMPTY_OPTION when options exist
+            // 2. Clan charm shop SHOP_BUA_BANG_8H (item 797) with 0 remaining minutes:
+            // index 0 must be EMPTY_OPTION (102), followed by merged stat options without duplicate 102
             Template.ItemTemplate clanTpl = registerTemplate(797, 13, 3, "Bùa Bang 797", 7970);
+            clanTpl.itemOptions.add(new Item.ItemOption(ConstOption.EMPTY_OPTION, 0));
             clanTpl.itemOptions.add(new Item.ItemOption(77, 20));
 
             Shop rawClan = new Shop();
@@ -437,9 +439,11 @@ class ShopServiceTest {
             pl.clan = new Clan();
             Shop resolvedClan = ShopService.gI().resolveShop(pl, rawClan, true);
             List<Item.ItemOption> cOpts = resolvedClan.tabShops.get(0).itemShops.get(0).options;
-            assertEquals(1, cOpts.size(), "Must not append EMPTY_OPTION when template/shop options already exist");
-            assertEquals(77, cOpts.get(0).optionTemplate.id);
-            assertEquals(20, cOpts.get(0).param);
+            assertEquals(2, cOpts.size(), "Expected [EMPTY_OPTION(102)=0, 77=20] with no duplicate 102");
+            assertEquals(ConstOption.EMPTY_OPTION, cOpts.get(0).optionTemplate.id);
+            assertEquals(0, cOpts.get(0).param);
+            assertEquals(77, cOpts.get(1).optionTemplate.id);
+            assertEquals(20, cOpts.get(1).param);
         } finally {
             Manager.ITEM_OPTION_TEMPLATE_MAP.clear();
             Manager.ITEM_OPTION_TEMPLATE_MAP.putAll(savedOptMap);

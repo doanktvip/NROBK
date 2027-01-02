@@ -728,12 +728,17 @@ public class Player implements Runnable {
     }
 
     public short getHead() {
-        if (this.isPl() && this.pet != null && this.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || this.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-            Item item = inventory.itemsBody.get(5);
-            Item petItem = pet.inventory.itemsBody.get(5);
-            boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
-            boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
-            boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
+        if (this.isPl() && this.pet != null && this.fusion != null
+                && (this.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA
+                || this.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE
+                || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA
+                || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2
+                || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
+            Item item = inventory != null && inventory.itemsBody.size() > 5 ? inventory.itemsBody.get(5) : null;
+            Item petItem = pet.inventory != null && pet.inventory.itemsBody.size() > 5 ? pet.inventory.itemsBody.get(5) : null;
+            boolean hasItem1 = item != null && item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
+            boolean hasItem2 = petItem != null && petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
+            boolean sameItem = item != null && petItem != null && item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
             if (hasItem1 && hasItem2 && !sameItem) {
                 return 1578;
             }
@@ -757,9 +762,6 @@ public class Player implements Runnable {
             if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
                 return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][0];
             } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
-//                if (this.pet.typePet == 1) {
-//                    return idOutfitFusion[3 + this.gender][0];
-//                }
                 return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 1][0];
             } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2) {
                 if (nPoint != null && nPoint.levelBT == 3) {
@@ -772,10 +774,19 @@ public class Player implements Runnable {
                 }
                 return idOutfitFusion[6 + this.gender][0];
             }
-        } else if (inventory != null && inventory.itemsBody.get(5).isNotNullItem()) {
-            int headId = inventory.itemsBody.get(5).template.head;
-            if (headId != -1) {
-                return (short) headId;
+        }
+        if (inventory != null && inventory.itemsBody != null) {
+            if (inventory.itemsBody.size() > 5 && inventory.itemsBody.get(5).isNotNullItem()) {
+                int headId = inventory.itemsBody.get(5).template.head;
+                if (headId != -1) {
+                    return (short) headId;
+                }
+            }
+            if (inventory.itemsBody.size() > 6 && inventory.itemsBody.get(6).isNotNullItem()) {
+                int headId = inventory.itemsBody.get(6).template.head;
+                if (headId != -1) {
+                    return (short) headId;
+                }
             }
         }
         return this.head;
@@ -934,7 +945,7 @@ public class Player implements Runnable {
         if (!item.isNotNullItem()) {
             return -1;
         }
-        if (item.template.type == 24 || item.template.type == 23) {
+        if (item.template.type == 9) {
             if (item.template.gender == 3 || item.template.gender == this.gender) {
                 return item.template.id;
             } else {
@@ -1195,8 +1206,9 @@ public class Player implements Runnable {
     }
 
     public void sendNewPet() {
-        if (isPl() && inventory != null && inventory.itemsBody.get(7) != null) {
-            Item it = inventory.itemsBody.get(7);
+        if (isPl() && inventory != null && inventory.itemsBody != null
+                && inventory.itemsBody.size() > 11 && inventory.itemsBody.get(11) != null) {
+            Item it = inventory.itemsBody.get(11);
             if (it != null && it.isNotNullItem() && newPet == null) {
                 switch (it.template.id) {
                     case 892 -> {

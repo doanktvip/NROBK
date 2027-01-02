@@ -271,4 +271,15 @@ public class BuffAndCharmUseHandler {
         }
     }
 
+    public void useFastChangeZone(Player pl, Item item) {
+        if (pl == null || pl.itemTime == null || item == null) {
+            return;
+        }
+        if (pl.itemTime.hasSystemTimer(ItemTime.SYS_FAST_CHANGE_ZONE)) {
+            ItemTimeService.gI().turnOffFastChangeZone(pl, item);
+        } else {
+            ItemTimeService.gI().turnOnFastChangeZone(pl, item);
+        }
+    }
+
 }

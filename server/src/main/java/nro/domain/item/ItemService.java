@@ -1,5 +1,7 @@
 package nro.domain.item;
 
+import nro.consts.ConstItem;
+
 import nro.consts.ConstOption;
 
 
@@ -423,6 +425,11 @@ public class ItemService {
 
     public boolean isOutOfDateTime(Item item) {
         if (item == null || item.itemOptions == null) {
+            return false;
+        }
+        // Vật phẩm #1523 (Giảm thời gian đổi khu) là vật phẩm vĩnh viễn:
+        // option #92 chỉ giảm khi bật sử dụng, hết phút vẫn giữ nguyên item trong túi/rương.
+        if (item.template != null && item.template.id == ConstItem.CHUYEN_KHU_NHANH) {
             return false;
         }
         Date now = new Date();

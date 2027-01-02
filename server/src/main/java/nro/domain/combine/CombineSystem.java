@@ -13,7 +13,7 @@ public class CombineSystem {
 
     public static boolean isTrangBiPhaLeHoa(Item item) {
         if (item != null && item.isNotNullItem()) {
-            return item.template.type < 5 || item.template.type == 32;
+            return item.template.type < 5 || item.template.type == 7;
         } else {
             return false;
         }

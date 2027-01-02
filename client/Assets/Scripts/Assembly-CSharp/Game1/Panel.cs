@@ -967,7 +967,7 @@ namespace Game1
                 ItemOption[] itemOption = item.itemOption;
                 foreach (ItemOption itemOption2 in itemOption)
                 {
-                    if (itemOption2 != null && (itemOption2.optionTemplate.id == 102 || itemOption2.optionTemplate.id == 72 || (itemOption2.optionTemplate.id >= 42 && itemOption2.optionTemplate.id <= 46)))
+                    if (itemOption2 != null && (itemOption2.optionTemplate.id == 113 || itemOption2.optionTemplate.id == 72 || (itemOption2.optionTemplate.id >= 42 && itemOption2.optionTemplate.id <= 46)))
                     {
                         switch (itemOption2.param)
                         {
@@ -1777,12 +1777,12 @@ namespace Game1
                         empty = item.itemOption[k].getOptionString();
                         if (!empty.Equals(string.Empty) && item.itemOption[k].optionTemplate.id != 72)
                         {
-                            if (item.itemOption[k].optionTemplate.id == 102)
+                            if (item.itemOption[k].optionTemplate.id == 113)
                             {
                                 cp.starSlot = (sbyte)item.itemOption[k].param;
                                 Res.outz("STAR SLOT= " + cp.starSlot);
                             }
-                            else if (item.itemOption[k].optionTemplate.id == 107)
+                            else if (item.itemOption[k].optionTemplate.id == 45)
                             {
                                 cp.maxStarSlot = (sbyte)item.itemOption[k].param;
                                 Res.outz("STAR SLOT= " + cp.maxStarSlot);
@@ -4869,7 +4869,7 @@ else
                                     string text2 = string.Empty;
                                     if (item.itemOption != null && item.itemOption.Length >= 1)
                                     {
-                                        if (item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 102 && item.itemOption[0].optionTemplate.id != 107)
+                                        if (item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 113 && item.itemOption[0].optionTemplate.id != 45)
                                         {
                                             text2 += item.itemOption[0].getOptionString();
                                         }
@@ -5212,7 +5212,7 @@ else
                             {
                                 text = " [+" + item.itemOption[k].getOptionString() + "]";
                             }
-                            else if (item.itemOption[k].optionTemplate.id == 107 && item.itemOption[k].param > 0)
+                            else if (item.itemOption[k].optionTemplate.id == 45 && item.itemOption[k].param > 0)
                             {
                                 paintItemStar(g, item.itemOption[k].param.ToString(), num2 + 125, num3);
                             }
@@ -5222,7 +5222,7 @@ else
                     string text2 = string.Empty;
                     if (item.itemOption != null)
                     {
-                        if (item.itemOption.Length != 0 && item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 102 && item.itemOption[0].optionTemplate.id != 107)
+                        if (item.itemOption.Length != 0 && item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 113 && item.itemOption[0].optionTemplate.id != 45)
                         {
                             text2 += item.itemOption[0].getOptionString();
                         }
@@ -5235,7 +5235,7 @@ else
                         {
                             for (int l = 1; l < 2; l++)
                             {
-                                if (item.itemOption[l] != null && item.itemOption[l].optionTemplate.id != 102 && item.itemOption[l].optionTemplate.id != 107)
+                                if (item.itemOption[l] != null && item.itemOption[l].optionTemplate.id != 113 && item.itemOption[l].optionTemplate.id != 45)
                                 {
                                     text2 = text2 + ", " + item.itemOption[l].getOptionString();
                                 }
@@ -5687,7 +5687,7 @@ else
                                     g.setColor((i != selected) ? GetColor_ItemBg(color_Item_Upgrade) : GetColor_ItemBg(color_Item_Upgrade));
                                 }
                             }
-                            if (item.itemOption[k].optionTemplate.id == 107 && item.itemOption[k].param > 0 && item.itemOption[k].param > 0)
+                            if (item.itemOption[k].optionTemplate.id == 45 && item.itemOption[k].param > 0)
                             {
                                 paintItemStar(g, item.itemOption[k].param.ToString(), num2 + 125, num3);
                             }
@@ -5848,7 +5848,7 @@ else
                         {
                             for (int l = 1; l < item.itemOption.Length; l++)
                             {
-                                if (item.itemOption[l] != null && item.itemOption[l].optionTemplate != null && item.itemOption[l].optionTemplate.id != 102 && item.itemOption[l].optionTemplate.id != 107)
+                                if (item.itemOption[l] != null && item.itemOption[l].optionTemplate != null && item.itemOption[l].optionTemplate.id != 113 && item.itemOption[l].optionTemplate.id != 45)
                                 {
                                     text2 = text2 + "," + item.itemOption[l].getOptionString();
                                 }
@@ -6016,7 +6016,7 @@ else
                 string text = string.Empty;
                 if (item.itemOption != null && item.itemOption.Length >= 1)
                 {
-                    if (item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 102 && item.itemOption[0].optionTemplate.id != 107)
+                    if (item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 113 && item.itemOption[0].optionTemplate.id != 45)
                     {
                         text += item.itemOption[0].getOptionString();
                     }
@@ -6540,7 +6540,7 @@ else
                     {
                         for (int k = 0; k < item.itemOption.Length; k++)
                         {
-                            if (item.itemOption[k].optionTemplate.id == 107 && item.itemOption[k].param > 0 && item.itemOption[k].param > 0)
+                            if (item.itemOption[k].optionTemplate.id == 45 && item.itemOption[k].param > 0)
                             {
                                 paintItemStar(g, item.itemOption[k].param.ToString(), num4 + 125, num5);
                             }
@@ -6568,7 +6568,7 @@ else
                     string text2 = string.Empty;
                     if (item.itemOption != null)
                     {
-                        if (item.itemOption.Length != 0 && item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 102 && item.itemOption[0].optionTemplate.id != 107)
+                        if (item.itemOption.Length != 0 && item.itemOption[0] != null && item.itemOption[0].optionTemplate.id != 113 && item.itemOption[0].optionTemplate.id != 45)
                         {
                             text2 += item.itemOption[0].getOptionString();
                         }
@@ -6581,7 +6581,7 @@ else
                         {
                             for (int m = 1; m < 2; m++)
                             {
-                                if (item.itemOption[m] != null && item.itemOption[m].optionTemplate.id != 102 && item.itemOption[m].optionTemplate.id != 107)
+                                if (item.itemOption[m] != null && item.itemOption[m].optionTemplate.id != 113 && item.itemOption[m].optionTemplate.id != 45)
                                 {
                                     text2 = text2 + "," + item.itemOption[m].getOptionString();
                                 }
@@ -12159,7 +12159,7 @@ else
 
         public void paintOptSlotItem(mGraphics g, int idOpt, int param, int x, int y, int w, int h)
         {
-            if (idOpt == 102 && param > ChatPopup.numSlot)
+            if (idOpt == 113 && param > ChatPopup.numSlot)
             {
                 sbyte color_Item_Upgrade = GetColor_Item_Upgrade(param);
                 int nline = param - ChatPopup.numSlot;

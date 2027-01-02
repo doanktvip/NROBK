@@ -1,5 +1,6 @@
 package nro.domain.world.map;
 
+import nro.domain.item.ItemTime;
 import nro.domain.world.npc.LinhThuEgg;
 
 
@@ -187,7 +188,8 @@ public class ChangeMapService {
                 return;
             }
         }
-        if (pl.isAdmin() || pl.isBoss || Util.canDoWithTime(pl.idMark.getLastTimeChangeZone(), 5000)) {
+        long cooldownMs = getChangeZoneCooldownMs(pl);
+        if (pl.isAdmin() || pl.isBoss || Util.canDoWithTime(pl.idMark.getLastTimeChangeZone(), (int) cooldownMs)) {
             pl.idMark.setLastTimeChangeZone(System.currentTimeMillis());
             Map map = pl.zone.map;
             if (zoneId >= 0 && zoneId <= map.zones.size() - 1) {
@@ -204,8 +206,18 @@ public class ChangeMapService {
             }
         } else {
             NpcService.gI().createTutorial(pl, -1, "Chưa thể chuyển khu vực lúc này vui lòng chờ "
-                    + TimeUtil.getTimeLeft(pl.idMark.getLastTimeChangeZone(), 10) + " nữa");
+                    + TimeUtil.getTimeLeft(pl.idMark.getLastTimeChangeZone(), (int) (cooldownMs / 1000L)) + " nữa");
         }
+    }
+
+    public static final long NORMAL_CHANGE_ZONE_COOLDOWN_MS = 10_000L;
+    public static final long FAST_CHANGE_ZONE_COOLDOWN_MS = 5_000L;
+
+    public static long getChangeZoneCooldownMs(Player pl) {
+        if (pl != null && pl.itemTime != null && pl.itemTime.hasSystemTimer(ItemTime.SYS_FAST_CHANGE_ZONE)) {
+            return FAST_CHANGE_ZONE_COOLDOWN_MS;
+        }
+        return NORMAL_CHANGE_ZONE_COOLDOWN_MS;
     }
 
     /**

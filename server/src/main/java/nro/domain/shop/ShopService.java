@@ -17,6 +17,7 @@ import nro.domain.item.InventoryService;
 import nro.domain.item.Item;
 import nro.domain.item.Item.ItemOption;
 import nro.domain.item.ItemService;
+import nro.domain.item.ItemTime;
 import nro.domain.player.Player;
 import nro.domain.player.badges.BagesTemplate;
 import nro.domain.player.system.Template;
@@ -276,9 +277,6 @@ public class ShopService {
                 }
 
                 item.options.clear();
-                for (Map.Entry<Integer, Integer> entry : mergedOptions.entrySet()) {
-                    item.options.add(new Item.ItemOption(entry.getKey(), entry.getValue()));
-                }
 
                 long min = item.temp != null
                         ? CharmService.gI().getRemainingMinutes(player, item.temp.id)
@@ -291,8 +289,12 @@ public class ShopService {
                     } else {
                         item.options.add(new Item.ItemOption(ConstOption.REMAINING_MINUTES, (int) min));
                     }
-                } else if (item.options.isEmpty()) {
+                } else {
                     item.options.add(new Item.ItemOption(ConstOption.EMPTY_OPTION, 0));
+                }
+
+                for (Map.Entry<Integer, Integer> entry : mergedOptions.entrySet()) {
+                    item.options.add(new Item.ItemOption(entry.getKey(), entry.getValue()));
                 }
             }
         }
@@ -597,6 +599,35 @@ public class ShopService {
             return;
         }
 
+        // Vật phẩm #1523 (Giảm thời gian đổi khu): nếu đã có trong túi hoặc rương thì cộng dồn phút vào option #92 (tối đa 500 phút)
+        if (itemTempId == ConstItem.CHUYEN_KHU_NHANH) {
+            Item ownedBag = findOwnedItemById(player.inventory.itemsBag, ConstItem.CHUYEN_KHU_NHANH);
+            Item ownedBox = ownedBag == null ? findOwnedItemById(player.inventory.itemsBox, ConstItem.CHUYEN_KHU_NHANH) : null;
+            Item owned = ownedBag != null ? ownedBag : ownedBox;
+            if (owned != null) {
+                int addMinutes = resolveFastChangeZoneAddMinutes(is);
+                int currentMinutes = getOption92Minutes(owned) + getActiveFastChangeZoneMinutes(player);
+                if (currentMinutes + addMinutes > MAX_FAST_CHANGE_ZONE_MINUTES) {
+                    notifyIfOnline(player, "Thời gian sử dụng tối đa là " + MAX_FAST_CHANGE_ZONE_MINUTES
+                            + " phút, không thể mua thêm.");
+                    return;
+                }
+                if (!tryPayItemShop(player, is)) {
+                    return;
+                }
+                addMinutesToOption92(owned, addMinutes);
+                if (player.getSession() != null) {
+                    if (ownedBag != null) {
+                        InventoryService.gI().sendItemBags(player);
+                    } else {
+                        InventoryService.gI().sendItemBox(player);
+                    }
+                    Service.gI().sendThongBao(player, "Đã cộng thêm " + addMinutes + " phút vào " + is.temp.name);
+                }
+                return;
+            }
+        }
+
         // Hành trang đầy
         if (InventoryService.gI().getCountEmptyBag(player) == 0) {
             notifyIfOnline(player, "Hành trang đã đầy");
@@ -609,8 +640,8 @@ public class ShopService {
             return;
         }
 
-        // Kiểm tra auto train
-        if (itemTempId == 1524 || itemTempId == 1523 || itemTempId == 521) {
+        // Kiểm tra auto train (chỉ 1524 và 521)
+        if (itemTempId == 1524 || itemTempId == 521) {
             if (!checkAutoTrainPurchase(player, itemTempId)) {
                 return;
             }
@@ -624,9 +655,11 @@ public class ShopService {
         // Tạo item và xử lý đặc biệt
         Item item = ItemService.gI().createItemFromItemShop(is);
         item = buyMagicPean(player, listDauThan, item);
-        if (item.template.id == 1523 || item.template.id == 1524) {
+        if (item.template.id == 1524) {
             item = ItemService.gI().createNewItem((short) 521, Math.max(1, is.quantity));
             item.itemOptions.addAll(is.options);
+        } else if (itemTempId == ConstItem.CHUYEN_KHU_NHANH) {
+            ensureFastChangeZoneOption92(item, resolveFastChangeZoneAddMinutes(is));
         }
         InventoryService.gI().addItemBag(player, item);
         if (player.getSession() != null) {
@@ -634,7 +667,7 @@ public class ShopService {
             Service.gI().sendThongBao(player, "Mua thành công " + is.temp.name);
         }
 
-        if (itemTempId == 1523 || itemTempId == 1524 || itemTempId == 521) {
+        if (itemTempId == 1524 || itemTempId == 521) {
             updateAutoTrainPurchase(player, itemTempId);
         }
         if (is.buyOnce) {
@@ -642,32 +675,116 @@ public class ShopService {
         }
     }
 
+    public static final int MAX_FAST_CHANGE_ZONE_MINUTES = 500;
+
+    private static int getOption92Minutes(Item item) {
+        if (item == null || item.itemOptions == null) {
+            return 0;
+        }
+        for (Item.ItemOption opt : item.itemOptions) {
+            if (opt != null && opt.optionTemplate != null
+                    && opt.optionTemplate.id == ConstOption.USE_DURATION_MINUTES) {
+                return Math.max(0, opt.param);
+            }
+        }
+        return 0;
+    }
+
+    private static int getActiveFastChangeZoneMinutes(Player player) {
+        if (player == null || player.itemTime == null) {
+            return 0;
+        }
+        long remMs = player.itemTime.getSystemTimerRemainingMs(ItemTime.SYS_FAST_CHANGE_ZONE);
+        return remMs > 0L ? (int) ((remMs + 59_999L) / 60_000L) : 0;
+    }
+
+    private static Item findOwnedItemById(List<Item> list, int itemId) {
+        if (list == null) {
+            return null;
+        }
+        for (Item item : list) {
+            if (item != null && item.isNotNullItem() && item.template.id == itemId) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    private static int resolveFastChangeZoneAddMinutes(ItemShop is) {
+        int baseMinutes = 0;
+        if (is != null && is.options != null) {
+            for (Item.ItemOption opt : is.options) {
+                if (opt != null && opt.optionTemplate != null
+                        && opt.optionTemplate.id == ConstOption.USE_DURATION_MINUTES
+                        && opt.param > 0) {
+                    baseMinutes = opt.param;
+                    break;
+                }
+            }
+        }
+        if (baseMinutes <= 0 && is != null && is.temp != null && is.temp.itemOptions != null) {
+            for (Item.ItemOption opt : is.temp.itemOptions) {
+                if (opt != null && opt.optionTemplate != null
+                        && opt.optionTemplate.id == ConstOption.USE_DURATION_MINUTES
+                        && opt.param > 0) {
+                    baseMinutes = opt.param;
+                    break;
+                }
+            }
+        }
+        if (baseMinutes <= 0) {
+            baseMinutes = 60;
+        }
+        int qty = is != null ? Math.max(1, is.quantity) : 1;
+        return baseMinutes * qty;
+    }
+
+    private static void addMinutesToOption92(Item item, int addMinutes) {
+        if (item == null || addMinutes <= 0) {
+            return;
+        }
+        for (Item.ItemOption opt : item.itemOptions) {
+            if (opt != null && opt.optionTemplate != null
+                    && opt.optionTemplate.id == ConstOption.USE_DURATION_MINUTES) {
+                opt.param += addMinutes;
+                return;
+            }
+        }
+        item.itemOptions.add(new Item.ItemOption(ConstOption.USE_DURATION_MINUTES, addMinutes));
+    }
+
+    private static void ensureFastChangeZoneOption92(Item item, int expectedMinutes) {
+        if (item == null) {
+            return;
+        }
+        for (Item.ItemOption opt : item.itemOptions) {
+            if (opt != null && opt.optionTemplate != null
+                    && opt.optionTemplate.id == ConstOption.USE_DURATION_MINUTES) {
+                if (opt.param <= 0) {
+                    opt.param = expectedMinutes;
+                }
+                return;
+            }
+        }
+        item.itemOptions.add(new Item.ItemOption(ConstOption.USE_DURATION_MINUTES, expectedMinutes));
+    }
+
     private boolean checkAutoTrainPurchase(Player player, int itemTempId) {
         int autoTrainState = player.traning.autoTrainState;
         if (itemTempId == 1524 && autoTrainState != 2) {
             Service.gI().sendThongBao(player, "Bạn cần mua Tự động luyện tập 2 trước!");
             return false;
-        } else if (itemTempId == 1523 && autoTrainState != 1) {  // sửa lại thành 'else if'
-            Service.gI().sendThongBao(player, "Bạn cần mua Tự động luyện tập 1 trước!");
-            return false;
         }
-
         return true;
     }
 
     private void updateAutoTrainPurchase(Player player, int itemTempId) {
-
         if (itemTempId == 1524) {
             player.traning.autoTrainState = 0;
-
-        } // Nếu mua Tự động luyện tập 1 (với ID 521)
-        else if (itemTempId == 521) {
-            // Nếu player đã có autoTrainState = 2, không thay đổi trạng thái nữa
+        } else if (itemTempId == 521) {
             if (player.traning.autoTrainState != 2) {
                 player.traning.autoTrainState = 1;
             }
-        } else if (itemTempId == 1523) {
-            player.traning.autoTrainState = 2;
         }
     }
 

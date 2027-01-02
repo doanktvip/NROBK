@@ -808,7 +808,7 @@ public class Controller implements IMessageHandler {
                                 TaskService.gI().sendCurrentSubTaskTutorial(player);
                             }
 
-                            if (player.inventory.itemsBody.get(10).isNotNullItem()) {
+                            if (player.inventory.itemsBody.size() > 10 && player.inventory.itemsBody.get(10).isNotNullItem()) {
                                 Service.gI().sendChibi(player);
                             }
                             player.zone.mapInfo(player);

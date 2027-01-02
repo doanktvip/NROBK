@@ -299,20 +299,45 @@ public class InventoryService {
         return item;
     }
 
+    public static int resolveBodySlot(int itemType) {
+        if (itemType >= 0 && itemType <= 15) {
+            return itemType;
+        }
+        if (itemType == 31) {
+            return 16;
+        }
+        return -1;
+    }
+
+    public static boolean isWearableType(int itemType) {
+        return resolveBodySlot(itemType) != -1;
+    }
+
     public Item putItemBody(Player player, Item item) {
-        byte type = item.getType();
         Item sItem = item;
         if (!item.isNotNullItem()) {
             return sItem;
         }
 
-        // Kiểm tra các loại item hợp lệ
-        switch (item.template.type) {
-            case 0, 1, 2, 3, 4, 5, 32, 23, 24, 11, 27, 25 -> {
-            }
-            default -> {
-                Service.gI().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Trang bị không phù hợp!1");
+        int index;
+        if (!player.isPet) {
+            index = resolveBodySlot(item.template.type);
+            if (index < 0) {
+                Service.gI().sendThongBaoOK(player, "Trang bị không phù hợp!");
                 return sItem;
+            }
+        } else {
+            switch (item.template.type) {
+                case 0, 1, 2, 3, 4, 5 -> index = item.template.type;
+                case 32 -> index = 6;
+                case 23, 24 -> index = 9;
+                case 11 -> index = 8;
+                case 27 -> index = 7;
+                case 25 -> index = 8;
+                default -> {
+                    Service.gI().sendThongBaoOK(((Pet) player).master, "Trang bị không phù hợp!1");
+                    return sItem;
+                }
             }
         }
 
@@ -325,7 +350,7 @@ public class InventoryService {
         // Kiểm tra các vật phẩm có ID đặc biệt
         if (item.getId() == 691 || item.getId() == 692 || item.getId() == 693) {
             List<Item> itemsBody = player.inventory.itemsBody;
-            if (itemsBody.get(0).isNotNullItem() && itemsBody.get(5).isNotNullItem()) {
+            if (itemsBody.size() > 5 && itemsBody.get(0).isNotNullItem() && itemsBody.get(5).isNotNullItem()) {
                 Service.gI().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Vui lòng cởi áo để có thể sử dụng!");
                 return sItem;
             }
@@ -339,33 +364,7 @@ public class InventoryService {
         }
         handleOption210(item);
         checkOption231(item);
-        int index = -1;
-        switch (item.template.type) {
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-                index = item.template.type;
-                break;
-            case 32:
-                index = 6;
-                break;
-            case 23:
-            case 24:
-                index = 9;
-                break;
-            case 11:
-                index = 8;
-                break;
-            case 27:
-                index = 7;
-                break;
-            case 25:
-                index = player.isPet ? 8 : 10;
-                break;
-        }
+
         if (player.isPet && (item.template.type == 11 || item.template.type == 25)) {
             Pet pet = (Pet) player;
             if (pet.type != 2 && pet.type != 3 && pet.type != 4) {
@@ -384,52 +383,70 @@ public class InventoryService {
             return sItem;
         }
 
-        if (player.isPet) {
-            Pet pet = (Pet) player;
-            while (pet.inventory.itemsBody.size() <= index) {
-                pet.inventory.itemsBody.add(ItemService.gI().createItemNull());
-            }
-        } else {
-            while (player.inventory.itemsBody.size() <= index) {
-                player.inventory.itemsBody.add(ItemService.gI().createItemNull());
-            }
+        while (player.inventory.itemsBody.size() <= index) {
+            player.inventory.itemsBody.add(ItemService.gI().createItemNull());
         }
 
         sItem = player.inventory.itemsBody.get(index);
         player.inventory.itemsBody.set(index, item);
         return sItem;
-
     }
 
     public void itemBagToBody(Player player, int index) {
-        if (index < 0) {
+        if (index < 0 || index >= player.inventory.itemsBag.size()) {
             Service.gI().sendThongBao(player, "Không thể thực hiện");
             return;
         }
         Item item = player.inventory.itemsBag.get(index);
         if (item.isNotNullItem()) {
-            player.inventory.itemsBag.set(index, putItemBody(player, item));
+            Item swapped = putItemBody(player, item);
+            player.inventory.itemsBag.set(index, swapped);
+            boolean equipped = (swapped != item);
             sendItemBags(player);
             sendItemBody(player);
             Service.gI().point(player);
             Service.gI().Send_Caitrang(player);
+            if (equipped && !player.isPet) {
+                syncEquippedVisual(player, item.template.type);
+            }
+        }
+    }
+
+    private void syncEquippedVisual(Player player, int itemType) {
+        if (itemType == 8) {
+            Service.gI().sendFlagBag(player);
+        } else if (itemType == 10) {
+            Service.gI().sendChibi(player);
+        } else if (itemType == 11) {
+            if (player.newPet != null) {
+                ChangeMapService.gI().exitMap(player.newPet);
+                player.newPet.dispose();
+                player.newPet = null;
+            }
+            player.sendNewPet();
         }
     }
 
     public void itemBodyToBag(Player player, int index) {
+        if (index < 0 || index >= player.inventory.itemsBody.size()) {
+            Service.gI().sendThongBao(player, "Không thể thực hiện");
+            return;
+        }
         Item item = player.inventory.itemsBody.get(index);
         if (item.isNotNullItem()) {
-            if (index == 12) {
-                Service.gI().sendPetFollow(player, (short) 0);
-            }
-            if (index == 7 && !player.isPet && item.template.type != 25) {
-                if (player.newPet != null) {
-                    ChangeMapService.gI().exitMap(player.newPet);
-                    player.newPet.dispose();
-                    player.newPet = null;
+            player.inventory.itemsBody.set(index, putItemBag(player, item));
+            if (!player.isPet) {
+                if (index == 11) {
+                    if (player.newPet != null) {
+                        ChangeMapService.gI().exitMap(player.newPet);
+                        player.newPet.dispose();
+                        player.newPet = null;
+                    }
+                    Service.gI().sendPetFollow(player, (short) 0);
+                } else if (index == 10) {
+                    Service.gI().sendChibi(player);
                 }
             }
-            player.inventory.itemsBody.set(index, putItemBag(player, item));
             sendItemBags(player);
             sendItemBody(player);
             Service.gI().player(player);
@@ -486,13 +503,17 @@ public class InventoryService {
         Item item = player.inventory.itemsBox.get(index);
         if (item != null && item.isNotNullItem()) {
             boolean done = false;
-            if (item.template.type >= 0 && item.template.type <= 5 || item.template.type == 32) {
-                Item itemBody = player.inventory.itemsBody.get(item.template.type == 32 ? 6 : item.template.type);
+            int bodySlot = resolveBodySlot(item.template.type);
+            if (bodySlot != -1) {
+                while (player.inventory.itemsBody.size() <= bodySlot) {
+                    player.inventory.itemsBody.add(ItemService.gI().createItemNull());
+                }
+                Item itemBody = player.inventory.itemsBody.get(bodySlot);
                 if (!itemBody.isNotNullItem()) {
                     if (item.template.gender == player.gender || item.template.gender == 3) {
                         long powerRequire = item.getRequiredPower();
                         if (powerRequire <= player.nPoint.power) {
-                            player.inventory.itemsBody.set(item.template.type == 32 ? 6 : item.template.type, item);
+                            player.inventory.itemsBody.set(bodySlot, item);
                             player.inventory.itemsBox.set(index, itemBody);
                             done = true;
 
@@ -501,6 +522,9 @@ public class InventoryService {
                             sendItemBox(player);
                             Service.gI().point(player);
                             Service.gI().Send_Caitrang(player);
+                            if (!player.isPet) {
+                                syncEquippedVisual(player, item.template.type);
+                            }
                         }
                     }
                 }

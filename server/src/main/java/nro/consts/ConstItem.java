@@ -1123,6 +1123,7 @@ public class ConstItem {
     public static final int BONG_TAI_PORATA_CAP_2 = 921;
     public static final int NHAN_THOI_KHONG_SAI_LECH = 992;
     public static final int BONG_TAI_PORATA_CAP_3 = 1819;
+    public static final int CHUYEN_KHU_NHANH = 1523;
 
     // ==================== TYPE 31: BÓNG MỜ (6) ====================
     public static final int BONG_MO_NGOI_SAO = 1843;
@@ -1336,8 +1337,8 @@ public class ConstItem {
     public static final int BUA_DEO_DAI = 218;
     public static final int BUA_THU_HUT = 219;
     public static final int BUA_DE_TU = 522;
-    public static final int BUA_DE_TU_X2 = 671;
-    public static final int BUA_TRI_TUE_X2 = 672;
+    public static final int BUA_DE_TU_2 = 671;
+    public static final int BUA_TRI_TUE_2 = 672;
     public static final int BUA_TRI_TUE_BANG_HOI = 797;
     public static final int BUA_SUC_DANH_BANG_HOI = 798;
     public static final int BUA_SINH_LUC_BANG_HOI = 799;
@@ -1880,7 +1881,6 @@ public class ConstItem {
     public static final int HOA_HONG_GIAY = 1508;
     public static final int NO_TRANG_TRI = 1509;
     public static final int THIEP_MUNG_8_3 = 1521;
-    public static final int TU_DONG_LUYEN_TAP_2 = 1523;
     public static final int TU_DONG_LUYEN_TAP_3 = 1524;
     public static final int TUI_HAT_GIONG_HOA_HONG = 1525;
     public static final int DAT_TRONG_CAY_1526 = 1526;

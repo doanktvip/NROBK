@@ -120,7 +120,7 @@ public class UseItem {
                             }
                             Item item = player.inventory.itemsBag.get(index);
                             if (item.isNotNullItem()) {
-                                if (item.template.type == 7) {
+                                if (item.template.type == 23) {
                                     msg = new Message(-43);
                                     msg.writer().writeByte(type);
                                     msg.writer().writeByte(where);
@@ -138,8 +138,8 @@ public class UseItem {
                                     msg.writer().writeByte(index);
                                     msg.writer().writeUTF("Bạn chắc muốn mở\n" + player.inventory.itemsBag.get(index).template.name + " ?");
                                     player.sendMessage(msg);
-                                } else if (item.template.type == 22) {
-                                    if (player.zone.items.stream().filter(it -> it != null && it.itemTemplate.type == 22).count() > 2) {
+                                } else if (item.template.id >= 342 && item.template.id <= 345) {
+                                    if (player.zone.items.stream().filter(it -> it != null && it.itemTemplate.id >= 342 && it.itemTemplate.id <= 345).count() > 2) {
                                         Service.gI().sendThongBaoOK(player, "Mỗi map chỉ đặt được 3 Vệ Tinh");
                                         return;
                                     }
@@ -232,29 +232,18 @@ public class UseItem {
                     return;
                 }
                 switch (item.template.type) {
-                    case 33: //card
+                    case 24: //thẻ sưu tập
                         EquipmentUseHandler.gI().UseCard(pl, item);
                         break;
-                    case 7: //sách học, nâng skill
+                    case 23: //sách học, nâng skill
                         SkillBookUseHandler.gI().learnSkill(pl, item);
                         break;
-                    case 6: //đậu thần
-                        BuffAndCharmUseHandler.gI().eatPea(pl);
-                        break;
-                    case 12: //ngọc rồng các loại
+                    case 22: //ngọc rồng các loại
                         TeleportAndCapsuleUseHandler.gI().controllerCallRongThan(pl, item);
                         break;
-                    case 23: //thú cưỡi mới
-                    case 24: //thú cưỡi cũ
+                    case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 31:
                         InventoryService.gI().itemBagToBody(pl, indexBag);
                         break;
-                    case 11: //item bag
-                        InventoryService.gI().itemBagToBody(pl, indexBag);
-                        Service.gI().sendFlagBag(pl);
-                        break;
-                    case 25: {
-                        InventoryService.gI().itemBagToBody(pl, indexBag);
-                    }
                     default:
                         switch (item.template.id) {
                             case ConstItem.RADA_DO_BOSS:
@@ -740,6 +729,9 @@ public class UseItem {
                                 break;
                             case 521: //tdlt
                                 BuffAndCharmUseHandler.gI().useTDLT(pl, item);
+                                break;
+                            case ConstItem.CHUYEN_KHU_NHANH: // giảm thời gian đổi khu
+                                BuffAndCharmUseHandler.gI().useFastChangeZone(pl, item);
                                 break;
                             case 454: //bông tai
                                 BuffAndCharmUseHandler.gI().usePorata(pl);

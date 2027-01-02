@@ -2,13 +2,17 @@ package nro.domain.item;
 
 import java.io.IOException;
 import java.util.Map;
+import nro.consts.ConstItem;
+import nro.consts.ConstOption;
 import nro.consts.ConstPlayer;
+import nro.domain.common.Service;
 import nro.domain.dungeon.BanDoKhoBau;
 import nro.domain.dungeon.DestronGas;
 import nro.domain.dungeon.RedRibbonHQ;
 import nro.domain.dungeon.SnakeWay;
 import nro.domain.player.Fusion;
 import nro.domain.player.Player;
+import nro.domain.player.system.Template;
 import nro.network.Message;
 import nro.utils.Logger;
 import static nro.domain.item.ItemTime.*;
@@ -63,11 +67,17 @@ public class ItemTimeService {
             }
         }
 
-        // Branch "sys": open_power, tdlt, kilis, gtpt
+        // Branch "sys": open_power, tdlt, kilis, gtpt, fast_change_zone
         sendSystemTimerIcon(player, SYS_OPEN_POWER, ICON_OPEN_POWER, now);
         sendSystemTimerIcon(player, SYS_TDLT, ICON_TDLT, now);
         sendSystemTimerIcon(player, SYS_KILIS, ICON_KILIS, now);
         sendSystemTimerIcon(player, SYS_GTPT, ICON_GTPT, now);
+        sendSystemTimerIcon(player, SYS_FAST_CHANGE_ZONE, resolveFastChangeZoneIconId(), now);
+    }
+
+    public static int resolveFastChangeZoneIconId() {
+        Template.ItemTemplate tpl = ItemService.gI().getTemplate((short) ConstItem.CHUYEN_KHU_NHANH);
+        return (tpl != null && tpl.iconID > 0) ? tpl.iconID : ICON_TDLT;
     }
 
     private void sendSystemTimerIcon(Player player, String key, int iconId, long now) {
@@ -113,6 +123,66 @@ public class ItemTimeService {
         sendCanAutoPlay(player);
         removeItemTime(player, ICON_TDLT);
         InventoryService.gI().sendItemBags(player);
+    }
+
+    public void turnOnFastChangeZone(Player player, Item item) {
+        if (player == null || player.itemTime == null || item == null || item.itemOptions == null) {
+            return;
+        }
+        Item.ItemOption durationOpt = null;
+        for (Item.ItemOption io : item.itemOptions) {
+            if (io != null && io.optionTemplate != null && io.optionTemplate.id == ConstOption.USE_DURATION_MINUTES) {
+                durationOpt = io;
+                break;
+            }
+        }
+        if (durationOpt == null || durationOpt.param <= 0) {
+            if (player.getSession() != null) {
+                Service.gI().sendThongBao(player,
+                        "Vật phẩm đã hết thời gian sử dụng, hãy mua thêm trong shop để cộng thêm thời gian!");
+            }
+            return;
+        }
+
+        int drawMinutes = Math.min(durationOpt.param, 500);
+        durationOpt.param = Math.max(0, durationOpt.param - drawMinutes);
+        int seconds = drawMinutes * 60;
+        player.itemTime.setSystemTimer(SYS_FAST_CHANGE_ZONE, seconds * 1000L);
+        if (player.getSession() != null) {
+            sendItemTime(player, resolveFastChangeZoneIconId(), seconds);
+            InventoryService.gI().sendItemBags(player);
+            Service.gI().sendThongBao(player, "Đã bật giảm thời gian đổi khu (còn 5 giây)!");
+        }
+    }
+
+    public void turnOffFastChangeZone(Player player, Item item) {
+        if (player == null || player.itemTime == null || item == null) {
+            return;
+        }
+        long remMs = player.itemTime.getSystemTimerRemainingMs(SYS_FAST_CHANGE_ZONE);
+        player.itemTime.removeSystemTimer(SYS_FAST_CHANGE_ZONE);
+        int refundMinutes = (int) Math.max(0L, remMs / 60_000L);
+
+        Item.ItemOption durationOpt = null;
+        if (item.itemOptions != null) {
+            for (Item.ItemOption io : item.itemOptions) {
+                if (io != null && io.optionTemplate != null && io.optionTemplate.id == ConstOption.USE_DURATION_MINUTES) {
+                    durationOpt = io;
+                    break;
+                }
+            }
+        }
+        if (durationOpt != null) {
+            durationOpt.param += refundMinutes;
+        } else if (item.itemOptions != null) {
+            item.itemOptions.add(new Item.ItemOption(ConstOption.USE_DURATION_MINUTES, refundMinutes));
+        }
+
+        if (player.getSession() != null) {
+            removeItemTime(player, resolveFastChangeZoneIconId());
+            InventoryService.gI().sendItemBags(player);
+            Service.gI().sendThongBao(player, "Đã tắt giảm thời gian đổi khu");
+        }
     }
 
     public void sendCanAutoPlay(Player player) {
