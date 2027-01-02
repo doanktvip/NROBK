@@ -306,6 +306,8 @@ public class LocalAdminApi {
         data.addProperty("max_player", Manager.MAX_PLAYER);
         data.addProperty("maintenance_running", Maintenance.isRunning);
         data.addProperty("maintenance", Maintenance.isRunning);
+        data.addProperty("maintenance_countdown", Maintenance.gI().isCountdownActive());
+        data.addProperty("maintenance_remaining_seconds", Maintenance.gI().getRemainingSeconds());
         data.addProperty("vs_item", (int) DataGame.vsItem);
         data.addProperty("uptime_ms", System.currentTimeMillis() - startedAtMs);
         data.addProperty("memory_used_mb", usedMb);
@@ -337,14 +339,29 @@ public class LocalAdminApi {
     }
 
     private void handleMaintenance(HttpExchange exchange, JsonObject payload) throws IOException {
-        String action = JsonCodec.getString(payload.get("action"), "start");
-        int seconds = Math.max(1, JsonCodec.getInt(payload.get("seconds"), 60));
-        if ("start".equalsIgnoreCase(action)) {
-            Maintenance.gI().startSeconds(seconds);
+        String action = JsonCodec.getString(payload.get("action"), "start").trim();
+        if ("start".equalsIgnoreCase(action) || "update".equalsIgnoreCase(action)) {
+            int rawSeconds = JsonCodec.getInt(payload.get("seconds"), 60);
+            int seconds = Math.max(1, Math.min(86400, rawSeconds));
+            Maintenance.gI().startOrUpdateSeconds(seconds);
             JsonObject data = new JsonObject();
+            data.addProperty("countdown_active", Maintenance.gI().isCountdownActive());
             data.addProperty("maintenance_running", Maintenance.isRunning);
-            data.addProperty("seconds", seconds);
-            sendJson(exchange, 200, true, "Maintenance countdown started", data);
+            data.addProperty("seconds", Maintenance.gI().getTotalSeconds());
+            data.addProperty("remaining_seconds", Maintenance.gI().getRemainingSeconds());
+            data.addProperty("announcement_count", Maintenance.buildAnnouncementMilestones(seconds).size());
+            sendJson(exchange, 200, true,
+                    "Đã đặt lịch bảo trì sau " + Maintenance.formatRemainingTime(seconds),
+                    data);
+        } else if ("cancel".equalsIgnoreCase(action)) {
+            boolean cancelled = Maintenance.gI().cancel();
+            JsonObject data = new JsonObject();
+            data.addProperty("cancelled", cancelled);
+            data.addProperty("countdown_active", Maintenance.gI().isCountdownActive());
+            data.addProperty("maintenance_running", Maintenance.isRunning);
+            sendJson(exchange, 200, true,
+                    cancelled ? "Đã hủy lịch bảo trì máy chủ" : "Không có lịch bảo trì nào đang chạy",
+                    data);
         } else {
             sendJson(exchange, 400, false, "Unsupported maintenance action: " + action, null);
         }

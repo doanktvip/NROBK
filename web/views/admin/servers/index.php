@@ -56,6 +56,33 @@
                         <button class="btn btn--primary" type="submit">Lưu</button>
                     </div>
                 </form>
+
+                <div style="border-top: 1px solid rgba(255,255,255,0.08); margin-top: 14px; padding-top: 14px;">
+                    <form method="POST" action="<?= e(url('/admin/servers/' . (int) $sv['id'] . '/maintenance')) ?>" class="grid grid--4" style="gap: 12px; align-items: end;" data-confirm="Xác nhận thực hiện thao tác lịch bảo trì máy chủ #<?= (int) $sv['id'] ?>?">
+                        <?= \App\Core\Csrf::field() ?>
+                        <div class="form-group">
+                            <label class="form-label" for="sv-maint-dur-<?= (int) $sv['id'] ?>">Thời gian bảo trì</label>
+                            <input id="sv-maint-dur-<?= (int) $sv['id'] ?>" class="form-input" type="number" name="duration" min="1" max="86400" value="60" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="sv-maint-unit-<?= (int) $sv['id'] ?>">Đơn vị</label>
+                            <select id="sv-maint-unit-<?= (int) $sv['id'] ?>" class="form-input" name="unit">
+                                <option value="seconds">Giây</option>
+                                <option value="minutes">Phút</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Chu kỳ thông báo</label>
+                            <div class="text-muted" style="font-size: 0.82rem; line-height: 1.35;">
+                                Tự động thông báo 10 lần rải đều (60s &rarr; 6s/lần; 30p &rarr; 3p/lần)
+                            </div>
+                        </div>
+                        <div class="form-group" style="display: flex; gap: 8px; align-items: end;">
+                            <button class="btn btn--primary" type="submit" name="action" value="start">Đặt / Đổi bảo trì</button>
+                            <button class="btn btn--ghost" type="submit" name="action" value="cancel">Hủy</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         <?php endforeach; ?>
     </div>

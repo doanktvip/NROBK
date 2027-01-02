@@ -60,4 +60,14 @@ class AdminServerRepository
         Database::forgetServerCache($id);
         return $val !== false ? (int) $val : null;
     }
+
+    public static function setMaintenance(int $serverId, int $state): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE servers SET is_maintenance = ? WHERE id = ?');
+        $stmt->execute([$state === 1 ? 1 : 0, $serverId]);
+        Database::forgetServerCache($serverId);
+
+        return $stmt->rowCount() > 0;
+    }
 }

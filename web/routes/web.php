@@ -195,6 +195,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/servers/{id}/update', [AdminServerController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/servers/{id}/toggle-active', [AdminServerController::class, 'toggleActive'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/servers/{id}/toggle-maintenance', [AdminServerController::class, 'toggleMaintenance'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/servers/{id}/maintenance', [AdminServerController::class, 'maintenance'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/giftcodes', [AdminGiftcodeController::class, 'index']);
     Router::post('/giftcodes', [AdminGiftcodeController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
