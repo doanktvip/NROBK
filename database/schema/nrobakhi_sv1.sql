@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 30, 2026 lúc 11:55 AM
+-- Thời gian đã tạo: Th1 02, 2027 lúc 05:21 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -27,6 +27,7 @@ SET time_zone = "+00:00";
 -- Cấu trúc bảng cho bảng `clan`
 --
 
+DROP TABLE IF EXISTS `clan`;
 CREATE TABLE `clan` (
   `id` int(11) NOT NULL,
   `NAME` varchar(255) NOT NULL,
@@ -50,6 +51,7 @@ CREATE TABLE `clan` (
 -- Cấu trúc bảng cho bảng `history_transaction`
 --
 
+DROP TABLE IF EXISTS `history_transaction`;
 CREATE TABLE `history_transaction` (
   `id` int(11) NOT NULL,
   `player_1` varchar(255) NOT NULL,
@@ -69,6 +71,7 @@ CREATE TABLE `history_transaction` (
 -- Cấu trúc bảng cho bảng `player`
 --
 
+DROP TABLE IF EXISTS `player`;
 CREATE TABLE `player` (
   `id` int(11) NOT NULL,
   `account_id` int(11) DEFAULT NULL,
@@ -107,7 +110,8 @@ CREATE TABLE `player` (
 --
 
 INSERT INTO `player` (`id`, `account_id`, `name`, `head`, `gender`, `clan_id`, `total_power`, `power_updated_at`, `task_id`, `sub_task`, `task_time`, `vip`, `time_vip`, `create_time`, `first_time_login`, `items_body`, `items_bag`, `items_box`, `items_box_caitrang`, `items_box_lucky_round`, `items_daban`, `data_inventory`, `data_point`, `data_location`, `data_skills`, `data_character`, `data_eggs`, `data_tasks`, `data_activities`, `pet`) VALUES
-(3, 1, 'admin', 64, 0, -1, 2500, 1798613861654, 1, 0, 0, 0, 0, '2026-12-30 06:51:48', '2026-12-30 06:51:48', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[[736,1,[[102,0]],1798613508809],[13,5,[[109,2000]],1798613517363],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[]', '[]', '{\"gold\":2000000000,\"limitGold\":12000000000,\"gem\":2000000000,\"ruby\":2000000000,\"capsuleBang\":2000000000,\"diemNap\":2000000000,\"diemSanBoss\":2000000000}', '{\"limitPower\":0,\"power\":2500,\"tiemNang\":2500,\"stamina\":1000,\"maxStamina\":1000,\"hpg\":100,\"mpg\":100,\"dameg\":10,\"defg\":0,\"critg\":0,\"critDragon\":0,\"nangDong\":0,\"hp\":100,\"mp\":100}', '{\"map\":21,\"x\":233,\"y\":336}', '{\"list\":[[0,1,0,0],[1,0,0,0],[6,0,0,0],[9,0,0,0],[10,0,0,0],[20,0,0,0],[22,0,0,0],[19,0,0,0]],\"shortcut\":[0,-1,-1,-1,-1,-1,-1,-1,-1,-1],\"learn\":{\"learn\":[-1,-1,0],\"bought\":[]}}', '{\"magicTree\":[1,5,0,1798613817726,1798613508809],\"intrinsic\":[0,0,0,0,false,0,0,0],\"charm\":{},\"itemTime\":{},\"badges\":[],\"cards\":[],\"tennis\":false}', '{\"mabu\":null,\"duahau\":null,\"linhthu\":null}', '{\"side\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":10,\"level\":0},\"clan\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":5,\"level\":0},\"achievement\":[[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[6000,false],[0,false],[0,false],[10000000,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false]],\"kol\":{\"month\":\"2026-12\",\"progressByTaskId\":{},\"claimedNormalIds\":[],\"claimedVipIds\":[],\"vipUnlocked\":false,\"vipPurchaseCount\":0,\"kolQuestStage\":1,\"kolVIPQuestStage\":1,\"destronGas70CompletionCount\":0,\"martialArtsTournamentWins\":0,\"dailySuperHardQuestCompletionCount\":0,\"bossBabyDefeatParticipationCount\":0,\"monsterKillCountAutoTrain\":0},\"badgeTasks\":[{\"id\":1,\"count\":0,\"countMax\":200,\"idBadgesReward\":673},{\"id\":2,\"count\":0,\"countMax\":5000000,\"idBadgesReward\":1289},{\"id\":3,\"count\":0,\"countMax\":200,\"idBadgesReward\":1290},{\"id\":4,\"count\":0,\"countMax\":500,\"idBadgesReward\":1291},{\"id\":5,\"count\":0,\"countMax\":50,\"idBadgesReward\":1292},{\"id\":6,\"count\":0,\"countMax\":100,\"idBadgesReward\":1294},{\"id\":7,\"count\":0,\"countMax\":10000,\"idBadgesReward\":1295},{\"id\":8,\"count\":0,\"countMax\":300,\"idBadgesReward\":1296},{\"id\":9,\"count\":0,\"countMax\":30,\"idBadgesReward\":1297},{\"id\":10,\"count\":0,\"countMax\":150,\"idBadgesReward\":1344},{\"id\":11,\"count\":0,\"countMax\":50,\"idBadgesReward\":1392},{\"id\":12,\"count\":0,\"countMax\":300,\"idBadgesReward\":1457},{\"id\":13,\"count\":0,\"countMax\":30,\"idBadgesReward\":1514},{\"id\":14,\"count\":0,\"countMax\":1000,\"idBadgesReward\":1673},{\"id\":15,\"count\":0,\"countMax\":7,\"idBadgesReward\":1790}]}', '{\"blackBall\":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],\"vodai\":{\"haveReward\":false,\"thoiVang\":0,\"lastTimePK\":0,\"timePK\":0},\"ruongGo\":{\"level\":0,\"goldChallenge\":0,\"rubyChallenge\":0,\"lastTimeReward\":0,\"lastTimePKDHVT23\":0},\"luyenTap\":{\"level\":0,\"auto\":false,\"mapId\":0,\"tnsm\":0,\"lastTimeOffline\":1798613861654,\"top\":0,\"time\":0,\"lastTime\":0,\"lastTop\":0,\"lastRewardTime\":0},\"daily\":{\"dailyGiftData\":[{\"id\":0,\"daNhan\":false},{\"id\":1,\"daNhan\":false}],\"lastCheckIn\":null,\"timesPerDayBDKB\":0,\"lastTimeJoinBDKB\":0,\"lastTimeJoinCDRD\":0,\"lastTimeJoinDT\":0,\"timesPerDayCuuSat\":0,\"lastTimeCuuSat\":0,\"thachdauwhis\":0},\"friends\":[],\"enemies\":[],\"giftcodes\":[\"ghv\"],\"notify\":null,\"pin\":{\"mbv\":0,\"enabled\":false,\"mbvtime\":0}}', NULL);
+(3, 1, 'admin', 64, 0, -1, 2403634, 1798861951621, 1, 0, 1798642716085, 0, 0, '2026-12-30 06:51:48', '2027-01-02 03:19:00', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[[194,1,[[41,0]],1798860752519],[13,6,[[109,2000]],1798613517363],[454,1,[[41,0]],1798860752519],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[]', '[]', '{\"gold\":2000000000,\"limitGold\":12000000000,\"gem\":1999999995,\"ruby\":2000000000,\"capsuleBang\":2000000000,\"diemNap\":2000000000,\"diemSanBoss\":2000000000}', '{\"limitPower\":0,\"power\":2403634,\"tiemNang\":2403634,\"stamina\":1000,\"maxStamina\":1000,\"hpg\":1000000000,\"mpg\":100,\"dameg\":10,\"defg\":0,\"critg\":0,\"critDragon\":0,\"nangDong\":0,\"hp\":1000000000,\"mp\":100}', '{\"map\":43,\"x\":1141,\"y\":432}', '{\"list\":[[0,1,1798860096263,0],[1,0,1798727526486,0],[6,0,1798727526486,0],[9,0,1798727526486,0],[10,0,1798727526486,0],[20,0,1798727526486,0],[22,0,1798727526486,0],[19,0,1798727526486,0]],\"shortcut\":[0,-1,-1,-1,-1,-1,-1,-1,-1,-1],\"learn\":{\"learn\":[-1,-1,0],\"bought\":[]}}', '{\"magicTree\":[1,5,0,1798727789851,1798613508809],\"intrinsic\":[0,0,0,0,false,0,0,0],\"charm\":{},\"itemTime\":{},\"badges\":[],\"cards\":[],\"tennis\":false}', '{\"mabu\":null,\"duahau\":null,\"linhthu\":null}', '{\"side\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":10,\"level\":0},\"clan\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":5,\"level\":0},\"achievement\":[[0,false],[0,false],[0,false],[0,false],[0,false],[144,false],[0,false],[0,false],[2499000,false],[0,false],[0,false],[10000000,false],[0,false],[10,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false]],\"kol\":{\"month\":\"2027-01\",\"progressByTaskId\":{},\"claimedNormalIds\":[],\"claimedVipIds\":[],\"vipUnlocked\":false,\"vipPurchaseCount\":0,\"kolQuestStage\":1,\"kolVIPQuestStage\":1,\"destronGas70CompletionCount\":0,\"martialArtsTournamentWins\":0,\"dailySuperHardQuestCompletionCount\":0,\"bossBabyDefeatParticipationCount\":0,\"monsterKillCountAutoTrain\":0},\"badgeTasks\":[{\"id\":1,\"count\":0,\"countMax\":200,\"idBadgesReward\":673},{\"id\":2,\"count\":0,\"countMax\":5000000,\"idBadgesReward\":1289},{\"id\":3,\"count\":0,\"countMax\":200,\"idBadgesReward\":1290},{\"id\":4,\"count\":0,\"countMax\":500,\"idBadgesReward\":1291},{\"id\":5,\"count\":0,\"countMax\":50,\"idBadgesReward\":1292},{\"id\":6,\"count\":0,\"countMax\":100,\"idBadgesReward\":1294},{\"id\":7,\"count\":0,\"countMax\":10000,\"idBadgesReward\":1295},{\"id\":8,\"count\":0,\"countMax\":300,\"idBadgesReward\":1296},{\"id\":9,\"count\":0,\"countMax\":30,\"idBadgesReward\":1297},{\"id\":10,\"count\":0,\"countMax\":150,\"idBadgesReward\":1344},{\"id\":11,\"count\":0,\"countMax\":50,\"idBadgesReward\":1392},{\"id\":12,\"count\":0,\"countMax\":300,\"idBadgesReward\":1457},{\"id\":13,\"count\":0,\"countMax\":30,\"idBadgesReward\":1514},{\"id\":14,\"count\":0,\"countMax\":1000,\"idBadgesReward\":1673},{\"id\":15,\"count\":0,\"countMax\":7,\"idBadgesReward\":1790}]}', '{\"blackBall\":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],\"vodai\":{\"haveReward\":false,\"thoiVang\":0,\"lastTimePK\":0,\"timePK\":0},\"ruongGo\":{\"level\":0,\"goldChallenge\":0,\"rubyChallenge\":0,\"lastTimeReward\":0,\"lastTimePKDHVT23\":0},\"luyenTap\":{\"level\":0,\"auto\":false,\"mapId\":0,\"tnsm\":2512,\"lastTimeOffline\":1798861951621,\"top\":0,\"time\":0,\"lastTime\":0,\"lastTop\":0,\"lastRewardTime\":0},\"daily\":{\"dailyGiftData\":[{\"id\":0,\"daNhan\":false},{\"id\":1,\"daNhan\":false}],\"lastCheckIn\":null,\"timesPerDayBDKB\":0,\"lastTimeJoinBDKB\":0,\"lastTimeJoinCDRD\":0,\"lastTimeJoinDT\":0,\"timesPerDayCuuSat\":0,\"lastTimeCuuSat\":0,\"thachdauwhis\":0},\"friends\":[],\"enemies\":[],\"giftcodes\":[\"ghv\"],\"notify\":null,\"pin\":{\"mbv\":0,\"enabled\":false,\"mbvtime\":0}}', NULL),
+(4, 2, 'ammdj', 32, 1, -1, 37912, 1798775062377, 6, 0, 0, 0, 0, '2027-01-01 03:40:29', '2027-01-01 03:40:29', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[[736,1,[[102,0]],1798774829436],[13,2,[[109,2000]],1798774839354],[1799,3,[[102,0]],1798775010822],[225,1,[[74,0]],1798775041236],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]', '[]', '[]', '{\"gold\":2000000000,\"limitGold\":2000000000,\"gem\":1999989295,\"ruby\":2000000000,\"capsuleBang\":2000000000,\"diemNap\":2000000000,\"diemSanBoss\":2000000000}', '{\"limitPower\":0,\"power\":37912,\"tiemNang\":17112,\"stamina\":1000,\"maxStamina\":1000,\"hpg\":100,\"mpg\":100,\"dameg\":23,\"defg\":0,\"critg\":0,\"critDragon\":0,\"nangDong\":0,\"hp\":100,\"mp\":16}', '{\"map\":22,\"x\":511,\"y\":336}', '{\"list\":[[2,1,1798775041235,0],[3,0,0,0],[7,0,0,0],[11,0,0,0],[12,0,0,0],[17,0,0,0],[18,0,0,0],[19,0,0,0]],\"shortcut\":[2,-1,-1,-1,-1,-1,-1,-1,-1,-1],\"learn\":{\"learn\":[-1,-1,0],\"bought\":[]}}', '{\"magicTree\":[1,3,0,1798775019357,1798774829436],\"intrinsic\":[0,0,0,0,false,0,0,0],\"charm\":{\"213\":1801366985488,\"214\":1801366988490,\"215\":1803958982973,\"216\":1801366978106,\"217\":1801366977238,\"218\":1801366976425,\"219\":1801366975608,\"522\":1801366974741,\"671\":1801366973773,\"672\":1801366972776},\"itemTime\":{},\"badges\":[],\"cards\":[],\"tennis\":false}', '{\"mabu\":null,\"duahau\":null,\"linhthu\":null}', '{\"side\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":10,\"level\":0},\"clan\":{\"templateId\":-1,\"receivedTime\":0,\"count\":0,\"maxCount\":0,\"leftTask\":5,\"level\":0},\"achievement\":[[0,false],[0,false],[0,false],[0,false],[0,false],[266,false],[1,false],[1,false],[383000,false],[0,false],[0,false],[0,false],[0,false],[1,false],[0,false],[0,false],[0,false],[0,false],[0,false],[0,false]],\"kol\":{\"month\":\"2027-01\",\"progressByTaskId\":{\"2\":6},\"claimedNormalIds\":[],\"claimedVipIds\":[],\"vipUnlocked\":false,\"vipPurchaseCount\":0,\"kolQuestStage\":1,\"kolVIPQuestStage\":1,\"destronGas70CompletionCount\":0,\"martialArtsTournamentWins\":0,\"dailySuperHardQuestCompletionCount\":0,\"bossBabyDefeatParticipationCount\":0,\"monsterKillCountAutoTrain\":6},\"badgeTasks\":[{\"id\":1,\"count\":0,\"countMax\":200,\"idBadgesReward\":673},{\"id\":2,\"count\":0,\"countMax\":5000000,\"idBadgesReward\":1289},{\"id\":3,\"count\":0,\"countMax\":200,\"idBadgesReward\":1290},{\"id\":4,\"count\":0,\"countMax\":500,\"idBadgesReward\":1291},{\"id\":5,\"count\":0,\"countMax\":50,\"idBadgesReward\":1292},{\"id\":6,\"count\":0,\"countMax\":100,\"idBadgesReward\":1294},{\"id\":7,\"count\":0,\"countMax\":10000,\"idBadgesReward\":1295},{\"id\":8,\"count\":0,\"countMax\":300,\"idBadgesReward\":1296},{\"id\":9,\"count\":7,\"countMax\":30,\"idBadgesReward\":1297},{\"id\":10,\"count\":0,\"countMax\":150,\"idBadgesReward\":1344},{\"id\":11,\"count\":0,\"countMax\":50,\"idBadgesReward\":1392},{\"id\":12,\"count\":0,\"countMax\":300,\"idBadgesReward\":1457},{\"id\":13,\"count\":0,\"countMax\":30,\"idBadgesReward\":1514},{\"id\":14,\"count\":0,\"countMax\":1000,\"idBadgesReward\":1673},{\"id\":15,\"count\":0,\"countMax\":7,\"idBadgesReward\":1790}]}', '{\"blackBall\":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],\"vodai\":{\"haveReward\":false,\"thoiVang\":0,\"lastTimePK\":0,\"timePK\":0},\"ruongGo\":{\"level\":0,\"goldChallenge\":0,\"rubyChallenge\":0,\"lastTimeReward\":0,\"lastTimePKDHVT23\":0},\"luyenTap\":{\"level\":0,\"auto\":false,\"mapId\":0,\"tnsm\":9100,\"lastTimeOffline\":1798775062377,\"top\":0,\"time\":0,\"lastTime\":0,\"lastTop\":0,\"lastRewardTime\":0},\"daily\":{\"dailyGiftData\":[{\"id\":0,\"daNhan\":false},{\"id\":1,\"daNhan\":false}],\"lastCheckIn\":null,\"timesPerDayBDKB\":0,\"lastTimeJoinBDKB\":0,\"lastTimeJoinCDRD\":0,\"lastTimeJoinDT\":0,\"timesPerDayCuuSat\":0,\"lastTimeCuuSat\":0,\"thachdauwhis\":0},\"friends\":[],\"enemies\":[],\"giftcodes\":[],\"notify\":null,\"pin\":{\"mbv\":0,\"enabled\":false,\"mbvtime\":0}}', NULL);
 
 -- --------------------------------------------------------
 
@@ -115,6 +119,7 @@ INSERT INTO `player` (`id`, `account_id`, `name`, `head`, `gender`, `clan_id`, `
 -- Cấu trúc bảng cho bảng `shop_ky_gui`
 --
 
+DROP TABLE IF EXISTS `shop_ky_gui`;
 CREATE TABLE `shop_ky_gui` (
   `id` int(11) NOT NULL,
   `player_id` int(11) NOT NULL,
@@ -133,6 +138,7 @@ CREATE TABLE `shop_ky_gui` (
 -- Cấu trúc bảng cho bảng `super_rank`
 --
 
+DROP TABLE IF EXISTS `super_rank`;
 CREATE TABLE `super_rank` (
   `id` int(11) NOT NULL,
   `player_id` int(11) NOT NULL COMMENT 'ID nhân vật (liên kết player.id)',
@@ -181,7 +187,8 @@ INSERT INTO `super_rank` (`id`, `player_id`, `name`, `rank`, `last_pk_time`, `la
 (1025, 1028, 'gfgfgf', 26, 1798531177268, 1798531177317, 3, 0, 0, 0, '[]', '{\"head\":27,\"body\":16,\"leg\":17,\"hp\":100,\"dame\":15,\"def\":0}'),
 (1026, 1, 'admin', 27, 1798611603648, 1798611603743, 3, 0, 0, 0, '[]', '{\"head\":30,\"body\":57,\"leg\":58,\"hp\":100,\"dame\":10,\"def\":0}'),
 (1027, 2, 'admin', 28, 1798611876088, 1798611876169, 3, 0, 0, 0, '[]', '{\"head\":64,\"body\":57,\"leg\":58,\"hp\":100,\"dame\":15,\"def\":0}'),
-(1028, 3, 'admin', 29, 1798613508868, 1798613508976, 3, 0, 0, 0, '[]', '{\"head\":64,\"body\":57,\"leg\":58,\"hp\":100,\"dame\":10,\"def\":0}');
+(1028, 3, 'admin', 29, 1798859940305, 1798859940907, 3, 0, 0, 0, '[]', '{\"head\":64,\"body\":57,\"leg\":58,\"hp\":1000000000,\"dame\":10,\"def\":0}'),
+(1029, 4, 'ammdj', 30, 1798774829485, 1798774829583, 3, 0, 0, 0, '[]', '{\"head\":32,\"body\":59,\"leg\":60,\"hp\":100,\"dame\":23,\"def\":0}');
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -239,13 +246,13 @@ ALTER TABLE `history_transaction`
 -- AUTO_INCREMENT cho bảng `player`
 --
 ALTER TABLE `player`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT cho bảng `super_rank`
 --
 ALTER TABLE `super_rank`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1029;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1030;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

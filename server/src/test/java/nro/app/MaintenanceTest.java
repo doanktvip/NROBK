@@ -73,4 +73,34 @@ class MaintenanceTest {
         // Second cancel returns false
         assertFalse(maintenance.cancel());
     }
+
+    @Test
+    void autoMaintenanceConfigureHandlesEnableTimeClampAndInvalidFormatSafely() {
+        AutoMaintenance auto = AutoMaintenance.gI();
+        try {
+            // Valid enable + HH:MM + countdown
+            auto.configure(true, "03:45", 1800);
+            assertTrue(auto.isEnabled());
+            assertEquals("03:45", auto.getScheduledTimeString());
+            assertEquals(1800, auto.getCountdownSeconds());
+
+            // Clamp below 10s -> 10s; above 86400s -> 86400s
+            auto.configure(true, "23:59", 3);
+            assertEquals(10, auto.getCountdownSeconds());
+            assertEquals("23:59", auto.getScheduledTimeString());
+
+            auto.configure(false, "04:30", 999_999);
+            assertFalse(auto.isEnabled());
+            assertEquals(86400, auto.getCountdownSeconds());
+            assertEquals("04:30", auto.getScheduledTimeString());
+
+            // Invalid HH:MM safely disables auto-maintenance and preserves previous valid time
+            auto.configure(true, "25:99", 120);
+            assertFalse(auto.isEnabled(), "Invalid time string must safely disable auto-maintenance");
+            assertEquals("04:30", auto.getScheduledTimeString());
+            assertEquals(120, auto.getCountdownSeconds());
+        } finally {
+            auto.configure(false, "04:30", 60);
+        }
+    }
 }

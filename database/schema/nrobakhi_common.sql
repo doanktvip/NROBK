@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th1 01, 2027 lúc 11:46 AM
+-- Thời gian đã tạo: Th1 02, 2027 lúc 05:20 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, '1', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2027-01-01 10:45:54', 0, 1, '2026-12-31 14:33:32', '2026-12-31 14:39:15', '::1', 1, 278100, 0, 6500000, 10000000, '7deb2b4f46fa88a6f30e8102cfcc8ce89a9ba522ec3618e1ef3f94b715327e2e|1799405154', '134ae81bfa56b6f48a5fbc477203680dce89bb4c3484b859847ab91064cdbed2', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, '1', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2027-01-02 03:52:31', 0, 1, '2027-01-02 03:50:44', '2027-01-02 03:52:31', '127.0.0.1', 1, 278100, 0, 6500000, 10000000, '25327f1f0d596bcbbbe45736dc7a91dffd49d74a9104f2efd59fb3bae19b4fc5|1799466615', '66e14034cf0a93a56bc7154359614f3079bbfed8973657415d3d863bb8d98957', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, '2', 'pbkdf2$100000$6ad3e4498e52b9da$67e98d14886c061828dc72345d5002384e4fbadc70ccd93c9a16ce493bd3d200', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2027-01-01 03:44:22', 0, 0, '2027-01-01 03:40:29', '2027-01-01 03:44:22', '127.0.0.1', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0, NULL),
 (3, '3', 'pbkdf2$100000$ef102e5651dec537$8981e4218a4b8672d3e42b3cef50428cf9f207794cc581f7425a9f9a5725d535', 'nd21032a005@gmail.com', '2026-12-27 07:55:21', '2026-12-29 09:47:22', 0, 0, '2026-12-29 09:47:19', '2026-12-29 09:47:22', '127.0.0.1', 1, 12189189, 0, 90000, 0, NULL, 'b0a65237dd6ae50713e1f6563f0706c1e62aa9f18ab0fdd1af77dfdd1b2394ec', NULL, NULL, 0, NULL);
 
@@ -244,7 +244,18 @@ INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `t
 (115, 1, '1', 'sync.push', 'game_sync', 'all', '{\"modules\":\"item_options,items,box_drops\",\"ok\":3,\"total\":3}', '::1', '2026-12-30 06:22:54'),
 (116, 1, '1', 'sync.push', 'game_sync', 'all', '{\"modules\":\"item_options\",\"ok\":1,\"total\":1}', '::1', '2026-12-30 06:24:25'),
 (117, 1, '1', 'sync.push', 'game_sync', 'all', '{\"modules\":\"giftcodes\",\"ok\":1,\"total\":1}', '::1', '2026-12-30 06:55:40'),
-(118, 1, '1', 'giftcode.delete', 'giftcode', '18', NULL, '::1', '2026-12-30 06:55:47');
+(118, 1, '1', 'giftcode.delete', 'giftcode', '18', NULL, '::1', '2026-12-30 06:55:47'),
+(119, 1, '1', 'sync.push', 'game_sync', 'all', '{\"modules\":\"bosses,npcs,mob_drops,map_mobs\",\"ok\":4,\"total\":4}', '::1', '2027-01-02 03:19:17'),
+(120, 1, '1', 'server.maintenance', 'server', '1', '{\"is_maintenance\":1}', '::1', '2027-01-02 03:20:36'),
+(121, 1, '1', 'boss.respawn', 'boss', '-2', '{\"name\":\"Su\",\"synced\":true}', '::1', '2027-01-02 03:30:57'),
+(122, 1, '1', 'boss.respawn', 'boss', '-2', '{\"name\":\"Su\",\"synced\":true}', '::1', '2027-01-02 03:31:10'),
+(123, 1, '1', 'boss.respawn', 'boss', '-1', '{\"name\":\"Tàu Pảy Pảy\",\"synced\":true}', '::1', '2027-01-02 03:31:17'),
+(124, 1, '1', 'boss.respawn', 'boss', '-5', '{\"name\":\"Kuku\",\"synced\":true}', '::1', '2027-01-02 03:31:21'),
+(125, 1, '1', 'sync.push', 'game_sync', 'all', '{\"modules\":\"bosses\",\"ok\":1,\"total\":1}', '::1', '2027-01-02 03:31:45'),
+(126, 1, '1', 'boss.respawn', 'boss', '-5', '{\"name\":\"Kuku\",\"synced\":true}', '::1', '2027-01-02 03:31:55'),
+(127, 1, '1', 'sync.push', 'game_sync', 'all', '{\"modules\":\"bosses\",\"ok\":1,\"total\":1}', '::1', '2027-01-02 03:50:29'),
+(128, 1, '1', 'boss.respawn', 'boss', '-2', '{\"name\":\"Su\",\"synced\":true}', '::1', '2027-01-02 03:51:10'),
+(129, 1, '1', 'server.maintenance.start', 'server', '1', '{\"seconds\":300}', '::1', '2027-01-02 04:02:07');
 
 -- --------------------------------------------------------
 
@@ -1583,10 +1594,10 @@ INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `dam
 (-8, 'SO_4', 'Số 4', 2, '[168, 169, 170, -1, -1, -1]', 10000, 25000000, 0, 1.00, 0, 0, 0, '[79, 81, 82, 83]', 1, '[[4, 7], [5, 7], [6, 7]]', '[\"|-1|Số 4 ta đây! Kẻ nào dám bước vào lãnh địa này?\"]', '[\"|-1|Thời gian... hãy ngưng đọng lại cho ta!\", \"|-1|Đứng im như tượng gỗ đi nào lũ nhóc!\", \"|-1|Chiêu thức của các ngươi quá chậm chạp!\"]', '[\"|-1|Không thể nào... ma thuật ngưng đọng thời gian của ta...\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
 (-7, 'RAMBO', 'Rambo', 2, '[162, 163, 164, -1, -1, -1]', 12400, 1500000, 0, 1.00, 0, 0, 0, '[73, 74, 75, 76, 77]', 1, '[[4, 7], [5, 7]]', '[\"|-1|Rambo vĩ đại đã xuất hiện!\", \"|-1|Thấy thân hình vạm vỡ và cơ bắp cuồn cuộn của ta chưa?\"]', '[\"|-1|HAHAHA, thấy ta đẹp trai và phong độ không?\", \"|-1|Mày sợ cơ bắp của tao chưa hả nhóc?\", \"|-1|Đỡ một chiêu sấm sét của ta đây!\", \"|-1|Cơ bắp của ta là mình đồng da sắt đấy!\", \"|-1|Đánh chả xi-nhê gì cả, hết sức rồi à?\"]', '[\"|-1|Ôi bạn ơi... đấm gì mà thốn thế...\", \"|-1|Gãy hết cơ bắp rồi... ta rút lui trước!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 0, 1),
 (-6, 'MAP_DAU_DINH', 'Mập Đầu Đinh', 2, '[165, 166, 167, -1, -1, -1]', 10000, 1000000, 0, 1.00, 0, 0, 0, '[63, 64, 65, 66, 67]', 1, '[[4, 7], [5, 7]]', '[\"|-1|HAHAHA! Mập Đầu Đinh ta đến rồi đây!\", \"|-1|Đứa nào dám cản đường tao đập bẹp dí!\"]', '[\"|-1|HAHAHA, tao chỉ cần 10 giây để dọn sạch bọn mày!\", \"|-1|Đỡ lấy quả đấm ngàn cân của tao đây!\", \"|-1|Đứng lại! Đừng có chạy lung tung!\", \"|-1|Gãi ngứa cho tao à, đánh mạnh lên xem nào!\", \"|-1|Hôm nay không đứa nào thoát được đâu!\"]', '[\"|-1|Đau quá... đông đánh một không chột cũng què...\", \"|-1|Nhớ mặt tao đấy, lần sau tao đập nát!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 0, 1),
-(-5, 'KUKU', 'Kuku', 2, '[159, 160, 161, -1, -1, -1]', 9000, 500000, 0, 1.00, 0, 0, 0, '[68, 69, 70, 71, 72]', 1, '[[4, 7], [5, 7]]', '[\"|-1|Kuku ta đã xuất hiện, đứa nào ngon bước ra đây!\", \"|-1|Hôm nay ta sẽ cho cả khu này biết thế nào là lễ độ!\"]', '[\"|-1|Sức chiến đấu của bọn mày chỉ có thế thôi à?\", \"|-1|Haha, đứng lại, né đòn giỏi đấy nhưng vô ích thôi!\", \"|-1|Mày yếu quá, về tập luyện thêm đi con trai!\", \"|-1|Chạy đi đâu, hôm nay không có đường lui đâu!\", \"|-1|Một đòn là nằm, đỡ thử chiêu này xem nào!\"]', '[\"|-1|Khá lắm... đợi đấy, ta sẽ trở lại!\", \"|-1|Hôm nay coi như bọn mày may mắn...!\"]', 600, 1, 0, NULL, 'MAIN_TASK', 0, 1),
-(-4, 'PILAP', 'Pi-láp', 0, '[612, 613, 614, -1, -1, -1]', 200, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[4, 1], [5, 1]]', '[\"|-1|Hô hô hô! Ta là Đại Đế Pi-láp, ngọc rồng ở đây là của ta!\"]', '[\"|-1|Mai! Su! Xử lý tên nhóc này cho ta!\", \"|-1|Ước mơ thống trị thế giới sắp thành sự thật rồi!\", \"|-1|Dám cản đường bổn đại đế à?!\"]', '[\"|-1|Không thể nào... Ngọc rồng của ta... Rút quân thôi Mai, Su!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1, 1),
-(-3, 'MAI', 'Mai', 0, '[615, 616, 617, -1, -1, -1]', 150, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[2, 1], [3, 1]]', '[\"|-1|Khôn hồn thì giao ngọc rồng ra, đừng để ta động thủ!\"]', '[\"|-1|Su! Cầm chân hắn lại cho ta!\", \"|-1|Lũ nhóc ranh mà đòi cản đường băng Pi-láp à?\", \"|-1|Đại ca Pi-láp đứng sau chỉ đạo là ta không sợ ai hết!\"]', '[\"|-1|Hự... Đại ca Pi-láp, rút lui thôi!\"]', 0, 2, 1, NULL, 'MAIN_TASK', 1, 1),
-(-2, 'SU', 'Su', 0, '[618, 619, 620, -1, -1, -1]', 100, 100, 2, 1.00, 0, 0, 0, '[42, 43, 44]', 2, '[[0, 1], [1, 1]]', '[\"|-1|Gâu gâu! Đưa ngọc rồng cho băng Pi-láp bọn ta mau!\"]', '[\"|-1|Chị Mai ơi, tên này mạnh quá!\", \"|-1|Đại ca Pi-láp sắp thành bá chủ thế giới rồi!\", \"|-1|Đừng hòng lấy lại ngọc rồng!\"]', '[\"|-1|Ẳng... Chị Mai, đại ca Pi-láp cứu em...\"]', 60, 2, 0, '[-3, -4]', 'MAIN_TASK', 1, 1),
+(-5, 'KUKU', 'Kuku', 2, '[159,160,161,-1,-1,-1]', 9000, 500000, 0, 1.00, 0, 0, 0, '[68,69,70,71,72]', 1, '[[4,7],[5,7]]', '[\"|-1|Kuku ta đã xuất hiện, đứa nào ngon bước ra đây!\",\"|-1|Hôm nay ta sẽ cho cả khu này biết thế nào là lễ độ!\"]', '[\"|-1|Sức chiến đấu của bọn mày chỉ có thế thôi à?\",\"|-1|Haha, đứng lại, né đòn giỏi đấy nhưng vô ích thôi!\",\"|-1|Mày yếu quá, về tập luyện thêm đi con trai!\",\"|-1|Chạy đi đâu, hôm nay không có đường lui đâu!\",\"|-1|Một đòn là nằm, đỡ thử chiêu này xem nào!\"]', '[\"|-1|Khá lắm... đợi đấy, ta sẽ trở lại!\",\"|-1|Hôm nay coi như bọn mày may mắn...!\"]', 6, 1, 0, NULL, 'MAIN_TASK', 0, 1),
+(-4, 'PILAP', 'Pi-láp', 0, '[612,613,614,-1,-1,-1]', 200, 100, 2, 1.00, 0, 0, 0, '[42,43,44]', 2, '[[4,1],[5,1]]', '[\"|-1|Hô hô hô! Ta là Đại Đế Pi-láp, ngọc rồng ở đây là của ta!\"]', '[\"|-1|Mai! Su! Xử lý tên nhóc này cho ta!\",\"|-1|Ước mơ thống trị thế giới sắp thành sự thật rồi!\",\"|-1|Dám cản đường bổn đại đế à?!\"]', '[\"|-1|Không thể nào... Ngọc rồng của ta... Rút quân thôi Mai, Su!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-3, 'MAI', 'Mai', 0, '[615,616,617,-1,-1,-1]', 150, 100, 2, 1.00, 0, 0, 0, '[42,43,44]', 2, '[[2,1],[3,1]]', '[\"|-1|Khôn hồn thì giao ngọc rồng ra, đừng để ta động thủ!\"]', '[\"|-1|Su! Cầm chân hắn lại cho ta!\",\"|-1|Lũ nhóc ranh mà đòi cản đường băng Pi-láp à?\",\"|-1|Đại ca Pi-láp đứng sau chỉ đạo là ta không sợ ai hết!\"]', '[\"|-1|Hự... Đại ca Pi-láp, rút lui thôi!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1, 1),
+(-2, 'SU', 'Su', 0, '[618,619,620,-1,-1,-1]', 100, 100, 2, 1.00, 0, 0, 0, '[42,43,44]', 2, '[[0,1],[1,1]]', '[\"|-1|Gâu gâu! Đưa ngọc rồng cho băng Pi-láp bọn ta mau!\"]', '[\"|-1|Chị Mai ơi, tên này mạnh quá!\",\"|-1|Đại ca Pi-láp sắp thành bá chủ thế giới rồi!\",\"|-1|Đừng hòng lấy lại ngọc rồng!\"]', '[\"|-1|Ẳng... Chị Mai, đại ca Pi-láp cứu em...\"]', 60, 1, 0, '[-3,-4]', 'MAIN_TASK', 1, 1),
 (-1, 'TAU_PAY_PAY_DONG_NAM_KARIN', 'Tàu Pảy Pảy', 0, '[338,339,340,-1,-1,-1]', 100, 10000, 2, 0.10, 0, 0, 0, '[111]', 2, '[[1,7],[4,7]]', NULL, NULL, NULL, 60, 1, 0, NULL, 'MINI', 0, 1);
 
 -- --------------------------------------------------------
@@ -12819,6 +12830,9 @@ CREATE TABLE `servers` (
   `max_player` int(11) NOT NULL DEFAULT 1000 COMMENT 'Số người chơi tối đa',
   `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: Đang mở, 0: Tắt/Ẩn',
   `is_maintenance` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1: Đang bảo trì, 0: Bình thường',
+  `maintenance_seconds` int(11) UNSIGNED NOT NULL DEFAULT 60 COMMENT 'Thời gian đếm ngược bảo trì mặc định (giây)',
+  `auto_maintenance_enabled` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1: Bật bảo trì tự động hằng ngày, 0: Tắt',
+  `auto_maintenance_time` char(5) DEFAULT NULL COMMENT 'Giờ bảo trì tự động hằng ngày định dạng HH:MM (VD: 04:30)',
   `sort_order` int(11) NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -12826,8 +12840,8 @@ CREATE TABLE `servers` (
 -- Đang đổ dữ liệu cho bảng `servers`
 --
 
-INSERT INTO `servers` (`id`, `name`, `ip`, `port`, `admin_api_host`, `admin_api_port`, `db_host`, `db_port`, `db_name`, `db_user`, `db_pass`, `exp_rate`, `max_player`, `is_active`, `is_maintenance`, `sort_order`) VALUES
-(1, 'Ba Khi S1', '127.0.0.1', 14445, '127.0.0.1', 14446, '127.0.0.1', 3306, 'nrobakhi_sv1', 'root', '', 3, 1000, 1, 0, 1);
+INSERT INTO `servers` (`id`, `name`, `ip`, `port`, `admin_api_host`, `admin_api_port`, `db_host`, `db_port`, `db_name`, `db_user`, `db_pass`, `exp_rate`, `max_player`, `is_active`, `is_maintenance`, `maintenance_seconds`, `auto_maintenance_enabled`, `auto_maintenance_time`, `sort_order`) VALUES
+(1, 'Ba Khi S1', '127.0.0.1', 14445, '127.0.0.1', 14446, '127.0.0.1', 3306, 'nrobakhi_sv1', 'root', '', 3, 1000, 1, 1, 60, 0, NULL, 1);
 
 -- --------------------------------------------------------
 
@@ -14208,7 +14222,7 @@ ALTER TABLE `account`
 -- AUTO_INCREMENT cho bảng `admin_audit_logs`
 --
 ALTER TABLE `admin_audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=119;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=130;
 
 --
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`

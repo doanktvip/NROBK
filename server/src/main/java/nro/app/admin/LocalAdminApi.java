@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import nro.app.AccountLockManager;
+import nro.app.AutoMaintenance;
 import nro.app.Client;
 import nro.app.Maintenance;
 import nro.app.Manager;
@@ -308,6 +309,9 @@ public class LocalAdminApi {
         data.addProperty("maintenance", Maintenance.isRunning);
         data.addProperty("maintenance_countdown", Maintenance.gI().isCountdownActive());
         data.addProperty("maintenance_remaining_seconds", Maintenance.gI().getRemainingSeconds());
+        data.addProperty("maintenance_total_seconds", Maintenance.gI().getTotalSeconds());
+        data.addProperty("auto_maintenance_enabled", AutoMaintenance.gI().isEnabled());
+        data.addProperty("auto_maintenance_time", AutoMaintenance.gI().getScheduledTimeString());
         data.addProperty("vs_item", (int) DataGame.vsItem);
         data.addProperty("uptime_ms", System.currentTimeMillis() - startedAtMs);
         data.addProperty("memory_used_mb", usedMb);
@@ -332,9 +336,24 @@ public class LocalAdminApi {
                 Manager.MAX_PLAYER = maxP;
             }
         }
+        if (payload.has("maintenance_seconds")
+                || payload.has("auto_maintenance_enabled")
+                || payload.has("auto_maintenance_time")) {
+            int maintSec = JsonCodec.getInt(payload.get("maintenance_seconds"), AutoMaintenance.gI().getCountdownSeconds());
+            boolean autoEnabled = payload.has("auto_maintenance_enabled")
+                    ? JsonCodec.getInt(payload.get("auto_maintenance_enabled"), 0) == 1
+                    : AutoMaintenance.gI().isEnabled();
+            String autoTime = payload.has("auto_maintenance_time")
+                    ? JsonCodec.getString(payload.get("auto_maintenance_time"), "")
+                    : AutoMaintenance.gI().getScheduledTimeString();
+            AutoMaintenance.gI().configure(autoEnabled, autoTime, maintSec);
+        }
         JsonObject data = new JsonObject();
         data.addProperty("rate_exp_server", (int) Manager.RATE_EXP_SERVER);
         data.addProperty("max_player", Manager.MAX_PLAYER);
+        data.addProperty("maintenance_seconds", AutoMaintenance.gI().getCountdownSeconds());
+        data.addProperty("auto_maintenance_enabled", AutoMaintenance.gI().isEnabled());
+        data.addProperty("auto_maintenance_time", AutoMaintenance.gI().getScheduledTimeString());
         sendJson(exchange, 200, true, "Updated server config", data);
     }
 

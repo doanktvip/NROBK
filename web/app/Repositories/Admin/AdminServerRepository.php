@@ -8,17 +8,30 @@ use App\Core\Database;
 
 class AdminServerRepository
 {
+    private const SERVER_COLUMNS = 'id, name, ip, port, db_name, admin_api_host, admin_api_port, exp_rate, max_player, is_active, is_maintenance, maintenance_seconds, auto_maintenance_enabled, auto_maintenance_time, sort_order';
+
     /** @return array<int, array<string, mixed>> */
     public static function all(): array
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->query(
-            'SELECT id, name, ip, port, db_name, admin_api_host, admin_api_port, exp_rate, max_player, is_active, is_maintenance, sort_order
+            'SELECT ' . self::SERVER_COLUMNS . '
              FROM servers
              ORDER BY sort_order ASC, id ASC'
         );
 
         return $stmt ? ($stmt->fetchAll() ?: []) : [];
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function findById(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT ' . self::SERVER_COLUMNS . ' FROM servers WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+
+        return is_array($row) ? $row : null;
     }
 
     public static function updateInfo(int $id, string $name, int $expRate, int $maxPlayer, int $sortOrder, string $apiHost = '127.0.0.1', int $apiPort = 14446): bool
@@ -66,6 +79,39 @@ class AdminServerRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('UPDATE servers SET is_maintenance = ? WHERE id = ?');
         $stmt->execute([$state === 1 ? 1 : 0, $serverId]);
+        Database::forgetServerCache($serverId);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function updateMaintenanceConfig(
+        int $serverId,
+        int $maintenanceSeconds,
+        int $autoEnabled,
+        ?string $autoTime
+    ): bool {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'UPDATE servers
+             SET maintenance_seconds = ?, auto_maintenance_enabled = ?, auto_maintenance_time = ?
+             WHERE id = ?'
+        );
+        $stmt->execute([
+            max(10, min(86400, $maintenanceSeconds)),
+            $autoEnabled === 1 ? 1 : 0,
+            $autoTime,
+            $serverId,
+        ]);
+        Database::forgetServerCache($serverId);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function updateMaintenanceSeconds(int $serverId, int $maintenanceSeconds): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE servers SET maintenance_seconds = ? WHERE id = ?');
+        $stmt->execute([max(10, min(86400, $maintenanceSeconds)), $serverId]);
         Database::forgetServerCache($serverId);
 
         return $stmt->rowCount() > 0;

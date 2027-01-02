@@ -111,7 +111,7 @@ public class ServerManager {
             GameScheduler.runVirtual("Update DHVT23", The23rdMartialArtCongressManager.gI());
             GameScheduler.runVirtual("Update Võ Đài Sinh Tử", DeathOrAliveArenaManager.gI());
             GameScheduler.runVirtual("Update WMAT", WorldMartialArtsTournamentManager.gI());
-            AutoMaintenance.AutoMaintenance = true;
+            AutoMaintenance.gI().loadFromDatabase(Manager.SERVER);
             AutoMaintenance.gI().start();
             GameScheduler.runVirtual("Update Shenron", ShenronEventManager.gI());
 
@@ -318,11 +318,11 @@ public class ServerManager {
                     Maintenance.gI().startSeconds(5);
                     break;
                 case "bat":
-                    AutoMaintenance.AutoMaintenance = true;
+                    AutoMaintenance.gI().setEnabled(true);
                     LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã bật chế độ bảo trì tự động."));
                     break;
                 case "tat":
-                    AutoMaintenance.AutoMaintenance = false;
+                    AutoMaintenance.gI().setEnabled(false);
                     LoggerFactory.getLogger(ServerManager.class).info("{}", (Object) ("Đã tắt chế độ bảo trì tự động."));
                     break;
                 default:
